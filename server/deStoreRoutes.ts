@@ -75,8 +75,16 @@ function asAddress(value: unknown): PostalAddress | null {
     city: record.city,
     region: String(record.region ?? ""),
     postalCode: String(record.postalCode ?? ""),
-    country: String(record.country ?? "US"),
+    country: typeof record.country === "string" ? record.country.trim().toUpperCase() : "",
   };
+}
+
+function checkoutAddresses(body: { billTo?: unknown; shipTo?: unknown; serviceAddress?: unknown } | undefined) {
+  const billTo = asAddress(body?.billTo);
+  const shipTo = asAddress(body?.shipTo);
+  const serviceAddress = asAddress(body?.serviceAddress);
+  if (!billTo || !shipTo || (body?.serviceAddress != null && !serviceAddress)) return null;
+  return { billTo, shipTo, serviceAddress };
 }
 
 function publicSku(sku: StoreCatalogSku) {
@@ -135,11 +143,9 @@ export function registerDeStoreRoutes(app: Express, deps: DeStoreRouteDeps = def
 
   app.post("/api/store/v1/tax/quote", allowIfEnabled, csrfOriginGuard, paymentRateLimiter, async (req, res) => {
     const buyerRole = parseBuyerRole(req.body?.buyerRole);
-    const billTo = asAddress(req.body?.billTo);
-    const shipTo = asAddress(req.body?.shipTo);
-    const serviceAddress = req.body?.serviceAddress ? asAddress(req.body.serviceAddress) : null;
+    const addresses = checkoutAddresses(req.body);
     const email = typeof req.body?.email === "string" ? req.body.email : "";
-    if (!buyerRole || !billTo || !shipTo) {
+    if (!buyerRole || !addresses) {
       return res.status(400).json({
         code: "invalid_address",
         error: "A buyer role, billing address, and shipping address are required. No payment has been taken.",
@@ -150,7 +156,7 @@ export function registerDeStoreRoutes(app: Express, deps: DeStoreRouteDeps = def
         email,
         buyerRole,
         accountId: typeof req.body?.accountId === "number" ? req.body.accountId : undefined,
-        addresses: { billTo, shipTo, serviceAddress },
+        addresses,
         lines: Array.isArray(req.body?.lines) ? (req.body.lines as OrderLineInput[]) : [],
         idempotencyKey: typeof req.body?.idempotencyKey === "string" ? req.body.idempotencyKey : undefined,
       },
@@ -174,11 +180,9 @@ export function registerDeStoreRoutes(app: Express, deps: DeStoreRouteDeps = def
 
   app.post("/api/store/v1/checkout", allowIfEnabled, csrfOriginGuard, paymentRateLimiter, async (req, res) => {
     const buyerRole = parseBuyerRole(req.body?.buyerRole);
-    const billTo = asAddress(req.body?.billTo);
-    const shipTo = asAddress(req.body?.shipTo);
-    const serviceAddress = req.body?.serviceAddress ? asAddress(req.body.serviceAddress) : null;
+    const addresses = checkoutAddresses(req.body);
     const email = typeof req.body?.email === "string" ? req.body.email : String((req as AuthedRequest).user?.email ?? "");
-    if (!buyerRole || !billTo || !shipTo) {
+    if (!buyerRole || !addresses) {
       return res.status(400).json({
         code: "invalid_address",
         error: "A buyer role, billing address, and shipping address are required. No payment has been taken.",
@@ -188,7 +192,7 @@ export function registerDeStoreRoutes(app: Express, deps: DeStoreRouteDeps = def
       email,
       buyerRole,
       accountId: typeof req.body?.accountId === "number" ? req.body.accountId : undefined,
-      addresses: { billTo, shipTo, serviceAddress },
+      addresses,
       lines: Array.isArray(req.body?.lines) ? (req.body.lines as OrderLineInput[]) : [],
       clickwrap: req.body?.clickwrap ?? {},
       autoRenewConsent: req.body?.consent ?? req.body?.autoRenewConsent ?? null,

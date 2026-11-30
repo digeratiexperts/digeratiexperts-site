@@ -51,6 +51,23 @@ claims:
       please avoid homepage-v2/**, server/routeMeta.ts sendShell, and the files
       above until these PRs land or are closed. No deploy, VPS, migrations,
       secrets or vendor config.
+  - id: public-store-us-territory-20261130
+    issue: https://github.com/digeratiexperts/digeratiexperts-site/pull/1020#issuecomment-7277874868
+    owner: chatgpt-codex
+    subsystem: public-store-checkout
+    branch: relay/1020-us-checkout-territory
+    base_sha: 8e8931bfb1c5364c3397cee5f886c25a8c23e204
+    started: 2026-11-30
+    status: in-review
+    files:
+      - shared/storeSalesTerritory.ts
+      - server/deStoreCheckout.ts
+      - server/deStoreRoutes.ts
+      - server/deStoreRoutes.test.ts
+      - docs/work-ledger/2026-11-30-public-store-us-territory.md
+    note: >-
+      Stacked on feat/de-store (#1020). Its owner retains integration. The signed-in
+      checkout follow-up uses the identical country predicate on its own branch.
   - id: session-test-bootstrap-20261114
     issue: 1038
     owner: codex
