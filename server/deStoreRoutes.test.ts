@@ -1,11 +1,14 @@
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { Server } from "node:http";
+import { randomUUID } from "node:crypto";
 import { AddressInfo } from "node:net";
 import { DE_STORE_PLACE_ORDER_BUTTON, type TaxQuoteResponse } from "@shared/deStoreContract";
 import { blockedStateMessage } from "@shared/deStoreLegalCopy";
 import { registerDeStoreRoutes, type DeStoreRouteDeps } from "./deStoreRoutes";
 import type { HubStoreClient } from "./integrations/hubStoreClient";
+import { paymentRateLimiter } from "./middleware/rateLimiter";
+import { buildSignedHeaders } from "./integrations/deSyncAuth";
 
 function quote(): TaxQuoteResponse {
   return {
@@ -62,6 +65,10 @@ const lines = [
 
 describe("de store routes", () => {
   const servers: Server[] = [];
+  afterEach(() => {
+    paymentRateLimiter.resetKey("127.0.0.1");
+    vi.unstubAllEnvs();
+  });
   afterAll(async () => {
     await Promise.all(servers.map((server) => new Promise<void>((resolve) => server.close(() => resolve()))));
   });
@@ -123,6 +130,77 @@ describe("de store routes", () => {
     expect(res.status).toBe(403);
     const body = await res.json();
     expect(body.code).toBe("CSRF_FORBIDDEN");
+  });
+
+  async function postOrder(url: string, endpoint: string, destinations: Record<string, unknown>) {
+    return fetch(`${url}/api/store/v1/${endpoint}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-csrf-token": "test-token", origin: url },
+      body: JSON.stringify({
+        email: "buyer@example.test",
+        buyerRole: "self_managed",
+        ...destinations,
+        lines,
+        clickwrap: { box1Accepted: true, box2Accepted: true, businessName: "Fixture Co", buttonText: DE_STORE_PLACE_ORDER_BUTTON },
+      }),
+    });
+  }
+
+  it.each(["tax/quote", "checkout"])("refuses a foreign destination on %s before requesting tax or payment", async (endpoint) => {
+    const { url, quoteTax, capturePayment } = await start();
+    const foreign = { ...addresses.billTo, country: "CA", region: "ON", postalCode: "K1A 0B1" };
+    for (const field of ["billTo", "shipTo", "serviceAddress"]) {
+      const response = await postOrder(url, endpoint, { ...addresses, [field]: foreign });
+      expect(response.status).toBe(409);
+      expect((await response.json()).code).toBe("country_not_served");
+    }
+    expect(quoteTax).not.toHaveBeenCalled();
+    expect(capturePayment).not.toHaveBeenCalled();
+  });
+
+  it.each(["tax/quote", "checkout"])("requires the country on every supplied destination on %s", async (endpoint) => {
+    const { url, quoteTax, capturePayment } = await start();
+    for (const field of ["billTo", "shipTo", "serviceAddress"]) {
+      for (const country of [undefined, "", 42]) {
+        const response = await postOrder(url, endpoint, { ...addresses, [field]: { ...addresses.billTo, country } });
+        expect(response.status).toBe(400);
+        expect((await response.json()).code).toBe("invalid_address");
+      }
+    }
+    const malformed = await postOrder(url, endpoint, { ...addresses, serviceAddress: { country: "CA" } });
+    expect(malformed.status).toBe(400);
+    expect(quoteTax).not.toHaveBeenCalled();
+    expect(capturePayment).not.toHaveBeenCalled();
+  });
+
+  it("accepts an explicit US country and uses billing when no service address is supplied", async () => {
+    const { url, quoteTax, capturePayment } = await start();
+    const response = await postOrder(url, "checkout", { ...addresses, billTo: { ...addresses.billTo, country: " us " } });
+    expect(response.status).toBe(200);
+    expect(quoteTax).toHaveBeenCalledWith(expect.objectContaining({
+      billTo: expect.objectContaining({ country: "US" }),
+      serviceAddress: expect.objectContaining({ country: "US" }),
+    }), undefined);
+    expect(capturePayment).toHaveBeenCalledOnce();
+  });
+
+  it("still accepts a signed refund event for a historical order with a foreign address", async () => {
+    const { url, quoteTax, capturePayment } = await start();
+    const secret = randomUUID();
+    vi.stubEnv("HUB_TO_WEBSITE_SECRET", secret);
+    const path = "/api/store/webhooks/hub";
+    const eventId = randomUUID();
+    const siteOrderId = "siteord_" + randomUUID();
+    const body = JSON.stringify({
+      eventId, siteOrderId, eventType: "fulfillment.refunded",
+      occurredAt: "2025-01-01T00:00:00Z", payload: { billTo: { country: "CA" } },
+    });
+    const headers = buildSignedHeaders({ method: "POST", path, eventId, source: "techsales", body, secret });
+    expect((await fetch(url + path, { method: "POST", headers, body })).status).toBe(200);
+    const record = await fetch(url + "/api/store/v1/orders/" + siteOrderId);
+    expect(await record.json()).toMatchObject({ siteOrderId, status: "refunded" });
+    expect(quoteTax).not.toHaveBeenCalled();
+    expect(capturePayment).not.toHaveBeenCalled();
   });
 
   it("surfaces a site state block over HTTP and does not capture payment", async () => {

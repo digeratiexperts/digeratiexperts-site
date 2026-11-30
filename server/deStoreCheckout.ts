@@ -8,6 +8,7 @@ import {
   type TaxQuoteRequest,
   type TaxQuoteResponse,
 } from "@shared/deStoreContract";
+import { COUNTRY_NOT_SERVED_MESSAGE, isUsSalesCountry } from "@shared/storeSalesTerritory";
 import { evaluateSiteStateList, type StateListConfig } from "@shared/deStoreStateList";
 import {
   autoRenewConsentRequiredSkus,
@@ -310,6 +311,16 @@ function validateAddresses(addresses: StoreCheckoutAddresses): StoreCheckoutFail
       status: 400,
       code: "invalid_address",
       error: "The service address is incomplete.",
+      paymentAttempted: false,
+    };
+  }
+  const destinations = [addresses.billTo, addresses.shipTo, addresses.serviceAddress];
+  if (destinations.some((address) => address && !isUsSalesCountry(address.country))) {
+    return {
+      ok: false,
+      status: 409,
+      code: "country_not_served",
+      error: COUNTRY_NOT_SERVED_MESSAGE,
       paymentAttempted: false,
     };
   }
