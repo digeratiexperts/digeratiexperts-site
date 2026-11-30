@@ -11,6 +11,10 @@ import {
 import { paymentRateLimiter } from "./middleware/rateLimiter";
 import type { TaxableLine } from "./services/salesTax";
 import { autoRenewConsentRequiredSkus } from "@shared/autoRenewContract";
+import { normalizeUsRegion } from "@shared/deStoreContract";
+import { COUNTRY_NOT_SERVED_MESSAGE, isUsSalesCountry } from "@shared/storeSalesTerritory";
+import { evaluateSiteStateList } from "@shared/deStoreStateList";
+import { readSiteStateListConfig } from "./config/deStore";
 import { isAutoRenewContractEnabled } from "./config/autoRenewContract";
 
 type StoreRole = "public" | "prospect" | "managed" | "comanaged" | "admin";
@@ -134,8 +138,9 @@ export function billingAddressValue(value: unknown): Record<string, string> | nu
   return {
     line1: stringValue(a.line1, 200),
     city: stringValue(a.city, 100),
-    state: stringValue(a.state, 2).toUpperCase(),
-    postalCode: stringValue(a.postalCode, 10),
+    country: typeof a.country === "string" ? a.country.trim().toUpperCase() : "",
+    state: typeof a.state === "string" ? normalizeUsRegion(a.state) ?? "" : "",
+    postalCode: typeof a.postalCode === "string" ? a.postalCode.trim() : "",
   };
 }
 
@@ -352,12 +357,27 @@ export function registerSecureZohoStoreCheckout(
         if (!billingName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(billingEmail)) {
           return res.status(400).json({ error: "Valid billing name and email are required" });
         }
-        const billingAddress = billingAddressValue(billing?.address);
-        const { booksTaxConnected, isTaxAddress, quotePayNowSalesTax } = await import("./services/salesTax");
-        if (booksTaxConnected() && !isTaxAddress(billingAddress)) {
+        if (!isUsSalesCountry(billing?.address?.country)) {
+          return res.status(409).json({ code: "country_not_served", error: COUNTRY_NOT_SERVED_MESSAGE, paymentAttempted: false });
+        }
+        const billingAddress = billingAddressValue(billing.address);
+        const { isTaxAddress, quotePayNowSalesTax } = await import("./services/salesTax");
+        if (!isTaxAddress(billingAddress)) {
           return res.status(400).json({
             code: "BILLING_ADDRESS_REQUIRED",
             error: "A complete US billing address is required to calculate sales tax.",
+          });
+        }
+
+        const territory = evaluateSiteStateList({
+          billTo: {
+            street1: billingAddress.line1, city: billingAddress.city, region: billingAddress.state,
+            postalCode: billingAddress.postalCode, country: billingAddress.country,
+          },
+        }, readSiteStateListConfig());
+        if (territory.blocked) {
+          return res.status(409).json({
+            code: "state_not_served", error: territory.message, blockedRegions: territory.regions, paymentAttempted: false,
           });
         }
 
@@ -477,7 +497,7 @@ export function registerSecureZohoStoreCheckout(
         const taxDecision = await quotePayNowSalesTax({
           lines: taxableLines(lineItems),
           subtotal: trustedTotal,
-          address: isTaxAddress(billingAddress) ? billingAddress : null,
+          address: billingAddress,
           reference: orderNumber,
         });
         if (!taxDecision.ok) {
@@ -503,7 +523,7 @@ export function registerSecureZohoStoreCheckout(
             billingEmail,
             billingName,
             billingCompany: billingCompany || null,
-            billingAddress: isTaxAddress(billingAddress) ? billingAddress : null,
+            billingAddress,
             notes: taxDecision.note ?? null,
           })
           .returning();

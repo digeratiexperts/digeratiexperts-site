@@ -25,10 +25,12 @@ describe("Pay Now billing address", () => {
   });
 
   it("names exactly the fields that are missing or malformed", () => {
-    const full = { line1: "2 N Central Ave", city: "Phoenix", state: "az", postalCode: "85004" };
+    const full = { line1: "2 N Central Ave", city: "Phoenix", state: "az", postalCode: "85004", country: "us" };
     expect(missingBillingAddress(full)).toEqual([]);
+    expect(missingBillingAddress({ ...full, country: "CA" })).toEqual(["country"]);
+    expect(missingBillingAddress({ ...full, state: "ZZ" })).toEqual(["state"]);
     expect(missingBillingAddress({ ...full, postalCode: "85004-1234" })).toEqual([]);
-    expect(missingBillingAddress({})).toEqual(["line1", "city", "state", "postalCode"]);
+    expect(missingBillingAddress({})).toEqual(["line1", "city", "state", "postalCode", "country"]);
     expect(missingBillingAddress({ ...full, state: "Arizona", postalCode: "850" })).toEqual(["state", "postalCode"]);
   });
 });

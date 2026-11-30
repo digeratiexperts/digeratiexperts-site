@@ -53,6 +53,7 @@ const billingSchema = z.object({
   city: z.string().optional(),
   state: z.string().optional(),
   postalCode: z.string().optional(),
+  country: z.string().optional(),
 });
 
 
@@ -107,6 +108,7 @@ const Checkout = () => {
       city: "",
       state: "",
       postalCode: "",
+      country: "",
     },
   });
 
@@ -114,6 +116,7 @@ const Checkout = () => {
   const fillBillingAddress = (s: AddressSuggestion) => {
     const opts = { shouldValidate: true, shouldDirty: true } as const;
     setValue("line1", s.line1, opts);
+    setValue("country", s.country.trim().toUpperCase(), opts);
     if (s.city) setValue("city", s.city, opts);
     if (s.state) setValue("state", s.state.slice(0, 2).toUpperCase(), opts);
     if (s.postalCode) setValue("postalCode", s.postalCode, opts);
@@ -241,7 +244,7 @@ const Checkout = () => {
 
       if (paymentMethod === "zoho") {
         if (flagMissingAddress(data)) return;
-        const { line1, city, state, postalCode, ...contact } = data;
+        const { line1, city, state, postalCode, country, ...contact } = data;
         const response = await fetch("/api/store/checkout/zoho", {
           method: "POST",
           headers: {
@@ -257,6 +260,7 @@ const Checkout = () => {
                 city: city?.trim(),
                 state: state?.trim().toUpperCase(),
                 postalCode: postalCode?.trim(),
+                country: country?.trim().toUpperCase(),
               },
             },
           }),
@@ -310,6 +314,10 @@ const Checkout = () => {
                 "Physical hardware needs a shipping address and tax, so we switched checkout to Request Quote instead of charging it directly. Your solution is intact.",
             });
             setPaymentMethod("quote_request");
+            return;
+          }
+          if (errorData.code === "country_not_served" || errorData.code === "state_not_served") {
+            toast({ title: "Online payment unavailable for this address", description: errorData.error });
             return;
           }
           if (errorData.code === "BILLING_ADDRESS_REQUIRED") {
@@ -502,6 +510,24 @@ const Checkout = () => {
                         <p className="text-sm text-white/60" data-testid="text-billing-address-why">
                           Billing address. Pay Now calculates sales tax from it.
                         </p>
+                        <div>
+                          <Label htmlFor="country" className="text-white/80">Billing country (two-letter code) *</Label>
+                          <Input
+                            id="country"
+                            {...register("country")}
+                            autoComplete="billing country"
+                            autoCapitalize="characters"
+                            aria-required={true}
+                            aria-invalid={!!errors.country}
+                            aria-describedby={errors.country ? "billing-country-error" : undefined}
+                            maxLength={2}
+                            className="mt-1 bg-white/5 border-white/20 text-white uppercase focus:border-de-hairline"
+                            data-testid="input-address-country"
+                          />
+                          {errors.country && (
+                            <p id="billing-country-error" className="text-red-400 text-sm mt-1">{errors.country.message}</p>
+                          )}
+                        </div>
                         <div>
                           <Label htmlFor="line1" className="text-white/80">
                             Street Address *
