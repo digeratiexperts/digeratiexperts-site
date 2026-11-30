@@ -1,0 +1,7 @@
+# Signed-in Store checkout territory
+
+November 30, 2026. Opened for integration review against the public Store branch at `8e8931bfb1c5364c3397cee5f886c25a8c23e204`. The signed-in route now uses that branch's state policy. The country predicate is shared with the public checkout. [Coordination](https://github.com/digeratiexperts/digeratiexperts-site/pull/1045#issuecomment-7277919659) · [Public checkout](https://github.com/digeratiexperts/digeratiexperts-site/pull/1061) · [Hub release issue](https://github.com/digeratiexperts/Intelligence-Hub/issues/1627)
+
+The existing Warehouse Pay Now form starts with an empty country. Customers can enter the two-letter code or select a suggested address. The signed-in payment route requires a complete US billing address and checks its state against the configured allow or deny list for every permitted buyer role. These checks precede pricing, tax quotes, new order records and payment sessions. New orders retain the verified billing country. Historical order reads continue to accept their original billing records.
+
+The six focused Vitest suites passed all 53 cases, including 11 new HTTP route cases and the existing PDF tests for earlier billing records. A separate offline Chromium run exercised the checkout page at 390, 768 and 1440 pixels. Blank and Canadian countries blocked submission, a selected address replaced the previous country, US input reached the simulated checkout, and the page displayed the configured state refusal. All payment and tax calls in these checks used fixtures.

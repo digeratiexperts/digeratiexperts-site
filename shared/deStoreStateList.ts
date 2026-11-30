@@ -57,7 +57,7 @@ function regionOf(address: PostalAddress | null | undefined): string | null {
 }
 
 export function evaluateSiteStateList(
-  addresses: { billTo: PostalAddress; shipTo: PostalAddress; serviceAddress?: PostalAddress | null },
+  addresses: { billTo: PostalAddress; shipTo?: PostalAddress; serviceAddress?: PostalAddress | null },
   config: StateListConfig,
 ): StateBlockResult {
   if (!config.enabled) {

@@ -30,6 +30,24 @@
 
 version: 2
 claims:
+  - id: signed-in-store-sales-territory-20261130
+    issue: "digeratiexperts/Intelligence-Hub#1627"
+    owner: codex
+    subsystem: signed-in Store checkout
+    branch: relay/1020-signed-in-us-territory
+    base_sha: 8e8931bfb1c5364c3397cee5f886c25a8c23e204
+    started: 2026-11-30
+    status: in_review
+    files:
+      - server/secureStoreCheckout.ts
+      - server/secureStoreCheckout.territory.test.ts
+      - client/src/pages/store/Checkout.tsx
+      - client/src/pages/store/Checkout.tax.test.ts
+      - client/src/lib/billingAddress.ts
+      - shared/deStoreStateList.ts
+      - shared/storeSalesTerritory.ts
+      - docs/work-ledger/2026-11-30-signed-in-store-territory.md
+    notes: "Stacked on site #1020. Country helper is identical to site #1061. Signed-in route ownership coordinated on site #1045."
   - id: site-gaps-20261111
     issue: 886
     owner: grok
