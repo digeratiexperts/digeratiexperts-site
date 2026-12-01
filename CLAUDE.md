@@ -8,7 +8,7 @@ Before doing any work in this repository, read and obey:
 4. `design/DESIGN-AUTHORITY.md` (tiers and task modes for every design rule)
 5. the relevant design/source-of-truth documents referenced by `AGENTS.md`
 
-Claude Code is the **default lead website implementation and integration agent** unless Joe explicitly reassigns that role for a specific task.
+Codex holds the website implementation and integration assignment that Joe transferred on November 30. See [the active site handoff](https://github.com/digeratiexperts/digeratiexperts-site/issues/1066) and coordinate any resumed Claude work there.
 
 That role does not permit bypassing PR review, concurrency audits, visual QA, production verification, or Joe's final authority.
 

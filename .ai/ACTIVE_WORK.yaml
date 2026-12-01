@@ -30,6 +30,22 @@
 
 version: 2
 claims:
+  - id: codex-website-continuity-1066
+    issue: https://github.com/digeratiexperts/digeratiexperts-site/issues/1066
+    owner: codex
+    subsystem: website integration and Claude handoffs
+    branch: codex/1066-website-continuity
+    base_sha: 610af6763372412bef7386e9a5e0e7581439386c
+    started: 2026-11-30
+    status: in-review
+    files:
+      - AGENTS.md
+      - CLAUDE.md
+      - .github/PULL_REQUEST_TEMPLATE.md
+      - docs/AI-ENGINEERING-GOVERNANCE.md
+      - docs/handoffs/claude-threads/README.md
+      - docs/handoffs/claude-threads/homepage-live-verify.md
+      - docs/work-ledger/2026-11-30-codex-website-continuity.md
   - id: site-gaps-20261111
     issue: 886
     owner: grok

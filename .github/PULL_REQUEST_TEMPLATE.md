@@ -8,7 +8,7 @@ Mandatory: `docs/AI-ENGINEERING-GOVERNANCE.md`.
 
 - Task / claim ID:
 - Implementing agent:
-- Lead integrator: Claude Code by default / Joe-authorized override:
+- Lead integrator (current assignment in AGENTS.md):
 - Isolated branch/worktree used: YES / NO
 - `.ai/ACTIVE_WORK.yaml` + current open PRs checked before implementation: YES / NO
 - Any overlapping active agent work: NONE / describe
