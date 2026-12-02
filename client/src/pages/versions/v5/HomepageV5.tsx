@@ -55,7 +55,7 @@ const SERVICES = [
   {
     title: "Network and workplace",
     href: "/solutions/managed-workplace",
-    body: "Managed network and connectivity, and the day-to-day tools your team works in, kept running and kept current.",
+    body: "DE CoreStack Network, and the day-to-day tools your team works in, kept running and kept current.",
   },
   {
     title: "Co-managed IT",

@@ -208,7 +208,7 @@ export function StoreProductCard({
               </div>
             ) : (
               <span className="text-lg sm:text-xl font-bold text-[#1A1228]" data-testid={`price-${product.id}`}>
-                {isContract && !isResolvedPrice(product.basePrice) ? "Custom quote" : formatPrice(product)}
+                {isContract && !isResolvedPrice(product.basePrice) ? (product.priceLabel ?? "Custom quote") : formatPrice(product)}
               </span>
             )}
           </div>

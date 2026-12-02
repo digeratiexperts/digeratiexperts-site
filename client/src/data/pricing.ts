@@ -72,7 +72,7 @@ const tiers = {
     learnMoreUrl: "/solutions/proactive-office-ecosystem",
     inclusions: [
       "Everything meaningful in IT, plus",
-      "Managed network & connectivity",
+      "DE CoreStack Network",
       "Stronger MFA / SSO / password hygiene",
       "Advanced email anti-phishing",
       "DE Security Foundation with managed endpoint detection (EDR)",

@@ -8,13 +8,13 @@ const config: TierPageConfig = {
   canonicalPath: "/solutions/proactive-office-ecosystem",
   seoTitle: "ProActive Office Ecosystem | Digerati Experts",
   seoDescription:
-    `Small office operating package from Digerati Experts. Starts at ${formatUserPrice("office")} with a ${formatPrice(pricing.office.monthlyMin)}/mo minimum. Includes the DE Security Foundation with managed endpoint detection (EDR), managed network & connectivity, endpoint backup, and an annual combined technology + cyber review.`,
+    `Small office operating package from Digerati Experts. Starts at ${formatUserPrice("office")} with a ${formatPrice(pricing.office.monthlyMin)}/mo minimum. Includes the DE Security Foundation with managed endpoint detection (EDR), DE CoreStack Network, endpoint backup, and an annual combined technology + cyber review.`,
   heroBadge: "Small office operating package",
   tagline: "Managed IT, network, backup, and managed endpoint security under one accountable partner.",
   positioning:
-    "ProActive Office Ecosystem takes the DE Security Foundation from the IT tier and adds managed endpoint detection (EDR), managed network & connectivity, a limited Managed Workplace layer, endpoint backup, and an annual combined technology + cyber review. Business still adds deeper security operations, BCDR, compliance/risk reporting, and a more frequent review cadence, but Office is already a managed-security plan rather than an IT plan waiting for security later.",
+    "ProActive Office Ecosystem takes the DE Security Foundation from the IT tier and adds managed endpoint detection (EDR), DE CoreStack Network, a limited Managed Workplace layer, endpoint backup, and an annual combined technology + cyber review. Business still adds deeper security operations, BCDR, compliance/risk reporting, and a more frequent review cadence, but Office is already a managed-security plan rather than an IT plan waiting for security later.",
   whoFor: [
-    "Small offices (typically 5–30 users) that need dependable IT plus a professionally managed network",
+    "Small offices (typically 5–30 users) that need dependable IT plus DE CoreStack Network",
     "Teams that want endpoint backup included rather than bolted on later",
     "Organizations that want managed endpoint security, network and backup without the 24/7 MDR, deeper BCDR, compliance, and governance scope of Business",
     "Buyers who want transparent per-user pricing with a predictable monthly minimum",
@@ -27,7 +27,7 @@ const config: TierPageConfig = {
   ],
   included: [
     "Everything in ProActive IT Ecosystem",
-    "Managed Network & Connectivity",
+    "DE CoreStack Network",
     "Limited Managed Workplace (user provisioning, workspace setup, M365 / Google Workspace / Zoho support)",
     "Endpoint Backup",
     "Stronger identity protection (MFA / SSO / Password Manager)",

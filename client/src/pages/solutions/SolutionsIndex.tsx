@@ -48,7 +48,7 @@ const SolutionsIndex = () => {
     },
     {
       icon: Wifi,
-      title: "Managed Network Security",
+      title: "DE CoreStack Network",
       description: "We review your router/firewall, Wi-Fi, and switches. Identify risks, provide upgrade timelines, and handle ongoing monitoring, updates, and security settings."
     },
     {
@@ -236,7 +236,7 @@ const SolutionsIndex = () => {
             tone="paper"
             eyebrow="Baseline vs depth"
             title="What every model starts from"
-            lede="Service desk, endpoint foundation, identity guidance, and a documented environment are the baseline. Managed network and endpoint backup typically arrive at Office. Security operations, awareness training, and BCDR posture typically arrive at Business. Unified posture reporting and deeper governance typically arrive at Enterprise."
+            lede="Service desk, endpoint foundation, identity guidance, and a documented environment are the baseline. DE CoreStack Network and endpoint backup typically arrive at Office. Security operations, awareness training, and BCDR posture typically arrive at Business. Unified posture reporting and deeper governance typically arrive at Enterprise."
           />
           <FeatureGrid
             tone="paper"

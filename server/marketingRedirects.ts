@@ -12,6 +12,7 @@ export const MARKETING_REDIRECTS: Readonly<Record<string, string>> = {
   "/about": "/about/mission-values",
   "/services": "/solutions",
   "/proactive-ecosystem-pricing": "/pricing",
+  "/portal/vpn": "/portal/connect-to-office",
 };
 
 /** The redirect target for a request path (case- and trailing-slash-insensitive), or undefined. */

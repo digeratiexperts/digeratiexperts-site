@@ -44,7 +44,7 @@ const ROUTES = [
   "/portal/approvals", "/portal/kb", "/portal/company", "/portal/people", "/portal/contracts", "/portal/files",
   "/portal/billing", "/portal/invoices", "/portal/services", "/portal/orders", "/portal/questionnaires",
   "/portal/surveys", "/portal/learning", "/portal/roadmap", "/portal/qbr", "/portal/marketplace",
-  "/portal/vpn", "/portal/cytracom", "/portal/ship-center", "/portal/agent", "/portal/status", "/portal/settings",
+  "/portal/connect-to-office", "/portal/cytracom", "/portal/ship-center", "/portal/agent", "/portal/status", "/portal/settings",
 ];
 
 if (!TOKEN && !(EMAIL && PASSWORD)) {

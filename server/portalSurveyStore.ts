@@ -236,7 +236,7 @@ const SEED_SURVEYS: Omit<PortalSurvey, "createdAt">[] = [
         required: true,
         options: [
           "Disable MFA so logins are faster",
-          "Use the company VPN (or approved secure access) before work apps",
+          "Use Connect to office (or another approved SASE path) before work apps",
           "Email files to a personal account for convenience",
           "Turn off device encryption",
         ],

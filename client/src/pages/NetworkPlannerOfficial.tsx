@@ -216,9 +216,9 @@ function NetworkPlannerOfficialApp() {
     <div className="min-h-screen bg-de-bg text-white">
       <Helmet>
         <title>Networking Planner | Digerati Experts</title>
-        <meta name="description" content="Plan your CloudShield SASE and CoreStack network packages with our interactive pricing calculator. Configure sites, users, and hardware for accurate cost estimates." />
+        <meta name="description" content="Plan your DE ZeroTrust Connect SASE and DE CoreStack Network packages with our interactive pricing calculator. Configure sites, users, and hardware for accurate cost estimates." />
         <meta property="og:title" content="Networking Planner | Digerati Experts" />
-        <meta property="og:description" content="Interactive network planning tool for CloudShield and CoreStack solutions." />
+        <meta property="og:description" content="Interactive network planning tool for DE ZeroTrust Connect SASE and DE CoreStack Network." />
         <meta property="og:type" content="website" />
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
@@ -234,7 +234,7 @@ function NetworkPlannerOfficialApp() {
             <div>
               <h1 className="text-2xl font-bold text-white/80 mb-1">Plan Your Networking Package</h1>
               <p className="text-slate-400 text-sm">
-                Choose needs first. Pricing shows at the end. Compare <strong className="text-white">CloudShield</strong>, <strong className="text-white">CoreStack</strong>, or a <strong className="text-white">Merged</strong> package.
+                Choose needs first. Pricing shows at the end. Compare <strong className="text-white">DE ZeroTrust Connect SASE</strong>, <strong className="text-white">DE CoreStack Network</strong>, or <strong className="text-white">DE SecureSite Pro</strong>.
               </p>
             </div>
           </div>
@@ -258,7 +258,7 @@ function NetworkPlannerOfficialApp() {
                   <Shield className="w-5 h-5 text-de-accent-ink" />
                 </div>
                 <div className="flex-1">
-                  <div className="font-extrabold text-white/80">CloudShield</div>
+                  <div className="font-extrabold text-white/80">DE ZeroTrust Connect SASE</div>
                   <div className="text-xs text-slate-400">(SASE)</div>
                 </div>
                 <div className={`flex h-6 w-6 items-center justify-center rounded-lg border border-[#D3126A] bg-[#D3126A] transition-all ${cloudShield ? 'opacity-100 scale-100' : 'opacity-0 scale-75'}`}>
@@ -273,7 +273,7 @@ function NetworkPlannerOfficialApp() {
                   <Server className="w-5 h-5 text-de-accent-ink" />
                 </div>
                 <div className="flex-1">
-                  <div className="font-extrabold text-white/80">CoreStack</div>
+                  <div className="font-extrabold text-white/80">DE CoreStack Network</div>
                   <div className="text-xs text-slate-400">(Network)</div>
                 </div>
                 <div className={`flex h-6 w-6 items-center justify-center rounded-lg border border-[#D3126A] bg-[#D3126A] transition-all ${coreStack ? 'opacity-100 scale-100' : 'opacity-0 scale-75'}`}>
@@ -282,7 +282,7 @@ function NetworkPlannerOfficialApp() {
               </div>
             </label>
           </div>
-          <p className="text-slate-500 text-sm mt-3">Pick either solo, or both to preview a merged package.</p>
+          <p className="text-slate-500 text-sm mt-3">Pick either alone, or both to preview DE SecureSite Pro.</p>
         </section>
 
         {/* Environment */}
@@ -317,7 +317,7 @@ function NetworkPlannerOfficialApp() {
         {/* CloudShield Needs */}
         {cloudShield && (
           <section className="rounded-2xl border border-de-hairline bg-de-raised p-5 mb-4 shadow-xl">
-            <h2 className="text-xl font-extrabold text-white/80 mb-4">CloudShield (SASE) — Networking Needs</h2>
+            <h2 className="text-xl font-extrabold text-white/80 mb-4">DE ZeroTrust Connect SASE — Needs</h2>
             <div className="grid md:grid-cols-4 gap-4">
               <TooltipProvider>
                 <div className="space-y-2">
@@ -375,7 +375,7 @@ function NetworkPlannerOfficialApp() {
         {/* CoreStack Needs */}
         {coreStack && (
           <section className="rounded-2xl border border-de-hairline bg-de-raised p-5 mb-4 shadow-xl">
-            <h2 className="text-xl font-extrabold text-white/80 mb-4">CoreStack (Network) — Needs</h2>
+            <h2 className="text-xl font-extrabold text-white/80 mb-4">DE CoreStack Network — Needs</h2>
             <div className="grid md:grid-cols-3 gap-4 mb-4">
               <div className="space-y-2">
                 <Label className="text-slate-400">Gateway model (per site)</Label>
@@ -458,7 +458,7 @@ function NetworkPlannerOfficialApp() {
             </div>
             {pricing.mergedDiscount > 0 && (
               <div className="rounded-xl border border-[#D3126A]/40 bg-de-bg p-4">
-                <div className="text-xs text-de-accent-ink mb-1">Bundle Savings</div>
+                <div className="text-xs text-de-accent-ink mb-1">DE SecureSite Pro savings</div>
                 <div className="text-2xl font-black text-white" data-testid="text-bundle-savings">-${pricing.mergedDiscount}</div>
               </div>
             )}
@@ -468,7 +468,7 @@ function NetworkPlannerOfficialApp() {
           <div className="grid md:grid-cols-2 gap-4">
             {cloudShield && (
               <div className="rounded-xl border border-de-hairline bg-de-bg p-4">
-                <h3 className="font-bold text-de-accent-ink mb-3">CloudShield (SASE)</h3>
+                <h3 className="font-bold text-de-accent-ink mb-3">DE ZeroTrust Connect SASE</h3>
                 <table className="w-full text-sm">
                   <tbody className="divide-y divide-white/5">
                     <tr><td className="py-2 text-slate-400">Base SASE ({users} users × $29)</td><td className="py-2 text-right font-semibold">${(users * 29).toLocaleString()}</td></tr>
@@ -485,7 +485,7 @@ function NetworkPlannerOfficialApp() {
 
             {coreStack && (
               <div className="rounded-xl border border-de-hairline bg-de-bg p-4">
-                <h3 className="mb-3 font-bold text-de-accent-ink">CoreStack (Network)</h3>
+                <h3 className="mb-3 font-bold text-de-accent-ink">DE CoreStack Network</h3>
                 <table className="w-full text-sm">
                   <tbody className="divide-y divide-white/5">
                     <tr><td className="py-2 text-slate-400">Gateway ({selectedGateway.name} × {sites} sites)</td><td className="py-2 text-right font-semibold">${(gatewayPrice * sites).toLocaleString()}</td></tr>
