@@ -1,4 +1,4 @@
-import { COMPANY, PUBLIC_SOCIAL_LINKS } from "./companyContact";
+import { COMPANY, PUBLIC_SOCIAL_LINKS, schemaTelephoneProps } from "./companyContact";
 
 /**
  * The one schema.org entity for Digerati Experts.
@@ -17,7 +17,6 @@ export const ORGANIZATION_REF = { "@id": ORGANIZATION_ID } as const;
 const CITIES = ["Phoenix", "Scottsdale", "Chandler", "Mesa", "Tempe", "Gilbert"] as const;
 
 export function buildOrganizationSchema(): Record<string, unknown> {
-  // Public phone publication is paused until an approved business line is configured.
   return {
     "@context": "https://schema.org",
     "@type": ["ITService", "ProfessionalService"],
@@ -28,6 +27,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
       "Cybersecurity-first managed IT for Arizona businesses. Partner-backed monitoring, identity/endpoint protection, and accountable day-to-day IT in one operating model.",
     url: COMPANY.website,
     email: COMPANY.email,
+    ...schemaTelephoneProps(),
     logo: `${COMPANY.website}/favicon-512x512.png`,
     image: `${COMPANY.website}/og-image.png`,
     priceRange: "$$",
@@ -66,6 +66,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
       "@type": "ContactPoint",
       contactType: "sales",
       email: COMPANY.email,
+      ...schemaTelephoneProps(),
       areaServed: "US",
       availableLanguage: "English",
     },

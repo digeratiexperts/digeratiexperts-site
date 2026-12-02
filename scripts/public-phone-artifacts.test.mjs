@@ -34,7 +34,11 @@ for (const pdf of inspected) {
       assert.ok(!retired.test(decoded), "retired phone in link annotation");
       assert.ok(!/^(?:tel|callto):/i.test(decoded) || !/DE_PUBLIC_PHONE|\[|\]/i.test(decoded), "fake phone link");
     }
-    if (required.includes(pdf.path)) assert.ok(pdf.text.includes(marker), "contact marker missing");
+    assert.ok(!pdf.text.includes(marker), "pending marker in extracted text");
+    if (required.includes(pdf.path)) {
+      assert.ok(pdf.text.includes("(480) 896-0033"), "business number missing in extracted text");
+      assert.ok(pdf.uris.includes("tel:+14808960033"), "business dial link missing");
+    }
   });
 }
 
@@ -56,8 +60,7 @@ for (const concept of ["a-editorial", "b-technical", "c-executive"]) {
       assert.ok(body.includes(marker));
       assert.ok(!/<a\b[^>]*href=["'](?:tel|callto):/i.test(body), "pending phone must not be clickable");
     }
-    // The main-branch concept content predates #1031. It must also be safe
-    // before that dependency is reconciled.
+    assert.ok(render(content).body.includes('href="tel:+14808960033"'));
     assert.ok(!retired.test(render(content).body), "retired concept data leaked into rendered output");
   });
 }

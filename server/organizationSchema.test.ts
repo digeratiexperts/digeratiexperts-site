@@ -3,11 +3,11 @@ import { buildOrganizationSchema, organizationSchemaScriptTag, ORGANIZATION_ID }
 import { applyOrganizationSchema } from "./routeMeta";
 
 describe("organization schema", () => {
-  it("is one entity with a stable @id and no unapproved public phone", () => {
+  it("is one entity with a stable @id and the business phone at both contact points", () => {
     const org = buildOrganizationSchema();
     expect(org["@id"]).toBe(ORGANIZATION_ID);
-    expect(org).not.toHaveProperty("telephone");
-    expect(org.contactPoint).not.toHaveProperty("telephone");
+    expect(org).toHaveProperty("telephone", "+1-480-896-0033");
+    expect(org.contactPoint).toHaveProperty("telephone", "+1-480-896-0033");
   });
 
   it("lists only live social profiles in sameAs", () => {

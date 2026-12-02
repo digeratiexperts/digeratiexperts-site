@@ -101,7 +101,7 @@ export const PUBLIC_PHONE_PLACEHOLDER = "[DE_PUBLIC_PHONE]";
  * The public business number. Set this to the real line in 480-555-0100 form
  * to turn phone links, buttons and schema telephone back on everywhere.
  */
-export const PUBLIC_PHONE_NUMBER: string = PUBLIC_PHONE_PLACEHOLDER;
+export const PUBLIC_PHONE_NUMBER: string = "(480) 896-0033";
 
 function nanpDigits(value: string): string | null {
   const digits = value.replace(/\D/g, "");
@@ -115,13 +115,13 @@ function buildPrimaryPhone(value: string): CompanyPhone {
   if (!digits) {
     return { role: "primary", display: PUBLIC_PHONE_PLACEHOLDER, telHref: "", e164: "", label: "Sales & Business" };
   }
-  const display = `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+  const display = `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
   return {
     role: "primary",
     display,
     telHref: `tel:+1${digits}`,
     e164: `+1${digits}`,
-    schemaTelephone: `+1-${display}`,
+    schemaTelephone: `+1-${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`,
     label: "Sales & Business",
   };
 }

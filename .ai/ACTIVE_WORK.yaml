@@ -30,6 +30,23 @@
 
 version: 2
 claims:
+  - id: public-business-phone-20261128
+    issue: 1057
+    owner: chatgpt
+    subsystem: website-public-contact
+    branch: codex/de-public-business-line-20261128
+    base_sha: 610af676
+    started: 2026-11-28
+    status: in-review
+    files:
+      - shared/companyContact.ts
+      - shared/organizationSchema.ts
+      - document_templates/**
+      - client/public/assets/**
+      - public/**
+      - scrollcraft/builds/**
+      - zoho/help-center/footer.html
+    notes: "Held for call verification. Review open #1022 contact and resource changes together before integration."
   - id: site-gaps-20261111
     issue: 886
     owner: grok
