@@ -16,7 +16,7 @@ import { StoryBackdrop } from "../story/StoryBackdrop";
 // which the live homepage renders with `detailed`. Keep the two in step.
 const highlights: Record<PricingTierKey, string[]> = {
   it: ["Managed IT & help desk", "Baseline identity & endpoint", "Entry cybersecurity"],
-  office: ["Everything in IT", "Managed network", "Endpoint backup"],
+  office: ["Everything in IT", "DE CoreStack Network", "Endpoint backup"],
   business: ["Identity · endpoint · email", "SOC / MDR", "BCDR · strategy reviews"],
   enterprise: ["Advanced governance", "Audit-ready reporting", "Quarterly strategy"],
 };

@@ -216,13 +216,13 @@ export const curatedSolutionFamilies: CuratedSolutionFamily[] = [
   {
     id: "network_connectivity",
     label: "Network & Connectivity",
-    description: "Reliable, secure networks across offices, remote users, internet connections, and cloud access.",
+    description: "Reliable, secure networks across offices, remote users, internet connections, and cloud access. The lineup is DE ZeroTrust Connect SASE, DE CoreStack Network, and DE SecureSite Pro (both together).",
     offers: [
       {
         id: "de-network-standalone",
-        name: "DE Managed Network",
+        name: "DE CoreStack Network",
         deliveryModel: "standalone",
-        summary: "DE manages the approved network lane, including monitoring, configuration control, maintenance, and escalation.",
+        summary: "DE CoreStack Network: DE manages the approved site network, including monitoring, configuration control, maintenance, and escalation.",
         audience: "Organizations needing stable and secure connectivity while retaining another provider or internal team for other IT.",
         outcomes: ["Improved network reliability and visibility", "Controlled network changes and documented configurations"],
         includes: ["Network monitoring", "Configuration management", "Maintenance coordination", "Performance and incident reporting"],
@@ -234,7 +234,7 @@ export const curatedSolutionFamilies: CuratedSolutionFamily[] = [
       },
       {
         id: "de-network-co-managed",
-        name: "DE Co-Managed Network Operations",
+        name: "DE Co-Managed CoreStack Network",
         deliveryModel: "co_managed",
         summary: "DE shares network monitoring, maintenance, and engineering escalation with internal technology staff.",
         audience: "Internal IT teams needing additional network expertise, visibility, or operating coverage across one or more sites.",

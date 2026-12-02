@@ -28,12 +28,12 @@ const BUSINESS_CONNECTIVITY = [
 const OFFICE_DEVICES = [
   "Email + Calendar + Team Chat with MFA + SSO",
   "Endpoint Security (EDR) + Email Protection",
-  "Managed Network + Service Desk + Endpoint Backup",
+  "DE CoreStack Network + Service Desk + Endpoint Backup",
 ];
 const OFFICE_BASE = [
   "Security-first IT with MFA, SSO, and Password Manager",
   "Endpoint Security (EDR) + Email Protection",
-  "Service Desk + Managed Network + Endpoint Backup",
+  "Service Desk + DE CoreStack Network + Endpoint Backup",
 ];
 
 const TRI: TriState[] = ["yes", "no", "not-sure"];

@@ -242,9 +242,9 @@ export const serviceCatalog: ServiceCategory[] = [
     services: [
       {
         id: 'network-managed',
-        name: 'Managed Network Services',
-        shortName: 'Managed Network',
-        description: 'Complete network management and monitoring',
+        name: 'DE CoreStack Network',
+        shortName: 'CoreStack Network',
+        description: 'DE-managed site networking, including monitoring, configuration management, and support.',
         category: 'infrastructure',
         pricingType: 'per_site',
         basePrice: 500,

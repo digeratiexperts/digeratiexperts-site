@@ -18,7 +18,7 @@ const WALL: Array<[string, string]> = [
   ["Endpoint", "The devices work happens on, managed and recoverable."],
   ["Email & Collaboration", "Where most attacks still arrive and spread."],
   ["Browser & Web", "The surface people actually spend the day inside."],
-  ["Network", "Cloud Edge / SASE, site networking, or both."],
+  ["Network", "DE ZeroTrust Connect SASE, DE CoreStack Network, or DE SecureSite Pro (both)."],
   ["Detection & Response", "Something is wrong; someone owns what happens next."],
   ["Human Risk", "The decisions people make under pressure."],
 ];

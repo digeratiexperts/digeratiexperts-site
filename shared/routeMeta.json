@@ -673,7 +673,7 @@
   },
   "/solutions/proactive-office-ecosystem": {
     "title": "ProActive Office Ecosystem | Digerati Experts",
-    "description": "Small office operating package from Digerati Experts. Starts at $165/user/mo with a $2,400/mo minimum. Includes the DE Security Foundation with managed endpoint detection (EDR), managed network & connectivity, endpoint backup, and an annual combined technology + cyber review.",
+    "description": "Small office operating package from Digerati Experts. Starts at $165/user/mo with a $2,400/mo minimum. Includes the DE Security Foundation with managed endpoint detection (EDR), DE CoreStack Network, endpoint backup, and an annual combined technology + cyber review.",
     "canonical": "/solutions/proactive-office-ecosystem",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"

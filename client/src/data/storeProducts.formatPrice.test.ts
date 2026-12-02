@@ -24,6 +24,11 @@ describe("formatPrice", () => {
     expect(formatPrice(bySku("DE-SVC-MGD-WORKPLACE-MO"))).toBe("Contact for Quote");
   });
 
+  it("shows Pricing after review for unpriced lineup SKUs", () => {
+    expect(formatPrice(bySku("DE-SVC-NET-ZT-CONNECT-MO"))).toBe("Pricing after review");
+    expect(formatPrice(bySku("DE-SVC-NET-SECURESITE-PRO-MO"))).toBe("Pricing after review");
+  });
+
   it("never emits concatenated unit bugs", () => {
     for (const product of storeProducts) {
       const listed = formatPrice(product);
