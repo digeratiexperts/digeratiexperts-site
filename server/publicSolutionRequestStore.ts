@@ -541,17 +541,6 @@ export function markPublicSolutionRequestDurability(id: string, durable: Solutio
   return cloneRequest(next);
 }
 
-export function markPublicSolutionRequestSalesHandoffQueued(
-  id: string,
-  queuedAt = new Date().toISOString(),
-): PublicSolutionRequest | undefined {
-  const record = records.get(id);
-  if (!record || !record.salesHandoffRequiredAt) return undefined;
-  const next = { ...record, salesHandoffQueuedAt: queuedAt, updatedAt: queuedAt };
-  records.set(id, next);
-  return cloneRequest(next);
-}
-
 /**
  * Roll a submission back to a draft when it could not be made durable. Without
  * this, a 503'd submit would leave a memory record in status "submitted" and
@@ -735,8 +724,12 @@ export async function markPublicSolutionRequestSalesHandoffQueuedDurable(
   queuedAt = new Date().toISOString(),
 ): Promise<PublicSolutionRequest | undefined> {
   const persisted = await markPublicSolutionRequestSalesHandoffQueuedPersisted(id, queuedAt);
-  records.set(persisted.id, persisted);
-  return cloneRequest(persisted);
+  const cached = records.get(persisted.id);
+  const next = cached
+    ? { ...cached, salesHandoffQueuedAt: persisted.salesHandoffQueuedAt }
+    : persisted;
+  records.set(next.id, next);
+  return cloneRequest(next);
 }
 
 export async function submitPublicSolutionRequestDurable(
