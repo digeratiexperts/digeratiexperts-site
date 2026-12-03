@@ -61,6 +61,13 @@ describe("evaluatePaymentSucceeded", () => {
     ).toEqual({ action: "reject", reason: "order_total_unreadable" });
   });
 
+  it.each(["cancelled", "refunded"])("rejects a late success for a %s order", (status) => {
+    expect(evaluatePaymentSucceeded(order({ status }), { amount: "1250.00", currency: "USD" })).toEqual({
+      action: "reject",
+      reason: "order_closed",
+    });
+  });
+
   it("is idempotent for orders already at or past paid", () => {
     for (const status of ["paid", "processing", "provisioning", "completed"]) {
       expect(
@@ -80,10 +87,10 @@ describe("unpaidOrderCondition", () => {
     expect(params[0]).toBe("order-1");
   });
 
-  it("excludes every paid-or-later status and admits a null status", () => {
+  it("excludes paid, cancelled and refunded orders at write time and admits a null status", () => {
     const { sql, params } = render("order-1");
     expect(sql).toMatch(/is null/i);
     expect(sql).toMatch(/not in/i);
-    expect(params.slice(1)).toEqual([...PAID_OR_LATER_STATUSES]);
+    expect(params.slice(1)).toEqual([...PAID_OR_LATER_STATUSES, "cancelled", "refunded"]);
   });
 });
