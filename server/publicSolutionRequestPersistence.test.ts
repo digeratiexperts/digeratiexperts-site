@@ -53,8 +53,7 @@ async function fakeQuery(sql: string, params: unknown[] = []) {
     const existingIndex = table.findIndex((row) => row.id === id);
     if (
       existingIndex >= 0 &&
-      (table[existingIndex].payload as Record<string, unknown>).salesHandoffQueuedAt &&
-      !(payload as Record<string, unknown>).salesHandoffQueuedAt
+      (table[existingIndex].payload as Record<string, unknown>).salesHandoffQueuedAt
     ) {
       payload = {
         ...(payload as Record<string, unknown>),
@@ -85,7 +84,8 @@ async function fakeQuery(sql: string, params: unknown[] = []) {
     if (!row) return { rows: [] };
     row.payload = {
       ...(row.payload as Record<string, unknown>),
-      salesHandoffQueuedAt: queuedAt,
+      salesHandoffQueuedAt:
+        (row.payload as Record<string, unknown>).salesHandoffQueuedAt || queuedAt,
     };
     return { rows: [{ payload: row.payload }] };
   }
@@ -286,6 +286,18 @@ describe("public solution request durable persistence", () => {
     const recovered = await store.getPublicSolutionRequestDurable(submitted.record.id);
     expect(recovered?.salesHandoffQueuedAt).toBe("2026-12-03T23:01:00.000Z");
     expect(recovered?.updatedAt).toBe(submitted.record.updatedAt);
+
+    const remarked = await store.markPublicSolutionRequestSalesHandoffQueuedDurable(
+      submitted.record.id,
+      "2026-12-03T23:02:00.000Z",
+    );
+    expect(remarked?.salesHandoffQueuedAt).toBe("2026-12-03T23:01:00.000Z");
+
+    await persist({ ...recovered!, salesHandoffQueuedAt: "2026-12-03T23:03:00.000Z" });
+    store.resetPublicSolutionRequestsForTests();
+    expect((await store.getPublicSolutionRequestDurable(submitted.record.id))?.salesHandoffQueuedAt).toBe(
+      "2026-12-03T23:01:00.000Z",
+    );
 
     await persist({ ...recovered!, salesHandoffQueuedAt: null });
     store.resetPublicSolutionRequestsForTests();
