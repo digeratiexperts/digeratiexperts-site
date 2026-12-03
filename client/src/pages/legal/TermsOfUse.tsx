@@ -1,6 +1,7 @@
 import { LegalDocumentLayout } from "@/components/LegalDocumentLayout";
 import { FileText, Shield, AlertTriangle, Scale, Clock, DollarSign } from "lucide-react";
 import { PRIMARY_PHONE, formatAddressOneLine, hasPublicPhone } from "@/data/companyContact";
+import { MDR_TIER_LINE, MONITORING_BASE_LINE, SLA_TARGETS_LINE } from "@shared/publicServiceClaims";
 
 export default function TermsOfUse() {
   const lastUpdated = "November 6, 2025";
@@ -64,7 +65,7 @@ export default function TermsOfUse() {
               <h3 className="text-xl font-semibold text-[#1A1228] mb-3 mt-6">3.1 Managed Security Services</h3>
               <p className="text-[#3A3448] mb-4">Our managed security services include:</p>
               <ul className="list-disc pl-6 text-[#3A3448] space-y-2 mb-4">
-                <li>24/7 Security Operations Center (SOC) monitoring</li>
+                <li>{MONITORING_BASE_LINE} {MDR_TIER_LINE}</li>
                 <li>Endpoint Detection and Response (EDR)</li>
                 <li>Security Information and Event Management (SIEM)</li>
                 <li>Vulnerability scanning and management</li>
@@ -138,7 +139,7 @@ export default function TermsOfUse() {
 
               <h3 className="text-xl font-semibold text-[#1A1228] mb-3 mt-6">4.2 Service Availability</h3>
               <ul className="list-disc pl-6 text-[#3A3448] space-y-2 mb-4">
-                <li><strong className="text-[#1A1228]">SOC Monitoring:</strong> 99.9% uptime (excluding scheduled maintenance)</li>
+                <li><strong className="text-[#1A1228]">Service levels:</strong> {SLA_TARGETS_LINE}</li>
                 <li><strong className="text-[#1A1228]">Help Desk:</strong> Available Monday-Friday 7:00 AM - 6:00 PM MST</li>
                 <li><strong className="text-[#1A1228]">Emergency Support:</strong> 24/7/365 for critical incidents</li>
                 <li><strong className="text-[#1A1228]">Scheduled Maintenance:</strong> Announced 5 business days in advance when possible</li>

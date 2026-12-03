@@ -43,9 +43,9 @@ const SERVICES = [
     body: "A help desk that owns your issue until it is fixed, keeps devices patched, and documents how your environment is built.",
   },
   {
-    title: "Cybersecurity, watched around the clock",
+    title: "Cybersecurity, monitored to your plan",
     href: "/solutions/threat-detection",
-    body: "24/7 managed detection and response across your devices, accounts and email, plus phishing training so your staff become a defence rather than a risk.",
+    body: "Security alert monitoring across your devices, accounts and email, with 24/7 MDR on Enterprise or as a paid add-on, plus phishing training so your staff become a defence rather than a risk.",
   },
   {
     title: "Backup and disaster recovery",
@@ -119,8 +119,8 @@ const SLA_ROWS = [
 
 const PLEDGES = [
   {
-    title: "30-day money-back guarantee",
-    body: "No questions asked, on managed IT and cybersecurity services.",
+    title: "30-day money-back guarantee on managed-service fees*",
+    body: "30-day money-back guarantee on managed services. If you're not satisfied, cancel within 30 days after your first managed-services Order Form starts and we'll refund 100% of the managed-services fees and DE onboarding/setup fees for those 30 days, within 14 days. Covers managed-service fees only. Hardware, kits, store purchases, non-refundable third-party licenses, assessments, completed project or incident-response work, telecom usage, taxes and fees are excluded, and any incumbent buyout credit DE advanced must be repaid. One per client and affiliates. See MSA Section 6.5.",
     href: "/about/guarantee",
     link: "Read the guarantee",
   },
@@ -154,7 +154,7 @@ const FAQ = [
   },
   {
     q: "Is my data secure?",
-    a: "Yes. We use enterprise-grade controls, 24/7 monitoring, and documented security protocols. We help Arizona businesses prepare for HIPAA, PCI DSS, SOC 2, and cyber-insurance reviews — with clear ownership of credentials, policies, and evidence.",
+    a: "Yes. We use enterprise-grade controls, security alert monitoring, and documented security protocols (24/7 MDR on Enterprise or as a paid add-on). We help Arizona businesses prepare for HIPAA, PCI DSS, SOC 2, and cyber-insurance reviews — with clear ownership of credentials, policies, and evidence.",
   },
 ];
 

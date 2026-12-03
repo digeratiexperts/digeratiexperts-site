@@ -58,7 +58,7 @@ export default function RemoteSupport() {
           rows={[
             { label: "Connection", value: "2 mins typical" },
             { label: "Critical response", value: "15 min (SLA)" },
-            { label: "Availability", value: "24/7" },
+            { label: "Emergency availability", value: "24/7" },
             { label: "Sessions", value: "Encrypted (Zoho Assist)" },
           ]}
         />
@@ -69,7 +69,7 @@ export default function RemoteSupport() {
         facts={[
           { title: "2 mins", text: "Typical connection time" },
           { title: "15 min", text: "Critical response (SLA)" },
-          { title: "24/7", text: "Availability" },
+          { title: "24/7", text: "Emergency availability for critical incidents" },
           { title: "Encrypted", text: "Zoho Assist sessions" },
         ]}
       />

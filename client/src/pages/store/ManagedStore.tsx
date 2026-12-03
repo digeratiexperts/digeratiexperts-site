@@ -3,7 +3,7 @@ import { DigeratiEnhancedFooterSection } from "../sections/DigeratiEnhancedFoote
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { 
-  ArrowRight, Shield, Building, Calendar, CheckCircle, Phone, 
+  ArrowRight, Building, Calendar, CheckCircle, Phone, 
   Star, Clock, Award, Lock
 } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
@@ -21,6 +21,7 @@ import { ProductMedia } from "@/components/store/ProductMedia";
 import { getProductVisual } from "@/data/productImages";
 import { PRIMARY_PHONE } from "@/data/companyContact";
 import { PhoneLink } from "@/components/PhoneLink";
+import { PUBLIC_GUARANTEE_BADGE, PUBLIC_GUARANTEE_FOOTNOTE } from "@shared/publicGuarantee";
 
 const ManagedStore = () => {
   const prefersReducedMotion = useReducedMotion();
@@ -255,12 +256,11 @@ const ManagedStore = () => {
               <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">Why Choose Managed IT?</h2>
             </div>
             
-            <div className="grid md:grid-cols-4 gap-6">
+            <div className="grid md:grid-cols-3 gap-6">
               {[
                 { icon: Clock, value: "15 min", label: "Critical response", description: "Published SLA, with service credits" },
-                { icon: Shield, value: "99.9%", label: "Monitoring uptime", description: "SOC monitoring, per our SLA" },
                 { icon: Phone, value: "24/7", label: "Emergency response", description: "For critical incidents, 365 days" },
-                { icon: Award, value: "30 days", label: "Money-back guarantee", description: "No questions asked" }
+                { icon: Award, value: "30 days", label: PUBLIC_GUARANTEE_BADGE, description: PUBLIC_GUARANTEE_FOOTNOTE }
               ].map((stat, index) => (
                 <div key={index} className="text-center p-4">
                   <div className="w-12 h-12 rounded-full bg-de-raised flex items-center justify-center mx-auto mb-3">
