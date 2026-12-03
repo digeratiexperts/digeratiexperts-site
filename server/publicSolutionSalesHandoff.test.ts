@@ -49,6 +49,13 @@ describe("public solution Sales handoff", () => {
     expect(d.markQueued).not.toHaveBeenCalled();
   });
 
+  it("keeps recovery pending when the durable queued marker fails after the idempotent insert", async () => {
+    const d = deps([record("11111111-1111-4111-8111-111111111111")]);
+    vi.mocked(d.markQueued).mockRejectedValueOnce(new Error("marker write failed"));
+    await expect(recoverPublicSolutionSalesHandoffs(d)).resolves.toEqual({ recovered: 0, waiting: 1 });
+    expect(d.enqueue).toHaveBeenCalledTimes(1);
+  });
+
   it("does not backfill a legacy submitted row or requeue an already marked row", async () => {
     const d = deps();
     await expect(queuePublicSolutionSalesHandoff(record("legacy", { salesHandoffRequiredAt: null }), d)).resolves.toBe("not_required");

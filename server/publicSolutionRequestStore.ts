@@ -7,6 +7,7 @@ import {
   loadPublicSolutionRequestById,
   loadPublicSolutionRequestByReference,
   loadPublicSolutionRequestBySession,
+  markPublicSolutionRequestSalesHandoffQueuedPersisted,
   persistPublicSolutionRequest,
 } from "./publicSolutionRequestPersistence";
 
@@ -733,9 +734,9 @@ export async function markPublicSolutionRequestSalesHandoffQueuedDurable(
   id: string,
   queuedAt = new Date().toISOString(),
 ): Promise<PublicSolutionRequest | undefined> {
-  const next = markPublicSolutionRequestSalesHandoffQueued(id, queuedAt);
-  if (next) await persistPublicSolutionRequest(next);
-  return next;
+  const persisted = await markPublicSolutionRequestSalesHandoffQueuedPersisted(id, queuedAt);
+  records.set(persisted.id, persisted);
+  return cloneRequest(persisted);
 }
 
 export async function submitPublicSolutionRequestDurable(

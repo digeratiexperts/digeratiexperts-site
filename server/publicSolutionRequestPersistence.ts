@@ -217,6 +217,35 @@ export async function loadPublicSolutionRequestsPendingSalesHandoff(
   }
 }
 
+/**
+ * Persist the queued marker without relying on process memory. The outbox
+ * insert happens first; if this write fails, recovery safely retries the same
+ * stable event id on the next tick.
+ */
+export async function markPublicSolutionRequestSalesHandoffQueuedPersisted(
+  id: string,
+  queuedAt: string,
+): Promise<PublicSolutionRequest> {
+  const enabled = await ensureSchema();
+  if (!enabled || !pool) throw new Error("public solution persistence unavailable");
+  const result = await pool.query(
+    `UPDATE public_solution_requests
+        SET payload = jsonb_set(
+              jsonb_set(payload, '{salesHandoffQueuedAt}', to_jsonb($2::text), true),
+              '{updatedAt}', to_jsonb($2::text), true
+            ),
+            updated_at = $2
+      WHERE id = $1
+        AND status = 'submitted'
+        AND payload->>'salesHandoffRequiredAt' IS NOT NULL
+      RETURNING payload`,
+    [id, queuedAt],
+  );
+  const record = parseRecord(result.rows[0]?.payload);
+  if (!record) throw new Error("public solution handoff marker was not persisted");
+  return record;
+}
+
 /** Test helper only — not used by routes. */
 export async function deletePublicSolutionRequestForTests(id: string): Promise<void> {
   if (!process.env.DATABASE_URL || !pool) return;

@@ -21,6 +21,7 @@ type FakeRow = {
 
 let table: FakeRow[] = [];
 let tablePresent = true;
+let handoffUpdateFails = false;
 const ddlSeen: string[] = [];
 
 function matchesUnexpired(row: FakeRow): boolean {
@@ -67,6 +68,19 @@ async function fakeQuery(sql: string, params: unknown[] = []) {
     table = table.filter((row) => !(row.status === "draft" && row.expires_at && new Date(row.expires_at).getTime() < Date.now()));
     return { rows: [] };
   }
+  if (text.startsWith("UPDATE public_solution_requests") && text.includes("salesHandoffQueuedAt")) {
+    if (handoffUpdateFails) throw new Error("simulated handoff marker failure");
+    const [id, queuedAt] = params as [string, string];
+    const row = table.find((entry) => entry.id === id && entry.status === "submitted");
+    if (!row) return { rows: [] };
+    row.payload = {
+      ...(row.payload as Record<string, unknown>),
+      salesHandoffQueuedAt: queuedAt,
+      updatedAt: queuedAt,
+    };
+    row.updated_at = queuedAt;
+    return { rows: [{ payload: row.payload }] };
+  }
   if (text.startsWith("DELETE FROM public_solution_requests WHERE id = $1")) {
     const [id] = params as [string];
     table = table.filter((row) => row.id !== id);
@@ -109,6 +123,7 @@ describe("public solution request durable persistence", () => {
   beforeEach(() => {
     table = [];
     tablePresent = true;
+    handoffUpdateFails = false;
     ddlSeen.length = 0;
     process.env.DATABASE_URL = "postgres://fake-test-only";
     vi.resetModules();
@@ -240,6 +255,54 @@ describe("public solution request durable persistence", () => {
     expect(saved.record.status).toBe("draft");
     expect((await store.getPublicSolutionRequestDurable(first.record.id))?.organizationName).toBe("Acme");
   });
+  it("marks a pending Sales handoff after restart without an in-memory record", async () => {
+    const store = await import("./publicSolutionRequestStore");
+    const draft = store.upsertPublicSolutionRequest({
+      sessionId: "session-handoff",
+      selectedNeeds: [{ familyId: "identity_access", offerId: "de-identity-standalone", deliveryModel: "standalone" }],
+    });
+    const submitted = await store.submitPublicSolutionRequestDurable(
+      draft,
+      { name: "Jordan Buyer", email: "jordan@example.com", organizationName: "Acme" },
+    );
+    expect(submitted.record.salesHandoffRequiredAt).toBeTruthy();
+    store.resetPublicSolutionRequestsForTests();
+
+    const marked = await store.markPublicSolutionRequestSalesHandoffQueuedDurable(
+      submitted.record.id,
+      "2026-12-03T23:01:00.000Z",
+    );
+    expect(marked?.salesHandoffQueuedAt).toBe("2026-12-03T23:01:00.000Z");
+
+    store.resetPublicSolutionRequestsForTests();
+    const recovered = await store.getPublicSolutionRequestDurable(submitted.record.id);
+    expect(recovered?.salesHandoffQueuedAt).toBe("2026-12-03T23:01:00.000Z");
+  });
+
+  it("keeps the durable Sales handoff pending when the marker write fails", async () => {
+    const store = await import("./publicSolutionRequestStore");
+    const draft = store.upsertPublicSolutionRequest({
+      sessionId: "session-handoff-fail",
+      selectedNeeds: [{ familyId: "identity_access", offerId: "de-identity-standalone", deliveryModel: "standalone" }],
+    });
+    const submitted = await store.submitPublicSolutionRequestDurable(
+      draft,
+      { name: "Jordan Buyer", email: "jordan@example.com", organizationName: "Acme" },
+    );
+    store.resetPublicSolutionRequestsForTests();
+    handoffUpdateFails = true;
+
+    await expect(
+      store.markPublicSolutionRequestSalesHandoffQueuedDurable(
+        submitted.record.id,
+        "2026-12-03T23:02:00.000Z",
+      ),
+    ).rejects.toThrow("simulated handoff marker failure");
+    handoffUpdateFails = false;
+    const recovered = await store.getPublicSolutionRequestDurable(submitted.record.id);
+    expect(recovered?.salesHandoffQueuedAt).toBeNull();
+  });
+
   it("never issues DDL at runtime and persists into the migrated table (#253)", async () => {
     const store = await import("./publicSolutionRequestStore");
     const { persistPublicSolutionRequest } = await import("./publicSolutionRequestPersistence");
