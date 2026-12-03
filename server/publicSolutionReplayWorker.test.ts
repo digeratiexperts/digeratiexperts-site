@@ -93,7 +93,7 @@ describe("recovering spooled solution requests into the database (#243)", () => 
     errors.mockRestore();
   });
 
-  it("does not send the lead event twice after a crash between sending and deleting",
+  it("does not send the lead event twice after a crash between sending and deleting", async () => {
     const { d } = deps([{ ...spooled("req-5"), leadSentAt: "2026-10-04T11:59:30.000Z" } as SpoolEntry]);
     await replaySpooledSolutionRequests(d);
     expect(d.emitLead).not.toHaveBeenCalled();
