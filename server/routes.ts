@@ -4430,11 +4430,9 @@ export async function registerRoutes(app: Express) {
         if (portalDbReady && portalDb && (userId || clientId)) {
           const { eq: dEq, or: dOr } = await import("drizzle-orm");
           const clauses = [];
+          // Match canAccessQuote's account scope. The list remains account-scoped for admins.
           if (userId) clauses.push(dEq(storeQuoteRequests.userId, userId));
           if (clientId) clauses.push(dEq(storeQuoteRequests.clientId, clientId));
-          if (req.user?.email) {
-            clauses.push(dEq(storeQuoteRequests.contactEmail, req.user.email));
-          }
           if (clauses.length) {
             const rows = await portalDb.select().from(storeQuoteRequests).where(dOr(...clauses));
             storeQuotes = rows

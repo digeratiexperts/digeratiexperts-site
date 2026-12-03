@@ -5366,3 +5366,19 @@ claims:
       - client/src/lib/launcherScrollHide.test.ts
       - .ai/ACTIVE_WORK.yaml
     note: Follow-up to PR 1050 (merged 16de787), Codex P2. Slow scrolls under 6px per frame now count by measuring from an anchor instead of frame to frame.
+  - id: portal-quote-tenant-isolation-20261203
+    owner: codex
+    subsystem: portal-store-quote-read-authorization
+    branch: codex/portal-quote-tenant-isolation-20261203
+    base_sha: d4c2dc25c8e12941ffa8f8c67adc212157ba1a24
+    started: 2026-12-03
+    status: in-review
+    files:
+      - server/storeQuoteAccess.ts
+      - server/storeQuoteAccess.test.ts
+      - server/routes.ts (store quote query in GET /api/portal/orders only)
+      - docs/work-ledger/2026-12-03-portal-quote-tenant-isolation.md
+    note: >-
+      Claim and acceptance in Intelligence-Hub issue 1882. Existing Portal reviewer
+      owns synthetic staging acceptance through the desktop dispatcher. Paid Store
+      and public quote submissions remain outside this claim.

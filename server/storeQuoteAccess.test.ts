@@ -23,10 +23,9 @@ const QUOTE: StoredQuoteRequest = {
 };
 
 describe("canAccessQuote (#257)", () => {
-  it("lets the requesting user, their company, the contact email and an admin read it", () => {
+  it("lets the requesting user, their company and an admin read it", () => {
     expect(canAccessQuote({ userId: "u-alice", user: { role: "user" } }, QUOTE).ownsQuote).toBe(true);
     expect(canAccessQuote({ userId: "u-carol", user: { role: "user", clientId: "client-a" } }, QUOTE).ownsQuote).toBe(true);
-    expect(canAccessQuote({ userId: "u-x", user: { role: "user", email: "alice@acme.test" } }, QUOTE).ownsQuote).toBe(true);
     expect(canAccessQuote({ userId: "u-admin", user: { role: "admin" } }, QUOTE)).toEqual({ isAdmin: true, ownsQuote: true });
   });
 
@@ -35,9 +34,30 @@ describe("canAccessQuote (#257)", () => {
     expect(canAccessQuote(bob, QUOTE)).toEqual({ isAdmin: false, ownsQuote: false });
   });
 
+  it.each([
+    { userId: "u-alice", clientId: "client-a" },
+    { userId: "u-alice", clientId: null },
+    { userId: null, clientId: "client-a" },
+    { userId: null, clientId: null },
+  ])("denies contact-only access for quote ownership %j", (owner) => {
+    const otherCompany = {
+      userId: "u-bob",
+      user: { role: "user", clientId: "client-b", email: "alice@acme.test" },
+    };
+    const quote = { ...QUOTE, ...owner };
+    const unassignedUser = { ...otherCompany, user: { ...otherCompany.user, clientId: null } };
+    expect(canAccessQuote(otherCompany, quote).ownsQuote).toBe(false);
+    expect(canAccessQuote(unassignedUser, quote).ownsQuote).toBe(false);
+  });
+
+  it("lets an admin recover a quote with no remaining owner", () => {
+    const unowned = { ...QUOTE, userId: null, clientId: null };
+    expect(canAccessQuote({ userId: "u-admin", user: { role: "admin" } }, unowned).ownsQuote).toBe(true);
+  });
+
   it("does not match on empty identity fields", () => {
     const anonymousQuote = { userId: null, clientId: null, contactEmail: null };
-    expect(canAccessQuote({ user: { role: "user", clientId: null, email: null } }, anonymousQuote).ownsQuote).toBe(false);
+    expect(canAccessQuote({ user: { role: "user", clientId: null } }, anonymousQuote).ownsQuote).toBe(false);
     expect(canAccessQuote({}, QUOTE).ownsQuote).toBe(false);
   });
 });

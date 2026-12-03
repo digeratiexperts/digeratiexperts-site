@@ -9,18 +9,17 @@ import type { StoredQuoteRequest } from "./storeQuoteStore";
 
 export type QuoteCaller = {
   userId?: string;
-  user?: { role?: string; clientId?: string | null; email?: string | null } | null;
+  user?: { role?: string; clientId?: string | null } | null;
 };
 
-type QuoteOwnership = { userId: string | null; clientId: string | null; contactEmail: string | null };
+type QuoteOwnership = Pick<StoredQuoteRequest, "userId" | "clientId">;
 
-/** Admin, the requesting user, the same company, or the contact email on the quote. */
+/** Contact details are for correspondence. Ownership IDs authorize reads. */
 export function canAccessQuote(caller: QuoteCaller, quote: QuoteOwnership) {
   const isAdmin = caller.user?.role === "admin";
   const ownsQuote =
     (caller.userId && quote.userId === caller.userId) ||
-    (caller.user?.clientId && quote.clientId === caller.user.clientId) ||
-    (caller.user?.email && quote.contactEmail?.toLowerCase() === caller.user.email.toLowerCase());
+    (caller.user?.clientId && quote.clientId === caller.user.clientId);
   return { isAdmin, ownsQuote: !!(isAdmin || ownsQuote) };
 }
 
