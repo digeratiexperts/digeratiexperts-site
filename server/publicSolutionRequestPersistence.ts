@@ -90,7 +90,6 @@ export async function persistPublicSolutionRequest(record: PublicSolutionRequest
          status = EXCLUDED.status,
          payload = CASE
            WHEN public_solution_requests.payload->>'salesHandoffQueuedAt' IS NOT NULL
-             AND EXCLUDED.payload->>'salesHandoffQueuedAt' IS NULL
            THEN jsonb_set(
              EXCLUDED.payload,
              '{salesHandoffQueuedAt}',
@@ -240,7 +239,12 @@ export async function markPublicSolutionRequestSalesHandoffQueuedPersisted(
   if (!enabled || !pool) throw new Error("public solution persistence unavailable");
   const result = await pool.query(
     `UPDATE public_solution_requests
-        SET payload = jsonb_set(payload, '{salesHandoffQueuedAt}', to_jsonb($2::text), true)
+        SET payload = jsonb_set(
+          payload,
+          '{salesHandoffQueuedAt}',
+          to_jsonb(COALESCE(payload->>'salesHandoffQueuedAt', $2::text)),
+          true
+        )
       WHERE id = $1
         AND status = 'submitted'
         AND payload->>'salesHandoffRequiredAt' IS NOT NULL
