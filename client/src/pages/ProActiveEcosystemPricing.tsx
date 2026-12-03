@@ -95,8 +95,8 @@ const matrixCategories: MatrixCategory[] = [
     services: [
       { name: "DE Security Foundation", tooltip: "Managed security is included in every ProActive tier. Higher tiers add deeper monitoring, response, recovery, compliance, and governance.", it: "Included", office: "Included", business: "Included", enterprise: "Included" },
       { name: "Security Awareness Training", it: "Included", office: "Included + phishing simulation", business: "Enhanced", enterprise: "Role-based / advanced" },
-      { name: "Threat Detection & Response", tooltip: "Monitoring, detection, triage, containment, and guided recovery signals from endpoint, identity, email, cloud, or other detection systems.", it: "Managed platform baseline", office: "Managed EDR + alerting", business: "24/7 MDR + deeper response", enterprise: "Advanced / custom" },
-      { name: "Security Operations / SOC-as-a-Service", tooltip: "Security monitoring, alert triage, tuning, escalation, reporting, and response coordination.", it: "Platform monitoring", office: "Platform monitoring + alerting", business: "24/7 security operations", enterprise: "Advanced / custom" },
+      { name: "Threat Detection & Response", tooltip: "Monitoring, detection, triage, containment, and guided recovery signals from endpoint, identity, email, cloud, or other detection systems.", it: "Managed platform baseline", office: "Managed EDR + alerting, triaged during business hours", business: "Enhanced EDR, business-hours triage; 24/7 MDR available as an add-on", enterprise: "Advanced EDR + 24/7 MDR included" },
+      { name: "Security Operations / SOC-as-a-Service", tooltip: "Security monitoring, alert triage, tuning, escalation, reporting, and response coordination.", it: "Platform monitoring", office: "Platform monitoring + alerting, triaged during business hours", business: "Business-hours triage; 24/7 MDR available as an add-on", enterprise: "24/7 MDR included" },
     ],
   },
   {
@@ -206,7 +206,7 @@ const plans: PlanCard[] = [
       "Enhanced Managed Workplace",
       "Deeper security operations / response",
       "Security Awareness Training included",
-      "24/7 MDR included",
+      "24/7 MDR available as an add-on",
       "BCDR + user cloud storage backup included",
       "Compliance & Risk Reporting included",
       "Budgeting / planning + 2× tech & security business reviews per year",
@@ -225,6 +225,7 @@ const plans: PlanCard[] = [
     siteMin: pricing.enterprise.monthlyMin,
     bullets: [
       "Everything in Business, plus:",
+      "24/7 MDR included",
       "Advanced / custom Managed Workplace",
       "Advanced SOC / security operations",
       "Unified Security Posture (full)",

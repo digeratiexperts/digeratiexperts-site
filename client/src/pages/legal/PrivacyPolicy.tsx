@@ -89,7 +89,7 @@ export default function PrivacyPolicy() {
               
               <h3 className="text-xl font-semibold text-[#1A1228] mb-3 mt-6">3.1 Service Delivery</h3>
               <ul className="list-disc pl-6 text-[#3A3448] space-y-2 mb-4">
-                <li>Provide 24/7 security monitoring and incident response</li>
+                <li>Provide automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it, and emergency incident response. 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans.</li>
                 <li>Manage and maintain IT infrastructure and systems</li>
                 <li>Detect, prevent, and respond to security threats</li>
                 <li>Perform vulnerability assessments and penetration testing</li>
@@ -130,7 +130,7 @@ export default function PrivacyPolicy() {
                 <li><strong className="text-[#1A1228]">Access Controls</strong>: Role-based access control (RBAC) and multi-factor authentication (MFA)</li>
                 <li><strong className="text-[#1A1228]">Network Security</strong>: Next-generation firewalls, intrusion detection/prevention systems</li>
                 <li><strong className="text-[#1A1228]">Endpoint Protection</strong>: Advanced endpoint detection and response (EDR) on all systems</li>
-                <li><strong className="text-[#1A1228]">Security Monitoring</strong>: 24/7 Security Operations Center (SOC) monitoring</li>
+                <li><strong className="text-[#1A1228]">Security Monitoring</strong>: Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it. 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans.</li>
                 <li><strong className="text-[#1A1228]">Vulnerability Management</strong>: Regular security scans and patch management</li>
               </ul>
 

@@ -39,7 +39,7 @@ export function cityFaqs(city: string, localNote?: string): LocalFaq[] {
     {
       question: "What if we want to leave later?",
       answer:
-        "Your credentials, tenants and licenses stay yours under our Client Bill of Rights, with a documented exit path. New clients also get a 30-day money-back guarantee.",
+        "Your credentials, tenants and licenses stay yours under our Client Bill of Rights, with a documented exit path. New clients also get a 30-day money-back guarantee on managed-service fees*. Covers managed-service fees only; see MSA Section 6.5.",
     },
   ];
 }
