@@ -113,7 +113,9 @@ export function setupCrossServiceHandlers() {
         message: data.message,
         source: data.source || "lead",
         ...(data.followUp ? { followUp: data.followUp } : {}),
-      });
+      }, undefined, data.source === "solution_request"
+        ? { eventId: data.id, correlationId: data.correlationId }
+        : undefined);
     } catch (error) {
       logger.error("Error handling new lead", error);
     }

@@ -14,6 +14,7 @@ import { enqueueWebsiteCommand } from "./integrations/enqueueWebsiteCommand";
 import { solutionLeadEvent } from "./publicSolutionFallback";
 import { syncPublicSolutionRequestToCrm } from "./publicSolutionRequestCrm";
 import { durablePersistenceAvailable, persistPublicSolutionRequest } from "./publicSolutionRequestPersistence";
+import { recoverPublicSolutionSalesHandoffs } from "./publicSolutionSalesHandoff";
 import { listSpoolEntries, removeSpoolEntry, updateSpoolEntry, type SpoolEntry } from "./publicSolutionSpool";
 
 const TICK_MS = 60_000;
@@ -36,7 +37,11 @@ const defaultDeps: ReplayDeps = {
   persist: persistPublicSolutionRequest,
   syncCrm: syncPublicSolutionRequestToCrm,
   emitLead: (payload) => void eventBus.emit(EventTypes.LEAD_CREATED, payload),
-  queueHub: (payload) => enqueueWebsiteCommand(payload),
+  queueHub: (payload) =>
+    enqueueWebsiteCommand(payload, "lead.created", {
+      eventId: payload.id,
+      correlationId: payload.correlationId,
+    }),
   list: () => listSpoolEntries(),
   update: (entry) => updateSpoolEntry(entry),
   remove: (id) => removeSpoolEntry(id),
@@ -98,8 +103,12 @@ export function startSolutionReplayWorker(): void {
     if (running) return;
     running = true;
     void replaySpooledSolutionRequests()
-      .then(({ recovered, waiting }) => {
+      .then(async ({ recovered, waiting }) => {
         if (recovered) console.info("[solution-replay] recovered spooled requests", { recovered, waiting });
+        const handoffs = await recoverPublicSolutionSalesHandoffs();
+        if (handoffs.recovered) {
+          console.info("[solution-handoff] recovered pending Sales handoffs", handoffs);
+        }
       })
       .catch((error) => console.error("[solution-replay] tick failed:", error?.message || error))
       .finally(() => {

@@ -76,6 +76,9 @@ export type PublicSolutionRequest = {
   reference: string | null;
   /** Where the submitted record durably lives, decided by the route after persistence. */
   durable: SolutionDurability | null;
+  /** Durable intent and completion markers for the internal Sales handoff. */
+  salesHandoffRequiredAt?: string | null;
+  salesHandoffQueuedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -258,6 +261,8 @@ export function createPublicSolutionRequest(sessionId: string): PublicSolutionRe
     crmStatus: "not_requested",
     reference: null,
     durable: null,
+    salesHandoffRequiredAt: null,
+    salesHandoffQueuedAt: null,
     createdAt: now,
     updatedAt: now,
   };
@@ -518,6 +523,8 @@ export function submitPublicSolutionRequest(
     organizationName: (contact.organizationName || record.organizationName).trim().slice(0, 200),
     status: "submitted",
     crmStatus: "pending",
+    salesHandoffRequiredAt: new Date().toISOString(),
+    salesHandoffQueuedAt: null,
     updatedAt: new Date().toISOString(),
   };
   records.set(submitted.id, submitted);
@@ -529,6 +536,17 @@ export function markPublicSolutionRequestDurability(id: string, durable: Solutio
   const record = records.get(id);
   if (!record) return undefined;
   const next = { ...record, durable };
+  records.set(id, next);
+  return cloneRequest(next);
+}
+
+export function markPublicSolutionRequestSalesHandoffQueued(
+  id: string,
+  queuedAt = new Date().toISOString(),
+): PublicSolutionRequest | undefined {
+  const record = records.get(id);
+  if (!record || !record.salesHandoffRequiredAt) return undefined;
+  const next = { ...record, salesHandoffQueuedAt: queuedAt, updatedAt: queuedAt };
   records.set(id, next);
   return cloneRequest(next);
 }
@@ -551,6 +569,8 @@ export function unsubmitPublicSolutionRequest(id: string): PublicSolutionRequest
     crmStatus: "not_requested",
     reference: null,
     durable: null,
+    salesHandoffRequiredAt: null,
+    salesHandoffQueuedAt: null,
     updatedAt: new Date().toISOString(),
   };
   records.set(id, next);
@@ -600,6 +620,11 @@ export function publicSolutionRequestView(record: PublicSolutionRequest) {
     status: record.status,
     crmStatus: record.crmStatus,
     reference: record.reference,
+    salesHandoffStatus: record.salesHandoffQueuedAt
+      ? "queued"
+      : record.salesHandoffRequiredAt
+        ? "pending"
+        : null,
     nextStep: nextStepFor(record),
     updatedAt: record.updatedAt,
   };
@@ -700,6 +725,15 @@ export async function markPublicSolutionRequestDurabilityDurable(
   durable: SolutionDurability,
 ): Promise<PublicSolutionRequest | undefined> {
   const next = markPublicSolutionRequestDurability(id, durable);
+  if (next) await persistPublicSolutionRequest(next);
+  return next;
+}
+
+export async function markPublicSolutionRequestSalesHandoffQueuedDurable(
+  id: string,
+  queuedAt = new Date().toISOString(),
+): Promise<PublicSolutionRequest | undefined> {
+  const next = markPublicSolutionRequestSalesHandoffQueued(id, queuedAt);
   if (next) await persistPublicSolutionRequest(next);
   return next;
 }

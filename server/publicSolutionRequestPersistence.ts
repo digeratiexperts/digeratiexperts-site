@@ -188,6 +188,35 @@ export async function loadPublicSolutionRequestByReference(reference: string): P
   }
 }
 
+/**
+ * Submitted rows whose internal Sales handoff still needs an outbox record.
+ * Legacy rows without the explicit intent marker are intentionally excluded.
+ */
+export async function loadPublicSolutionRequestsPendingSalesHandoff(
+  limit = 50,
+): Promise<PublicSolutionRequest[]> {
+  const enabled = await ensureSchema();
+  if (!enabled || !pool) return [];
+  try {
+    const result = await pool.query(
+      `SELECT payload
+         FROM public_solution_requests
+        WHERE status = 'submitted'
+          AND payload->>'salesHandoffRequiredAt' IS NOT NULL
+          AND payload->>'salesHandoffQueuedAt' IS NULL
+        ORDER BY updated_at ASC
+        LIMIT $1`,
+      [Math.max(1, Math.min(limit, 250))],
+    );
+    return result.rows
+      .map((row) => parseRecord(row.payload))
+      .filter((record): record is PublicSolutionRequest => Boolean(record));
+  } catch (error: any) {
+    console.warn("[solution-handoff] pending durable scan skipped:", error?.message || error);
+    return [];
+  }
+}
+
 /** Test helper only — not used by routes. */
 export async function deletePublicSolutionRequestForTests(id: string): Promise<void> {
   if (!process.env.DATABASE_URL || !pool) return;

@@ -28,7 +28,16 @@ function eventTypeForSource(source?: string): DeSyncEventType {
   return "lead.created";
 }
 
-export async function enqueueWebsiteCommand(payload: WebsiteLeadLike, eventType?: DeSyncEventType) {
+export type WebsiteCommandOptions = {
+  eventId?: string;
+  correlationId?: string;
+};
+
+export async function enqueueWebsiteCommand(
+  payload: WebsiteLeadLike,
+  eventType?: DeSyncEventType,
+  options: WebsiteCommandOptions = {},
+) {
   // Website forms can be the first integration activity after a fresh deploy,
   // before any health route or worker tick. Guarantee the durable outbox exists
   // before accepting the customer event into it.
@@ -36,12 +45,14 @@ export async function enqueueWebsiteCommand(payload: WebsiteLeadLike, eventType?
 
   const type = eventType || eventTypeForSource(payload.source);
   return enqueueOutbox({
+    eventId: options.eventId,
     eventType: type,
     source: "website",
     destination: "hub",
     entityType: type.split(".")[0],
     entityId: payload.id,
     canonicalAccountId: payload.canonicalAccountId ?? null,
+    correlationId: options.correlationId,
     payload: {
       id: payload.id || "",
       name: payload.name || "",

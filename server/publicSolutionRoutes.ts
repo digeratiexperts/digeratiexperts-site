@@ -13,6 +13,7 @@ import { verifyTurnstile } from "./middleware/security";
 import { syncPublicSolutionRequestToCrm } from "./publicSolutionRequestCrm";
 import { durablePersistenceAvailable } from "./publicSolutionRequestPersistence";
 import { saveOutsideDatabase, solutionLeadEvent } from "./publicSolutionFallback";
+import { queuePublicSolutionSalesHandoff } from "./publicSolutionSalesHandoff";
 import { notificationService } from "./services/notificationService";
 import {
   createPublicSolutionRequest,
@@ -295,6 +296,20 @@ export function registerPublicSolutionRoutes(app: Express): void {
       });
     }
 
+    let salesHandoffStatus: "not_required" | "pending" | "already_queued" | "queued" =
+      submitted.record.salesHandoffRequiredAt
+        ? submitted.record.salesHandoffQueuedAt
+          ? "already_queued"
+          : "pending"
+        : "not_required";
+    if (!savedOutsideDatabase && submitted.record.salesHandoffRequiredAt && !submitted.record.salesHandoffQueuedAt) {
+      try {
+        salesHandoffStatus = await queuePublicSolutionSalesHandoff(submitted.record);
+      } catch (error: any) {
+        console.warn("[solution-handoff] immediate queue failed; recovery remains pending:", error?.message || error);
+      }
+    }
+
     // Saved outside the database: the fallback email already told sales and the
     // Hub outbox needs the database, so the lead event waits for recovery
     // (publicSolutionReplayWorker) instead of notifying twice now.
@@ -340,6 +355,7 @@ export function registerPublicSolutionRoutes(app: Express): void {
       // An acknowledgement email with the reference is sent on every first
       // submit (#243). True means it was sent off, not that it was delivered.
       acknowledged: !submitted.replayed,
+      salesHandoff: salesHandoffStatus === "already_queued" ? "queued" : salesHandoffStatus,
       message:
         (submitted.replayed ? (final.durable ?? durable) : durable) === "memory"
           ? "Your solution is recorded. DE will confirm package fit, scope, fulfillment, and pricing before you commit."

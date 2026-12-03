@@ -80,6 +80,7 @@ export function parseDeSyncEnvelope(input: unknown): DeSyncEnvelope {
 }
 
 export function createDeSyncEnvelope(input: {
+  eventId?: string;
   eventType: DeSyncEventType;
   source: DeSyncSource;
   entityType: string;
@@ -90,7 +91,7 @@ export function createDeSyncEnvelope(input: {
   payload: DeSyncPayload;
 }): DeSyncEnvelope {
   return {
-    eventId: randomUUID(),
+    eventId: input.eventId || randomUUID(),
     eventType: input.eventType,
     version: 1,
     source: input.source,

@@ -191,6 +191,29 @@ describe("lifecycle A–H", () => {
     expect(pending[0].eventType).toBe("quote.requested");
   });
 
+  it("D2: a stable website event id is idempotent across concurrent recovery attempts", async () => {
+    const eventId = "11111111-1111-4111-8111-111111111111";
+    await Promise.all(
+      Array.from({ length: 5 }, () =>
+        enqueueWebsiteCommand(
+          {
+            id: "public-solution-1",
+            name: "Pat",
+            email: "pat@example.com",
+            company: "Acme",
+            source: "solution_request",
+          },
+          "lead.created",
+          { eventId, correlationId: "22222222-2222-4222-8222-222222222222" },
+        ),
+      ),
+    );
+    const pending = await listOutbox("pending");
+    expect(pending).toHaveLength(1);
+    expect(pending[0].eventId).toBe(eventId);
+    expect(pending[0].entityId).toBe("public-solution-1");
+  });
+
   it("E: five duplicate Hub events apply once", async () => {
     const envelope = createDeSyncEnvelope({
       eventType: "order.created",

@@ -111,6 +111,7 @@ export function isTerminalFailed(attemptCount: number): boolean {
 }
 
 export async function enqueueOutbox(input: {
+  eventId?: string;
   eventType: DeSyncEventType;
   source: DeSyncSource;
   destination: "hub" | "website" | "portal";
@@ -121,6 +122,7 @@ export async function enqueueOutbox(input: {
   payload: DeSyncPayload;
 }): Promise<DeSyncEnvelope> {
   const envelope = createDeSyncEnvelope({
+    eventId: input.eventId,
     eventType: input.eventType,
     source: input.source,
     entityType: input.entityType,
@@ -153,7 +155,7 @@ export async function enqueueOutbox(input: {
   };
 
   if (useMemory()) {
-    memoryOutbox.set(record.eventId, record);
+    if (!memoryOutbox.has(record.eventId)) memoryOutbox.set(record.eventId, record);
     return envelope;
   }
 
@@ -172,7 +174,7 @@ export async function enqueueOutbox(input: {
     status: record.status,
     attemptCount: 0,
     nextAttemptAt: record.nextAttemptAt,
-  });
+  }).onConflictDoNothing({ target: syncOutbox.eventId });
   return envelope;
 }
 
