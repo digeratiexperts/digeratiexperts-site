@@ -49,8 +49,18 @@ async function fakeQuery(sql: string, params: unknown[] = []) {
       string,
       Date | null,
     ];
-    const payload = JSON.parse(payloadJson);
+    let payload = JSON.parse(payloadJson);
     const existingIndex = table.findIndex((row) => row.id === id);
+    if (
+      existingIndex >= 0 &&
+      (table[existingIndex].payload as Record<string, unknown>).salesHandoffQueuedAt &&
+      !(payload as Record<string, unknown>).salesHandoffQueuedAt
+    ) {
+      payload = {
+        ...(payload as Record<string, unknown>),
+        salesHandoffQueuedAt: (table[existingIndex].payload as Record<string, unknown>).salesHandoffQueuedAt,
+      };
+    }
     const row: FakeRow = {
       id,
       session_id: sessionId,
@@ -76,9 +86,7 @@ async function fakeQuery(sql: string, params: unknown[] = []) {
     row.payload = {
       ...(row.payload as Record<string, unknown>),
       salesHandoffQueuedAt: queuedAt,
-      updatedAt: queuedAt,
     };
-    row.updated_at = queuedAt;
     return { rows: [{ payload: row.payload }] };
   }
   if (text.startsWith("DELETE FROM public_solution_requests WHERE id = $1")) {
@@ -277,6 +285,12 @@ describe("public solution request durable persistence", () => {
     store.resetPublicSolutionRequestsForTests();
     const recovered = await store.getPublicSolutionRequestDurable(submitted.record.id);
     expect(recovered?.salesHandoffQueuedAt).toBe("2026-12-03T23:01:00.000Z");
+    expect(recovered?.updatedAt).toBe(submitted.record.updatedAt);
+
+    await persist({ ...recovered!, salesHandoffQueuedAt: null });
+    store.resetPublicSolutionRequestsForTests();
+    const afterStaleWrite = await store.getPublicSolutionRequestDurable(submitted.record.id);
+    expect(afterStaleWrite?.salesHandoffQueuedAt).toBe("2026-12-03T23:01:00.000Z");
   });
 
   it("keeps the durable Sales handoff pending when the marker write fails", async () => {

@@ -94,6 +94,27 @@ export async function replaySpooledSolutionRequests(
   return { recovered, waiting: entries.length - recovered };
 }
 
+export async function runSolutionRecoveryTick(
+  replay: () => Promise<{ recovered: number; waiting: number }> = replaySpooledSolutionRequests,
+  recoverHandoffs: () => Promise<{ recovered: number; waiting: number }> = recoverPublicSolutionSalesHandoffs,
+): Promise<void> {
+  try {
+    const { recovered, waiting } = await replay();
+    if (recovered) console.info("[solution-replay] recovered spooled requests", { recovered, waiting });
+  } catch (error: any) {
+    console.error("[solution-replay] tick failed:", error?.message || error);
+  }
+
+  try {
+    const handoffs = await recoverHandoffs();
+    if (handoffs.recovered) {
+      console.info("[solution-handoff] recovered pending Sales handoffs", handoffs);
+    }
+  } catch (error: any) {
+    console.error("[solution-handoff] recovery tick failed:", error?.message || error);
+  }
+}
+
 let timer: ReturnType<typeof setInterval> | null = null;
 let running = false;
 
@@ -102,15 +123,7 @@ export function startSolutionReplayWorker(): void {
   const tick = () => {
     if (running) return;
     running = true;
-    void replaySpooledSolutionRequests()
-      .then(async ({ recovered, waiting }) => {
-        if (recovered) console.info("[solution-replay] recovered spooled requests", { recovered, waiting });
-        const handoffs = await recoverPublicSolutionSalesHandoffs();
-        if (handoffs.recovered) {
-          console.info("[solution-handoff] recovered pending Sales handoffs", handoffs);
-        }
-      })
-      .catch((error) => console.error("[solution-replay] tick failed:", error?.message || error))
+    void runSolutionRecoveryTick()
       .finally(() => {
         running = false;
       });

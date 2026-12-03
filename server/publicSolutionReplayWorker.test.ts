@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { replaySpooledSolutionRequests, type ReplayDeps } from "./publicSolutionReplayWorker";
+import { replaySpooledSolutionRequests, runSolutionRecoveryTick, type ReplayDeps } from "./publicSolutionReplayWorker";
 import type { SpoolEntry } from "./publicSolutionSpool";
 
 vi.mock("./publicSolutionRequestCrm", () => ({ buildPublicSolutionRequestDescription: () => "desc", syncPublicSolutionRequestToCrm: vi.fn() }));
@@ -79,7 +79,21 @@ describe("recovering spooled solution requests into the database (#243)", () => 
     expect(d.emitLead).not.toHaveBeenCalled();
   });
 
-  it("does not send the lead event twice after a crash between sending and deleting", async () => {
+  it("still runs durable Sales recovery when unrelated spool replay fails", async () => {
+    const replay = vi.fn(async () => {
+      throw new Error("spool unavailable");
+    });
+    const recover = vi.fn(async () => ({ recovered: 1, waiting: 0 }));
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await runSolutionRecoveryTick(replay, recover);
+
+    expect(recover).toHaveBeenCalledTimes(1);
+    expect(errors.mock.calls.some((call) => String(call[0]).includes("solution-replay"))).toBe(true);
+    errors.mockRestore();
+  });
+
+  it("does not send the lead event twice after a crash between sending and deleting",
     const { d } = deps([{ ...spooled("req-5"), leadSentAt: "2026-10-04T11:59:30.000Z" } as SpoolEntry]);
     await replaySpooledSolutionRequests(d);
     expect(d.emitLead).not.toHaveBeenCalled();
