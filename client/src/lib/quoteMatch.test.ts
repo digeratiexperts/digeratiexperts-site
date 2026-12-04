@@ -16,12 +16,12 @@ const ENTERPRISE = [
   "AI & Cloud Automation + vCIO strategic guidance",
 ];
 const BUSINESS_BOTH = [
-  "Deeper security operations + 24/7 managed threat response",
+  "Deeper security operations with business-hours alert triage by DE technicians",
   "BCDR + compliance/risk reporting + Security Awareness Training",
   "Technology + security business reviews + Cyber Insurance Readiness",
 ];
 const BUSINESS_CONNECTIVITY = [
-  "24/7 managed threat response with deeper security operations",
+  "Deeper security operations; 24/7 MDR available as a paid add-on",
   "Advanced identity controls + BCDR / risk reporting depth",
   "Cyber insurance readiness and recurring security reviews",
 ];
@@ -82,6 +82,16 @@ describe("getPlanMatch (Joe-approved commercial rule)", () => {
     expect(getPlanMatch({ seats: 31, enterpriseToggle: false, connectivity: "no", devices: "no" }).plan).toBe(
       "Enterprise",
     );
+  });
+
+  it("never claims round-the-clock coverage for Business; 24/7 MDR is Enterprise or a paid add-on", () => {
+    for (const reasons of [BUSINESS_BOTH, BUSINESS_CONNECTIVITY]) {
+      for (const reason of reasons) {
+        if (/24\s*\/\s*7|around the clock/i.test(reason)) {
+          expect(reason).toMatch(/24\/7 MDR available as a paid add-on/);
+        }
+      }
+    }
   });
 
   it("answers IT, Office, Business, or Enterprise", () => {
