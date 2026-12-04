@@ -20,9 +20,7 @@ const SERVED_ROOTS = ["client/src", "shared", "public"];
 const EXCLUDED_PATH = (rel: string) =>
   /\.test\.(ts|tsx)$/.test(rel) ||
   rel.endsWith(".md") ||
-  rel.includes("/quoteMatch.ts") ||
   rel.startsWith("public/scrollcraft/docs/") ||
-  rel.includes("\\quoteMatch.ts") ||
   rel.startsWith("public\\scrollcraft\\docs\\");
 
 const TEXT_EXT = /\.(ts|tsx|js|jsx|json|html|css)$/i;
