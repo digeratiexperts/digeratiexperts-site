@@ -29,6 +29,7 @@ import { coverageForFamilies, solutionAdvisorSeed } from "@/lib/solutionGuidance
 import { PUBLIC_CONTACT_MESSAGES, publicContactProblems, type PublicContactField, type PublicContactFields } from "@shared/publicContact";
 import { COMPANY } from "@shared/companyContact";
 import { DOOR_2_ELIGIBILITY } from "@shared/checkoutEligibility";
+import { clearGuideAfterSubmit, readGuideHandoffNotes } from "@/lib/storeGuideHandoff";
 
 /*
  * D · Sign (docs/STORE-EXPERIENCE-SOURCE-OF-TRUTH.md §5.4). The one paper
@@ -315,6 +316,8 @@ export default function SolutionRequest() {
           environment: draft.environment,
           fulfillment: draft.fulfillment,
           suggestion: draft.suggestion,
+          // The store guide's cart summary and acknowledgements, when the buyer came from it.
+          notes: readGuideHandoffNotes(),
           organizationName: contact.organizationName,
           contactName: contact.contactName,
           contactEmail: contact.contactEmail,
@@ -340,6 +343,7 @@ export default function SolutionRequest() {
           replayed: data.replayed === true,
         });
         archiveSubmittedDraft(archive);
+        clearGuideAfterSubmit();
         accepted = true;
         navigate(submittedPath(reference));
         return;

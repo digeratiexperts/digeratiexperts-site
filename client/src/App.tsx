@@ -1,4 +1,5 @@
 import { Switch, Route, Redirect, useLocation } from "wouter";
+import { storeGuideEnabled } from "@/lib/storeGuideFlag";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -209,6 +210,9 @@ const MascotsConcept = lazy(() => import("@/pages/concepts/MascotsConcept").then
 
 const WarehouseGate = lazy(() => import("@/pages/store/WarehouseGate"));
 const PublicStoreCheckout = lazy(() => import("@/pages/store/PublicStoreCheckout"));
+// Question-led store guide. Off unless the build sets VITE_STORE_GUIDE; not linked from /store yet.
+const StoreGuide = lazy(() => import("@/pages/store/StoreGuide"));
+const STORE_GUIDE_ON = storeGuideEnabled(import.meta.env);
 
 // Internal DE sales pages were removed from the public bundle for security.
 // They now live behind authentication in the Intelligence Hub (techsales).
@@ -430,6 +434,15 @@ function Router() {
           <PublicStoreCheckout />
         </Suspense>
       )} />
+      <Route path="/store/guide" component={() =>
+        STORE_GUIDE_ON ? (
+          <Suspense fallback={<PageLoadingSkeleton />}>
+            <StoreGuide />
+          </Suspense>
+        ) : (
+          <Redirect to="/store" />
+        )
+      } />
       <Route path="/store/checkout" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <PublicStoreCheckout />
