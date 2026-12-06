@@ -94,10 +94,7 @@ Decided 2026-10-03 (Joe delegated the choice; PR 407 and its follow-up). Provide
   - It reads the Books organization (is a sales tax registration on?), the service item and the tax-check contact with the same token. It never creates or changes anything, and the answer is cached for 5 minutes.
   - Statuses: `READY`, `NOT_CONFIGURED`, `AUTH_REQUIRED`, `INCOMPLETE` or `UNKNOWN`. A failed check never reads READY. `NOT_CONFIGURED` names the missing settings, never their values.
   - Staff see it in two places: the full card under **Vendors → Site integrations**, and one line under Staff Pay Now on the checkout.
-- **Sales records in Books** (2026-10-05). When Zoho Payments confirms an order, fulfillment records it in Books once (`server/services/zohoBooksInvoice.ts`):
-  1. Find the customer by billing email, or create them with the billing address.
-  2. Create an invoice with the website order number as its reference, using the same Books items, so Sales Tax Automation taxes it the way checkout did. Books does not email it; DE's own confirmation already went out.
-  3. Only when the invoice total equals what Zoho Payments charged: mark it sent and record the payment against it (mode credit card, reference the Zoho payment id, deposit account `ZOHO_BOOKS_DEPOSIT_ACCOUNT_ID` or Books' default).
-  - A mismatch leaves the invoice as a draft for staff. A retried fulfillment finds the invoice by order number and creates nothing new.
-  - Books trouble never stops fulfillment. The order notes end with one line saying what happened, for example `booksInvoice:INV-000123 paid`, `booksInvoice:INV-000123 left as draft (Books total $…, paid $…)` or `booksInvoice:failed (…)`.
-  - Set `ZOHO_BOOKS_RECORD_PAID_ORDERS=false` to turn it off.
+- **Paid orders go to the Hub, not Books** (replaces the 2026-10-05 Books recording). When a payment is confirmed, fulfillment writes the order to the `paid_order_hub_outbox` table once and a worker sends it, signed, to the Hub (`docs/PAID-ORDER-HUB-HANDOFF.md`). No Zoho Desk ticket and no Books invoice are created.
+  - `HUB_PAID_ORDER_HANDOFF` is off by default. While it is off the order is kept as `held` and an internal alert is logged; turning it on sends the held orders.
+  - The order moves to `processing` with a note such as `hubHandoff:held`, `hubHandoff:pending` or `hubHandoff:failed`. It is never marked `completed` by the hand-off.
+  - Staff can see the counts of held, pending and failed hand-offs under `services.paidOrderHandoff` on `/api/health`.

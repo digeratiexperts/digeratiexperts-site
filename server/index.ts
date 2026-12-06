@@ -176,6 +176,8 @@ app.all("/api/health", cookieParser(), async (req, res) => {
       solutionSpool: { pending: spoolPendingCount(), writable: spoolWritable(spoolDir()) },
       // Store quote requests waiting on disk for the database (#240).
       quoteSpool: { pending: spoolPendingCount(quoteSpoolDir()), writable: spoolWritable(quoteSpoolDir()) },
+      // Paid store orders queued for the Hub: whether the hand-off is on, and how many are held, pending or failed.
+      paidOrderHandoff: await import("./integrations/hubPaidOrderWorker").then((m) => withDeadline(m.paidOrderHandoffHealth(), HEALTH_ZOHO_DEADLINE_MS, "paid order outbox")).catch(() => null),
       // DE Desk tickets the Desk API did not take (desk-ticket-failover).
       deskTicketSpool: { pending: spoolPendingCount(deskTicketSpoolDir()), writable: spoolWritable(deskTicketSpoolDir()) },
     },
@@ -800,6 +802,11 @@ function listEndpoints(): Array<{ method: string; path: string }> {
       .then(({ startDeSyncWorker }) => startDeSyncWorker())
       .catch((error) => {
         log(`⚠️ de-sync worker not started: ${error?.message || error}`);
+      });
+    void import("./integrations/hubPaidOrderWorker")
+      .then(({ startPaidOrderWorker }) => startPaidOrderWorker())
+      .catch((error) => {
+        log(`⚠️ paid-order hand-off worker not started: ${error?.message || error}`);
       });
     // Spool files written under releases/ by an earlier build move to shared/ before the deploy prunes releases.
     if (process.env.NODE_ENV === "production") {

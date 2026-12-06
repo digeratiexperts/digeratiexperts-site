@@ -1,0 +1,101 @@
+{
+  "contract": "de.site.paid-order/v1",
+  "queuedAt": "2026-01-15T17:05:12.000Z",
+  "order": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "number": "ORD-EXAMPLE-0001",
+    "status": "paid",
+    "createdAt": "2026-01-15T17:00:41.000Z",
+    "paidAt": "2026-01-15T17:05:09.000Z",
+    "currency": "USD",
+    "payment": {
+      "processor": "example_processor",
+      "reference": "pay_EXAMPLE0001"
+    }
+  },
+  "lineItems": [
+    {
+      "sku": "EXAMPLE-ASSESSMENT",
+      "name": "Example assessment",
+      "quantity": 1,
+      "unitPriceCents": 250000,
+      "lineTotalCents": 250000,
+      "pricingType": "one_time",
+      "billing": "one_time",
+      "interval": null,
+      "fulfillment": "none"
+    },
+    {
+      "sku": "EXAMPLE-MONITORING",
+      "name": "Example monitoring plan",
+      "quantity": 10,
+      "unitPriceCents": 1500,
+      "lineTotalCents": 15000,
+      "pricingType": "monthly",
+      "billing": "recurring",
+      "interval": "month",
+      "fulfillment": "none"
+    },
+    {
+      "sku": "EXAMPLE-ROUTER",
+      "name": "Example router",
+      "quantity": 1,
+      "unitPriceCents": 9900,
+      "lineTotalCents": 9900,
+      "pricingType": "one_time",
+      "billing": "one_time",
+      "interval": null,
+      "fulfillment": "drop_ship"
+    }
+  ],
+  "totals": {
+    "subtotalCents": 274900,
+    "taxCents": 22000,
+    "totalCents": 296900
+  },
+  "company": {
+    "name": "Example Co",
+    "portalClientId": "client-example-1",
+    "hubAccountId": "424242"
+  },
+  "contact": {
+    "name": "Pat Example",
+    "email": "buyer@example.com"
+  },
+  "billTo": {
+    "name": "Pat Example",
+    "company": "Example Co",
+    "line1": "100 Example Way",
+    "line2": null,
+    "city": "Exampleville",
+    "state": "AZ",
+    "postalCode": "85001",
+    "country": "US",
+    "phone": null
+  },
+  "shipTo": {
+    "name": "Receiving Desk",
+    "company": "Example Co",
+    "line1": "200 Sample Street",
+    "line2": "Suite 5",
+    "city": "Exampleville",
+    "state": "AZ",
+    "postalCode": "85002",
+    "country": "US",
+    "phone": null
+  },
+  "selection": {
+    "path": "small-office",
+    "kit": null
+  },
+  "acknowledgements": [
+    {
+      "id": "ack-example-1",
+      "agreementKey": "store-terms",
+      "agreementVersion": "2026.1",
+      "scope": "store",
+      "signedAt": "2026-01-15T17:03:00.000Z",
+      "documentSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}
