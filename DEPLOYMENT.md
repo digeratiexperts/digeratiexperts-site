@@ -53,28 +53,16 @@ Portal OIDC), OpenAI, Turnstile, TechSales sync URL/token, `PORT=3300`.
 
 ## Public phone number
 
-The site has no public phone number yet. `PUBLIC_PHONE_NUMBER` in
-`shared/companyContact.ts` holds the placeholder `[DE_PUBLIC_PHONE]`, and while
-it does every call link, phone button, `tel:` desk action and schema.org
-`telephone` stays hidden. Visitors are pointed to DE Desk, the contact page or
-info@digeratiexperts.com instead.
+The public business line is **(480) 896-0033**. The display, dial links and
+organization schema derive from `PUBLIC_PHONE_NUMBER` in
+`shared/companyContact.ts`. The organization schema is injected by the server.
 
-To publish a number:
-
-1. Set `PUBLIC_PHONE_NUMBER` to the line in `480-555-0100` form. The display,
-   `tel:` link, E.164 and schema forms are all derived from it.
-2. Find and replace `[DE_PUBLIC_PHONE]` across the repo. That fills plain-text
-   spots such as the Word templates in `document_templates/` and the datasheet
-   content sources.
-3. Add the number back to the static pages that cannot read the constant:
-   `client/index.html` (JSON-LD `telephone`), `public/llms.txt`,
-   `zoho/help-center/footer.html`, and the pages under `public/v2/` and
-   `public/scrollcraft/`.
-4. Run `npm run documents:build -- --publish` to rebuild the PDFs under
-   `client/public/assets/`, then `npm test`.
-
-`shared/publicPhone.test.ts` fails if a retired number shows up in any served
-source or document template.
+When changing this number, update the static pages, `public/llms.txt`, the
+Zoho Help Center footer, and the concept document content. Update the reusable
+Word documents and export their PDFs. Run the verified document build for the
+public downloads, then check PDF text and link annotations alongside the
+static and runtime phone tests. Verify the inbound destination and outbound
+caller ID before publishing the change.
 
 ## OpenLiteSpeed
 

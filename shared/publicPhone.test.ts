@@ -136,6 +136,8 @@ describe("public phone", () => {
       expect(reachUsPhrase()).toBe("email us at admin@digeratiexperts.com");
     } else {
       expect(hasPublicPhone()).toBe(true);
+      expect(PRIMARY_PHONE.display).toBe("(480) 896-0033");
+      expect(PRIMARY_PHONE.telHref).toBe("tel:+14808960033");
       expect(PRIMARY_PHONE.telHref).toMatch(/^tel:\+1\d{10}$/);
       expect(PRIMARY_PHONE.e164).toMatch(/^\+1\d{10}$/);
       expect(schemaTelephoneProps().telephone).toMatch(/^\+1-\d{3}-\d{3}-\d{4}$/);
