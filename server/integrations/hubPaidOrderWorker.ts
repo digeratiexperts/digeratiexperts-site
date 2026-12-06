@@ -79,8 +79,21 @@ export async function processPaidOrderOutbox(deps: WorkerDeps = {}): Promise<Wor
     );
 
     if (outcome.kind === "delivered") {
-      await repo.markDelivered(row.orderId, { httpStatus: outcome.httpStatus, response: outcome.response, now });
+      await repo.markDelivered(row.orderId, {
+        httpStatus: outcome.httpStatus,
+        response: outcome.response,
+        hubOrderId: outcome.hubOrderId,
+        now,
+      });
       result.delivered += 1;
+      if (outcome.reviewRequired) {
+        raisePaidOrderAlert({
+          kind: "handoff_review_required",
+          orderId: row.orderId,
+          orderNumber: row.orderNumber,
+          detail: `Hub flagged the order for review (${outcome.status ?? "reviewRequired"}${outcome.hubOrderId ? `; ${outcome.hubOrderId}` : ""})`,
+        });
+      }
       continue;
     }
 

@@ -21,6 +21,7 @@ export interface PaidOrderOutboxRow {
   nextAttemptAt: Date;
   lastError: string | null;
   lastHttpStatus: number | null;
+  hubOrderId: string | null;
   hubResponse: unknown;
   lockedAt: Date | null;
   createdAt: Date;
@@ -53,7 +54,7 @@ export interface PaidOrderOutboxRepo {
   /** Rows claimed by a worker that never finished go back to pending. */
   recoverStaleLocks(cutoff: Date): Promise<number>;
   claimDue(now: Date, limit: number): Promise<PaidOrderOutboxRow[]>;
-  markDelivered(orderId: string, result: { httpStatus: number; response: unknown; now: Date }): Promise<void>;
+  markDelivered(orderId: string, result: { httpStatus: number; response: unknown; hubOrderId?: string | null; now: Date }): Promise<void>;
   /** Counts the attempt. retryAt null means no more attempts: the row becomes failed. */
   markAttemptFailed(
     orderId: string,
@@ -95,6 +96,7 @@ export function createMemoryPaidOrderOutboxRepo(): PaidOrderOutboxRepo & { rows:
         nextAttemptAt: input.now,
         lastError: input.lastError ?? null,
         lastHttpStatus: null,
+        hubOrderId: null,
         hubResponse: null,
         lockedAt: null,
         createdAt: input.now,
@@ -149,6 +151,7 @@ export function createMemoryPaidOrderOutboxRepo(): PaidOrderOutboxRepo & { rows:
       row.lockedAt = null;
       row.lastError = null;
       row.lastHttpStatus = result.httpStatus;
+      row.hubOrderId = result.hubOrderId ?? row.hubOrderId;
       row.hubResponse = result.response;
       row.deliveredAt = result.now;
       row.updatedAt = result.now;
@@ -261,6 +264,7 @@ export function createDbPaidOrderOutboxRepo(): PaidOrderOutboxRepo {
           hubResponse: result.response ?? null,
           deliveredAt: result.now,
           updatedAt: result.now,
+          ...(result.hubOrderId ? { hubOrderId: result.hubOrderId } : {}),
         })
         .where(eq(table.orderId, orderId));
     },

@@ -266,6 +266,7 @@ export const paidOrderHubOutbox = pgTable("paid_order_hub_outbox", {
   nextAttemptAt: timestamp("next_attempt_at").notNull().defaultNow(),
   lastError: text("last_error"),
   lastHttpStatus: integer("last_http_status"),
+  hubOrderId: varchar("hub_order_id"),
   hubResponse: jsonb("hub_response"),
   lockedAt: timestamp("locked_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),

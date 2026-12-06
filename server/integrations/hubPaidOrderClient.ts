@@ -5,19 +5,44 @@ import { HUB_PAID_ORDER_PATH, buildPaidOrderHeaders } from "./hubPaidOrderContra
 /**
  * Sends one queued paid order to the Hub and says what to do next.
  *
- *  - 201 created, 200 already applied: delivered.
- *  - 400, 409, 413, 422 and other 4xx the Hub will never accept: permanent. A
- *    person has to look; retrying the same bytes cannot help.
+ *  - 201 created, 200 already applied or updated: delivered. The body has
+ *    hubOrderId (ord_<n>) and reviewRequired.
+ *  - 400 invalid_body or idempotency_mismatch; 409 order_number_conflict or
+ *    order_id_conflict; 422 unknown_fields or ship_to_required; 413 and any
+ *    other 4xx the Hub will never accept: permanent. A person has to look;
+ *    retrying the same bytes cannot help.
  *  - 401, 403, 404, 405, 408, 425, 429, 5xx and network errors: retry later.
  *    401/403 mean a wrong secret or a clock off by more than five minutes, and
  *    404/405 an endpoint the Hub has not deployed yet; both fix themselves
- *    without changing the request.
+ *    without changing the request. 503 with the intake flag off includes
+ *    Retry-After: 900, which is honored.
  */
 
+export type PaidOrderSuccess = {
+  hubOrderId: string | null;
+  reviewRequired: boolean;
+  status: string | null;
+};
+
 export type PaidOrderDelivery =
-  | { kind: "delivered"; httpStatus: number; duplicate: boolean; response: unknown }
+  | { kind: "delivered"; httpStatus: number; duplicate: boolean; response: unknown } & PaidOrderSuccess
   | { kind: "retry"; httpStatus: number | null; error: string; retryAfterMs: number | null }
   | { kind: "permanent"; httpStatus: number; error: string };
+
+/** Reads the Hub's 2xx body. `hubOrderId` is `ord_<id>`. Missing fields are null/false. */
+export function readPaidOrderSuccess(response: unknown): PaidOrderSuccess {
+  if (!response || typeof response !== "object") {
+    return { hubOrderId: null, reviewRequired: false, status: null };
+  }
+  const body = response as Record<string, unknown>;
+  const rawId = typeof body.hubOrderId === "string" ? body.hubOrderId.trim() : "";
+  const status = typeof body.status === "string" ? body.status.trim() : "";
+  return {
+    hubOrderId: rawId && rawId.length <= 80 ? rawId : null,
+    reviewRequired: body.reviewRequired === true,
+    status: status || null,
+  };
+}
 
 export interface PaidOrderClientDeps {
   fetchImpl?: typeof fetch;
@@ -83,7 +108,13 @@ export async function deliverPaidOrder(
     }
 
     if (response.status >= 200 && response.status < 300) {
-      return { kind: "delivered", httpStatus: response.status, duplicate: response.status === 200, response: parsed };
+      return {
+        kind: "delivered",
+        httpStatus: response.status,
+        duplicate: response.status === 200,
+        response: parsed,
+        ...readPaidOrderSuccess(parsed),
+      };
     }
     const error = `Hub ${HUB_PAID_ORDER_PATH} ${response.status}: ${raw.slice(0, 200)}`;
     if (response.status >= 400 && response.status < 500 && !RETRYABLE_4XX.has(response.status)) {

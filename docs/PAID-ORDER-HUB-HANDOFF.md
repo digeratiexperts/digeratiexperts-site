@@ -1,6 +1,6 @@
 # Paid store order hand-off to the Hub
 
-Status: site client built, **off by default** (`HUB_PAID_ORDER_HANDOFF`). The Hub endpoint is proposed here and does not exist yet. Nothing is sent until the Hub endpoint is deployed and the money path is approved.
+Status: site client built, **off by default** (`HUB_PAID_ORDER_HANDOFF`). The Hub receiver is Intelligence Hub PR 1907, also off by default (`SITE_PAID_ORDER_INTAKE_ENABLED`). While that flag is off the Hub answers 503 with `Retry-After: 900`, and the site keeps the order queued. Nothing is sent until both flags are on and the money path is approved.
 
 Contract name: `de.site.paid-order/v1`. Machine-readable files: [`hub-paid-order/paid-order.schema.json`](hub-paid-order/paid-order.schema.json) (generated from `server/integrations/hubPaidOrderContract.ts`; a test fails if they drift) and [`hub-paid-order/paid-order.example.json`](hub-paid-order/paid-order.example.json) (fake data).
 
@@ -44,7 +44,7 @@ X-DE-Signature: <lowercase hex HMAC-SHA256>
 - **Signature:** `hex(HMAC_SHA256(secret, X-DE-Timestamp + "." + rawBody))`, where `rawBody` is the exact bytes of the request body. Verify against the raw bytes, not a re-serialized object. Compare in constant time.
 - **Replay window:** reject when `X-DE-Timestamp` is more than 5 minutes from the Hub's clock, in either direction. The site signs again with a fresh timestamp on every attempt; the body does not change between attempts.
 - **Idempotency-Key:** equals `order.id` inside the body. The header is not covered by the signature, so the Hub must check that it equals `order.id` in the signed body and answer 400 if not.
-- **Upsert key:** the Hub upserts on `order.number` plus `order.status` (the site sends `paid`). `order.number` is unique per site order. The same number and status again is an update of the same Hub order, never a second order. A different `order.id` for an existing number is a conflict (409).
+- **Upsert key:** the Hub upserts on `order.number` plus `order.status` (the site sends `paid`). An identical body for the same number, status and `order.id` is answered 200 with no change. A changed body for that same key updates the order, bumps its revision, flags it for review (`reviewRequired: true`) and is also answered 200. A different `order.id` for an existing number is 409 `order_number_conflict`. The same `order.id` under a different number is 409 `order_id_conflict`. The site freezes the body at queue time, so a changed body is not expected from a retry.
 - **Reference implementation:** `signPaidOrderRequest` and `verifyPaidOrderRequest` in `server/integrations/hubPaidOrderContract.ts`.
 
 ### Body
@@ -95,34 +95,38 @@ See [`hub-paid-order/paid-order.example.json`](hub-paid-order/paid-order.example
 
 ## 3. Responses
 
+These match the Hub receiver (Intelligence Hub PR 1907, `docs/architecture/SITE-PAID-ORDER-INTAKE.md`).
+
 | Status | Body | Meaning | Site action |
 | --- | --- | --- | --- |
-| `201` | `{ "ok": true, "duplicate": false, "hubOrderId": "...", "status": "..." }` | Order created. | Delivered. |
-| `200` | `{ "ok": true, "duplicate": true, "hubOrderId": "...", "status": "..." }` | Already applied (same number and status, same `order.id`). | Delivered. |
-| `400` | `{ "ok": false, "code": "invalid_body" \| "idempotency_mismatch", "error": "..." }` | Not JSON, fails the schema, or `Idempotency-Key` differs from `order.id`. | Failed, needs a person. Alert. |
+| `201` | `{ "ok": true, "duplicate": false, "hubOrderId": "ord_<id>", "status": "received" \| "needs_review", "reviewRequired": boolean }` | Order stored and its ticket opened. | Delivered. Store `hubOrderId` on the outbox row. If `reviewRequired` is true, log an internal alert. |
+| `200` | same shape, `duplicate: true` | An identical body: no change. A changed body: the order was updated, its revision bumped, and it is flagged for review (`reviewRequired` is true). | Delivered, same as 201. |
+| `400` | `{ "ok": false, "code": "invalid_body", "error": "...", "issues"?: [...] }` | Not JSON, or the shape is wrong (including a mix of unknown keys and other errors). `unknown_fields` is used only when every problem is an unknown key. | Failed, needs a person. Alert. |
+| `400` | `{ "ok": false, "code": "idempotency_mismatch" }` | `Idempotency-Key` is missing or is not `order.id`. | Failed, needs a person. Alert. |
 | `401` | `{ "ok": false, "code": "bad_signature" \| "stale_timestamp" \| "missing_headers" }` | Signature, timestamp or headers wrong. | Retry with backoff. Usually a secret or clock problem. |
 | `403` | `{ "ok": false, "code": "forbidden" }` | Authenticated but not allowed. | Retry with backoff. |
 | `404`, `405` | | Endpoint not deployed yet. | Retry with backoff. |
-| `409` | `{ "ok": false, "code": "order_number_conflict" }` | Same order number with a different `order.id`. | Failed, needs a person. Alert. |
-| `413`, `422` | `{ "ok": false, "code": "...", "error": "..." }` | Too large, or well-formed but breaks a business rule. | Failed, needs a person. Alert. |
+| `409` | `{ "ok": false, "code": "order_number_conflict" }` | Same order number with a different `order.id`. Nothing is written. | Failed, needs a person. Alert. |
+| `409` | `{ "ok": false, "code": "order_id_conflict" }` | Same `order.id` already stored under a different number. Nothing is written. | Failed, needs a person. Alert. |
+| `413` | | Body too large (Hub limit is 512 KiB). | Failed, needs a person. Alert. |
+| `422` | `{ "ok": false, "code": "unknown_fields", "issues": [...] }` | Every problem is a key the contract does not have. Issue paths and codes only, never the values. | Failed, needs a person. Alert. |
+| `422` | `{ "ok": false, "code": "ship_to_required" }` | A line is `ship` or `drop_ship` and `shipTo` is null. | Failed, needs a person. Alert. |
 | `408`, `425`, `429` | optional `Retry-After` seconds | Slow down. | Retry, honoring `Retry-After` (up to 1 hour). |
-| `5xx` (including `503 Integration not configured`) | | Hub problem. | Retry with backoff. |
+| `500` | `{ "ok": false, "code": "store_failed" }` | Nothing was committed. | Retry with backoff. |
+| `503` | `{ "ok": false, "code": "intake_disabled" \| "integration_not_configured" }` | Hub flag off, or no secret. `Retry-After: 900`. | Retry, honoring `Retry-After` (15 minutes when the header is 900). |
 
-The Hub should make the whole upsert atomic and answer `200` for a repeat, so a lost response never leaves an order half-applied. Never answer `2xx` before the order and its ticket or provision request are stored.
+A 2xx is only sent after the order, its lines, its acknowledgements and the ticket are committed in one transaction, so a lost response can be retried safely. Arithmetic mismatches and an unmatched account are stored and flagged (`reviewRequired: true`); they are not rejected.
 
 ## 4. Site behavior
 
-- **Outbox:** table `paid_order_hub_outbox` (migration `0028`), one row per order keyed by `order_id`. The row is written in the fulfillment step that takes the order out of `paid`. If the write fails, the claim is released and the reconciler tries again; a paid order is never dropped.
+- **Outbox:** table `paid_order_hub_outbox` (migrations `0028`, `0029`), one row per order keyed by `order_id`. The row is written in the fulfillment step that takes the order out of `paid`. If the write fails, the claim is released and the reconciler tries again; a paid order is never dropped. A successful delivery stores `hubOrderId` (`ord_<id>`) on the row.
 - **Statuses:** `held` (hand-off off), `pending`, `delivering`, `delivered`, `failed`.
-- **Retry:** a worker runs every 15 seconds. After each failure the next attempt waits 30 s, 2 min, 5 min, 15 min, 1 h, 4 h, then 12 h (plus up to 10% jitter), for at most 20 attempts. A stale `delivering` lease (10 minutes) goes back to `pending`.
+- **Retry:** a worker runs every 15 seconds. After each failure the next attempt waits 30 s, 2 min, 5 min, 15 min, 1 h, 4 h, then 12 h (plus up to 10% jitter), for at most 20 attempts, unless the Hub sent `Retry-After` (honored up to 1 hour; 503 while intake is off sends 900 seconds). A stale `delivering` lease (10 minutes) goes back to `pending`.
 - **Flag off (default):** the order is written as `held` and an internal alert is logged (`paid_order_handoff.alert`, kind `handoff_held`); a reminder repeats hourly while orders are held or failed. Nothing is sent, and nothing goes to Zoho. Turning `HUB_PAID_ORDER_HANDOFF` on releases held orders to the Hub.
 - **Order status:** after the hand-off is recorded the order moves to `processing` with a note `hubHandoff:<held|pending|delivering|delivered|failed>`. The hand-off never marks an order `completed`: the Hub owns fulfillment. If a fulfillment step throws, the order returns to `paid` for the reconciler and an alert (`fulfillment_error`) is logged.
-- **Alerts:** `held`, `payload_invalid` (the order cannot satisfy the contract, for example no buyer email; recorded as `failed`), `stuck` (3 failed attempts), `failed` (permanent error or attempts used up). They go to the server log with the event name `paid_order_handoff.alert`. Staff also see the counts under `services.paidOrderHandoff` on `/api/health`.
+- **Alerts:** `held`, `payload_invalid` (the order cannot satisfy the contract, for example no buyer email; recorded as `failed`), `stuck` (3 failed attempts), `failed` (permanent error or attempts used up), and `review_required` when a 2xx body has `reviewRequired: true`. They go to the server log with the event name `paid_order_handoff.alert`. Staff also see the counts under `services.paidOrderHandoff` on `/api/health`.
 - **Staging review:** a review instance (`DE_STAGING_REVIEW=1`) never sends; orders stay queued.
 
-## 5. What the Hub needs to build
+## 5. Hub receiver (PR 1907)
 
-1. `POST /api/integrations/site/orders/paid` with the verification above, kept off (503) until the money path is approved.
-2. An upsert on `(order.number, order.status)` with the 201/200/4xx behavior above.
-3. From the stored order: a native Hub ticket (`tickets`) and/or a stack-provision request for the account, using `company.hubAccountId` when it is set and matching by contact and company when it is not; record `acknowledgements[].id` against the agreement ledger.
-4. Share the `WEBSITE_TO_HUB_SECRET` value the site already uses; no new secret.
+The endpoint, signature check, storage, upsert and ticket are built in Intelligence Hub PR 1907, behind `SITE_PAID_ORDER_INTAKE_ENABLED` (off unless set to `1`). The secret is `WEBSITE_TO_HUB_SECRET`; no new secret. A stack-provision request is not opened yet, and acknowledgement ids are stored with the order but not yet written into the Hub agreement ledger.

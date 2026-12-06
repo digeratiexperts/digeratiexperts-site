@@ -16,7 +16,7 @@ import { acknowledgementsInForce, buildPaidOrderPayload, toCents } from "./hubPa
 import { createMemoryPaidOrderOutboxRepo, paidOrderBackoffMs, PAID_ORDER_MAX_ATTEMPTS } from "./hubPaidOrderOutbox";
 import { raisePaidOrderAlert, setPaidOrderAlertSink, type PaidOrderAlert } from "./hubPaidOrderAlerts";
 import { handOffPaidOrder, isHubPaidOrderHandoffEnabled } from "./hubPaidOrderHandoff";
-import { deliverPaidOrder } from "./hubPaidOrderClient";
+import { deliverPaidOrder, readPaidOrderSuccess } from "./hubPaidOrderClient";
 import { processPaidOrderOutbox, resetPaidOrderReminder } from "./hubPaidOrderWorker";
 
 const ROOT = path.resolve(__dirname, "../..");
@@ -259,15 +259,45 @@ describe("paid-order client", () => {
     ).toEqual({ ok: true });
   });
 
-  it("treats 200 as an already-applied duplicate", async () => {
-    expect(await deliverPaidOrder(row, { ...base, fetchImpl: reply(200, { duplicate: true }) })).toMatchObject({
-      kind: "delivered",
-      duplicate: true,
+  it("treats 200 as an already-applied duplicate and reads hubOrderId and reviewRequired", async () => {
+    const outcome = await deliverPaidOrder(row, {
+      ...base,
+      fetchImpl: reply(200, { ok: true, duplicate: true, hubOrderId: "ord_9", status: "received", reviewRequired: false }),
     });
+    expect(outcome).toMatchObject({ kind: "delivered", duplicate: true, hubOrderId: "ord_9", reviewRequired: false, status: "received" });
   });
 
-  it.each([400, 409, 413, 422])("treats %i as permanent", async (status) => {
-    expect(await deliverPaidOrder(row, { ...base, fetchImpl: reply(status, { ok: false }) })).toMatchObject({ kind: "permanent", httpStatus: status });
+  it("treats 201 as created and surfaces a review flag", async () => {
+    const outcome = await deliverPaidOrder(row, {
+      ...base,
+      fetchImpl: reply(201, { ok: true, duplicate: false, hubOrderId: "ord_12", status: "needs_review", reviewRequired: true }),
+    });
+    expect(outcome).toMatchObject({ kind: "delivered", duplicate: false, hubOrderId: "ord_12", reviewRequired: true, status: "needs_review" });
+  });
+
+  it("reads only reviewRequired === true and ignores a missing hubOrderId", () => {
+    expect(readPaidOrderSuccess({ ok: true, reviewRequired: true })).toEqual({ hubOrderId: null, reviewRequired: true, status: null });
+    expect(readPaidOrderSuccess({ reviewRequired: "yes", hubOrderId: "ord_1" })).toEqual({
+      hubOrderId: "ord_1",
+      reviewRequired: false,
+      status: null,
+    });
+    expect(readPaidOrderSuccess(null)).toEqual({ hubOrderId: null, reviewRequired: false, status: null });
+  });
+
+  it.each([
+    [400, "invalid_body"],
+    [400, "idempotency_mismatch"],
+    [409, "order_number_conflict"],
+    [409, "order_id_conflict"],
+    [413, "too_large"],
+    [422, "unknown_fields"],
+    [422, "ship_to_required"],
+  ])("treats %i %s as permanent", async (status, code) => {
+    expect(await deliverPaidOrder(row, { ...base, fetchImpl: reply(status, { ok: false, code }) })).toMatchObject({
+      kind: "permanent",
+      httpStatus: status,
+    });
   });
 
   it.each([401, 403, 404, 405, 408, 500, 502, 503])("retries %i", async (status) => {
@@ -277,6 +307,15 @@ describe("paid-order client", () => {
   it("honors Retry-After on 429, capped at an hour", async () => {
     expect(await deliverPaidOrder(row, { ...base, fetchImpl: reply(429, {}, { "retry-after": "90" }) })).toMatchObject({ kind: "retry", retryAfterMs: 90_000 });
     expect(await deliverPaidOrder(row, { ...base, fetchImpl: reply(429, {}, { "retry-after": "999999" }) })).toMatchObject({ retryAfterMs: 3_600_000 });
+  });
+
+  it("honors Retry-After 900 on 503 while Hub intake is off", async () => {
+    expect(
+      await deliverPaidOrder(row, {
+        ...base,
+        fetchImpl: reply(503, { ok: false, code: "intake_disabled" }, { "retry-after": "900" }),
+      }),
+    ).toMatchObject({ kind: "retry", httpStatus: 503, retryAfterMs: 900_000 });
   });
 
   it("retries a network failure and a missing secret or destination, sending nothing", async () => {
@@ -311,12 +350,43 @@ describe("paid-order worker", () => {
     return repo;
   }
 
-  it("delivers a pending order and marks it delivered", async () => {
+  it("delivers a pending order, stores hubOrderId, and does not alert when review is not required", async () => {
     const repo = await seed("pending");
-    const deliver = vi.fn(async () => ({ kind: "delivered" as const, httpStatus: 201, duplicate: false, response: { ok: true } }));
+    const deliver = vi.fn(async () => ({
+      kind: "delivered" as const,
+      httpStatus: 201,
+      duplicate: false,
+      response: { ok: true, hubOrderId: "ord_42", status: "received", reviewRequired: false },
+      hubOrderId: "ord_42",
+      reviewRequired: false,
+      status: "received",
+    }));
     const result = await processPaidOrderOutbox({ repo, enabled: true, now: () => NOW, deliver });
     expect(result).toMatchObject({ delivered: 1, retried: 0, failed: 0 });
-    expect(repo.rows.get("order-1")).toMatchObject({ status: "delivered", lastHttpStatus: 201 });
+    expect(repo.rows.get("order-1")).toMatchObject({ status: "delivered", lastHttpStatus: 201, hubOrderId: "ord_42" });
+    expect(alerts).toEqual([]);
+  });
+
+  it("alerts when the Hub says the delivered order needs review, including a 200 update", async () => {
+    const repo = await seed("pending");
+    const deliver = vi.fn(async () => ({
+      kind: "delivered" as const,
+      httpStatus: 200,
+      duplicate: true,
+      response: { ok: true, duplicate: true, hubOrderId: "ord_7", status: "needs_review", reviewRequired: true },
+      hubOrderId: "ord_7",
+      reviewRequired: true,
+      status: "needs_review",
+    }));
+    await processPaidOrderOutbox({ repo, enabled: true, now: () => NOW, deliver });
+    expect(repo.rows.get("order-1")).toMatchObject({ status: "delivered", hubOrderId: "ord_7" });
+    expect(alerts).toEqual([
+      expect.objectContaining({
+        kind: "handoff_review_required",
+        orderId: "order-1",
+        detail: expect.stringMatching(/ord_7/),
+      }),
+    ]);
   });
 
   it("retries with backoff and keeps the order pending", async () => {
@@ -394,7 +464,15 @@ describe("paid-order worker", () => {
     const row = repo.rows.get("order-1")!;
     row.status = "delivering";
     row.lockedAt = new Date(NOW.getTime() - 11 * 60_000);
-    const deliver = vi.fn(async () => ({ kind: "delivered" as const, httpStatus: 201, duplicate: false, response: null }));
+    const deliver = vi.fn(async () => ({
+      kind: "delivered" as const,
+      httpStatus: 201,
+      duplicate: false,
+      response: { ok: true, hubOrderId: "ord_1", reviewRequired: false },
+      hubOrderId: "ord_1",
+      reviewRequired: false,
+      status: "received",
+    }));
     expect(await processPaidOrderOutbox({ repo, enabled: true, now: () => NOW, deliver })).toMatchObject({ delivered: 1 });
   });
 

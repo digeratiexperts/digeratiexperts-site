@@ -12,6 +12,7 @@ export type PaidOrderAlertKind =
   | "handoff_stuck"
   | "handoff_failed"
   | "handoff_held_reminder"
+  | "handoff_review_required"
   | "fulfillment_error";
 
 export interface PaidOrderAlert {
