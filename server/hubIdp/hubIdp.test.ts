@@ -92,7 +92,9 @@ function buildApp(config: HubIdpConfig, fetchImpl: any, opts: { now?: () => numb
   });
   const app = express();
   app.use(cookieParser());
-  app.use(portalCsrfGuard);
+  app.use(function csrfProtection(req: express.Request, res: express.Response, next: express.NextFunction) {
+    return portalCsrfGuard(req, res, next);
+  });
   app.use(express.json());
   hub.register(app);
   app.get("/whoami", async (req, res) => {

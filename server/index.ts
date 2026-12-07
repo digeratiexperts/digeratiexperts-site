@@ -456,7 +456,10 @@ app.use((_req, res, next) => {
 app.use(express.urlencoded({ extended: false }));
 registerCspReportRoute(app);
 app.use(cookieParser());
-app.use(portalCsrfGuard);
+// Same-origin check on cookie-authenticated writes (server/portalCsrfGuard.ts).
+app.use(function csrfProtection(req, res, next) {
+  return portalCsrfGuard(req, res, next);
+});
 app.use((req, res, next) => {
   if (headerSignalsGpc(req.get(GPC_HEADER))) {
     res.cookie(GPC_COOKIE, "1", { sameSite: "lax", path: "/", httpOnly: false });
