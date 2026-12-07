@@ -211,7 +211,7 @@ export const defaultHubTicketOutboxDeps: HubTicketOutboxDeps = {
          <strong>Subject:</strong> ${escapeHtml(ticket.body.subject)}<br>
          <strong>Reason:</strong> ${escapeHtml(ticket.reason)}</p>
          <p>It is saved on the website server and sent to the Hub again every minute with the same idempotency key, so the Hub will hold it once.</p>
-         ${outage ? "<p>If this keeps happening, check HUB_API_URL and PORTAL_TO_HUB_SECRET on the website and the Hub's portal ticket API.</p>" : ""}`,
+         ${outage ? "<p>If this keeps happening, check TECHSALES_HUB_URL and PORTAL_TO_HUB_SECRET on the website and the Hub's portal ticket API.</p>" : ""}`,
         "Ticket waiting for the Hub",
       ),
     });
