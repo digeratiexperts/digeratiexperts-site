@@ -8,6 +8,31 @@ import { logger } from "../logger";
 import { shouldBlockMutation } from "../stagingReviewGuard";
 import { COMPANY } from "@shared/companyContact";
 import { renderAutoRenewTermsEmailSection, type AutoRenewEmailTerms } from "./autoRenewEmail";
+import { EMAIL_VERIFICATION_TTL_MS, PASSWORD_RESET_TTL_MS } from "../portalAuthTokens";
+import {
+  siteTransactionalMailEnabled,
+  sendEmailVerificationMail,
+  sendPasswordResetMail,
+  sendSignInCodeMail,
+  sendWelcomeMail,
+  sendPortalInviteMail,
+  sendTicketUpdateMail,
+  sendLeadAcknowledgementMail,
+  sendNewsletterMail as sendHubNewsletterMail,
+  firstNameFromFullName,
+  mapTicketStatusForHub,
+  logTransactionalMailFailure,
+  PORTAL_INVITE_EXPIRES_IN_MINUTES,
+} from "../integrations/hubTransactionalMail";
+import {
+  checkHubSuppression,
+  fetchHubUnsubscribeLinks,
+  siteSuppressionCheckEnabled,
+  siteUnsubscribeLinksEnabled,
+  suppressionCheckAllowsSend,
+  unsubscribeUrlFromCheck,
+  type SuppressionCheckResult,
+} from "../integrations/hubMailOptOuts";
 
 const ZEPTOMAIL_API_URL = "https://api.zeptomail.com/v1.1/email";
 const FROM_EMAIL = "noreply@digeratiexperts.com";
@@ -48,20 +73,53 @@ export async function sendEmail(options: EmailOptions): Promise<boolean> {
     return false;
   }
 
+  const recipients = Array.isArray(options.to) ? options.to : [options.to];
+
+  let marketingCheck: SuppressionCheckResult | null = null;
+  if (options.listUnsubscribe && siteSuppressionCheckEnabled()) {
+    marketingCheck = await checkHubSuppression({ scope: "marketing", emails: recipients });
+    if (!suppressionCheckAllowsSend(marketingCheck)) {
+      logger.warn("Marketing email not sent: the Hub suppression check did not clear the recipient", {
+        kind: marketingCheck.ok ? "suppressed" : marketingCheck.kind,
+        httpStatus: marketingCheck.ok ? 200 : marketingCheck.httpStatus ?? null,
+      });
+      return false;
+    }
+  }
+
   const apiToken = process.env.ZEPTOMAIL_API_TOKEN;
 
   if (!apiToken) {
     logger.warn("ZEPTOMAIL_API_TOKEN not configured - email not sent", {
       subject: options.subject,
-      to: Array.isArray(options.to) ? options.to : [options.to],
     });
     return false;
   }
 
-  const recipients = Array.isArray(options.to) ? options.to : [options.to];
-  
   const unsubMailto = `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent("Unsubscribe")}`;
-  const unsubUrl = `${process.env.APP_URL || "https://digeratiexperts.com"}/legal/privacy-policy#email-preferences`;
+  let unsubUrl = `${process.env.APP_URL || "https://digeratiexperts.com"}/legal/privacy-policy#email-preferences`;
+  if (options.listUnsubscribe) {
+    if (siteUnsubscribeLinksEnabled() && recipients.length !== 1) {
+      logger.warn("Marketing email not sent: Hub unsubscribe links are on and this message has more than one recipient");
+      return false;
+    }
+    const fromCheck = marketingCheck && recipients.length === 1 ? unsubscribeUrlFromCheck(marketingCheck, 0) : null;
+    if (fromCheck) {
+      unsubUrl = fromCheck;
+    } else if (siteUnsubscribeLinksEnabled() && recipients.length === 1) {
+      const links = await fetchHubUnsubscribeLinks(recipients);
+      const url = links.ok ? links.urls[0] : null;
+      if (!url || !url.startsWith("https://")) {
+        logger.warn("Marketing email not sent: Hub unsubscribe links were not available", {
+          kind: links.ok ? "unavailable" : links.kind,
+          httpStatus: links.ok ? 200 : links.httpStatus ?? null,
+          code: links.ok ? undefined : links.code,
+        });
+        return false;
+      }
+      unsubUrl = url;
+    }
+  }
 
   const payload: Record<string, unknown> = {
     from: {
@@ -253,6 +311,16 @@ export const notificationService = {
     contactName: string;
     contactEmail: string;
   }): Promise<boolean> {
+    if (siteTransactionalMailEnabled()) {
+      const reference = /^[A-Za-z0-9-]{1,40}$/.test(request.reference) ? request.reference : undefined;
+      const result = await sendLeadAcknowledgementMail({
+        to: request.contactEmail,
+        firstName: firstNameFromFullName(request.contactName),
+        topic: "general",
+        ...(reference ? { reference } : {}),
+      });
+      return result.ok;
+    }
     const firstName = request.contactName.trim().split(/\s+/)[0] || "there";
     const content = `
       <h2>We received your solution request</h2>
@@ -424,7 +492,25 @@ export const notificationService = {
     status: string;
     subject: string;
     message?: string;
+    ticketNumber?: string;
+    ticketUrl?: string;
   }): Promise<boolean> {
+    if (siteTransactionalMailEnabled()) {
+      const status = mapTicketStatusForHub(data.status);
+      const ticketNumber = (data.ticketNumber ?? data.ticketId).trim();
+      if (!status) {
+        logTransactionalMailFailure({ ok: false, kind: "invalid" }, "ticket-update");
+        return false;
+      }
+      const result = await sendTicketUpdateMail({
+        to: data.email,
+        ticketNumber,
+        subject: data.subject,
+        status,
+        ...(data.ticketUrl ? { ticketUrl: data.ticketUrl } : {}),
+      });
+      return result.ok;
+    }
     const content = `
       <h2>Support Ticket Update</h2>
       <p>Hi ${escapeEmailHtml(data.name)},</p>
@@ -568,6 +654,16 @@ export const notificationService = {
       <p style="color: #888; font-size: 12px; margin-top: 20px;">This link will expire in 1 hour. If you didn't request this, please ignore this email.</p>
     `;
 
+    if (siteTransactionalMailEnabled()) {
+      const minutes = Math.round(PASSWORD_RESET_TTL_MS / 60_000);
+      const result = await sendPasswordResetMail({
+        to: data.email,
+        resetUrl: data.resetLink,
+        expiresInMinutes: minutes,
+      });
+      return result.ok;
+    }
+
     return sendEmail({
       to: data.email,
       subject: "Password Reset Request - Digerati Experts",
@@ -581,6 +677,15 @@ export const notificationService = {
     companyName: string;
     setPasswordLink: string;
   }): Promise<boolean> {
+    if (siteTransactionalMailEnabled()) {
+      const result = await sendPortalInviteMail({
+        to: data.email,
+        firstName: firstNameFromFullName(data.name),
+        inviteUrl: data.setPasswordLink,
+        expiresInMinutes: PORTAL_INVITE_EXPIRES_IN_MINUTES,
+      });
+      return result.ok;
+    }
     const content = `
       <h2>Your client portal account is ready</h2>
       <p>Hi ${escapeEmailHtml(data.name)},</p>
@@ -600,6 +705,14 @@ export const notificationService = {
     email: string;
     name: string;
   }): Promise<boolean> {
+    if (siteTransactionalMailEnabled()) {
+      const result = await sendWelcomeMail({
+        to: data.email,
+        firstName: firstNameFromFullName(data.name),
+        portalUrl: "https://portal.digeratiexperts.com/portal",
+      });
+      return result.ok;
+    }
     const content = `
       <h2>Welcome to Digerati Experts!</h2>
       <p>Hi ${escapeEmailHtml(data.name)},</p>
@@ -636,6 +749,15 @@ export const notificationService = {
       <p style="color: #888; font-size: 13px;">This code expires in 10 minutes. If you didn't request this, please secure your account immediately.</p>
     `;
 
+    if (siteTransactionalMailEnabled()) {
+      const result = await sendSignInCodeMail({
+        to: data.email,
+        code: data.code,
+        expiresInMinutes: 10,
+      });
+      return result.ok;
+    }
+
     return sendEmail({
       to: data.email,
       subject: `${data.code} — Digerati Experts Verification Code`,
@@ -655,6 +777,16 @@ export const notificationService = {
       <a href="${escapeEmailHtml(data.verificationLink)}" class="button">Verify My Email</a>
       <p style="color: #888; font-size: 12px; margin-top: 20px;">This link expires in 24 hours. If you didn't create an account, you can safely ignore this email.</p>
     `;
+
+    if (siteTransactionalMailEnabled()) {
+      const minutes = Math.round(EMAIL_VERIFICATION_TTL_MS / 60_000);
+      const result = await sendEmailVerificationMail({
+        to: data.email,
+        verifyUrl: data.verificationLink,
+        expiresInMinutes: minutes,
+      });
+      return result.ok;
+    }
 
     return sendEmail({
       to: data.email,
@@ -680,6 +812,26 @@ export const notificationService = {
       htmlBody: baseEmailTemplate(content, "Newsletter Welcome"),
       listUnsubscribe: true,
     });
+  },
+
+  /**
+   * Send a marketing newsletter through the Hub newsletter template.
+   * This is not the list-signup welcome in sendNewsletterWelcome.
+   * Off unless SITE_TRANSACTIONAL_MAIL_ENABLED=1; a 503 is not sent.
+   */
+  async sendNewsletterMail(data: {
+    to: string;
+    subject: string;
+    headline: string;
+    paragraphs: string[];
+    cta?: { label: string; url: string };
+  }): Promise<boolean> {
+    if (!siteTransactionalMailEnabled()) {
+      logger.warn("Hub newsletter mail was not sent", { template: "newsletter", kind: "disabled" });
+      return false;
+    }
+    const result = await sendHubNewsletterMail(data);
+    return result.ok;
   },
 
   async testEmailConnection(): Promise<{ success: boolean; message: string }> {
