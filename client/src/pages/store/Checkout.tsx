@@ -18,6 +18,8 @@ import { readGuidedSession } from "@/lib/storeGuidedSession";
 import { writeContactHandoff } from "@/lib/warehouseContactHandoff";
 import { warehousePath } from "@/lib/warehousePaths";
 import { ADDRESS_ERRORS, missingBillingAddress } from "@/lib/billingAddress";
+import { StoreStateBlocklistNotice, UsStateSelect } from "@/components/store/StoreStateBlocklistNotice";
+import { STORE_STATE_BLOCKLIST_NOTICE, isBlockedUsRegion } from "@shared/storeStateBlocklist";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import type { AddressSuggestion } from "@shared/addressLookup";
 import { SALES_TAX_STATUS_LABEL, checkoutTaxNote, useSalesTaxReadiness } from "@/hooks/useSalesTaxReadiness";
@@ -93,6 +95,7 @@ const Checkout = () => {
     handleSubmit,
     setError,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<BillingFormData>({
     resolver: zodResolver(billingSchema),
@@ -152,6 +155,14 @@ const Checkout = () => {
     setIsSubmitting(true);
     try {
       const lineItems = snapshotSubmitLines(snapshot);
+      if (isBlockedUsRegion(data.state)) {
+        toast({
+          title: "We can't complete this order",
+          description: STORE_STATE_BLOCKLIST_NOTICE,
+          variant: "destructive",
+        });
+        return;
+      }
 
       if (paymentMethod === "subscription") {
         if (!autoRenewConsentChecked || !autoRenewConsent) {
@@ -496,6 +507,18 @@ const Checkout = () => {
                       </div>
                     </div>
 
+                    <StoreStateBlocklistNotice tone="dark" className="mt-2" />
+                    <UsStateSelect
+                      id="checkout-service-state"
+                      tone="dark"
+                      label="Billing or service state"
+                      value={watch("state") ?? ""}
+                      onChange={(value) => setValue("state", value, { shouldValidate: true, shouldDirty: true })}
+                      autoComplete="billing address-level1"
+                      testId="select-checkout-state"
+                      error={isBlockedUsRegion(watch("state") ?? "") ? STORE_STATE_BLOCKLIST_NOTICE : errors.state?.message}
+                    />
+
                     {paymentMethod === "zoho" && (
                       <fieldset className="space-y-4 border-t border-white/10 pt-4" data-testid="section-billing-address">
                         <legend className="sr-only">Billing address</legend>
@@ -551,22 +574,6 @@ const Checkout = () => {
                                 {errors.city.message}
                               </p>
                             )}
-                          </div>
-                          <div className="col-span-2 md:col-span-1">
-                            <Label htmlFor="state" className="text-white/80">
-                              State *
-                            </Label>
-                            <Input
-                              id="state"
-                              {...register("state")}
-                              autoComplete="billing address-level1"
-                              aria-required={true}
-                              aria-invalid={!!errors.state}
-                              maxLength={2}
-                              placeholder="ST"
-                              className="mt-1 bg-white/5 border-white/20 text-white uppercase placeholder:text-white/55 focus:border-de-hairline"
-                              data-testid="input-address-state"
-                            />
                           </div>
                           <div className="col-span-4 md:col-span-2">
                             <Label htmlFor="postalCode" className="text-white/80">
