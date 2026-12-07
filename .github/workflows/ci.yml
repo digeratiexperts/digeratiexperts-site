@@ -19,7 +19,7 @@ concurrency:
 jobs:
   check-test-build:
     name: Typecheck, test, build, audit, and smoke
-    runs-on: ${{ fromJSON(vars.SITE_CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.SITE_CI_RUNS_ON) }}
     timeout-minutes: 30
 
     steps:
@@ -33,7 +33,7 @@ jobs:
       # A PR that only touches docs, the claim register, evidence or design
       # notes cannot change what typecheck, tests, the build or the smoke run
       # see (none of them read these paths), so it runs the claim-register
-      # check and skips the rest: about 1 billed minute instead of 8. Pushes
+      # check and skips the rest: about 1 minute instead of 8. Pushes
       # to main always run everything, because the deploy job needs them.
       - name: Classify changed files
         if: github.event_name == 'pull_request'
@@ -282,7 +282,7 @@ jobs:
   # most exposed part of this repository.
   security-regression:
     name: Security regression suite (item 328)
-    runs-on: ${{ fromJSON(vars.SITE_CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.SITE_CI_RUNS_ON) }}
     timeout-minutes: 15
 
     steps:
@@ -562,14 +562,14 @@ jobs:
 
   # Four production deploys failed between 2026-09-19 and 2026-09-27 and produced
   # no signal at all; the gap was found by hand eight days later. This job runs on
-  # a GitHub-hosted runner, so it still reports when the production runner itself
-  # is the thing that is broken, and it files against one rolling issue rather
-  # than opening a new one per failure.
+  # the de-pc CI runner (SITE_CI_RUNS_ON), not the production website runner, so it
+  # still reports when the production runner itself is the thing that is broken, and
+  # it files against one rolling issue rather than opening a new one per failure.
   notify-deploy-failure:
     name: Report a failed production deploy
     needs: deploy-production
     if: always() && needs.deploy-production.result == 'failure'
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.SITE_CI_RUNS_ON) }}
     permissions:
       contents: read
       issues: write

@@ -36,7 +36,7 @@ concurrency:
 jobs:
   check:
     name: Check the live portal
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.SITE_CI_RUNS_ON) }}
     timeout-minutes: 20
     env:
       PORTAL_QA_EMAIL: ${{ secrets.PORTAL_QA_EMAIL }}

@@ -10,9 +10,8 @@
 # PDF/UA-1 (scripts/qa/live_pdf_check.py). A failure opens or updates one
 # issue, the same way the deploy-failure and production-health jobs do.
 #
-# Cost note: the account's Actions budget has "stop usage" enabled (see
-# production-health.yml), and an over-run blocks production deploys. This runs
-# once a day for about 2-3 billed minutes (~80 a month).
+# This runs once a day for about 2-3 minutes on the de-pc self-hosted runner
+# (SITE_CI_RUNS_ON). It no longer consumes GitHub-hosted Actions minutes.
 name: Live PDF check
 
 on:
@@ -31,7 +30,7 @@ concurrency:
 jobs:
   check:
     name: Verify live PDFs (PDF/UA-1)
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.SITE_CI_RUNS_ON) }}
     timeout-minutes: 15
     permissions:
       contents: read
