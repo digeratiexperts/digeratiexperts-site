@@ -17,7 +17,7 @@ import {
 } from "@/components/HomepageSectionNav";
 import { openMspAdvisor } from "@/lib/openMspAdvisor";
 import { isDoor2Path } from "@/lib/isDoor2Path";
-import { PRIMARY_PHONE } from "@shared/companyContact";
+import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@shared/companyContact";
 import { AskDeGlyph } from "@/components/icons/AskDeGlyph";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useDockAutohide } from "@/hooks/useDockAutohide";

@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { ArrowRight, MapPin } from "lucide-react";
 import { revealInitial, revealInView, revealTransition, revealViewport } from "@/lib/animations";
 import { useBooking } from "@/contexts/BookingContext";
-import { PRIMARY_PHONE } from "@/data/companyContact";
+import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
 import { HOME_CTA } from "../cta";
 import "./09-team.css";
 import { ChapterPattern } from "@/components/site/Atmosphere";

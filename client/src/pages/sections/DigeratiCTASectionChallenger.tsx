@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { revealInitial, revealInView, revealTransition, revealViewport } from "@/lib/animations";
 import { Input } from "@/components/ui/input";
 import { CTA } from "@/lib/ctaCopy";
-import { PRIMARY_PHONE } from "@/data/companyContact";
+import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
 import { useBooking } from "@/contexts/BookingContext";
 import { PhoneLink } from "@/components/PhoneLink";
 

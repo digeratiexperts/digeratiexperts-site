@@ -5,6 +5,7 @@ import { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { revealInitial, revealInView, revealTransition, revealViewport } from "@/lib/animations";
 import { FAQJsonLd } from "@/components/JsonLd";
+import { ALERT_MONITORING_CLAIM } from "@shared/publicSecurityClaims";
 
 interface FAQ {
   question: string;

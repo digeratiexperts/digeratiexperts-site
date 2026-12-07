@@ -1,5 +1,6 @@
+import { Link } from "wouter";
 import { PageTemplate } from "@/components/PageTemplate";
-import { Chapter, Container, ClosingCta, CheckList, Eyebrow, FactStrip, HeroActions } from "@/components/site/chapters";
+import { Chapter, Container, ClosingCta, Eyebrow, FactStrip, HeroActions } from "@/components/site/chapters";
 import { useSEO } from "@/hooks/useSEO";
 import { PRIMARY_PHONE, phoneAction, hasPublicPhone } from "@/data/companyContact";
 import { CTA } from "@/lib/ctaCopy";
@@ -16,9 +17,6 @@ export default function Guarantee() {
     description: PUBLIC_GUARANTEE_FULL,
     canonical: "/about/guarantee",
   });
-
-  const em = "font-semibold text-de-magenta-paper-ink";
-  const strong = "font-semibold text-[#1A1228]";
 
   return (
     <PageTemplate
@@ -65,7 +63,7 @@ export default function Guarantee() {
                 In writing
               </Eyebrow>
               <h2 className="font-heading text-3xl font-semibold leading-tight tracking-[-0.02em] text-[#1A1228]">
-                The guarantee, in full
+                {PUBLIC_GUARANTEE_TITLE}
               </h2>
             </div>
             <div className="lg:col-span-8">

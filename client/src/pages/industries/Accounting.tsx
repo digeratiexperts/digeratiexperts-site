@@ -61,7 +61,7 @@ export default function Accounting() {
     {
       icon: Shield,
       title: "Backup & Disaster Recovery",
-      desc: "Zero downtime during tax season",
+      desc: "Planned maintenance kept out of tax season",
       features: ["Real-time cloud backup", "Monthly restore testing", "DR runbooks", "Ransomware recovery"],
     },
   ];

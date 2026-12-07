@@ -214,7 +214,7 @@ export const resourceLandingMeta: Record<string, ResourceLandingMeta> = {
       "Established businesses that need enhanced security, real backup and business continuity, and recurring leadership reviews.",
     inside: [
       "Everything in ProActive Office, with enhanced endpoint, email, and identity controls",
-      "Threat detection & response / SOC included",
+      "Threat detection and response, with business-hours alert triage, included",
       "Endpoint backup, BCDR, and user cloud storage backup included",
       "Security Awareness Training included",
       "Compliance & Risk Reports (basic) included",

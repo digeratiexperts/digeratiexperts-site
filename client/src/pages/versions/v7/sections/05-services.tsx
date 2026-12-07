@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { CTA } from "@/lib/ctaCopy";
 import { revealInitial, revealInView, revealTransition, revealViewport } from "@/lib/animations";
+import { ALERT_MONITORING_CLAIM } from "@shared/publicSecurityClaims";
 // v7.css first so this section's rules follow the base system in the cascade,
 // as the section stylesheet follows tokens.css in the mock.
 import "../v7.css";

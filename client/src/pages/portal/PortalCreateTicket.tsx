@@ -202,7 +202,7 @@ export default function PortalCreateTicket() {
         <Callout tone="warn" title={<>Something down right now?{hasPublicPhone() && <> <PhoneLink className="inline-block whitespace-nowrap underline underline-offset-2">Call {PRIMARY_PHONE.display}</PhoneLink>.</>}</>}>
           <span className="inline-flex items-center gap-1.5">
             <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-            Response targets: {formatResponseTargets()}.
+            Response targets (not guarantees; your signed agreement governs): {formatResponseTargets()}.
           </span>
         </Callout>
 

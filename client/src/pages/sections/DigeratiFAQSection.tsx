@@ -16,6 +16,7 @@ import {
   titleClass,
   textLinkClass,
 } from "@/components/home/HomeChapter";
+import { ALERT_MONITORING_CLAIM } from "@shared/publicSecurityClaims";
 
 interface FAQ {
   question: string;

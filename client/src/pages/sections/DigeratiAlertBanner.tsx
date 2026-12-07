@@ -1,7 +1,7 @@
 import { ArrowRight, Phone } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "wouter";
-import { PRIMARY_PHONE } from "@/data/companyContact";
+import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
 import { useBooking } from "@/contexts/BookingContext";
 import { revealInitial, revealInView, revealTransition, revealViewport } from "@/lib/animations";
 import { CTA } from "@/lib/ctaCopy";

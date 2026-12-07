@@ -15,6 +15,7 @@ import {
   HeroActions,
   Eyebrow,
 } from "@/components/site/chapters";
+import { ALERT_MONITORING_CLAIM_PHRASE } from "@shared/publicSecurityClaims";
 
 type DefRow = { label: string; value: string };
 
@@ -32,11 +33,11 @@ function DefinitionList({ rows, tone }: { rows: DefRow[]; tone: "well" | "surfac
 }
 
 const infrastructureRows: DefRow[] = [
-  { label: "Data Centers", value: "Tier III/IV facilities with physical security, redundant power, climate control" },
+  { label: "Hosting", value: "Hosted with U.S. cloud providers that maintain their own physical security programs" },
   { label: "Network Security", value: "Next-generation firewalls, DDoS protection, network segmentation" },
   { label: "Access Controls", value: "Role-based access control (RBAC), principle of least privilege" },
-  { label: "Monitoring", value: "Real-time security information and event management (SIEM)" },
-  { label: "Backups", value: "Encrypted, geographically distributed, tested regularly" },
+  { label: "Monitoring", value: "Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it." },
+  { label: "Backups", value: "Backups tested on a schedule" },
 ];
 
 const privacyRows: DefRow[] = [
@@ -44,7 +45,7 @@ const privacyRows: DefRow[] = [
   { label: "Data Minimization", value: "We collect only data necessary for service delivery" },
   { label: "Data Retention", value: "Clear retention schedules and secure deletion procedures" },
   { label: "Client Rights", value: "Access, correction, deletion, and portability rights" },
-  { label: "No Data Selling", value: "We never sell client data to third parties" },
+  { label: "No data sale", value: "We do not sell personal information for money. Advertising cookies load only if you accept them." },
 ];
 
 export default function TrustCenter() {
@@ -63,8 +64,7 @@ export default function TrustCenter() {
   ];
 
   const technicalControls = [
-    "AES-256 encryption at rest",
-    "TLS 1.3 encryption in transit",
+    "Encryption in transit and at rest on the systems that hold client data",
     "Multi-factor authentication (MFA)",
     "Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it. 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans.",
     "Intrusion detection/prevention",
@@ -72,11 +72,8 @@ export default function TrustCenter() {
   ];
 
   const adminControls = [
-    "Background checks for all staff",
     "Security awareness training",
     "Incident response procedures",
-    "Annual penetration testing",
-    "Third-party security audits",
     "NIST Cybersecurity Framework alignment"
   ];
 

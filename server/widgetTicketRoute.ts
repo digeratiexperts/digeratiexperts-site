@@ -26,6 +26,11 @@ import {
   type TicketsSource,
 } from "./ticketsSource";
 
+const PUBLIC_CALL_PHRASE = !PRIMARY_PHONE.display.startsWith("[")
+  ? `call ${PRIMARY_PHONE.display}`
+  : "contact us";
+
+
 /**
  * The public DE Desk "Get Support" ticket, and a status probe for the desk it
  * writes to. Zoho Desk is the system of record; the portal row is a secondary

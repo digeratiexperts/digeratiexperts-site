@@ -1,5 +1,6 @@
 import { CANONICAL_CSRA_ONE_TIME, CANONICAL_CSRA_STORE_SKU } from "@shared/canonicalCsra";
 import { pricing } from "./pricing";
+import { ALERT_MONITORING_CLAIM_PHRASE } from "@shared/publicSecurityClaims";
 
 export type ProductCategory = 
   | "contract_services"
@@ -173,7 +174,7 @@ export const storeProducts: StoreProduct[] = [
     isClientOnly: false,
     requiredClientType: "public",
     minimumQuantity: 1,
-    features: ["Custom Solution Design", "Dedicated Account Manager", "Flexible Service Levels", "Tailored SLAs"],
+    features: ["Custom Solution Design", "Dedicated Account Manager", "Flexible Service Levels", "Service levels set in your signed agreement"],
     sortOrder: 4,
   },
   {
@@ -341,7 +342,7 @@ export const storeProducts: StoreProduct[] = [
     id: "prod-016",
     sku: "DE-SVC-CM-SERVER-MON-MO",
     name: "Co-Managed Server Monitoring",
-    shortDescription: "Non-24/7 server monitoring",
+    shortDescription: "Scheduled server monitoring",
     description: "Server monitoring during business hours with alerting and basic health checks.",
     category: "comanaged_subscriptions",
     pricingType: "monthly",
@@ -553,7 +554,7 @@ export const storeProducts: StoreProduct[] = [
     isClientOnly: false,
     requiredClientType: "public",
     minimumQuantity: 1,
-    features: ["Unlimited Calling", "Desktop & Mobile Apps", "Voicemail", "Call Forwarding"],
+    features: ["US and Canada calling, subject to the voice terms in your agreement", "Desktop & Mobile Apps", "Voicemail", "Call Forwarding"],
     sortOrder: 40,
   },
   {

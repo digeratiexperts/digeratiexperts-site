@@ -10,7 +10,7 @@ const NAP = {
   name: COMPANY.legalName,
   city: COMPANY.addressLocality,
   region: COMPANY.addressRegion,
-  phone: PRIMARY_PHONE.display,
+  phone: PUBLIC_PHONE_CTA.numberLabel,
   email: COMPANY.email,
 };
 

@@ -1,4 +1,5 @@
 import { CANONICAL_CSRA_ONE_TIME } from "@shared/canonicalCsra";
+import { ALERT_MONITORING_CLAIM_PHRASE } from "@shared/publicSecurityClaims";
 
 export interface ServiceItem {
   id: string;
@@ -78,7 +79,7 @@ export const serviceCatalog: ServiceCategory[] = [
         id: 'core-it-enterprise',
         name: 'Core IT Infrastructure & Support - Enterprise',
         shortName: 'Core IT Enterprise',
-        description: 'Enterprise-grade IT management with SLA guarantees',
+        description: 'Enterprise-grade IT management with service levels set in your signed agreement',
         category: 'core',
         pricingType: 'custom',
         basePrice: 0,
@@ -88,7 +89,7 @@ export const serviceCatalog: ServiceCategory[] = [
         tier: 'enterprise',
         features: [
           'Everything in Business tier',
-          '4-hour SLA guarantee',
+          'Service levels are set in your signed agreement',
           'On-site support included',
           'Executive reporting',
           'Strategic IT planning'
@@ -158,7 +159,7 @@ export const serviceCatalog: ServiceCategory[] = [
         features: [
           'Everything in Business tier',
           'Advanced threat hunting',
-          'Penetration testing',
+          'Penetration testing coordination (separate authorization and quote)',
           'Compliance reporting',
           'Executive security briefings'
         ]
@@ -327,7 +328,7 @@ export const serviceCatalog: ServiceCategory[] = [
         documentKey: 'csra-ultimate-cybersecurity-risk-assessment',
         features: [
           'Vulnerability assessment',
-          'Penetration testing',
+          'Penetration testing coordination (separate authorization and quote)',
           'Policy review',
           'Risk prioritization',
           'Remediation roadmap'

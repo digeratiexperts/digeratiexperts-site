@@ -49,7 +49,7 @@ import {
   type ConfigureConfirmPayload,
 } from "@/components/store/ConfigureProductDrawer";
 import { StoreTrustStrip } from "@/components/store/StoreTrustStrip";
-import { PRIMARY_PHONE } from "@/data/companyContact";
+import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
 import { getSolutionChips, recommendationWhy } from "@/lib/storeSolutionIntelligence";
 import { computeSolutionSnapshot } from "@shared/storeCommerce";
 import { formatSnapshotMoney } from "@/lib/solutionSnapshotView";

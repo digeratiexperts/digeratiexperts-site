@@ -3,6 +3,10 @@ import { knownFactsList } from "./profile";
 import { PRIMARY_PHONE, hasPublicPhone } from "@shared/companyContact";
 import { DESK_TOPIC_SCOPE_RULE } from "@shared/deskTopicScope";
 
+const PUBLIC_CALL_PHRASE = !PRIMARY_PHONE.display.startsWith("[")
+  ? `call ${PRIMARY_PHONE.display}`
+  : "contact us";
+
 
 /** Never collect or repeat payment-card details in DE Desk or Ask DE. */
 export const CARD_DATA_PROMPT_RULE =

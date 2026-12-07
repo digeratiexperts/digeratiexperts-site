@@ -12,7 +12,7 @@ import { useCardObjects } from "./CardObjects";
 import { useTheme, ThemeToggle } from "./ThemeToggle";
 import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
-import { PRIMARY_PHONE } from "@/data/companyContact";
+import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
 import { MegaMenu } from "@/components/MegaMenu";
 import { SiteBottomBar } from "@/components/SiteBottomBar";
 import { useSEO } from "@/hooks/useSEO";

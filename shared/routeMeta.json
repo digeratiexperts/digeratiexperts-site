@@ -1,7 +1,7 @@
 {
   "/": {
     "title": "Managed IT Services & Cybersecurity in Arizona | Digerati Experts",
-    "description": "Arizona MSP/MSSP. Cybersecurity-first managed IT, 24/7 emergency incident response, and a Cyber Risk Assessment that matches the operating model to your environment.",
+    "description": "Arizona MSP/MSSP. Cybersecurity-first managed IT, incident response during business hours on plans that include it, and a Cyber Risk Assessment that matches the operating model to your environment.",
     "canonical": "/",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -225,7 +225,7 @@
   },
   "/locations/chandler-az": {
     "title": "Managed IT Services & Cybersecurity in Chandler, AZ | Digerati Experts",
-    "description": "Chandler-based managed IT and cybersecurity for healthcare, law, accounting and growing Arizona businesses, with a published SLA: 15-minute response for critical incidents.",
+    "description": "Chandler-based managed IT and cybersecurity for healthcare, law, accounting and growing Arizona businesses.",
     "canonical": "/locations/chandler-az",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -246,7 +246,7 @@
   },
   "/locations/phoenix-az": {
     "title": "Managed IT Services & Cybersecurity in Phoenix, AZ | Digerati Experts",
-    "description": "Managed IT services, IT support and cybersecurity for Phoenix businesses from a Chandler-based team, with a published SLA and 24/7/365 incident response.",
+    "description": "Managed IT services, IT support and cybersecurity for Phoenix businesses from a Chandler-based team.",
     "canonical": "/locations/phoenix-az",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -631,7 +631,7 @@
   },
   "/solutions/managed-it-support": {
     "title": "Managed IT Support for Small Businesses | Digerati Experts",
-    "description": "Managed IT support for small businesses: service desk, remote troubleshooting, onboarding and device support, with a 15-minute SLA for critical incidents.",
+    "description": "Managed IT support for small businesses: service desk, remote troubleshooting, onboarding and device support. Service levels are set in your signed agreement.",
     "canonical": "/solutions/managed-it-support",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -659,7 +659,7 @@
   },
   "/solutions/proactive-enterprise-ecosystem": {
     "title": "ProActive Enterprise Ecosystem | Digerati Experts",
-    "description": "Governance-grade managed security for Arizona organizations. Starts at $345/user/mo with a $9,000/mo minimum. Unified Security Posture, advanced compliance/risk reporting, custom BCDR, and quarterly executive reviews. Custom after assessment.",
+    "description": "Governance-grade managed security for Arizona organizations. Starts at $345/user/mo with a $9,000/mo minimum. Includes 24/7 human-led threat monitoring and response. Unified Security Posture, advanced compliance/risk reporting, custom BCDR, and quarterly executive reviews. Custom after assessment.",
     "canonical": "/solutions/proactive-enterprise-ecosystem",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -686,8 +686,8 @@
     "ogImage": "https://digeratiexperts.com/og-image.png"
   },
   "/solutions/security-operations": {
-    "title": "Security Operations (SOC-as-a-Service) | Digerati Experts",
-    "description": "Security Operations is Threat Detection & Response plus threat hunting, policy tuning, and continuous optimization. We run the security room. Includes detection, triage, response, plus proactive hunting, policy refinement, log correlation, and longer retention. Enterprise-grade security maturity.",
+    "title": "Security Operations | Digerati Experts",
+    "description": "Security Operations is Threat Detection & Response plus threat hunting and regular policy tuning. Includes detection, triage, response, plus proactive hunting, policy refinement, log correlation, and longer retention. ProActive Enterprise includes 24/7 Managed Detection and Response: around-the-clock human-led monitoring, threat containment, and endpoint isolation. Optional 24/7 Managed Detection and Response: around-the-clock human-led monitoring, threat containment, and endpoint isolation for clients who add it.",
     "canonical": "/solutions/security-operations",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"

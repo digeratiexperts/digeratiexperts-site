@@ -3,8 +3,8 @@ import { DigeratiEnhancedFooterSection } from "../sections/DigeratiEnhancedFoote
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { 
-  ArrowRight, Building, Calendar, CheckCircle, Phone, 
-  Star, Clock, Award, Lock
+  ArrowRight, Shield, Building, Calendar, CheckCircle, Phone, 
+  Star, Clock, Lock
 } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
 import { 
@@ -22,6 +22,7 @@ import { getProductVisual } from "@/data/productImages";
 import { PRIMARY_PHONE } from "@/data/companyContact";
 import { PhoneLink } from "@/components/PhoneLink";
 import { PUBLIC_GUARANTEE_BADGE, PUBLIC_GUARANTEE_FOOTNOTE } from "@shared/publicGuarantee";
+import { ALERT_MONITORING_CLAIM_PHRASE } from "@shared/publicSecurityClaims";
 
 const ManagedStore = () => {
   const prefersReducedMotion = useReducedMotion();
@@ -258,9 +259,9 @@ const ManagedStore = () => {
             
             <div className="grid md:grid-cols-3 gap-6">
               {[
-                { icon: Clock, value: "15 min", label: "Critical response", description: "Published SLA, with service credits" },
-                { icon: Phone, value: "24/7", label: "Emergency response", description: "For critical incidents, 365 days" },
-                { icon: Award, value: "30 days", label: PUBLIC_GUARANTEE_BADGE, description: PUBLIC_GUARANTEE_FOOTNOTE }
+                { icon: Clock, value: "Signed terms", label: "Service levels", description: "Service levels are set in your signed agreement" },
+                { icon: Shield, value: "Monitoring", label: "Alert monitoring", description: ALERT_MONITORING_CLAIM_PHRASE },
+                { icon: Phone, value: "Emergency", label: "Incident response", description: "Incident response during business hours on plans that include it" }
               ].map((stat, index) => (
                 <div key={index} className="text-center p-4">
                   <div className="w-12 h-12 rounded-full bg-de-raised flex items-center justify-center mx-auto mb-3">

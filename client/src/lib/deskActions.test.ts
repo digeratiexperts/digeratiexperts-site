@@ -72,5 +72,8 @@ describe("advisor next steps on the Desk", () => {
     expect(deskActionLabel({ type: "open_portal", label: "Open Client Portal", href: "https://x.example/" }, "325")).toBe(
       "Open Client Portal",
     );
+    expect(deskActionLabel({ type: "contact_sales", label: "Contact sales", href: "tel:+10000000000" }, "[DE_PUBLIC_PHONE]")).toBe(
+      "Contact us",
+    );
   });
 });

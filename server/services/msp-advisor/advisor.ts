@@ -149,7 +149,7 @@ function personHandoff(message: string): { reply: string; actions: AdvisorAction
       ? `I can get this to Joe. The fastest way is a call: ${PRIMARY_PHONE.display}. If he's tied up, request a callback or leave him a message below, and it reaches the desk with this chat. What's it about?`
       : `You'll get a person. The fastest way is a call: ${PRIMARY_PHONE.display}. Or request a callback or leave a message below, and it reaches the desk with this chat. What's it about?`;
   const actions = [
-    materializeAction("contact_sales", `Call ${PRIMARY_PHONE.display}`),
+    materializeAction("contact_sales", PUBLIC_PHONE_CTA.label),
     materializeAction("request_callback", "Request a callback"),
     materializeAction("leave_message", joe ? "Leave Joe a message" : "Leave a message"),
   ].filter((a): a is AdvisorAction => Boolean(a));

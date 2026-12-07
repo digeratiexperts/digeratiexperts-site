@@ -1,5 +1,6 @@
 import { TierDetailTemplate, type TierPageConfig } from "@/components/TierDetailTemplate";
 import { pricing, formatPrice, formatUserPrice } from "@/data/pricing";
+import { ALERT_MONITORING_CLAIM_PHRASE } from "@shared/publicSecurityClaims";
 
 const config: TierPageConfig = {
   id: "it",
@@ -36,7 +37,7 @@ const config: TierPageConfig = {
     "Network monitoring & basic firewall management",
     "DNS filtering / web security",
     "User onboarding & offboarding",
-    "Unlimited remote help desk during business hours",
+    "Remote help desk for covered work during business hours",
     "Asset & license inventory",
     "Vendor management for core IT systems",
     "Monthly health & ticket reporting",
@@ -48,6 +49,11 @@ const config: TierPageConfig = {
     "Semi-annual technology + security reviews (vCIO / QBR cadence)",
   ],
   addOnsOrUpgrades: [
+    {
+      label: "24/7 Managed Detection and Response",
+      desc: "24/7 Managed Detection and Response, available as an add-on.",
+    },
+
     {
       label: "Microsoft 365 Backup",
       desc: "Independent backup of Exchange, SharePoint, OneDrive, and Teams data — recommended for any business that lives in M365.",

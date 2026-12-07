@@ -21,7 +21,7 @@ import { Link } from "wouter";
 import { useBooking } from "@/contexts/BookingContext";
 import { analytics } from "@/lib/analytics";
 import { CTA } from "@/lib/ctaCopy";
-import { PRIMARY_PHONE } from "@/data/companyContact";
+import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
 import heroCityLights from "@assets/de-hero-arizona-dusk-1600.webp";
 import { TipTag } from "./TipTag";
 import "./01-hero.css";

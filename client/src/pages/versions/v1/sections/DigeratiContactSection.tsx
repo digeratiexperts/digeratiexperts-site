@@ -19,10 +19,11 @@ import { IconWell } from "@/components/visual/IconWell";
 import {
   COMPANY,
   COMPANY_SOCIAL,
-  PRIMARY_PHONE,
+  PRIMARY_PHONE, PUBLIC_PHONE_CTA,
   formatAddressOneLine,
   hasPublicPhone,
 } from "@/data/companyContact";
+import { ALERT_MONITORING_CLAIM_PHRASE } from "@shared/publicSecurityClaims";
 // Closing bookend (Joe 2026-08-31): the hero's Phoenix city-lights plate
 // returns behind the contact chapter, fainter still, so the page ends where
 // it began. 50KB WebP.
@@ -252,7 +253,7 @@ export const DigeratiContactSection = ({
                 <dt>Monday - Friday</dt>
                 <dd className="text-white/80">7:00 AM - 6:00 PM MST</dd>
                 <dt>Saturday &amp; Sunday</dt>
-                <dd className="text-white/80">Emergency Support Only</dd>
+                <dd className="text-white/80">Emergency support is a response target on plans that include it; your signed agreement governs.</dd>
               </dl>
               <p className="mt-4 flex items-start gap-2 text-base font-medium text-de-accent-ink">
                 <Shield className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />

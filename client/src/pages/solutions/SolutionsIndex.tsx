@@ -22,6 +22,7 @@ import { THIRD_LANE_NAME } from "@/data/offering";
 import { pricingTiers, getPricingFooterText } from "@/data/pricing";
 import { CTA } from "@/lib/ctaCopy";
 import { IncidentFlow } from "@/components/evidence/IncidentFlow";
+import { ALERT_MONITORING_CLAIM, ALERT_MONITORING_CLAIM_PHRASE } from "@shared/publicSecurityClaims";
 
 const SolutionsIndex = () => {
   useSEO({
@@ -131,7 +132,7 @@ const SolutionsIndex = () => {
     { icon: Lock, title: "Security alert monitoring", text: "24/7 MDR on Enterprise or as a paid add-on" },
     { icon: MapPin, title: "Arizona local engineering team", text: "Chandler / East Valley operator" },
     { icon: Shield, title: "8 blocks", text: "Assessed & protected" },
-    { icon: Activity, title: "RTO / RPO defined", text: "SLA commitments set in your agreement" },
+    { icon: Activity, title: "RTO / RPO defined", text: "Recovery targets set in your signed agreement" },
   ];
 
   const whyFacts = [
@@ -187,7 +188,7 @@ const SolutionsIndex = () => {
             tone="well"
             eyebrow="Operating models"
             title="Four operating models. One matched to your environment"
-            lede="Baseline capabilities are shared. Network, backup, SOC, BCDR, and governance depth increase by fit — not because a higher tier is universally “better.”"
+            lede="Baseline capabilities are shared. Network, backup, detection and response, BCDR, and governance depth increase by fit — not because a higher tier is universally “better.”"
           />
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">
             {plans.map((plan) => (

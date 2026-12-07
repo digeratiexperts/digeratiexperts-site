@@ -1,6 +1,7 @@
 import { CheckIcon } from "../icons";
 import { objectIcon, THIRD_LANE_NAME } from "../content";
 import { HOME_CTA } from "../cta";
+import { ALERT_MONITORING_CLAIM } from "@shared/publicSecurityClaims";
 
 /** Managed IT always starts with the assessment; the third lane skips it (approved content rule). */
 export function ServicesSection(): JSX.Element {

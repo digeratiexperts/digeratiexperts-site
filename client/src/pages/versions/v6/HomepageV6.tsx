@@ -50,9 +50,9 @@ const WHY_WE_EXIST = [
 
 /** The live "What We Tackle" six, each linking to the page that handles it. */
 const TACKLE = [
-  { title: "Ransomware and malware", body: "Advanced threat detection and rapid response to stop malicious activity before damage occurs.", href: "/solutions/threat-detection", link: "Threat detection" },
+  { title: "Ransomware and malware", body: "Threat detection, with alerts triaged by DE technicians during business hours, to help contain attacks early.", href: "/solutions/threat-detection", link: "Threat detection" },
   { title: "Data loss", body: "Backup strategies with tested disaster recovery, so the business keeps running.", href: "/solutions/backup-disaster-recovery", link: "Backup and disaster recovery" },
-  { title: "Compliance gaps", body: "HIPAA, PCI DSS and SOC 2 requirements with continuous monitoring and reporting.", href: "/solutions/compliance-reports", link: "Compliance reports" },
+  { title: "Compliance gaps", body: "HIPAA, PCI DSS and SOC 2 readiness support with regular reporting.", href: "/solutions/compliance-reports", link: "Compliance reports" },
   { title: "Phishing and social engineering", body: "Layered email security combined with ongoing employee security awareness training.", href: "/solutions/security-operations", link: "Security operations" },
   { title: "Zero-day vulnerabilities", body: "Proactive patch management and security assessments that close gaps before exploitation.", href: "/solutions/threat-detection", link: "Threat detection" },
   { title: "Insider threats", body: "User behavior analytics and access controls that prevent internal security breaches.", href: "/solutions/unified-security", link: "Unified security" },
@@ -111,12 +111,8 @@ const PILLARS = [
   { title: "Sized to your business", body: "Controls and tooling matched to your risk, not an enterprise stack you will not use." },
 ];
 
-/** Published in the Service Level Agreement (client/src/pages/legal/SLA.tsx). */
 const SLA_ROWS = [
-  { severity: "Critical", meaning: "Active breach or system down", response: "15 minutes" },
-  { severity: "High", meaning: "Major functionality impaired", response: "1 hour" },
-  { severity: "Medium", meaning: "Partial loss", response: "4 hours" },
-  { severity: "Low", meaning: "Questions and minor issues", response: "Next business day" },
+  { severity: "All priorities", meaning: "Response times, monitoring coverage, and credits", response: "Set in your signed agreement" },
 ];
 
 /** The live team section's three roles (DigeratiMeetExpertsSection). */
@@ -170,7 +166,7 @@ const COMPLIANCE = ["HIPAA-aligned security and compliance", "SOC 2 readiness an
 const CTA_ITEMS = ["Audit readiness support", "Microsoft-aligned stack", "HIPAA-minded controls", "Documented standards"];
 
 /** Office hours as published on the live contact section (DigeratiContactSection). */
-const HOURS = { weekdays: "Monday to Friday, 7:00 AM to 6:00 PM MST", weekend: "Saturday and Sunday: emergency support only. 24/7/365 emergency incident response." };
+const HOURS = { weekdays: "Monday to Friday, 7:00 AM to 6:00 PM MST", weekend: "Saturday and Sunday: emergency support is a response target on plans that include it; your signed agreement governs. Incident response during business hours on plans that include it." };
 
 const FOOTER = [
   {
@@ -208,7 +204,7 @@ const FOOTER = [
       { href: "/legal/privacy-policy", label: "Privacy" },
       { href: "/legal/terms-of-use", label: "Terms" },
       { href: "/legal/msa", label: "MSA" },
-      { href: "/legal/sla", label: "SLA" },
+      { href: "/legal/sla", label: "Service levels" },
     ],
   },
 ];
@@ -394,7 +390,7 @@ export default function HomepageV6(): JSX.Element {
   useSEO({
     title: "Managed IT and Cybersecurity for Arizona Businesses",
     description:
-      "Arizona MSP/MSSP. Cybersecurity-first managed IT, written response times, published prices, and a Cyber Risk Assessment that matches the operating model to your environment.",
+      "Arizona MSP/MSSP. Cybersecurity-first managed IT, service levels set in your signed agreement, published prices, and a Cyber Risk Assessment that matches the operating model to your environment.",
   });
 
   // Match the live site well so overscroll does not flash white.
@@ -698,7 +694,7 @@ export default function HomepageV6(): JSX.Element {
           </div>
         </section>
 
-        {/* 8. Fits how you operate, with the written response times */}
+        {/* 8. Fits how you operate, with response targets in the signed agreement */}
         <section className="v6-section v6-paper" aria-labelledby="v6-fit">
           <div className="v6-wrap v6-two">
             <div>
@@ -723,7 +719,8 @@ export default function HomepageV6(): JSX.Element {
               </div>
             </div>
             <div>
-              <h3>Response times, in writing</h3>
+              <h3>Response targets, in writing</h3>
+              <p className="v6-muted">Response targets (not guarantees; your signed agreement governs):</p>
               <table className="v6-table" style={{ marginTop: 14 }}>
                 <thead>
                   <tr>
@@ -744,8 +741,7 @@ export default function HomepageV6(): JSX.Element {
                 </tbody>
               </table>
               <p className="v6-muted" style={{ marginTop: 12 }}>
-                From the published <Link href="/legal/sla">Service Level Agreement</Link>. 24/7/365 emergency incident response; service credits
-                when we miss a target.
+                Service levels are set in your signed agreement. Incident response during business hours on plans that include it.
               </p>
             </div>
           </div>

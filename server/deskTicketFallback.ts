@@ -23,6 +23,11 @@ import { COMPANY, PRIMARY_PHONE, reachUsPhrase } from "@shared/companyContact";
 import { deskTicketSpoolDir, updateSpoolEntry, writeSpoolEntry, type SpoolEntry } from "./publicSolutionSpool";
 import { baseEmailTemplate, sendEmail } from "./services/notificationService";
 
+const PUBLIC_CALL_PHRASE = !PRIMARY_PHONE.display.startsWith("[")
+  ? `call ${PRIMARY_PHONE.display}`
+  : "contact us";
+
+
 export type FallbackTicketSource = "website-widget" | "client-portal";
 
 export type FallbackTicket = {

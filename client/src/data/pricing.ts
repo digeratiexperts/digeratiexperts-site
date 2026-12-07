@@ -1,3 +1,4 @@
+import { ALERT_MONITORING_CLAIM_PHRASE } from "@shared/publicSecurityClaims";
 /**
  * Canonical ProActive Ecosystem pricing — single source of truth.
  * Homepage, pricing page, store ProActive SKUs, advisor, and industry copy

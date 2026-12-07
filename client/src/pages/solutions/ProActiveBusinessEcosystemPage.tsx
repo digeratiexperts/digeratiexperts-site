@@ -1,5 +1,6 @@
 import { TierDetailTemplate, type TierPageConfig } from "@/components/TierDetailTemplate";
 import { pricing, formatPrice, formatUserPrice } from "@/data/pricing";
+import { ALERT_MONITORING_CLAIM, ALERT_MONITORING_CLAIM_PHRASE } from "@shared/publicSecurityClaims";
 
 const config: TierPageConfig = {
   id: "business",
@@ -49,6 +50,10 @@ const config: TierPageConfig = {
     "Quarterly executive reviews on a strict cadence with vCIO and vCISO involvement — Enterprise",
   ],
   addOnsOrUpgrades: [
+    {
+      label: "24/7 Managed Detection and Response",
+      desc: "24/7 Managed Detection and Response, available as an add-on.",
+    },
     {
       label: "Compliance accelerators",
       desc: "Add framework-specific evidence packages and gap remediation for HIPAA, PCI, SOC 2, or CMMC engagements.",

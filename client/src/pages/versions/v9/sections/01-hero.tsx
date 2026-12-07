@@ -25,7 +25,7 @@ import { Link } from "wouter";
 import { useBooking } from "@/contexts/BookingContext";
 import { analytics } from "@/lib/analytics";
 import { CTA } from "@/lib/ctaCopy";
-import { PRIMARY_PHONE } from "@/data/companyContact";
+import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
 import { PronunciationCard } from "@/components/PronunciationCard";
 import { TipTag } from "./TipTag";
 import "./01-hero.css";

@@ -5,6 +5,7 @@ import { FAQJsonLd } from "@/components/JsonLd";
 import { GREATER_PHOENIX_CITIES } from "@/data/greaterPhoenixCities";
 import "./14-faq.css";
 import { ChapterPattern } from "@/components/site/Atmosphere";
+import { ALERT_MONITORING_CLAIM } from "@shared/publicSecurityClaims";
 
 /**
  * Section 14 (mock: artifacts/design-concepts/homepage-sections-2026-10/sections/14-faq.html).

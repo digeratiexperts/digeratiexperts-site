@@ -11,7 +11,7 @@ import { useOptionalFullPageScroll } from '@/components/FullPageScroll';
 import { HomepageOnPageNav } from '@/components/HomepageSectionNav';
 import { PORTAL_LOGIN } from '@/lib/portalUrls';
 import { CTA } from '@/lib/ctaCopy';
-import { PRIMARY_PHONE } from '@/data/companyContact';
+import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from '@/data/companyContact';
 import { isDoor2Path } from '@/lib/isDoor2Path';
 import { acquireBodyScrollLock } from '@/lib/bodyScrollLock';
 import { useDockHiddenWhileOpen } from '@/hooks/useDockHiddenWhileOpen';
@@ -318,8 +318,9 @@ export function MegaMenu() {
           title: 'Cybersecurity & Compliance',
           viewAllUrl: '/solutions/threat-detection',
           items: [
-            { title: 'Threat Detection & Response', description: 'Endpoint, email, and attack containment before damage spreads', icon: <Zap className="h-5 w-5" />, url: '/solutions/threat-detection' },
-            { title: 'Security Operations / SOC', description: 'Human-led monitoring and response', icon: <Lock className="h-5 w-5" />, url: '/solutions/security-operations' },
+            { title: 'Endpoint & Email Protection', description: 'Device and mailbox defenses', icon: <Shield className="h-5 w-5" />, url: '/solutions/threat-detection' },
+            { title: 'Threat Detection & Response', description: 'Find and contain attacks before damage spreads', icon: <Zap className="h-5 w-5" />, url: '/solutions/threat-detection' },
+            { title: 'Security Operations', description: 'Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it', icon: <Lock className="h-5 w-5" />, url: '/solutions/security-operations' },
             { title: 'Security Awareness', description: 'Training and phishing simulations for staff', icon: <Users className="h-5 w-5" />, url: '/solutions/security-awareness' },
             { title: 'Data Encryption', description: 'Protect data even if an endpoint is lost', icon: <Shield className="h-5 w-5" />, url: '/solutions/data-encryption' },
             { title: 'Backup & Disaster Recovery', description: 'Continuity, recovery objectives, failover, and restore testing', icon: <Server className="h-5 w-5" />, url: '/solutions/backup-disaster-recovery' },
@@ -335,7 +336,7 @@ export function MegaMenu() {
         {
           title: 'Industries We Serve',
           items: [
-            { title: 'Healthcare', description: 'HIPAA compliance made simple', icon: <Shield className="h-5 w-5" />, url: '/industries/healthcare' },
+            { title: 'Healthcare', description: 'HIPAA-aligned security support', icon: <Shield className="h-5 w-5" />, url: '/industries/healthcare' },
             { title: 'Law Firms', description: 'Protect client confidentiality', icon: <FileCheck className="h-5 w-5" />, url: '/industries/law-firms' },
             { title: 'Accounting', description: 'Secure tax & financial data', icon: <Server className="h-5 w-5" />, url: '/industries/accounting-finance' },
           ]
@@ -777,7 +778,7 @@ export function MegaMenu() {
               data-testid="utility-phone"
             >
               <Phone className="h-4 w-4 mr-1.5 text-de-magenta-ink shrink-0" />
-              <span className="hidden sm:inline">{PRIMARY_PHONE.display}</span>
+              <span className="hidden sm:inline">{PUBLIC_PHONE_CTA.numberLabel}</span>
               <span className="sm:hidden">Call</span>
             </PhoneLink>
 
@@ -1399,14 +1400,14 @@ export function MegaMenu() {
                 <PhoneLink
                   className="flex items-center gap-3 px-4 py-3 rounded-xl border border-de-hairline bg-de-raised hover:border-white/25 transition-all group"
                   data-testid="mobile-call"
-                  aria-label={`Call us at ${PRIMARY_PHONE.display}`}
+                  aria-label={PUBLIC_PHONE_CTA.label}
                 >
                   <div className="w-10 h-10 rounded-lg border border-de-hairline bg-[#0a0a0a] flex items-center justify-center">
                     <Phone className="h-5 w-5 text-[#D3126A]" aria-hidden="true" />
                   </div>
                   <div>
                     <div className="text-base text-white/55">Call Us</div>
-                    <div className="font-semibold text-white group-hover:text-[#D3126A] transition-colors">{PRIMARY_PHONE.display}</div>
+                    <div className="font-semibold text-white group-hover:text-[#D3126A] transition-colors">{PUBLIC_PHONE_CTA.numberLabel}</div>
                   </div>
                 </PhoneLink>
 

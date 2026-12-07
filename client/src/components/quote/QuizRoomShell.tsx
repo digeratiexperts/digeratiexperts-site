@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Phone, X } from "lucide-react";
 import { DE_LOGO_PRIMARY } from "@/lib/brandAssets";
-import { PRIMARY_PHONE } from "@/data/companyContact";
+import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
 import { cn } from "@/lib/utils";
 import { PhoneLink } from "@/components/PhoneLink";
 

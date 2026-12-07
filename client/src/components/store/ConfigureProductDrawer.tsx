@@ -14,7 +14,7 @@ import {
   isConfigurableProduct,
 } from "@/data/storeMerchandising";
 import { ProductMedia } from "@/components/store/ProductMedia";
-import { PRIMARY_PHONE } from "@/data/companyContact";
+import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
 import { useDockHiddenWhileOpen } from "@/hooks/useDockHiddenWhileOpen";
 import { getPanelThemeStyle, useCart } from "@/contexts/CartContext";
 import { PhoneLink } from "@/components/PhoneLink";

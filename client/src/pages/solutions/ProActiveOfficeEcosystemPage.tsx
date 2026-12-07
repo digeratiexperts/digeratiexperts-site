@@ -43,6 +43,11 @@ const config: TierPageConfig = {
   ],
   addOnsOrUpgrades: [
     {
+      label: "24/7 Managed Detection and Response",
+      desc: "24/7 Managed Detection and Response, available as an add-on.",
+    },
+
+    {
       label: "Backup & Disaster Recovery (BCDR)",
       desc: "Add server/workload continuity and recovery depth when endpoint backup alone is not enough.",
     },
