@@ -82,9 +82,6 @@ export const skuVendorMap: Record<string, string> = {
   "DE-SVC-CM-ONBOARD-L-OT": "hudu",
   "DE-SVC-CM-DOC-PACK-OT": "hudu",
   // Network / SASE
-  "DE-SVC-NET-MANAGED-CORE-MO": "todyl",
-  "DE-SVC-NET-MANAGED-ADV-MO": "todyl",
-  "DE-SVC-NET-MANAGED-MSITE-MO": "todyl",
   "DE-SVC-NET-ENG-HR": "sonicwall",
   "DE-SVC-NET-ONSITE-HR": "sonicwall",
   "DE-SVC-NET-CUTOVER-OT": "todyl",
@@ -136,10 +133,32 @@ export const deOwnedServiceSkus: ReadonlySet<string> = new Set([
   "DE-SVC-MGD-ENTERPRISE-MO",
   "DE-SVC-MGD-CYBER-MO",
   "DE-DIG-TPL-IR-RUNBOOK-OT",
+  "DE-SVC-NET-MANAGED-CORE-MO",
+  "DE-SVC-NET-MANAGED-ADV-MO",
+  "DE-SVC-NET-MANAGED-MSITE-MO",
+  "DE-SVC-NET-ZT-CONNECT-MO",
+  "DE-SVC-NET-SECURESITE-PRO-MO",
+  "DE-SVC-UC-SEAT-STD-MO",
+  "DE-SVC-UC-SEAT-PRO-MO",
+  "DE-SVC-UC-AUTOATT-MO",
+  "DE-SVC-UC-SMS-MO",
+  "DE-SVC-UC-ONBOARD-S-OT",
+  "DE-SVC-UC-ONBOARD-M-OT",
+  "DE-SVC-UC-ONBOARD-L-OT",
+  "DE-SVC-UC-PORT-OT",
+  "DE-SVC-UC-CALLFLOW-OT",
 ]);
 
 /** Security providers that never appear as a Store mark on a DE-owned service. */
 export const internalSecurityProviderSlugs: ReadonlySet<string> = new Set(["guardz", "blackpoint"]);
+
+/** Delivery providers for the DE networking lineup; never shown as a Store mark. */
+export const internalNetworkingProviderSlugs: ReadonlySet<string> = new Set([
+  "todyl",
+  "uplevel-systems",
+  "cytracom-controlone",
+  "timus",
+]);
 
 export function isDeOwnedServiceSku(sku: string): boolean {
   return deOwnedServiceSkus.has(sku);
@@ -150,7 +169,6 @@ export const categoryVendorFallback: Partial<Record<string, string>> = {
   contract_services: "ninjaone",
   comanaged_subscriptions: "coro",
   comanaged_onboarding: "hudu",
-  networking_managed: "todyl",
   networking_projects: "sonicwall",
   ucaas_subscriptions: "cytracom",
   ucaas_setup: "cytracom",

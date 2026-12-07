@@ -75,7 +75,7 @@ const matrixCategories: MatrixCategory[] = [
     icon: <Building2 className="w-5 h-5" />,
     services: [
       { name: "Managed Workplace", tooltip: "Office: User provisioning, workspace setup, and Microsoft 365, Google Workspace, or Zoho SKU/workspace support.", it: "Limited / add-on", office: "Limited included", business: "Enhanced", enterprise: "Advanced / custom" },
-      { name: "Managed Network & Connectivity", it: false, office: true, business: true, enterprise: "Multi-site / complex" },
+      { name: "DE CoreStack Network", it: false, office: true, business: true, enterprise: "Multi-site / complex" },
     ],
   },
   {
@@ -182,7 +182,7 @@ const plans: PlanCard[] = [
     siteMin: pricing.office.monthlyMin,
     bullets: [
       "Everything in IT, plus:",
-      "Managed Network & Connectivity",
+      "DE CoreStack Network",
       "Limited Managed Workplace",
       "Endpoint Backup",
       "Annual combined technology + cyber review",

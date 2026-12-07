@@ -187,7 +187,7 @@ export const storeOutcomes: StoreOutcome[] = [
   {
     id: "operate",
     label: "Operate",
-    blurb: "Helpdesk, network, and managed operating packages",
+    blurb: "Helpdesk, DE CoreStack Network, and managed operating packages",
     categories: [
       "contract_services",
       "comanaged_onboarding",
@@ -627,7 +627,11 @@ export const outcomeLeads: Record<string, string> = {
   "DE-SVC-UC-SEAT-PRO-MO":
     "Upgrade communications with advanced cloud phone features and support.",
   "DE-SVC-NET-MANAGED-CORE-MO":
-    "Keep sites online with managed network monitoring and change control.",
+    "Keep sites online with DE CoreStack Network monitoring and change control.",
+  "DE-SVC-NET-ZT-CONNECT-MO":
+    "Give remote users and devices cloud-delivered SASE and zero-trust access.",
+  "DE-SVC-NET-SECURESITE-PRO-MO":
+    "Combine DE ZeroTrust Connect SASE with DE CoreStack Network at one or more sites.",
   "DE-DIG-ASMT-QUICK-OT":
     "Get a fast, practical read on identity, endpoint, email, and backup gaps.",
   "DE-DIG-ASMT-CSRA-OT":
@@ -667,6 +671,10 @@ export const productTags: Record<string, string[]> = {
   "DE-SVC-UC-SEAT-STD-MO": ["UCaaS", "Communications"],
   "DE-SVC-UC-SEAT-PRO-MO": ["UCaaS", "Communications"],
   "DE-SVC-NET-MANAGED-CORE-MO": ["Network", "Managed"],
+  "DE-SVC-NET-MANAGED-ADV-MO": ["Network", "Managed"],
+  "DE-SVC-NET-MANAGED-MSITE-MO": ["Network", "Managed"],
+  "DE-SVC-NET-ZT-CONNECT-MO": ["Network", "SASE"],
+  "DE-SVC-NET-SECURESITE-PRO-MO": ["Network", "SASE"],
   "DE-DIG-ASMT-QUICK-OT": ["Assessment", "Security"],
   "DE-DIG-ASMT-CSRA-OT": ["Assessment", "Insurance", "Compliance"],
   "DE-DIG-ASMT-PHISH-MO": ["Phishing", "Training"],
@@ -865,8 +873,14 @@ export const productRelationships: Record<string, ProductRelationship> = {
     worksWith: ["DE-SVC-UC-AUTOATT-MO", "DE-SVC-UC-SEAT-PRO-MO"],
   },
   "DE-SVC-NET-MANAGED-CORE-MO": {
-    worksWith: ["DE-SVC-NET-MANAGED-ADV-MO", "DE-HW-NET-FW-SMB-OT", "DE-HW-NET-AP-BIZ-OT"],
+    worksWith: ["DE-SVC-NET-MANAGED-ADV-MO", "DE-HW-NET-FW-SMB-OT", "DE-HW-NET-AP-BIZ-OT", "DE-SVC-NET-ZT-CONNECT-MO"],
     upgradeTo: ["DE-SVC-NET-MANAGED-ADV-MO"],
+  },
+  "DE-SVC-NET-ZT-CONNECT-MO": {
+    worksWith: ["DE-SVC-NET-MANAGED-CORE-MO", "DE-SVC-NET-SECURESITE-PRO-MO"],
+  },
+  "DE-SVC-NET-SECURESITE-PRO-MO": {
+    worksWith: ["DE-SVC-NET-ZT-CONNECT-MO", "DE-SVC-NET-MANAGED-CORE-MO", "DE-SVC-NET-MANAGED-ADV-MO"],
   },
   "DE-SVC-NET-MANAGED-ADV-MO": {
     worksWith: ["DE-SVC-NET-MANAGED-MSITE-MO", "DE-HW-NET-FW-SMB-OT", "DE-SVC-NET-ENG-HR"],
@@ -1308,7 +1322,7 @@ export const GUIDED_OBJECTIVE_OPTIONS: {
   blurb: string;
 }[] = [
   { value: "protect", label: "Protect the business", blurb: "Endpoint, email, and identity defenses" },
-  { value: "operate", label: "Stabilize day-to-day IT", blurb: "Helpdesk, network, and operating coverage" },
+  { value: "operate", label: "Stabilize day-to-day IT", blurb: "Helpdesk, DE CoreStack Network, and operating coverage" },
   { value: "communicate", label: "Modernize calling & M365", blurb: "Phones, meetings, and cloud identity" },
   { value: "recover", label: "Backup & recover", blurb: "Continuity and incident-ready documentation" },
   { value: "compliance", label: "Insurance / audit readiness", blurb: "CSRA, policies, and evidence — not a cert badge" },

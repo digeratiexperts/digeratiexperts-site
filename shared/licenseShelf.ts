@@ -52,7 +52,7 @@ const STARTER: ShelfEntry[] = [
   { key: "starter:defender-business", kind: "license", vendor: "Microsoft", product: "Microsoft Defender for Business", category: "Security", source: "starter" },
   { key: "starter:entra-p1", kind: "license", vendor: "Microsoft", product: "Microsoft Entra ID P1", category: "Identity & devices", source: "starter" },
   { key: "starter:intune-p1", kind: "license", vendor: "Microsoft", product: "Microsoft Intune Plan 1", category: "Identity & devices", source: "starter" },
-  { key: "starter:cytracom-seat", kind: "license", vendor: "Cytracom", product: "Cytracom phone seat", category: "Voice", source: "starter" },
+  { key: "starter:cytracom-seat", kind: "license", vendor: "DE", product: "DE CoreStack Voice seat", category: "Voice", source: "starter" },
   { key: "starter:adobe-acrobat-pro", kind: "license", vendor: "Adobe", product: "Adobe Acrobat Pro", category: "Productivity", source: "starter" },
 
   // Baseline apps: Chocolatey community package ids.

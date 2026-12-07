@@ -19,7 +19,7 @@ const SOURCES = [
 ];
 
 const IN_PORTAL = [
-  { label: "VPN devices", href: "/portal/vpn", text: "CSV import on the VPN Access page, while viewing as the company." },
+  { label: "Connect to office devices", href: "/portal/connect-to-office", text: "CSV import on the Connect to office page, while viewing as the company." },
   { label: "Shipments", href: "/portal/ship-center", text: "CSV import on the Ship Center page, while viewing as the company." },
 ];
 

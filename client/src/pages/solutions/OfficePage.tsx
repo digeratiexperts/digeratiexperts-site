@@ -36,7 +36,7 @@ const officeRecommendedBullets = [
   { id: "email-mfa", label: "MFA + SSO + Password Manager", mapTo: "mfa" },
   { id: "edr", label: "Endpoint Security (EDR)", mapTo: "edr" },
   { id: "email-protection", label: "Email Protection (Anti-Phishing)", mapTo: "email-protection" },
-  { id: "network", label: "Managed Network & Connectivity", mapTo: "network-health" },
+  { id: "network", label: "DE CoreStack Network", mapTo: "network-health" },
   { id: "backup", label: "Backup Strategy + Restore Support", mapTo: "backup-strategy" }
 ];
 

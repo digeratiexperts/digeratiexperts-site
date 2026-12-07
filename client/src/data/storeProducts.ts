@@ -1,4 +1,17 @@
 import { CANONICAL_CSRA_ONE_TIME, CANONICAL_CSRA_STORE_SKU } from "@shared/canonicalCsra";
+import {
+  DE_CORESTACK_NETWORK,
+  DE_SECURESITE_PRO,
+  DE_SECURESITE_PRO_SKU,
+  DE_ZEROTRUST_CONNECT_SASE,
+  DE_ZEROTRUST_CONNECT_SASE_SKU,
+  NETWORK_PLANNER_LINK_LABEL,
+  NETWORK_PRICING_ESTIMATE_NOTE,
+  OFFICIAL_NETWORK_PLANNER_PATH,
+  SECURESITE_PRO_ESTIMATE_LABEL,
+  SECURESITE_PRO_ESTIMATE_NOTE,
+  ZT_CONNECT_ESTIMATE_LABEL,
+} from "@shared/networkingLineup";
 import { pricing } from "./pricing";
 
 export type ProductCategory = 
@@ -49,13 +62,20 @@ export interface StoreProduct {
   sortOrder: number;
   /** Optional custom product art; prefer getProductVisual() over reading directly. */
   imageUrl?: string;
+  /** When a public price is not a firm checkout amount, formatPrice returns this instead of a dollar amount. */
+  priceLabel?: string;
+  /** Short explanation under the listed price (estimates, review). */
+  priceNote?: string;
+  /** Optional route for how the estimate is calculated (for example the official network planner). */
+  priceHref?: string;
+  priceHrefLabel?: string;
 }
 
 export const categoryLabels: Record<ProductCategory, string> = {
   contract_services: "Managed Services",
   comanaged_subscriptions: "Co-Managed IT",
   comanaged_onboarding: "Co-Managed Onboarding",
-  networking_managed: "Managed Network",
+  networking_managed: "Network Services",
   networking_projects: "Network Projects",
   ucaas_subscriptions: "UCaaS",
   ucaas_setup: "UCaaS Setup",
@@ -72,7 +92,7 @@ export const categoryDescriptions: Record<ProductCategory, string> = {
   contract_services: "Full-service managed IT and security packages. Schedule a consultation to discuss your needs.",
   comanaged_subscriptions: "Flexible endpoint management and security add-ons for IT teams needing extra support.",
   comanaged_onboarding: "Get your team set up with proper documentation and standards.",
-  networking_managed: "Enterprise-grade network monitoring and management services.",
+  networking_managed: "DE CoreStack Network, DE ZeroTrust Connect SASE, and DE SecureSite Pro services.",
   networking_projects: "Professional network installation and engineering services.",
   ucaas_subscriptions: "Modern business phone systems with advanced features.",
   ucaas_setup: "Professional UCaaS deployment and configuration.",
@@ -426,13 +446,13 @@ export const storeProducts: StoreProduct[] = [
     sortOrder: 23,
   },
 
-  // C) Networking Solutions - Managed Network (checkout-enabled)
+  // C) Networking Solutions - DE CoreStack Network (checkout-enabled)
   {
     id: "prod-030",
     sku: "DE-SVC-NET-MANAGED-CORE-MO",
-    name: "Managed Network - Core",
+    name: "DE CoreStack Network - Core",
     shortDescription: "Monitoring + config management",
-    description: "Core managed network services including monitoring, configuration management, and basic support.",
+    description: "Core DE CoreStack Network services including monitoring, configuration management, and basic support.",
     category: "networking_managed",
     pricingType: "per_location",
     basePrice: 199,
@@ -448,9 +468,9 @@ export const storeProducts: StoreProduct[] = [
   {
     id: "prod-031",
     sku: "DE-SVC-NET-MANAGED-ADV-MO",
-    name: "Managed Network - Advanced",
+    name: "DE CoreStack Network - Advanced",
     shortDescription: "Adds policy tuning + quarterly review",
-    description: "Advanced managed network with policy tuning, quarterly reviews, and proactive optimization.",
+    description: "Advanced DE CoreStack Network with policy tuning, quarterly reviews, and proactive optimization.",
     category: "networking_managed",
     pricingType: "per_location",
     basePrice: 349,
@@ -466,9 +486,9 @@ export const storeProducts: StoreProduct[] = [
   {
     id: "prod-032",
     sku: "DE-SVC-NET-MANAGED-MSITE-MO",
-    name: "Managed Network - Multi-Site Add-on",
+    name: "DE CoreStack Network - Multi-Site Add-on",
     shortDescription: "Additional site coverage",
-    description: "Add-on for additional site coverage under an existing managed network plan.",
+    description: "Add-on for additional site coverage under an existing DE CoreStack Network plan.",
     category: "networking_managed",
     pricingType: "per_location",
     basePrice: 149,
@@ -480,6 +500,59 @@ export const storeProducts: StoreProduct[] = [
     minimumQuantity: 1,
     features: ["Site Monitoring", "Config Management", "Cross-Site Visibility"],
     sortOrder: 32,
+  },
+  {
+    id: "prod-033",
+    sku: DE_ZEROTRUST_CONNECT_SASE_SKU,
+    name: DE_ZEROTRUST_CONNECT_SASE,
+    shortDescription: "Cloud-delivered SASE and zero-trust access",
+    description: "Cloud-delivered secure access and zero-trust connectivity for users, devices, and apps, with related SASE functions.",
+    category: "networking_managed",
+    pricingType: "monthly",
+    basePrice: 0,
+    isContractOnly: true,
+    isCheckoutEnabled: false,
+    isClientOnly: false,
+    requiredClientType: "public",
+    minimumQuantity: 1,
+    features: [
+      "Cloud-delivered secure access",
+      "Zero-trust connectivity",
+      "Secure access for users, devices, and apps",
+      "Related SASE functions",
+    ],
+    sortOrder: 33,
+    priceLabel: ZT_CONNECT_ESTIMATE_LABEL,
+    priceNote: NETWORK_PRICING_ESTIMATE_NOTE,
+    priceHref: OFFICIAL_NETWORK_PLANNER_PATH,
+    priceHrefLabel: NETWORK_PLANNER_LINK_LABEL,
+  },
+  {
+    id: "prod-034",
+    sku: DE_SECURESITE_PRO_SKU,
+    name: DE_SECURESITE_PRO,
+    shortDescription: "DE ZeroTrust Connect SASE plus DE CoreStack Network",
+    description: "The combined offering of " + DE_ZEROTRUST_CONNECT_SASE + " and " + DE_CORESTACK_NETWORK + ": site networking together with SASE and zero-trust access, including site-to-site connectivity, SD-WAN, segmentation, and internet failover across one or more locations.",
+    category: "networking_managed",
+    pricingType: "monthly",
+    basePrice: 0,
+    isContractOnly: true,
+    isCheckoutEnabled: false,
+    isClientOnly: false,
+    requiredClientType: "public",
+    minimumQuantity: 1,
+    features: [
+      "Includes " + DE_ZEROTRUST_CONNECT_SASE,
+      "Includes " + DE_CORESTACK_NETWORK,
+      "Site-to-site connectivity",
+      "SD-WAN and internet failover",
+      "Segmentation across locations",
+    ],
+    sortOrder: 34,
+    priceLabel: SECURESITE_PRO_ESTIMATE_LABEL,
+    priceNote: SECURESITE_PRO_ESTIMATE_NOTE,
+    priceHref: OFFICIAL_NETWORK_PLANNER_PATH,
+    priceHrefLabel: NETWORK_PLANNER_LINK_LABEL,
   },
 
   // C2) Networking - Project labor (checkout-enabled)
@@ -769,7 +842,7 @@ export const storeProducts: StoreProduct[] = [
     isClientOnly: false,
     requiredClientType: "comanaged",
     minimumQuantity: 1,
-    features: ["Firewall Protection", "VPN Support", "Threat Prevention", "Content Filtering"],
+    features: ["Firewall Protection", "Secure remote access", "Threat Prevention", "Content Filtering"],
     sortOrder: 55,
   },
   {
@@ -1296,6 +1369,9 @@ export const isResolvedPrice = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value > 0;
 
 export const formatPrice = (product: StoreProduct, unitPrice = product.basePrice): string => {
+  if (!isResolvedPrice(unitPrice) && product.priceLabel) {
+    return product.priceLabel;
+  }
   if (product.isContractOnly && !isResolvedPrice(product.basePrice)) {
     return "Contact for Quote";
   }

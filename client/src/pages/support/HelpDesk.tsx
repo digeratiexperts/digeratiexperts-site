@@ -62,7 +62,7 @@ const HELP_WITH = [
   { icon: KeyRound, title: "Accounts, passwords and MFA", text: "Lockouts, resets, and a new phone for your authenticator." },
   { icon: Mail, title: "Email and Microsoft 365", text: "Mail flow, mailboxes, shared calendars, and licenses." },
   { icon: Laptop, title: "Computers and printers", text: "Slow machines, updates, installs, and the printer that won't." },
-  { icon: Wifi, title: "Wi-Fi and connectivity", text: "Dropped connections, VPN trouble, and the office network." },
+  { icon: Wifi, title: "Wi-Fi and connectivity", text: "Dropped connections, Connect to office trouble, and the office network." },
   { icon: ShieldAlert, title: "Something looks off", text: "A suspicious email, a strange login alert, or a pop-up you didn't expect." },
   { icon: Headphones, title: "How do I…?", text: "Quick answers so your team gets back to work." },
 ];

@@ -38,9 +38,9 @@ const CLIENTS = [
   { label: "iOS / Android", hint: "App Store", icon: Smartphone, testId: "button-download-mobile" },
 ];
 
-const PAGE_TITLE = "VPN Access";
-const SAMPLE_DESCRIPTION = "Install the client, download your personal configuration and see which devices are allowed on the DE VPN.";
-const LIVE_DESCRIPTION = "Install the client and see which of your company's devices are on the DE VPN.";
+const PAGE_TITLE = "Connect to office";
+const SAMPLE_DESCRIPTION = "Install the client, download your personal configuration and see which devices are allowed to Connect to office.";
+const LIVE_DESCRIPTION = "Install the client and see which of your company's devices can Connect to office.";
 
 function SampleVPN() {
   const connectedCount = connections.filter((c) => c.status === "connected").length;
@@ -78,13 +78,13 @@ function SampleVPN() {
           The status, devices and configuration shown here are examples. Downloads and configuration changes are unavailable in this preview.
         </Callout>
 
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="VPN figures">
-          <StatTile label="VPN status" value="Active" tone="ok" hint="sample" />
+        <section className="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="Connect to office figures">
+          <StatTile label="Connection status" value="Active" tone="ok" hint="sample" />
           <StatTile label="Connected devices" value={connectedCount} suffix="/5" hint="of your allowance" />
           <StatTile label="Server location" value="Phoenix, AZ" hint="nearest gateway" className="col-span-2 lg:col-span-1" />
         </section>
 
-        <Panel id="vpn-clients" title="Download VPN client" description="Install the VPN client on your devices to securely connect to company resources">
+        <Panel id="vpn-clients" title="Download the Connect to office app" description="Install the Connect to office app on your devices to securely reach company resources">
           <div className="grid gap-3 sm:grid-cols-3">
             {CLIENTS.map((c) => {
               const Icon = c.icon;
@@ -101,8 +101,8 @@ function SampleVPN() {
 
         <Panel
           id="vpn-config"
-          title="VPN configuration"
-          description="Your personal VPN configuration file"
+          title="Connection profile"
+          description="Your personal Connect to office profile"
           actions={
             <Button variant="outline" size="sm" className="border-border bg-card hover:bg-accent" disabled data-testid="button-regenerate-config">
               <RefreshCw aria-hidden="true" />
@@ -114,7 +114,7 @@ function SampleVPN() {
             <div className="flex min-w-0 items-center gap-3">
               <Key className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium">digerati-vpn-config.ovpn</p>
+                <p className="truncate text-sm font-medium">digerati-connect-to-office-profile</p>
                 <p className="pt-num text-xs text-muted-foreground">Generated: Jan 15, 2025</p>
               </div>
             </div>
@@ -125,14 +125,14 @@ function SampleVPN() {
           </div>
         </Panel>
 
-        <Panel id="vpn-devices" title="Connected devices" description="Devices authorized to use your VPN connection" flush>
+        <Panel id="vpn-devices" title="Connected devices" description="Devices authorized to Connect to office" flush>
           <DataTable<VPNConnection>
             columns={columns}
             rows={connections}
             rowKey={(conn) => conn.id}
             rowTestId={(conn) => `device-${conn.id}`}
             caption="Connected devices"
-            empty={<EmptyState compact icon={Monitor} title="No devices yet" description="Devices appear here once they connect through the VPN client." />}
+            empty={<EmptyState compact icon={Monitor} title="No devices yet" description="Devices appear here once they Connect to office." />}
           />
         </Panel>
 
@@ -204,32 +204,32 @@ const STATUS_TOKEN: Record<VpnDeviceStatus, { label: string; tone: TokenTone }> 
 type ClientLink = { label: string; hint: string; href: string; icon: typeof Monitor; testId: string };
 const CLIENT_LINKS: Record<string, ClientLink[]> = {
   tailscale: [
-    { label: "Windows", hint: "Tailscale", href: "https://tailscale.com/download/windows", icon: Monitor, testId: "button-download-windows" },
-    { label: "macOS", hint: "Tailscale", href: "https://tailscale.com/download/mac", icon: Monitor, testId: "button-download-mac" },
-    { label: "iOS / Android", hint: "Tailscale", href: "https://tailscale.com/download", icon: Smartphone, testId: "button-download-mobile" },
+    { label: "Windows", hint: "Connect to office", href: "https://tailscale.com/download/windows", icon: Monitor, testId: "button-download-windows" },
+    { label: "macOS", hint: "Connect to office", href: "https://tailscale.com/download/mac", icon: Monitor, testId: "button-download-mac" },
+    { label: "iOS / Android", hint: "Connect to office", href: "https://tailscale.com/download", icon: Smartphone, testId: "button-download-mobile" },
   ],
   twingate: [
-    { label: "Windows", hint: "Twingate", href: "https://www.twingate.com/download", icon: Monitor, testId: "button-download-windows" },
-    { label: "macOS", hint: "Twingate", href: "https://www.twingate.com/download", icon: Monitor, testId: "button-download-mac" },
-    { label: "iOS / Android", hint: "Twingate", href: "https://www.twingate.com/download", icon: Smartphone, testId: "button-download-mobile" },
+    { label: "Windows", hint: "Connect to office", href: "https://www.twingate.com/download", icon: Monitor, testId: "button-download-windows" },
+    { label: "macOS", hint: "Connect to office", href: "https://www.twingate.com/download", icon: Monitor, testId: "button-download-mac" },
+    { label: "iOS / Android", hint: "Connect to office", href: "https://www.twingate.com/download", icon: Smartphone, testId: "button-download-mobile" },
   ],
   // Timus's adapter is not built yet (server/integrations/vpn/timus.ts); ready for when it is.
   timus: [
-    { label: "Windows", hint: "Timus Connect", href: "https://www.timusnetworks.com/timus-connect-agent/", icon: Monitor, testId: "button-download-windows" },
-    { label: "macOS", hint: "Timus Connect", href: "https://www.timusnetworks.com/timus-connect-agent/", icon: Monitor, testId: "button-download-mac" },
-    { label: "iOS / Android", hint: "Timus Connect", href: "https://www.timusnetworks.com/timus-connect-agent/", icon: Smartphone, testId: "button-download-mobile" },
+    { label: "Windows", hint: "Connect to office", href: "https://www.timusnetworks.com/timus-connect-agent/", icon: Monitor, testId: "button-download-windows" },
+    { label: "macOS", hint: "Connect to office", href: "https://www.timusnetworks.com/timus-connect-agent/", icon: Monitor, testId: "button-download-mac" },
+    { label: "iOS / Android", hint: "Connect to office", href: "https://www.timusnetworks.com/timus-connect-agent/", icon: Smartphone, testId: "button-download-mobile" },
   ],
   manual: [
-    { label: "WireGuard", hint: "Windows, macOS, iOS, Android", href: "https://www.wireguard.com/install/", icon: Monitor, testId: "button-download-wireguard" },
-    { label: "OpenVPN Connect", hint: "Windows, macOS, iOS, Android", href: "https://openvpn.net/client/", icon: Monitor, testId: "button-download-openvpn" },
+    { label: "Windows, macOS, iOS, Android", hint: "Connection profile", href: "https://www.wireguard.com/install/", icon: Monitor, testId: "button-download-wireguard" },
+    { label: "Connection profile", hint: "Windows, macOS, iOS, Android", href: "https://openvpn.net/client/", icon: Monitor, testId: "button-download-openvpn" },
   ],
 };
 
 const PROFILE_TEXT: Record<string, string> = {
-  tailscale: "Install Tailscale and sign in the way DE set up for your company. DE approves each device for your company; there is no configuration file to download.",
-  twingate: "Install Twingate and sign in with your company account. DE manages which resources your account can reach; there is no configuration file to download.",
-  timus: "Install Timus Connect and sign in with your company account. DE manages which resources your account can reach; there is no configuration file to download.",
-  manual: "DE issues each WireGuard or OpenVPN profile directly to you. Profiles and keys are never stored in the portal.",
+  tailscale: "Install the Connect to office app and sign in the way DE set up for your company. DE approves each device for your company; there is no configuration file to download.",
+  twingate: "Install the Connect to office app and sign in with your company account. DE manages which resources your account can reach; there is no configuration file to download.",
+  timus: "Install the Connect to office app and sign in with your company account. DE manages which resources your account can reach; there is no configuration file to download.",
+  manual: "DE issues each connection profile directly to you. Profiles and keys are never stored in the portal.",
 };
 
 function formatLastSeen(device: VpnDevice, provider: VpnData["provider"]): string {
@@ -253,7 +253,7 @@ export default function PortalVPN() {
   if (mode === "hidden") {
     return (
       <PortalLayout title={PAGE_TITLE}>
-        <IntegrationHiddenNotice what="VPN Access" />
+        <IntegrationHiddenNotice what="Connect to office" />
       </PortalLayout>
     );
   }
@@ -272,7 +272,7 @@ function LiveVPN() {
   let body: ReactNode;
   if (query.isError) {
     body = (
-      <Callout tone="bad" title="VPN data isn't available right now" testId="callout-vpn-error">
+      <Callout tone="bad" title="Connect to office data isn't available right now" testId="callout-vpn-error">
         Try again in a few minutes. If it keeps happening,{" "}
         <Link href="/portal/tickets" className="pt-link hover:underline">
           submit a support ticket
@@ -281,14 +281,14 @@ function LiveVPN() {
       </Callout>
     );
   } else if (res?.needsCompany) {
-    body = <IntegrationNeedsCompanyNotice what="VPN devices" />;
+    body = <IntegrationNeedsCompanyNotice what="Connect to office devices" />;
   } else if (res?.notMapped) {
     body = (
       <Panel id="vpn-not-linked" flush>
         <EmptyState
           icon={Link2Off}
-          title="Your VPN isn't linked to the portal yet"
-          description="DE hasn't connected your company's VPN account to this page, so there are no devices to show. Your DE account team can link it."
+          title="Connect to office isn't linked to the portal yet"
+          description="DE hasn't connected your company's Connect to office account to this page, so there are no devices to show. Your DE account team can link it."
           action={
             <Button asChild variant="outline" className="border-border bg-card hover:bg-accent">
               <Link href="/portal/tickets" data-testid="link-vpn-not-linked-ticket">
@@ -329,7 +329,7 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
 
   const remove = async (device: VpnDevice) => {
     if (!manageClientId) return;
-    if (!window.confirm(`Remove "${device.name}" from this company's VPN devices?`)) return;
+    if (!window.confirm(`Remove "${device.name}" from this company's Connect to office devices?`)) return;
     setActionError(null);
     const qs = new URLSearchParams({ clientId: manageClientId, kind: "vpn_device" });
     try {
@@ -355,7 +355,7 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
               <span className="block font-medium">{d.name}</span>
               {(d.os || d.protocol) && (
                 <span className="block text-xs text-muted-foreground">
-                  {[d.os, d.protocol === "wireguard" ? "WireGuard" : d.protocol === "openvpn" ? "OpenVPN" : null].filter(Boolean).join(" · ")}
+                  {[d.os, d.protocol === "wireguard" || d.protocol === "openvpn" ? "Connection profile" : null].filter(Boolean).join(" · ")}
                 </span>
               )}
             </span>
@@ -401,19 +401,19 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
 
   return (
     <>
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="VPN figures">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="Connect to office figures">
         {data?.service.status === "staff_managed" ? (
-          <StatTile label="VPN service" value="Managed by DE" tone="info" hint="device list kept by DE staff" loading={loading} />
+          <StatTile label="Service" value="Managed by DE" tone="info" hint="device list kept by DE staff" loading={loading} />
         ) : (
           <StatTile
-            label="VPN service"
+            label="Service"
             value="Linked"
             tone="ok"
             hint={data ? `${data.providerName} answered ${formatDeskTimestamp(data.service.checkedAt)}` : undefined}
             loading={loading}
           />
         )}
-        <StatTile label="Devices" value={devices.length} hint="on your company's VPN" loading={loading} />
+        <StatTile label="Devices" value={devices.length} hint="on your company's Connect to office service" loading={loading} />
         {data?.reportsLiveStatus ? (
           <StatTile label="Connected now" value={onlineCount} tone={onlineCount ? "ok" : "neutral"} hint={`of ${devices.length}`} loading={loading} className="col-span-2 lg:col-span-1" />
         ) : (
@@ -422,7 +422,7 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
       </section>
 
       {links.length > 0 && (
-        <Panel id="vpn-clients" title="Download VPN client" description={`Install the ${data?.provider === "manual" ? "VPN" : data?.providerName} client on your devices to securely connect to company resources`}>
+        <Panel id="vpn-clients" title="Download the Connect to office app" description="Install the Connect to office app on your devices to securely reach company resources">
           <div className={`grid gap-3 ${links.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
             {links.map((c) => {
               const Icon = c.icon;
@@ -445,8 +445,8 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
       )}
 
       {data && (
-        <Callout tone="info" title="Your VPN profile is issued by DE" testId="callout-vpn-profile">
-          {PROFILE_TEXT[provider] ?? "DE sets up your VPN access."} To add a device or replace a profile,{" "}
+        <Callout tone="info" title="Your Connect to office profile is issued by DE" testId="callout-vpn-profile">
+          {PROFILE_TEXT[provider] ?? "DE sets up Connect to office for your company."} To add a device or replace a profile,{" "}
           <Link href="/portal/tickets" className="pt-link hover:underline">
             submit a support ticket
           </Link>
@@ -493,8 +493,8 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
 
       <Panel
         id="vpn-devices"
-        title={data?.reportsLiveStatus ? "Connected devices" : "VPN devices"}
-        description="Your company's devices on the DE VPN"
+        title={data?.reportsLiveStatus ? "Connected devices" : "Devices"}
+        description="Your company's devices on Connect to office"
         flush
         actions={
           canManage && editing === null && !importing ? (
@@ -534,7 +534,7 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
           rowKey={(d) => d.id}
           rowTestId={(d) => `device-${d.id}`}
           loading={loading}
-          caption="VPN devices"
+          caption="Connect to office devices"
           empty={
             <EmptyState
               compact
@@ -542,10 +542,10 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
               title="No devices yet"
               description={
                 canManage
-                  ? "Add the WireGuard or OpenVPN devices DE has issued to this company."
+                  ? "Add the connection profiles DE has issued to this company."
                   : provider === "manual"
-                    ? "DE hasn't listed any VPN devices for your company yet."
-                    : "Devices appear here once they connect through the VPN client."
+                    ? "DE hasn't listed any Connect to office devices for your company yet."
+                    : "Devices appear here once they Connect to office."
               }
             />
           }
@@ -614,7 +614,7 @@ function ManualDeviceForm({ clientId, device, onDone, onCancel }: { clientId: st
   };
 
   return (
-    <Panel id="vpn-device-form" title={device ? `Edit ${device.name}` : "Add a VPN device"} description="Staff-entered. Do not paste keys or config files here.">
+    <Panel id="vpn-device-form" title={device ? `Edit ${device.name}` : "Add a device"} description="Staff-entered. Do not paste keys or config files here.">
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Device name" htmlFor="vpn-device-name" required error={error && !form.name.trim() ? error : undefined}>
@@ -630,7 +630,7 @@ function ManualDeviceForm({ clientId, device, onDone, onCancel }: { clientId: st
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="wireguard">WireGuard</SelectItem>
-                <SelectItem value="openvpn">OpenVPN</SelectItem>
+                <SelectItem value="openvpn">Connection profile</SelectItem>
               </SelectContent>
             </Select>
           </Field>
@@ -675,7 +675,7 @@ function ManualDeviceForm({ clientId, device, onDone, onCancel }: { clientId: st
 
 // ---------------------------------------------------------------------------
 // "manual" provider: DE admin CSV import (POST /api/portal/admin/manual-records/import).
-// A device export (e.g. from Timus Manager) or a pasted spreadsheet range.
+// A device export or a pasted spreadsheet range.
 // ---------------------------------------------------------------------------
 
 const MAX_IMPORT_ROWS = 500;
@@ -692,7 +692,7 @@ const VPN_IMPORT_HEADERS: HeaderAliases<keyof DeviceForm> = {
   notes: ["note", "comment", "comments", "description"],
 };
 const VPN_IMPORT_HINT =
-  "First row is the column names. Accepted (any case): name or device or hostname (required), os, protocol (WireGuard / OpenVPN), status (active / blocked), last seen or last connected (a date), user or email, notes. Other columns are ignored. Up to 500 rows.";
+  "First row is the column names. Accepted (any case): name or device or hostname (required), os, protocol (connection profile), status (active / blocked), last seen or last connected (a date), user or email, notes. Other columns are ignored. Up to 500 rows.";
 
 function tooLong(label: string, v: string, max: number): string | null {
   return v.length > max ? `${label} is longer than ${max} characters` : null;
@@ -703,7 +703,7 @@ function convertDeviceRow(r: Partial<Record<keyof DeviceForm, string>>): { data:
   if (!name) return { error: "name is empty" };
   const protocolIn = (r.protocol ?? "").toLowerCase().replace(/[^a-z]/g, "");
   const protocol = protocolIn === "" ? "" : protocolIn === "wireguard" || protocolIn === "wg" ? "wireguard" : protocolIn === "openvpn" || protocolIn === "ovpn" ? "openvpn" : null;
-  if (protocol === null) return { error: `protocol "${r.protocol}" is not WireGuard or OpenVPN` };
+  if (protocol === null) return { error: `protocol "${r.protocol}" is not a supported connection profile type` };
   const statusIn = (r.status ?? "").toLowerCase().trim();
   const status = statusIn === "" ? "" : ["active", "enabled"].includes(statusIn) ? "active" : ["blocked", "disabled", "revoked"].includes(statusIn) ? "blocked" : null;
   if (status === null) return { error: `status "${r.status}" is not active or blocked` };
@@ -776,7 +776,7 @@ function ManualDeviceImport({ clientId, onDone, onCancel }: { clientId: string; 
   return (
     <Panel id="vpn-import" title="Import devices from CSV" description="Staff-entered. Adds every row as a new device for this company, or none if a row has a problem.">
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <Field label="CSV file" htmlFor="vpn-import-file" hint="A .csv export, e.g. from Timus Manager or a spreadsheet.">
+        <Field label="CSV file" htmlFor="vpn-import-file" hint="A .csv export, e.g. from a spreadsheet.">
           <Input id="vpn-import-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" onChange={onFile} className="border-border bg-background" data-testid="input-vpn-import-file" />
         </Field>
         <Field label="Or paste CSV" htmlFor="vpn-import-text" hint={VPN_IMPORT_HINT}>
