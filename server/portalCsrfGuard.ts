@@ -20,7 +20,7 @@ import type { NextFunction, Request, Response } from "express";
  *    with neither header is a non-browser client and passes.
  */
 
-export const SESSION_COOKIE_NAMES = ["portalAuth", "__Host-de_portal"] as const;
+export const SESSION_COOKIE_NAMES = ["portalAuth", "__Host-de_portal", "de_portal"] as const;
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const EXEMPT_PREFIXES = ["/api/webhooks/", "/api/csp"];

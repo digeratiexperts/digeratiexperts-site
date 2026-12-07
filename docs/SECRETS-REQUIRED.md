@@ -75,13 +75,20 @@ Optional; DE Sync is off without them.
 | `TECHSALES_SYNC_URL` | config | `server/routes.ts`, `server/integrations/deSyncRoutes.ts` | Hub sync endpoint. |
 | `TECHSALES_SYNC_TOKEN` | secret | (none on DE-Sync) | Retired as the DE-Sync fallback; no direction accepts or signs with it. Keep until the Hub's `/api/webhooks/website-lead` is retired. |
 | `WEBSITE_LEAD_WEBHOOK_SECRET` | secret | (none on DE-Sync) | Same as above: retired as the DE-Sync fallback; the Hub's website-lead route still checks it. |
-| `WEBSITE_TO_HUB_SECRET` | secret | `server/integrations/deSyncAuth.ts` | Website → Hub signing secret. |
+| `WEBSITE_TO_HUB_SECRET` | secret | `server/integrations/deSyncAuth.ts`, `scripts/hub-idp-import.ts` | Website → Hub signing secret, including the Hub sign-in account import. |
 | `PORTAL_TO_HUB_SECRET` | secret | `server/serviceRequestHubSync.ts`, `server/integrations/deSyncAuth.ts`, `server/integrations/techSalesClient.ts` | Portal → Hub signing secret. The Hub licence read (`fetchHubLicenses`) uses only this; the legacy secret is refused there. |
-| `HUB_TO_WEBSITE_SECRET` | secret | `server/integrations/deSyncAuth.ts` | Verifies Hub → website calls. |
+| `HUB_TO_WEBSITE_SECRET` | secret | `server/integrations/deSyncAuth.ts`, `server/index.ts` | Verifies Hub → website calls, including the Hub sign-in legacy password check. |
 | `HUB_TO_PORTAL_SECRET` | secret | `server/integrations/deSyncAuth.ts` | Verifies Hub → portal calls. |
 | `DE_SYNC_REQUIRE_SIGNED` | config | `server/integrations/deSyncAuth.ts`, `server/integrations/techSalesClient.ts` | Flag: reject unsigned inbound sync. |
 | `TICKETS_SOURCE` | config | `server/ticketsSource.ts` | Where portal and widget tickets go: `desk` (default, unset) or `hub` (Hub ticket API, signed with `PORTAL_TO_HUB_SECRET` only; Desk via the Hub sync; Desk path + reconciliation note when the Hub misses). Order: `docs/TICKETS-SOURCE-SWITCH.md`. |
 | `HUB_TICKETS_TIMEOUT_MS` | config | `server/integrations/hubTicketClient.ts` | Per-call timeout for the Hub ticket API (default 8000). |
+| `PORTAL_HUB_IDP_ENABLED` | config | `server/hubIdp/config.ts`, `server/index.ts` | Flag: Hub sign-in for the Client Portal. Off unless `1` and the issuer and client secret are set. |
+| `PORTAL_IDP_ISSUER` | config | `server/hubIdp/config.ts` | Hub identity-provider issuer URL (https). |
+| `HUB_OIDC_CLIENT_ID` | config | `server/hubIdp/config.ts` | OIDC client id registered on the Hub (default `de-site`). |
+| `HUB_OIDC_CLIENT_SECRET` | secret | `server/hubIdp/config.ts`, `server/hubIdp/oidc.ts` | `client_secret_basic` secret for `de-site`; server only. Also keys the signed sign-in transaction cookie. |
+| `PORTAL_HUB_IDP_SITE_URL` | config | `server/hubIdp/config.ts` | Portal origin for the callback and post-logout URLs (default `PORTAL_BASE_URL`). |
+| `PORTAL_HUB_IDP_PROVIDERS` | config | `server/hubIdp/config.ts` | Work-account buttons to show: `microsoft,google,sso` (default all three). Keep in step with the Hub's configured upstreams. |
+| `PORTAL_CSRF_TRUSTED_ORIGINS` | config | `server/portalCsrfGuard.ts` | Optional extra origins allowed to send cookie-authenticated writes. |
 | `TICKET_RECONCILIATION_SPOOL_DIR` | config | `server/publicSolutionSpool.ts` | Where tickets that missed the Hub are noted (default `<site>/shared/spool/ticket-reconciliation`). |
 | `LICENSE_BOARD_SOURCE` | config | `server/licenseBoardHubSource.ts` | Where the licence board reads company seats: `portal` (default, unset), `shadow` (portal page, Hub differences logged), `hub` (Hub seats, portal fallback per company). Needs `portal_clients.hub_account_id`. |
 

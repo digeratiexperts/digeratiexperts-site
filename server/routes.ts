@@ -265,6 +265,7 @@ import {
 } from "@shared/accountManagers";
 import { appendSituationToDescription, parseAnonymousSituation } from "@shared/anonymousSituation";
 import { canAccessQuote, toClientQuote } from "./storeQuoteAccess";
+import { configureHubIdp, getHubIdp } from "./hubIdp/hubIdpRoutes";
 
 /** Assigned account manager + sales department for a prospect/client (default when unassigned). */
 function accountTeamForClient(clientId: string | null | undefined) {
@@ -359,6 +360,88 @@ const SESSION_EXPIRY_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 // ========== MIDDLEWARE ==========
 
+type LivePortalRecord = NonNullable<ReturnType<typeof findUserById>>;
+
+function liveRecordUnusable(live: any): boolean {
+  return (
+    live.disabled ||
+    live.status === "disabled" ||
+    live.status === "revoked" ||
+    live.isActive === false
+  );
+}
+
+function isLiveDeImpersonation(live: LivePortalRecord, decoded: any): { companyId: string | null; companyName: string | null } | null {
+  const role = live.role || "user";
+  if (role !== "admin" && role !== "staff") return null;
+  return { companyId: decoded?.impersonatingCompanyId || null, companyName: decoded?.impersonatingCompanyName || null };
+}
+
+/** The live Portal record is authoritative for authorization and tenancy on every request. */
+function attachLivePortalUser(
+  req: AuthenticatedRequest,
+  live: LivePortalRecord,
+  impersonation: { companyId: string | null; companyName: string | null } | null,
+) {
+  // JWT proves the session; the live Portal record is authoritative for
+  // authorization and tenancy on every request.
+  const liveRole = live.role || "user";
+  const isLiveAdmin = liveRole === "admin";
+  // DE staff (role=staff) is a client manager across all companies and uses the
+  // same company switcher; the break-glass class is unchanged (lane A D8).
+  const isLiveDe = isLiveAdmin || liveRole === "staff";
+
+  req.user = {
+    id: live.id,
+    email: live.email,
+    role: liveRole,
+    storeRole:
+      (live as any).storeRole ??
+      (isLiveAdmin ? "admin" : "public"),
+    clientId: live.clientId ?? null,
+    /** Client hats for can(); empty = legacy org-role derivation only (lane A). */
+    clientRoles: Array.isArray((live as any).clientRoles) ? (live as any).clientRoles : [],
+    orgRole:
+      live.orgRole ??
+      (isLiveAdmin ? "company_it_contact" : "staff"),
+    departmentId: live.departmentId ?? null,
+    managerUserId: live.managerUserId ?? null,
+    isCompanyItContact:
+      live.isCompanyItContact ?? isLiveAdmin,
+    fullName: live.fullName,
+    impersonatingCompanyId: isLiveDe ? impersonation?.companyId || null : null,
+    impersonatingCompanyName: isLiveDe ? impersonation?.companyName || null : null,
+  };
+  req.userId = live.id;
+}
+
+/**
+ * Hub sign-in (PORTAL_HUB_IDP_ENABLED): the opaque __Host-de_portal session maps
+ * to the live site account; the Hub tokens stay on the server.
+ */
+async function authenticateHubSession(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+  const hub = getHubIdp();
+  const resolved = hub ? await hub.resolveSession(req, res) : ({ status: "none" } as const);
+  if (resolved.status === "unavailable") {
+    return res.status(503).json({ code: "AUTH_NOT_READY", error: "Sign-in is temporarily unavailable. Please try again shortly." });
+  }
+  if (resolved.status !== "ok") {
+    return res.status(401).json({ error: resolved.status === "ended" ? "Session ended. Please log in again." : "Authentication required" });
+  }
+  const live = findUserById(resolved.siteUser.id);
+  if (!live || liveRecordUnusable(live)) {
+    return res.status(401).json({ error: "Account disabled or revoked" });
+  }
+  // A site-side "sign out everywhere" also ends Hub-backed sessions started before it.
+  if (issuedBeforeCutoff(Math.floor(resolved.record.createdAt / 1000), (live as any).sessionsValidAfter)) {
+    return res.status(401).json({ error: "Session ended. Please log in again." });
+  }
+  attachLivePortalUser(req, live, null);
+  if (!(await auditMutation(req, res))) return;
+  return next();
+}
+
+
 // JWT-based auth: Authorization Bearer and/or httpOnly portalAuth cookie
 export async function authMiddleware(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
@@ -374,7 +457,7 @@ export async function authMiddleware(req: AuthenticatedRequest, res: Response, n
   // Prefer the shared HttpOnly cookie; Bearer remains a fallback for non-browser/API clients.
   const token = cookieToken || bearer;
   if (!token) {
-    return res.status(401).json({ error: "Authentication required" });
+    return authenticateHubSession(req, res, next);
   }
   // Fail closed until the durable revocation set is loaded (#393): checking a
   // token against an empty set would accept one that was logged out.
@@ -423,40 +506,7 @@ export async function authMiddleware(req: AuthenticatedRequest, res: Response, n
       return res.status(401).json({ error: "Session ended. Please log in again." });
     }
 
-    // JWT proves the session; the live Portal record is authoritative for
-    // authorization and tenancy on every request.
-    const liveRole = live.role || "user";
-    const isLiveAdmin = liveRole === "admin";
-    // DE staff (role=staff) is a client manager across all companies and uses the
-    // same company switcher; the break-glass class is unchanged (lane A D8).
-    const isLiveDe = isLiveAdmin || liveRole === "staff";
-
-    req.user = {
-      id: live.id,
-      email: live.email,
-      role: liveRole,
-      storeRole:
-        (live as any).storeRole ??
-        (isLiveAdmin ? "admin" : "public"),
-      clientId: live.clientId ?? null,
-      /** Client hats for can(); empty = legacy org-role derivation only (lane A). */
-      clientRoles: Array.isArray((live as any).clientRoles) ? (live as any).clientRoles : [],
-      orgRole:
-        live.orgRole ??
-        (isLiveAdmin ? "company_it_contact" : "staff"),
-      departmentId: live.departmentId ?? null,
-      managerUserId: live.managerUserId ?? null,
-      isCompanyItContact:
-        live.isCompanyItContact ?? isLiveAdmin,
-      fullName: live.fullName,
-      impersonatingCompanyId: isLiveDe
-        ? (decoded as any).impersonatingCompanyId || null
-        : null,
-      impersonatingCompanyName: isLiveDe
-        ? (decoded as any).impersonatingCompanyName || null
-        : null,
-    };
-    req.userId = live.id;
+    attachLivePortalUser(req, live, isLiveDeImpersonation(live, decoded));
 
     // Break-glass / DE staff action audit (lane A): written before the handler so
     // a break-glass action with no audit row does not run.
@@ -3159,6 +3209,18 @@ export async function registerRoutes(app: Express) {
   }
 
   // Zoho Public Platform SSO for Client Portal (not Hub)
+  // Hub sign-in (off unless PORTAL_HUB_IDP_ENABLED=1 and the issuer and client secret are set).
+  configureHubIdp({
+    findSiteUserByEmail: (email) => {
+      const user = portalAuthGetUser(email);
+      return user ? { id: user.id, email: user.email } : null;
+    },
+    clearLegacySession: clearPortalAuthCookies,
+    logEvent: (event, req, details) => {
+      logSecurityEvent(event, req, details);
+    },
+  }).register(app);
+
   app.get("/api/portal/auth/zoho/status", (_req: AuthenticatedRequest, res: Response) => {
     const cfg = getZohoPortalConfig();
     return res.json({

@@ -5,9 +5,12 @@ import TurnstileWidget from "@/components/TurnstileWidget";
 import { useSEO } from "@/hooks/useSEO";
 import { PasswordRequirements, isBreachedPasswordMessage } from "@/components/portal/PasswordRequirements";
 import { passwordPolicyError } from "@shared/passwordPolicy";
-import { AuthAlert, AuthField, AuthLayout, AuthPasswordField, AuthSubmit } from "@/components/portal/auth/AuthKit";
+import { AuthAlert, AuthDivider, AuthField, AuthLayout, AuthPasswordField, AuthSubmit } from "@/components/portal/auth/AuthKit";
+import { HubProviderButtons } from "@/components/portal/auth/HubProviderButtons";
+import { useHubIdpStatus } from "@/lib/hubIdp";
 
 export default function PortalSignup() {
+  const hubIdp = useHubIdpStatus();
   useSEO({
     title: "Create a Client Portal account",
     description: "Create your Digerati Experts Client Portal account.",
@@ -121,6 +124,16 @@ export default function PortalSignup() {
       }
       testId="portal-signup"
     >
+      {hubIdp.enabled && hubIdp.providers.length > 0 && (
+        <>
+          <p className="pt-auth-help" data-testid="text-hub-signup-note">
+            Already set up by your company? Use your work account.
+          </p>
+          <HubProviderButtons providers={hubIdp.providers} returnTo="/portal/dashboard" />
+          <AuthDivider label="or create an account with email" />
+        </>
+      )}
+
       <form onSubmit={handleSignup}>
         {error && <AuthAlert>{error}</AuthAlert>}
 

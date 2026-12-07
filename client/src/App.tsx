@@ -104,6 +104,7 @@ const ScottsdalAZ = lazy(() => import("@/pages/locations/ScottsdalAZ"));
 
 // Portal pages
 const PortalLogin = lazy(() => import("@/pages/portal/PortalLogin"));
+const PortalSignedOut = lazy(() => import("@/pages/portal/PortalSignedOut"));
 const PortalSignup = lazy(() => import("@/pages/portal/PortalSignup"));
 const PortalForgotPassword = lazy(() => import("@/pages/portal/PortalForgotPassword"));
 const PortalResetPassword = lazy(() => import("@/pages/portal/PortalResetPassword"));
@@ -801,6 +802,11 @@ function Router() {
       <Route path="/portal/login" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <PortalLogin />
+        </Suspense>
+      )} />
+      <Route path="/portal/signed-out" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <PortalSignedOut />
         </Suspense>
       )} />
       <Route path="/portal/signup" component={() => (
