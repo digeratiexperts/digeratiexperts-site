@@ -1,18 +1,21 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
-import { AlertCircle, Mail, Lock, ArrowRight, ShieldCheck, ArrowLeft, KeyRound } from "lucide-react";
+import { ArrowLeft, KeyRound, ShieldCheck } from "lucide-react";
 import { useLocation } from "wouter";
-import { DE_LOGO_PRIMARY, DE_LOGO_REVERSE } from '@/lib/brandAssets';
 import TurnstileWidget from "@/components/TurnstileWidget";
 import { useSEO } from "@/hooks/useSEO";
-import "@/styles/portal.css";
-import { usePortalAppearance } from "@/components/portal/shell/portalTheme";
-import { PasswordVisibilityToggle } from "@/components/portal/PasswordRequirements";
 import { portalReturnLabel } from "@/lib/portalUrls";
 import { marketplaceReturnTo } from "@shared/portalReturnTo";
 import { getPasskey, passkeyErrorMessage, passkeysSupported } from "@/lib/webauthn";
+import {
+  AuthAlert,
+  AuthDivider,
+  AuthField,
+  AuthLayout,
+  AuthPasswordField,
+  AuthSecondary,
+  AuthSubmit,
+  AuthSupportLine,
+} from "@/components/portal/auth/AuthKit";
 
 type LoginStep = "credentials" | "mfa";
 
@@ -22,7 +25,6 @@ function readQueryParam(name: string): string {
 }
 
 export default function PortalLogin() {
-  const { theme } = usePortalAppearance();
   useSEO({
     title: "Client Portal Login",
     description: "Sign in to the Digerati Experts Client Portal. For existing clients only.",
@@ -31,7 +33,6 @@ export default function PortalLogin() {
   const [step, setStep] = useState<LoginStep>("credentials");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPw, setShowPw] = useState(false);
   const [mfaCode, setMfaCode] = useState("");
   const [mfaToken, setMfaToken] = useState("");
   const [mfaMethod, setMfaMethod] = useState<"totp" | "email" | "passkey">("totp");
@@ -47,6 +48,8 @@ export default function PortalLogin() {
   };
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Zoho sign-in is shown only after the server confirms it is switched on
+  // (PORTAL_ZOHO_SSO_ENABLED + credentials). Unknown or off: no button.
   const [zohoConfigured, setZohoConfigured] = useState<boolean | null>(null);
   const [, navigate] = useLocation();
 
@@ -310,229 +313,159 @@ export default function PortalLogin() {
   const returnToForZoho = marketplaceReturnTo(readQueryParam("returnTo"));
   const zohoStartHref = `/api/portal/auth/zoho/start?returnTo=${encodeURIComponent(returnToForZoho)}`;
   const returnLabel = portalReturnLabel(returnToForZoho);
-  const showZoho = zohoConfigured !== false;
+  const showZoho = zohoConfigured === true;
+
+  if (step === "mfa") {
+    const codeLabel =
+      mfaMethod === "totp" ? "Authenticator code" : mfaMethod === "passkey" ? "Backup code" : "Email verification code";
+    return (
+      <AuthLayout
+        title="Verify it's you."
+        subtitle={mfaMessage || "Enter the code from your authenticator app."}
+        icon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />}
+        footer={<AuthSupportLine />}
+        testId="portal-login-mfa"
+      >
+        {error && <AuthAlert>{error}</AuthAlert>}
+
+        {passkeyAvailable && (
+          <>
+            <AuthSubmit type="button" onClick={handlePasskeyVerify} loading={loading} loadingLabel="Waiting for your passkey..." data-testid="button-verify-passkey">
+              <KeyRound className="h-4 w-4" aria-hidden="true" />
+              Use passkey
+            </AuthSubmit>
+            <p className="-mt-2 text-center text-xs text-muted-foreground">
+              Face ID, Touch ID, fingerprint or PIN · Apple, Android, Microsoft Authenticator or JumpCloud
+            </p>
+            <AuthDivider label="or use a backup code" />
+          </>
+        )}
+
+        <form onSubmit={handleMfaVerify}>
+          <AuthField
+            id="login-mfa"
+            label={codeLabel}
+            type="text"
+            inputMode={mfaMethod === "passkey" ? "text" : "numeric"}
+            autoComplete="one-time-code"
+            pattern="[0-9A-Za-z]*"
+            maxLength={10}
+            placeholder={mfaMethod === "passkey" ? "Backup code" : "000000"}
+            value={mfaCode}
+            onChange={(e) => setMfaCode(e.target.value)}
+            className="pt-auth-code pt-num"
+            autoFocus={!passkeyAvailable}
+            required
+            aria-describedby={mfaMethod !== "passkey" ? "login-mfa-hint" : undefined}
+            data-testid="input-mfa-code"
+            below={
+              mfaMethod !== "passkey" ? (
+                <p id="login-mfa-hint" className="text-xs text-muted-foreground">
+                  Lost your device? Enter one of your backup codes instead.
+                </p>
+              ) : undefined
+            }
+          />
+
+          <AuthSubmit
+            disabled={loading || mfaCode.length < 6}
+            loading={loading && !passkeyAvailable}
+            loadingLabel="Verifying..."
+            variant={passkeyAvailable ? "outline" : "brand"}
+            className={passkeyAvailable ? "pt-auth-secondary" : undefined}
+            data-testid="button-verify-mfa"
+          >
+            Verify and sign in
+          </AuthSubmit>
+
+          <AuthSecondary
+            onClick={() => {
+              setStep("credentials");
+              setError("");
+              setMfaCode("");
+            }}
+            className="border-transparent"
+            data-testid="button-back-to-login"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to sign in
+          </AuthSecondary>
+        </form>
+      </AuthLayout>
+    );
+  }
 
   return (
-    <main id="main-content" tabIndex={-1} className={`de-portal ${theme !== "light" ? "dark" : ""} relative flex min-h-dvh items-center justify-center overflow-hidden p-4`} data-theme={theme}>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 pt-login-glow" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px pt-login-line" />
-      <div className="relative w-full max-w-md">
-        <div className="mb-8 flex flex-col items-center gap-3">
-          <img src={theme === "light" ? DE_LOGO_PRIMARY : DE_LOGO_REVERSE} alt="Digerati Experts" className="h-10 w-auto" />
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Client portal</p>
-        </div>
+    <AuthLayout
+      title="Sign in."
+      subtitle={
+        returnToForZoho === "/portal/marketplace"
+          ? "Welcome back. Sign in to continue to the Client Marketplace."
+          : `Welcome back. Sign in to continue to ${returnLabel}.`
+      }
+      footer={
+        <>
+          <p>
+            New to the portal?{" "}
+            <a href="/portal/signup" data-testid="link-signup">
+              Create an account
+            </a>
+          </p>
+          <AuthSupportLine />
+        </>
+      }
+      testId="portal-login"
+    >
+      {showZoho && (
+        <>
+          <AuthSecondary asChild data-testid="button-zoho-login">
+            <a href={zohoStartHref}>Continue with Zoho</a>
+          </AuthSecondary>
+          <AuthDivider label="or continue with email" />
+        </>
+      )}
 
-        <Card className="pt-still border-border bg-card shadow-none">
-          {step === "credentials" ? (
-            <>
-              <CardHeader className="space-y-2">
-                <h1 className="font-heading text-2xl font-semibold leading-none tracking-tight">Sign in</h1>
-                <CardDescription className="text-muted-foreground">
-                  {returnToForZoho === "/portal/marketplace"
-                    ? "Sign in to continue to the Client Marketplace."
-                    : `Sign in to continue to ${returnLabel}.`}
-                </CardDescription>
-              </CardHeader>
+      <form onSubmit={handleLogin}>
+        {error && <AuthAlert>{error}</AuthAlert>}
 
-              <CardContent>
-                {showZoho && (
-                  <div className="mb-6 space-y-3">
-                    <Button
-                      type="button"
-                      asChild
-                      variant="outline"
-                      className="w-full border-border bg-background font-semibold hover:bg-accent"
-                      data-testid="button-zoho-login"
-                    >
-                      <a href={zohoStartHref}>
-                        Sign in with Zoho
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                      </a>
-                    </Button>
-                    {zohoConfigured === null && (
-                      <p className="text-center text-xs text-muted-foreground">Checking Zoho sign-in…</p>
-                    )}
-                    <div className="relative py-1">
-                      <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-border" />
-                      </div>
-                      <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-card px-2 text-muted-foreground">or use email</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
+        <AuthField
+          id="login-email"
+          label="Email address"
+          type="email"
+          placeholder="you@company.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          data-testid="input-email"
+        />
 
-                <form onSubmit={handleLogin} className="space-y-4">
-                  {error && (
-                    <div role="alert" className="flex items-center gap-2 pt-callout pt-tone-bad pt-ink rounded-lg border p-3 text-sm">
-                      <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                      {error}
-                    </div>
-                  )}
+        <AuthPasswordField
+          id="login-password"
+          label="Password"
+          placeholder="Your password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          autoComplete="current-password"
+          data-testid="input-password"
+          below={
+            <div className="flex justify-end">
+              <a href="/portal/forgot-password" className="pt-auth-link" data-testid="link-forgot-password">
+                Forgot password?
+              </a>
+            </div>
+          }
+        />
 
-                  <div className="space-y-2">
-                    <label htmlFor="login-email" className="text-sm font-medium">Email</label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-4 h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                      <Input
-                        id="login-email"
-                        type="email"
-                        placeholder="your@company.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="border-input bg-background pl-10"
-                        required
-                        autoComplete="email"
-                        data-testid="input-email"
-                      />
-                    </div>
-                  </div>
+        <TurnstileWidget key={turnstileKey} onVerify={setTurnstileToken} />
 
-                  <div className="space-y-2">
-                    <label htmlFor="login-password" className="text-sm font-medium">Password</label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-4 h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                      <Input
-                        id="login-password"
-                        type={showPw ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="border-input bg-background pl-10 pr-12"
-                        required
-                        autoComplete="current-password"
-                        data-testid="input-password"
-                      />
-                      <PasswordVisibilityToggle shown={showPw} onToggle={() => setShowPw(!showPw)} />
-                    </div>
-                  </div>
-
-                  <div className="flex justify-end">
-                    <a href="/portal/forgot-password" className="text-xs text-de-magenta-ink hover:underline" data-testid="link-forgot-password">
-                      Forgot password?
-                    </a>
-                  </div>
-
-                  <TurnstileWidget key={turnstileKey} onVerify={setTurnstileToken} />
-
-                  <Button
-                    type="submit"
-                    disabled={loading}
-                    variant="brand"
-                    className="w-full font-semibold"
-                    data-testid="button-login"
-                  >
-                    {loading ? "Signing in..." : "Sign In"}
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </form>
-
-                <div className="mt-6 border-t border-border pt-6">
-                  <p className="mb-3 text-center text-xs text-muted-foreground">
-                    Don't have an account?{" "}
-                    <a href="/portal/signup" className="text-de-magenta-ink underline underline-offset-2 hover:no-underline" data-testid="link-signup">
-                      Sign Up
-                    </a>
-                  </p>
-                  <p className="text-center text-xs text-muted-foreground">
-                    Need help? Contact support@digeratiexperts.com
-                  </p>
-                </div>
-              </CardContent>
-            </>
-          ) : (
-            <>
-              <CardHeader className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-6 w-6 text-de-magenta-ink" />
-                  <h1 className="font-heading text-2xl font-semibold leading-none tracking-tight">Verify your identity</h1>
-                </div>
-                <CardDescription className="text-muted-foreground">
-                  {mfaMessage}
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent>
-                <form onSubmit={handleMfaVerify} className="space-y-4">
-                  {error && (
-                    <div role="alert" className="flex items-center gap-2 pt-callout pt-tone-bad pt-ink rounded-lg border p-3 text-sm">
-                      <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                      {error}
-                    </div>
-                  )}
-
-                  {passkeyAvailable && (
-                    <div className="space-y-3">
-                      <Button
-                        type="button"
-                        onClick={handlePasskeyVerify}
-                        disabled={loading}
-                        variant="brand"
-                        className="w-full font-semibold"
-                        data-testid="button-verify-passkey"
-                      >
-                        <KeyRound className="mr-2 h-4 w-4" />
-                        {loading ? "Waiting for your passkey..." : "Use passkey"}
-                      </Button>
-                      <p className="text-center text-xs text-muted-foreground">
-                        Face ID, Touch ID, fingerprint or PIN · Apple, Android, Microsoft Authenticator or JumpCloud
-                      </p>
-                      <div className="flex items-center gap-3 text-xs text-muted-foreground" aria-hidden="true">
-                        <span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" />
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="space-y-2">
-                    <label htmlFor="login-mfa" className="text-sm font-medium">
-                      {mfaMethod === "totp" ? "Authenticator Code" : mfaMethod === "passkey" ? "Backup Code" : "Email Verification Code"}
-                    </label>
-                    <Input
-                      id="login-mfa"
-                      type="text"
-                      inputMode={mfaMethod === "passkey" ? "text" : "numeric"}
-                      autoComplete="one-time-code"
-                      pattern="[0-9A-Za-z]*"
-                      maxLength={10}
-                      placeholder={mfaMethod === "totp" ? "Enter 6-digit code" : mfaMethod === "passkey" ? "Enter a backup code" : "Enter code from email"}
-                      value={mfaCode}
-                      onChange={(e) => setMfaCode(e.target.value)}
-                      className="pt-num border-input bg-background text-center text-lg tracking-widest"
-                      autoFocus={!passkeyAvailable}
-                      required
-                      data-testid="input-mfa-code"
-                    />
-                    {mfaMethod !== "passkey" && <p className="text-xs text-muted-foreground">You can also enter a backup code</p>}
-                  </div>
-
-                  <Button
-                    type="submit"
-                    disabled={loading || mfaCode.length < 6}
-                    variant={passkeyAvailable ? "outline" : "brand"}
-                    className="w-full font-semibold"
-                    data-testid="button-verify-mfa"
-                  >
-                    {loading ? "Verifying..." : "Verify & Sign In"}
-                    <ShieldCheck className="ml-2 h-4 w-4" />
-                  </Button>
-
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => { setStep("credentials"); setError(""); setMfaCode(""); }}
-                    className="w-full text-muted-foreground hover:text-foreground"
-                    data-testid="button-back-to-login"
-                  >
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to Login
-                  </Button>
-                </form>
-              </CardContent>
-            </>
-          )}
-        </Card>
-      </div>
-    </main>
+        <AuthSubmit loading={loading} loadingLabel="Signing in..." data-testid="button-login">
+          Sign in
+        </AuthSubmit>
+      </form>
+    </AuthLayout>
   );
 }
