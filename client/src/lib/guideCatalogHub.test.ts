@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { pricing } from "@/data/pricing";
 import { storeProducts } from "@/data/storeProducts";
+import { CANONICAL_CSRA_STORE_SKU } from "@shared/canonicalCsra";
+import { SITE_TO_HUB_ITEMS } from "@shared/storeHubCatalog";
 import {
   GUIDE_TIER_KEYS,
   applyHubCatalog,
+  guideCatalogItem,
   guideCatalogSource,
   guideTier,
   hubCatalogWanted,
@@ -37,6 +40,20 @@ describe("Hub public catalog over the site snapshot", () => {
     expect(guideTier("it").perUser).toBe(111);
     expect(guideTier("it").monthlyMinimum).toBe(pricing.it.monthlyMinimum);
     expect(guideTier("office").perUser).toBe(pricing.office.user);
+  });
+
+  it("matches tiers by the Hub id or an alias, and takes the Hub minimum", () => {
+    applyHubCatalog({
+      source: "hub",
+      tiers: [
+        { key: "PA-BUS", id: "business", label: "ProActive Business", aliases: ["Business"], perUserMonthly: 250, monthlyMinimum: 2500, gcch: false },
+        { key: "X-ENT", id: "enterprise-plan", label: "Enterprise plan", aliases: ["Enterprise"], perUserMonthly: 320, monthlyMinimum: 4000, gcch: false },
+        { key: "ENT-GCCH", id: "enterprise-gcch", label: "Enterprise GCCH", aliases: ["Enterprise-GCCH", "Enterprise GCCH"], perUserMonthly: 999, monthlyMinimum: 9999, gcch: true },
+      ],
+    });
+    expect(guideTier("business")).toMatchObject({ perUser: 250, monthlyMinimum: 2500 });
+    expect(guideTier("enterprise")).toMatchObject({ perUser: 320, monthlyMinimum: 4000 });
+    expect(guideTier("it").perUser).toBe(pricing.it.user);
   });
 
   it("ignores missing, empty or malformed catalogs", () => {
@@ -76,10 +93,46 @@ describe("paying for guide items online", () => {
     expect(storeGuidePayEnabled({ VITE_STORE_PAY: "1" })).toBe(true);
   });
 
-  it("offers payment only when every line is a priced one-time item", () => {
+  const csra = storeProducts.find((p) => p.sku === CANONICAL_CSRA_STORE_SKU)!;
+  const csraLine = { sku: CANONICAL_CSRA_STORE_SKU, cadence: "one_time", unitPrice: csra.basePrice, qty: 2 };
+  const hubItem = (over: Record<string, unknown> = {}) => ({
+    code: SITE_TO_HUB_ITEMS[CANONICAL_CSRA_STORE_SKU].code,
+    name: "Assessment",
+    category: "assessments",
+    billing: "one_time",
+    unitPriceCents: 240_000,
+    priceListed: true,
+    taxCode: "txcd_20060017",
+    payableOnline: true,
+    ...over,
+  });
+  const catalogWith = (items: unknown[]) => ({ source: "hub", version: 2, tiers: [], items });
+
+  it("offers payment only when the Hub marks the item payable online", () => {
+    // No Hub catalog loaded: nothing is offered.
+    expect(payableGuideLines([csraLine])).toBeNull();
+    applyHubCatalog(catalogWith([hubItem({ payableOnline: false })]));
+    expect(payableGuideLines([csraLine])).toBeNull();
+    applyHubCatalog(catalogWith([hubItem({ taxCode: null })]));
+    expect(payableGuideLines([csraLine])).toBeNull();
+    applyHubCatalog(catalogWith([hubItem({ code: "SOMETHING-ELSE" })]));
+    expect(payableGuideLines([csraLine])).toBeNull();
+    applyHubCatalog(catalogWith([hubItem()]));
+    expect(payableGuideLines([csraLine])).toEqual([{ productId: csra.id, sku: csra.sku, quantity: 2 }]);
+  });
+
+  it("shows the price the Hub will charge for a payable item", () => {
+    expect(guideCatalogItem(CANONICAL_CSRA_STORE_SKU)?.basePrice).toBe(csra.basePrice);
+    applyHubCatalog(catalogWith([hubItem()]));
+    expect(guideCatalogItem(CANONICAL_CSRA_STORE_SKU)?.basePrice).toBe(2400);
+    applyHubCatalog(catalogWith([hubItem({ payableOnline: false })]));
+    expect(guideCatalogItem(CANONICAL_CSRA_STORE_SKU)?.basePrice).toBe(csra.basePrice);
+  });
+
+  it("still offers payment only when every line is a priced one-time item", () => {
+    applyHubCatalog(catalogWith([hubItem()]));
     expect(oneTime).toBeDefined();
-    const line = { sku: oneTime!.sku, cadence: "one_time", unitPrice: oneTime!.basePrice, qty: 2 };
-    expect(payableGuideLines([line])).toEqual([{ productId: oneTime!.id, sku: oneTime!.sku, quantity: 2 }]);
+    const line = csraLine;
     expect(payableGuideLines([line, { sku: null, cadence: "monthly", unitPrice: null, qty: 1 }])).toBeNull();
     expect(payableGuideLines([{ ...line, cadence: "monthly" }])).toBeNull();
     expect(payableGuideLines([{ ...line, unitPrice: null }])).toBeNull();

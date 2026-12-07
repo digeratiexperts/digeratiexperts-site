@@ -45,7 +45,7 @@ The **DE Digital Warehouse** is a **staff ops console** at `/internal/warehouse`
 - Hub: `GET /api/integrations/v1/staff-catalog` (HMAC `website_to_hub`) — canonical tiers + `SKU_CATALOG` including internal unit cost.
 - Website staff proxy: `GET /api/internal/warehouse/catalog` — never expose this to Door 2.
 - If Hub is unreachable: status `LOCAL_WORKSHOP` (honest). Workshop `storeProducts.ts` remains the temporary quoting feed until cutover is verified.
-- Public catalog stays `GET /api/integrations/v1/public-catalog` (tiers only, no staff cost).
+- Public catalog stays `GET /api/integrations/v1/public-catalog` (tiers, and the items the Hub sells online with their price, tax code and payable flag; no staff cost).
 
 ## Vendor APIs
 

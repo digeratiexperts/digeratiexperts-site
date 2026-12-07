@@ -1,6 +1,7 @@
 import { pricing, type ProActiveTierKey } from "@/data/pricing";
 import { storeProducts, isResolvedPrice, type StoreProduct } from "@/data/storeProducts";
 import { CANONICAL_CSRA_ONE_TIME, CANONICAL_CSRA_STORE_SKU } from "@shared/canonicalCsra";
+import { parseHubStoreCatalog, parseHubTiers, payableHubItem, siteTierFor, type HubStoreCatalog } from "@shared/storeHubCatalog";
 
 /*
  * The one place the store guide reads prices.
@@ -9,9 +10,11 @@ import { CANONICAL_CSRA_ONE_TIME, CANONICAL_CSRA_STORE_SKU } from "@shared/canon
  * snapshot (storeProducts.ts for items, pricing.ts for ProActive tiers,
  * canonicalCsra.ts for the assessment) and, when the build sets
  * VITE_STORE_CATALOG_SOURCE=hub, lays the Hub's published public catalog over
- * it. Today the Hub publishes per-user tier prices only, so that is all it
- * replaces; item prices and tier minimums come from the snapshot until the
- * Hub publishes them. Nothing else in the guide reads prices.
+ * it: tier prices and minimums (matched by the Hub tier id or alias), and,
+ * once the Hub publishes items (catalog v2), the price and "payable online"
+ * flag of each item it sells, keyed by Hub code through shared/storeHubCatalog.
+ * Anything the Hub does not publish comes from the snapshot. Nothing else in
+ * the guide reads prices.
  */
 
 export type GuideCatalogSource = "site-snapshot" | "hub";
@@ -36,7 +39,10 @@ export type GuideTierPrice = {
 const BY_SKU = new Map<string, GuideCatalogItem>(storeProducts.map((product) => [product.sku, product]));
 
 export function guideCatalogItem(sku: string): GuideCatalogItem | undefined {
-  return BY_SKU.get(sku);
+  const item = BY_SKU.get(sku);
+  // An item the Hub sells online shows the price the Hub will charge.
+  const hub = item ? payableHubItem(hubCatalog, sku) : null;
+  return item && hub && hub.unitPriceCents !== null ? { ...item, basePrice: hub.unitPriceCents / 100 } : item;
 }
 
 export function guideCatalogSkus(): string[] {
@@ -52,8 +58,9 @@ export const GUIDE_TIER_KEYS = Object.keys(pricing) as ProActiveTierKey[];
 
 /* ------------------------------ Hub catalog ------------------------------ */
 
-type HubTierPrices = Partial<Record<ProActiveTierKey, number>>;
+type HubTierPrices = Partial<Record<ProActiveTierKey, { perUser: number; monthlyMinimum: number | null }>>;
 let hubTierPrices: HubTierPrices = {};
+let hubCatalog: HubStoreCatalog | null = null;
 
 /** True when the build asks the guide to read the Hub's published catalog. */
 export function hubCatalogWanted(env: { readonly [key: string]: unknown } | undefined): boolean {
@@ -61,24 +68,17 @@ export function hubCatalogWanted(env: { readonly [key: string]: unknown } | unde
 }
 
 /**
- * Reads the site's copy of the Hub public catalog
- * ({ source, tiers: [{ key, perUserMonthly }] }). Anything unexpected is
- * ignored, so a bad or empty catalog leaves the snapshot in place.
+ * Reads the tiers of the site's copy of the Hub public catalog. A Hub tier is
+ * matched to the site's tier by its id or any alias, never by its label; the
+ * GCC High tiers match none. Anything unexpected is ignored, so a bad or empty
+ * catalog leaves the snapshot in place.
  */
 export function parseHubPublicCatalog(raw: unknown): HubTierPrices {
-  if (!raw || typeof raw !== "object") return {};
-  const body = raw as { source?: unknown; tiers?: unknown };
-  if (body.source !== "hub" && body.source !== "last_known_good") return {};
-  if (!Array.isArray(body.tiers)) return {};
   const out: HubTierPrices = {};
-  for (const tier of body.tiers) {
-    if (!tier || typeof tier !== "object") continue;
-    const { key, perUserMonthly } = tier as { key?: unknown; perUserMonthly?: unknown };
-    if (typeof key !== "string") continue;
-    const siteKey = key.trim().toLowerCase() as ProActiveTierKey;
-    if (!GUIDE_TIER_KEYS.includes(siteKey)) continue;
-    if (typeof perUserMonthly !== "number" || !Number.isFinite(perUserMonthly) || perUserMonthly <= 0 || perUserMonthly > 100_000) continue;
-    out[siteKey] = perUserMonthly;
+  for (const tier of parseHubTiers(raw)) {
+    const siteKey = siteTierFor(tier);
+    if (!siteKey || !GUIDE_TIER_KEYS.includes(siteKey) || tier.gcch) continue;
+    out[siteKey] = { perUser: tier.perUserMonthly, monthlyMinimum: tier.monthlyMinimum };
   }
   return out;
 }
@@ -87,15 +87,17 @@ export function parseHubPublicCatalog(raw: unknown): HubTierPrices {
 export function applyHubCatalog(raw: unknown): boolean {
   const next = parseHubPublicCatalog(raw);
   hubTierPrices = next;
-  return Object.keys(next).length > 0;
+  hubCatalog = parseHubStoreCatalog(raw);
+  return Object.keys(next).length > 0 || (hubCatalog?.items.size ?? 0) > 0;
 }
 
 export function resetHubCatalog(): void {
   hubTierPrices = {};
+  hubCatalog = null;
 }
 
 export function guideCatalogSource(): GuideCatalogSource {
-  return Object.keys(hubTierPrices).length ? "hub" : GUIDE_CATALOG_SOURCE;
+  return Object.keys(hubTierPrices).length || hubCatalog ? "hub" : GUIDE_CATALOG_SOURCE;
 }
 
 /** Loads the Hub catalog through the site. Never throws; false keeps the snapshot. */
@@ -111,7 +113,8 @@ export async function loadHubCatalog(fetchImpl: typeof fetch = fetch): Promise<b
 
 export function guideTier(key: ProActiveTierKey): GuideTierPrice {
   const t = pricing[key];
-  return { key, label: t.label, name: t.name, note: t.note, perUser: hubTierPrices[key] ?? t.user, monthlyMinimum: t.monthlyMinimum };
+  const hub = hubTierPrices[key];
+  return { key, label: t.label, name: t.name, note: t.note, perUser: hub?.perUser ?? t.user, monthlyMinimum: hub?.monthlyMinimum ?? t.monthlyMinimum };
 }
 
 /* --------------------------- Paying online -------------------------------- */
@@ -123,8 +126,10 @@ export type PayableGuideLine = { productId: string; sku: string; quantity: numbe
 
 /**
  * The cart lines the buyer can pay for on /store/pay, or null when any line
- * must be quoted (recurring plans, hardware, unpriced items). The server
- * prices and checks the cart again; this only decides whether to offer it.
+ * must be quoted (recurring plans, hardware, unpriced items, or anything the
+ * Hub catalog does not mark payable online, including when the catalog has not
+ * loaded). The server prices and checks the cart again; this only decides
+ * whether to offer it.
  */
 export function payableGuideLines(
   lines: readonly { sku: string | null; cadence: string; unitPrice: number | null; qty: number }[],
@@ -137,6 +142,7 @@ export function payableGuideLines(
     const item = BY_SKU.get(line.sku);
     if (!item || !isGuidePriced(item) || NOT_PAYABLE_ONLINE.has(item.category)) return null;
     if (item.pricingType === "monthly" || item.pricingType === "yearly") return null;
+    if (!payableHubItem(hubCatalog, item.sku)) return null;
     out.push({ productId: item.id, sku: item.sku, quantity: line.qty });
   }
   return out;
