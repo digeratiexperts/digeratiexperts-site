@@ -153,7 +153,13 @@ Optional per feature.
 | `ENABLE_OPENAI` | config | `server/production.config.ts` | Kill switch (`false` turns it off). |
 | `ENABLE_OPENAI_INTEGRATION` | config | `server/services/openai-config.ts`, `server/routes.ts` | OpenAI integration on/off for the admin toggle (`server/services/openai-config.ts`). |
 | `MSP_ADVISOR_MODEL` | config | `server/services/msp-advisor/advisor.ts`, `server/services/msp-advisor/portal-assist.ts` | Model id for the MSP advisor. |
-| `STRIPE_SECRET_KEY` | secret | `server/production.config.ts` | Stripe (legacy; Zoho Payments is current). |
+| `STRIPE_SECRET_KEY` | secret | `server/payments/stripeApi.ts` | Stripe secret key for the store checkout. Test keys only (`sk_test_`/`rk_test_`); a live key is refused. Pasted by the owner, never committed. |
+| `STRIPE_WEBHOOK_SECRET` | secret | `server/storeStripeCheckout.ts` | Signing secret (`whsec_`) for `POST /api/webhooks/stripe`. |
+| `STORE_STRIPE_CHECKOUT` | config | `server/storeStripeCheckout.ts` | Flag, default off: open `/store/pay` checkout through Stripe (docs/STORE-STRIPE-CHECKOUT.md). |
+| `STRIPE_TAX_CODES_JSON` | config | `shared/stripeTaxCodes.ts` | Store category -> Stripe product tax code, confirmed by DE's tax adviser. Lines without a code go to a quote. |
+| `STORE_ACH_RECOMMENDED_FROM_CENTS` | config | `server/storeStripeCheckout.ts` | Order total (cents) from which bank payment is recommended. Default 100000. |
+| `STORE_RECEIPT_EMAIL` | config | `server/services/orderFulfillment.ts` | `hub` once the Hub sends store receipts; the site then sends none. Default `site`. |
+| `VITE_STORE_PAY` | config (build) | `client/src/lib/storePay.ts` | Shows `/store/pay`. Off by default. |
 | `STRIPE_LIVE_API_KEY` | secret | `server/production.config.ts` | Alias of the above. |
 | `STRIPE_WEBHOOK_SECRET` | secret | `server/production.config.ts` | Stripe webhook signature. |
 | `ENABLE_STRIPE` | config | `server/production.config.ts` | Kill switch. |

@@ -209,6 +209,8 @@ const MascotsConcept = lazy(() => import("@/pages/concepts/MascotsConcept").then
 
 const WarehouseGate = lazy(() => import("@/pages/store/WarehouseGate"));
 const PublicStoreCheckout = lazy(() => import("@/pages/store/PublicStoreCheckout"));
+const StorePay = lazy(() => import("@/pages/store/StorePay"));
+const StorePayComplete = lazy(() => import("@/pages/store/StorePayComplete"));
 
 // Internal DE sales pages were removed from the public bundle for security.
 // They now live behind authentication in the Intelligence Hub (techsales).
@@ -428,6 +430,16 @@ function Router() {
       <Route path="/store/solution" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <PublicStoreCheckout />
+        </Suspense>
+      )} />
+      <Route path="/store/pay/complete" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <StorePayComplete />
+        </Suspense>
+      )} />
+      <Route path="/store/pay" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <StorePay />
         </Suspense>
       )} />
       <Route path="/store/checkout" component={() => (

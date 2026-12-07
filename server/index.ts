@@ -16,6 +16,9 @@ import express, { type Request, Response, NextFunction } from "express";
 import { createServer } from "http";
 import { registerRoutes, authMiddleware, requireRole } from "./routes";
 import { registerSecureZohoStoreCheckout } from "./secureStoreCheckout";
+import { registerStoreStripeCheckout, registerStripeWebhook } from "./storeStripeCheckout";
+import { stripeCheckoutDeps } from "./storeStripeCheckoutDeps";
+import { paymentRateLimiter } from "./middleware/rateLimiter";
 import { isStagingReview, stagingReviewStatus } from "./stagingReviewGuard";
 import { registerStoreSolutionRoutes } from "./storeSolutionRoutes";
 import { referenceLookupRateLimiter, registerPublicSolutionRoutes } from "./publicSolutionRoutes";
@@ -274,6 +277,9 @@ if (zohoPayments.isConfigured()) {
   log("⚠️ Zoho Payments not configured - set ZOHO_PAYMENTS_ACCOUNT_ID, OAuth refresh credentials, and ZOHO_PAYMENTS_SIGNING_KEY");
 }
 
+// Stripe store checkout (test mode, off unless STORE_STRIPE_CHECKOUT is on).
+registerStripeWebhook(app, stripeCheckoutDeps());
+
 app.post(
   "/api/webhooks/zoho-payments",
   express.raw({ type: "application/json" }),
@@ -459,6 +465,11 @@ app.use((req, res, next) => {
 
 registerWarehouseGates(app);
 registerSecureZohoStoreCheckout(app, authMiddleware as any, requireRole as any);
+registerStoreStripeCheckout(
+  app,
+  { auth: authMiddleware as any, requireBuyer: requireRole("comanaged", "admin") as any, rateLimit: paymentRateLimiter as any },
+  stripeCheckoutDeps(),
+);
 registerStoreSolutionRoutes(app, authMiddleware as any);
 registerPublicSolutionRoutes(app);
 registerWidgetTicketRoute(app);

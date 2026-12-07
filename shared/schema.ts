@@ -2025,3 +2025,38 @@ export const clientVaultAudit = pgTable("client_vault_audit", {
 
 export type ClientVaultItemRow = typeof clientVaultItems.$inferSelect;
 export type ClientVaultAuditRow = typeof clientVaultAudit.$inferSelect;
+
+// Stripe store checkout (migrations/0030). Processor details sit beside the
+// order so store_orders itself is unchanged.
+export const storeOrderPayments = pgTable("store_order_payments", {
+  orderId: varchar("order_id")
+    .primaryKey()
+    .references(() => storeOrders.id, { onDelete: "cascade" }),
+  processor: text("processor").notNull(),
+  sessionId: text("session_id"),
+  paymentId: text("payment_id"),
+  taxCalculationId: text("tax_calculation_id"),
+  shipToAddress: jsonb("ship_to_address"),
+  selection: jsonb("selection").$type<{ path: string | null; kit: string | null } | null>(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const storeOrderAcceptances = pgTable("store_order_acceptances", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orderId: varchar("order_id")
+    .notNull()
+    .references(() => storeOrders.id, { onDelete: "cascade" }),
+  agreementKey: text("agreement_key").notNull(),
+  agreementVersion: text("agreement_version").notNull(),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }).defaultNow().notNull(),
+  userId: varchar("user_id"),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+});
+
+export const stripeWebhookEvents = pgTable("stripe_webhook_events", {
+  eventId: text("event_id").primaryKey(),
+  type: text("type").notNull(),
+  receivedAt: timestamp("received_at", { withTimezone: true }).defaultNow().notNull(),
+});

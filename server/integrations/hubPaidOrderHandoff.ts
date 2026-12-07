@@ -25,11 +25,44 @@ export function isHubPaidOrderHandoffEnabled(env: NodeJS.ProcessEnv = process.en
 export interface PaidOrderContext {
   acknowledgements: PaidOrderAcknowledgement[];
   hubAccountId: string | null;
+  /** What the buyer accepted at checkout for this order (store_order_acceptances). */
+  orderAcceptances?: PaidOrderAcknowledgement[];
+  paymentReference?: string | null;
+  shipTo?: unknown;
+  selection?: { path: string | null; kit: string | null } | null;
+}
+
+/** Checkout acceptances as acknowledgements with scope "order". */
+export function orderAcceptancesAsAcknowledgements(
+  rows: Array<{ id: string; agreementKey: string; agreementVersion: string; acceptedAt: Date | string }>,
+): PaidOrderAcknowledgement[] {
+  return rows.map((row) => ({
+    id: row.id,
+    agreementKey: row.agreementKey,
+    agreementVersion: row.agreementVersion,
+    scope: "order",
+    signedAt: row.acceptedAt,
+    documentSha256: null,
+  }));
+}
+
+async function loadOrderLevel(order: PaidOrderSource): Promise<Pick<PaidOrderContext, "orderAcceptances" | "paymentReference" | "shipTo" | "selection">> {
+  if (!db) return {};
+  const { createDbStripeCheckoutRepo } = await import("../storeStripeRepo");
+  const repo = createDbStripeCheckoutRepo(db);
+  const [payment, acceptances] = await Promise.all([repo.getPayment(order.id), repo.listAcceptances(order.id)]);
+  return {
+    orderAcceptances: orderAcceptancesAsAcknowledgements(acceptances),
+    paymentReference: payment?.paymentId ?? null,
+    shipTo: payment?.shipToAddress ?? null,
+    selection: payment?.selection ?? null,
+  };
 }
 
 async function loadContext(order: PaidOrderSource): Promise<PaidOrderContext> {
+  const orderLevel = await loadOrderLevel(order);
   const clientId = order.clientId;
-  if (!clientId) return { acknowledgements: [], hubAccountId: null };
+  if (!clientId) return { acknowledgements: [], hubAccountId: null, ...orderLevel };
 
   const acknowledgements =
     db
@@ -48,7 +81,7 @@ async function loadContext(order: PaidOrderSource): Promise<PaidOrderContext> {
       : [];
 
   const { getClient } = await import("../portalAuthStore");
-  return { acknowledgements, hubAccountId: getClient(clientId)?.hubAccountId || null };
+  return { acknowledgements, hubAccountId: getClient(clientId)?.hubAccountId || null, ...orderLevel };
 }
 
 export interface HandoffDeps {
@@ -83,10 +116,17 @@ export async function handOffPaidOrder(order: StoreOrder, deps: HandoffDeps = {}
   let body: string | null = null;
   let buildError: string | null = null;
   try {
+    // A store checkout order is released only with the buyer's acceptances on record.
+    if (order.paymentMethod === "stripe" && (context.orderAcceptances ?? []).length === 0) {
+      throw new Error("acknowledgements_missing: no checkout acceptances are recorded for this order");
+    }
     const payload = buildPaidOrderPayload({
       order,
       hubAccountId: context.hubAccountId,
-      acknowledgements: context.acknowledgements,
+      acknowledgements: [...(context.orderAcceptances ?? []), ...context.acknowledgements],
+      paymentReference: context.paymentReference ?? null,
+      shipTo: context.shipTo,
+      selection: context.selection ?? null,
       now,
     });
     body = JSON.stringify(payload);
