@@ -22,6 +22,7 @@ import {
   specStrip,
   usd,
 } from "./dePdfBrand";
+import { nextPathHtml, STORE_ORDER_PATH } from "@shared/deReportVisuals";
 import { renderHtmlToPdf } from "./renderHtmlToPdf";
 
 export interface OrderPdfLineItem {
@@ -174,9 +175,12 @@ export function buildOrderPdfHtml(order: OrderPdfInput, opts: OrderPdfOptions = 
       <tr class="total"><td><span class="lbl">Total</span></td><td class="num money">${usd(order.total)}</td></tr>
     </table>`;
 
+  const path = closed
+    ? ""
+    : nextPathHtml(STORE_ORDER_PATH, { layout: "table", current: paid ? 2 : 1 });
   const panels = `<table class="two" role="presentation"><tr>
       <td><div class="panel"><span class="lbl">Billed to</span>${billing.length ? billing.join("<br/>") : "—"}</div></td>
-      <td><div class="panel"><span class="lbl">What happens next</span>${nextStep}</div></td>
+      <td><div class="panel"><span class="lbl">What happens next</span>${nextStep}${path}</div></td>
     </tr></table>`;
 
   const body = `${coverBlock({

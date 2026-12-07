@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { COMPANY, PRIMARY_PHONE, hasPublicPhone } from "@shared/companyContact";
 import { DE_DOC_FONT_FACES, DE_DOC_FONTS_DIR, DE_DOC_TOKENS } from "@shared/deDocumentTokens";
+import { coverTileMotifSvg, reportVisualCss } from "@shared/deReportVisuals";
 import type { AccountTeam } from "@shared/accountManagers";
 import { DE_LOGO_WHITE_DATA_URI } from "./deLogoWhiteDataUri";
 
@@ -268,6 +269,9 @@ table.rec td.in{padding:7pt 15pt 8pt}
 .rec p{color:${T.ink2}}
 .rec .ct{margin-top:5pt;font-weight:600;font-size:8.8pt}
 .rec .ct a{margin-right:16pt}
+.band-main{width:100%;border-collapse:collapse;margin-top:4pt}
+.band-main td{padding:0;vertical-align:bottom}
+${reportVisualCss(DE_FONT)}
 `;
 }
 
@@ -278,18 +282,26 @@ export function coverBlock(opts: {
   title: string;
   subtitleParts: string[];
   stamp?: string;
+  /** Decorative tile motif in the band; default on. */
+  art?: boolean;
 }): string {
   const logo = logoDataUri();
   const sub = opts.subtitleParts.filter(Boolean).map(esc).join(" &nbsp;\u00B7&nbsp; ");
+  const art = opts.art === false ? "" : `<td class="band-art">${coverTileMotifSvg({ inkOnDark: true })}</td>`;
   return `<header class="band">
     <table class="band-top" role="presentation"><tr>
       <td>${logo ? `<img class="logo" src="${logo}" alt="${esc(DE_PDF.brandName)}"/>` : `<div class="brand-fallback">${esc(DE_PDF.brandName.toUpperCase())}</div>`}</td>
       <td class="r"><span class="k">${esc(opts.docId)}</span></td>
     </tr></table>
-    <div class="eyebrow">${esc(opts.eyebrow)}</div>
-    <h1>${esc(opts.title)}</h1>
-    ${sub ? `<div class="q">${sub}</div>` : ""}
-    ${opts.stamp ? `<div class="stamp">${esc(opts.stamp)}</div>` : ""}
+    <table class="band-main" role="presentation"><tr>
+      <td>
+        <div class="eyebrow">${esc(opts.eyebrow)}</div>
+        <h1>${esc(opts.title)}</h1>
+        ${sub ? `<div class="q">${sub}</div>` : ""}
+        ${opts.stamp ? `<div class="stamp">${esc(opts.stamp)}</div>` : ""}
+      </td>
+      ${art}
+    </tr></table>
   </header>
   <div class="band-rule"></div>`;
 }

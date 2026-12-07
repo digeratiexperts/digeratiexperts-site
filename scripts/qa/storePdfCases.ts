@@ -91,7 +91,7 @@ export function storePdfCases(): StorePdfCase[] {
       kind: "quote",
       html: buildQuotePdfHtml(quoteBase),
       pages: { exact: 1 },
-      mustInclude: [DE_STORE_DOC_ID.quote, "QR-EXAMPLE-0042", "Example Medical"],
+      mustInclude: [DE_STORE_DOC_ID.quote, "QR-EXAMPLE-0042", "Example Medical", "Requested"],
     },
     {
       name: "quote-1-item-notes",
@@ -127,7 +127,7 @@ export function storePdfCases(): StorePdfCase[] {
       kind: "order",
       html: buildOrderPdfHtml(order),
       pages: { exact: 1 },
-      mustInclude: [DE_STORE_DOC_ID.order, "ORD-9K2F-2208", "Order confirmed", "$3,484.00", "100 Main St"],
+      mustInclude: [DE_STORE_DOC_ID.order, "ORD-9K2F-2208", "Order confirmed", "$3,484.00", "100 Main St", "Ordered"],
     },
     {
       name: "order-awaiting-payment",
@@ -213,7 +213,7 @@ export function storePdfCases(): StorePdfCase[] {
       kind: "solution",
       html: buildSolutionPacketHtml({ ...solutionBase, packages: [pkg("IT Operations & Support", "ProActive Office", 1)] }),
       pages: { exact: 1 },
-      mustInclude: [DE_STORE_DOC_ID.solution, "SOL-EXAMPLE", "ProActive Office"],
+      mustInclude: [DE_STORE_DOC_ID.solution, "SOL-EXAMPLE", "ProActive Office", "Assembled"],
     },
     {
       name: "solution-3-packages",

@@ -107,6 +107,7 @@ for (const c of cases) {
   }
 
   execFileSync("pdftoppm", ["-r", "45", "-png", pdfFile, path.join(outDir, "previews", c.name)]);
+  execFileSync("pdftoppm", ["-r", "45", "-png", "-gray", pdfFile, path.join(outDir, "previews", `${c.name}-gray`)]);
   rows.push({ name: c.name, kind: c.kind, pages, expectedPages: describePages(c.pages), bytes: pdf.length, title, pdfua: "not run", fonts: "", problems });
 }
 

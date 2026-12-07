@@ -7,6 +7,7 @@
 //                                              "Decision first, evidence, limits, next."
 //   Policy     spec, numbered clauses → close. "What applies, who it binds, how to ask."
 //              (Client Portal agreements; the title box carries version and dates.)
+import { coverTileMotifSvg, domainGridHtml, scoreGaugeSvg, type DomainCell } from "../../../shared/deReportVisuals";
 import { aside, type Aside, type Block, type Cta, esc, logo, masthead, md, renderBlocks, type Takeaway, takeaways } from "./components.mts";
 
 export interface Doc {
@@ -38,6 +39,8 @@ export interface Doc {
     takeaways: Takeaway[];
     takeawaysTitle?: string;
     toc?: boolean;
+    rating?: { label: string; score?: number; needleAt?: number; caption?: string };
+    domains?: DomainCell[];
   };
   /** Checklist opener (editorial register). */
   opener?: Extract<Block, { t: "editorial" }>;
@@ -73,11 +76,22 @@ function briefPage(doc: Doc, toc: TocEntry[], total?: number) {
         .map((e) => `<li><a href="#${e.id}"><span class="n">${e.n}</span><span>${esc(e.title)}</span><span class="pg">${e.page ? `p. ${e.page}` : ""}</span></a></li>`)
         .join("")}</ol></nav>`
     : "";
+  const visuals = b.rating || b.domains
+    ? `<table class="score-row" role="presentation"><tr>${
+        b.rating
+          ? `<td class="gauge-cell">${scoreGaugeSvg({ ...b.rating, example: doc.example })}</td>`
+          : ""
+      }${b.domains ? `<td>${domainGridHtml({ cells: b.domains, example: doc.example })}</td>` : ""}</tr></table>`
+    : "";
   return `<section class="briefpage" aria-label="Summary">
 <header class="band"><div class="top">${logo("reverse")}<span class="k">${esc(b.k)}</span></div>
-<h1>${esc(doc.h1)}</h1><p class="q">${md(b.q)}</p>${doc.example ? `<p class="stamp">EXAMPLE · NOT CLIENT DATA</p>` : ""}</header>
+<table class="score-row" role="presentation"><tr><td>
+<h1>${esc(doc.h1)}</h1><p class="q">${md(b.q)}</p>${doc.example ? `<p class="stamp">EXAMPLE · NOT CLIENT DATA</p>` : ""}
+</td><td class="band-art">${coverTileMotifSvg({ inkOnDark: true })}</td></tr></table>
+</header>
 <div class="brief-body">
-<div class="bottomline"><div><p class="eyebrow">${esc(b.bottomLabel ?? "Bottom line")}</p><p class="s">${md(b.bottom)}</p>${b.bottomDetail ? `<p class="i">${md(b.bottomDetail)}</p>` : ""}</div>${kpi}</div>
+<div class="bottomline"><div><p class="eyebrow">${esc(b.bottomLabel ?? "Bottom line")}</p><p class="s">${md(b.bottom)}</p>${b.bottomDetail ? `<p class="i">${md(b.bottomDetail)}</p>` : ""}</div>${b.rating ? "<div></div>" : kpi}</div>
+${visuals}
 ${takeaways(b.takeaways, b.takeawaysTitle)}
 ${tocHtml}
 </div>

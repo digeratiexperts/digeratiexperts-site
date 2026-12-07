@@ -40,6 +40,7 @@ export type Block =
   | { t: "notes"; label: string; height?: number }
   | { t: "takeaways"; items: Takeaway[]; title?: string }
   | { t: "editorial"; title?: string; stand?: string; sections: EdSection[]; masthead?: boolean; close?: boolean; inline?: boolean }
+  | { t: "html"; html: string }
   | { t: "break" }
   | { t: "rec" };
 
@@ -234,6 +235,8 @@ ${b.intro ? `<p class="intro">${md(b.intro)}</p>` : ""}${renderBlocks(b.body, do
           return takeaways(b.items, b.title);
         case "editorial":
           return editorial(b, doc);
+        case "html":
+          return b.html;
         case "break":
           return `<div class="break" aria-hidden="true"></div>`;
         case "rec":
