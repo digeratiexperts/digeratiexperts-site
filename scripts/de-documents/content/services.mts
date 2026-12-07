@@ -268,9 +268,9 @@ export const ecosystemOverview: Doc = {
         widths: ["20%", "27%", "38%", "15%"],
         rows: [
           ["ProActive IT", "Businesses that need core managed IT and security direction.", "Foundational support, endpoint visibility, DE Security Foundation, security awareness and a documented baseline.", lv("it")],
-          ["ProActive Office", "Teams that need secure workplace operations.", "Users, devices, productivity platforms, DE CoreStack Network, endpoint backup and 24/7 managed detection and response.", lv("office")],
-          ["ProActive Business", "Companies that need stronger protection and leadership reporting.", "Backup and DR posture, user cloud backup, enhanced threat detection, security awareness training, compliance and risk reporting, semi-annual reviews.", lv("business")],
-          ["ProActive Enterprise", "Complex, multi-site or compliance-driven organizations.", "Advanced or custom security, compliance reporting, business continuity, quarterly planning and audit-grade evidence.", lv("enterprise")],
+          ["ProActive Office", "Teams that need secure workplace operations.", "Users, devices, productivity platforms, DE CoreStack Network and endpoint backup. 24/7 MDR is a paid add-on, and is included in ProActive Enterprise and Enterprise GCCH.", lv("office")],
+          ["ProActive Business", "Companies that need stronger protection and leadership reporting.", "Backup and DR posture, user cloud backup, enhanced threat detection, security awareness training, compliance and risk reporting, semi-annual reviews. 24/7 MDR is a paid add-on, and is included in ProActive Enterprise and Enterprise GCCH.", lv("business")],
+          ["ProActive Enterprise", "Complex, multi-site or compliance-driven organizations.", "24/7 MDR included, advanced or custom security, compliance reporting, business continuity, quarterly planning and audit-grade evidence.", lv("enterprise")],
         ],
         caption: "Rates per user per month / monthly minimum.",
       }],

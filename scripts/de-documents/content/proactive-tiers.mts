@@ -19,7 +19,7 @@ export const proactiveOffice: Doc = {
   kicker: "ProActive Ecosystem · Level 2 of 4",
   h1: "ProActive Office",
   subtitle:
-    "Managed IT, workplace operations, secure productivity support, DE CoreStack Network, endpoint backup and 24/7 managed detection and response for growing offices.",
+    "Managed IT, workplace operations, secure productivity support, DE CoreStack Network and endpoint backup for growing offices.",
   lede:
     "ProActive Office is built for companies that need Digerati Experts to manage the everyday employee technology environment. It adds workplace operations, productivity platform support, endpoint backup and DE CoreStack Network over the ProActive IT baseline.",
   aside: {
@@ -61,7 +61,7 @@ export const proactiveOffice: Doc = {
           { cap: "DE CoreStack Network", st: "in", detail: "Office reliability and secure access planning." },
           { cap: "Stronger identity controls", st: "in", detail: "MFA, SSO and password hygiene." },
           { cap: "Advanced email anti-phishing", st: "in", detail: "Stronger protection against phishing and impersonation." },
-          { cap: "24/7 managed detection and response", st: "in", detail: "Part of the DE Security Foundation at this level." },
+          { cap: "24/7 managed detection and response", st: "add", detail: "24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans." },
           { cap: "Endpoint backup", st: "in", detail: "For covered endpoints." },
           { cap: "Company spend-card lifecycle controls", st: "add", detail: "Optional, when you want stronger offboarding controls." },
         ],
@@ -133,7 +133,7 @@ export const proactiveBusiness: Doc = {
         t: "scope",
         rows: [
           { cap: "Everything in ProActive Office", st: "in", detail: "Workplace, DE CoreStack Network, endpoint backup and the IT baseline." },
-          { cap: "24/7 managed detection and response", st: "in", detail: "DE Security Foundation with enhanced security operations and threat detection." },
+          { cap: "24/7 managed detection and response", st: "add", detail: "24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans." },
           { cap: "Backup and disaster recovery posture", st: "in", detail: "Endpoint backup, BCDR and user cloud storage protection." },
           { cap: "Security awareness training", st: "in", detail: "Included for users." },
           { cap: "Compliance and risk reporting support", st: "in", detail: "Practical reporting for leadership visibility." },
@@ -212,7 +212,8 @@ export const proactiveEnterprise: Doc = {
       body: [{
         t: "scope",
         rows: [
-          { cap: "Everything in ProActive Business", st: "in", detail: "Including 24/7 managed detection and response and backup and DR posture." },
+          { cap: "Everything in ProActive Business", st: "in", detail: "Workplace, DE CoreStack Network, endpoint backup, backup and DR posture, and the IT baseline." },
+          { cap: "24/7 managed detection and response", st: "in", detail: "24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans." },
           { cap: "Unified security posture", st: "in", detail: "Full unified security posture program and reporting." },
           { cap: "Advanced compliance and risk reporting", st: "in", detail: "Audit-grade compliance reporting and security business review cadence." },
           { cap: "Custom BCDR architecture", st: "in", detail: "Advanced or custom backup and BCDR program." },

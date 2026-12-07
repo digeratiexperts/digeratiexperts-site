@@ -14,9 +14,9 @@ Public and client-facing surfaces sell DE-managed capabilities, not vendor plans
 Approved public positioning:
 
 - **IT** — managed IT plus the DE Security Foundation: endpoint, identity, email, awareness, and managed security monitoring baseline.
-- **Office** — everything in IT plus 24/7 managed detection and response, managed network, and endpoint backup.
-- **Business** — everything in Office plus deeper security operations/response, BCDR, user-cloud backup, compliance/risk reporting, and semi-annual reviews.
-- **Enterprise** — everything in Business plus the deepest security tier, unified posture, advanced compliance/governance, custom recovery architecture, and quarterly executive reviews.
+- **Office** — everything in IT plus DE CoreStack Network and endpoint backup. 24/7 MDR is a paid add-on, and is included in ProActive Enterprise and Enterprise GCCH.
+- **Business** — everything in Office plus deeper security operations/response, BCDR, user-cloud backup, compliance/risk reporting, and semi-annual reviews. 24/7 MDR is a paid add-on, and is included in ProActive Enterprise and Enterprise GCCH.
+- **Enterprise** — everything in Business plus 24/7 MDR included, unified posture, advanced compliance/governance, custom recovery architecture, and quarterly executive reviews. 24/7 MDR is also included in Enterprise GCCH.
 
 ## Internal provider rule
 
@@ -34,9 +34,9 @@ Guardz is the default platform for new ProActive implementations. Blackpoint Cyb
 | ProActive tier | Guardz package | DE service posture |
 | --- | --- | --- |
 | IT | Pro | managed-security platform baseline; do not claim 24/7 human MDR |
-| Office | Ultimate | 24/7 managed detection and response |
-| Business | Ultimate | 24/7 MDR plus deeper DE security operations, recovery, and reporting |
-| Enterprise | Elite | deepest endpoint/email/telemetry/response posture plus DE governance |
+| Office | Ultimate | managed EDR and alerting; 24/7 MDR is a paid add-on, and is included in ProActive Enterprise and Enterprise GCCH |
+| Business | Ultimate | deeper DE security operations, recovery, and reporting; 24/7 MDR is a paid add-on, and is included in ProActive Enterprise and Enterprise GCCH |
+| Enterprise | Elite | 24/7 MDR included, plus the deepest endpoint/email/telemetry/response posture and DE governance |
 
 This mapping is the packaging baseline. Commercial cost and margin still require verified vendor source data before quoting or margin decisions.
 
