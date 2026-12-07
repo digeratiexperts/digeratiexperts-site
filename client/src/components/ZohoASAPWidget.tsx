@@ -275,8 +275,6 @@ type DeskLauncherItem = {
 
 export const ZohoASAPWidget = ({
   isEnabled = true,
-  accountId,
-  portalId,
   customCSS,
 }: ZohoASAPWidgetProps) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -603,59 +601,6 @@ export const ZohoASAPWidget = ({
     };
   }, [isOpen]);
 
-  useEffect(() => {
-    // Keep the existing Zoho ASAP bootstrap available for Desk integrations, but
-    // do not make it responsible for the custom Digerati support experience.
-    if (!isEnabled || !accountId || !portalId) return;
-    if (typeof document === "undefined") return;
-    if (document.querySelector('script[data-zoho-asap="1"]')) return;
-
-    let loaded = false;
-    const load = () => {
-      if (loaded) return;
-      loaded = true;
-
-      const config = document.createElement("script");
-      config.innerHTML = `
-        window.ZohoDeskAsapConfig = {
-          accountId: "${accountId}",
-          portalId: "${portalId}"
-        };
-      `;
-      document.head.appendChild(config);
-
-      const asapScript = document.createElement("script");
-      asapScript.src = "https://static.zohocdn.com/desk/web-client/asap/v1/api.js";
-      asapScript.async = true;
-      asapScript.dataset.zohoAsap = "1";
-      document.head.appendChild(asapScript);
-    };
-
-    const idleApi = window as unknown as {
-      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    const requestIdle = idleApi.requestIdleCallback;
-    const cancelIdle = idleApi.cancelIdleCallback;
-    const usedIdleCallback = typeof requestIdle === "function";
-    const idle = usedIdleCallback
-      ? requestIdle(load, { timeout: 4000 })
-      : window.setTimeout(load, 2500);
-
-    const onInteract = () => load();
-    window.addEventListener("pointerdown", onInteract, { once: true, passive: true });
-    window.addEventListener("keydown", onInteract, { once: true });
-
-    return () => {
-      window.removeEventListener("pointerdown", onInteract);
-      window.removeEventListener("keydown", onInteract);
-      if (usedIdleCallback && typeof cancelIdle === "function") {
-        cancelIdle(idle);
-      } else {
-        window.clearTimeout(idle);
-      }
-    };
-  }, [isEnabled, accountId, portalId]);
 
   useEffect(() => {
     if (!isOpen) return;

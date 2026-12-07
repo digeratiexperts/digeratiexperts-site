@@ -22,7 +22,7 @@ export const PORTAL_MARKETPLACE = `${PORTAL_ORIGIN}${PORTAL_MARKETPLACE_PATH}`;
 export const PORTAL_TICKETS = `${PORTAL_ORIGIN}/portal/tickets`;
 export const PORTAL_FILES = `${PORTAL_ORIGIN}/portal/files`;
 export const PORTAL_CONTRACTS = `${PORTAL_ORIGIN}/portal/contracts`;
-export const REMOTE_SUPPORT_HREF = "https://assist.zoho.com/";
+export const REMOTE_SUPPORT_HREF = "/support/remote-support";
 
 export { PORTAL_MARKETPLACE_PATH };
 

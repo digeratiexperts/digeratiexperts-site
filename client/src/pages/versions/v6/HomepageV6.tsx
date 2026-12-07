@@ -178,7 +178,7 @@ const FOOTER = [
     links: [
       { href: "https://portal.digeratiexperts.com/portal/login", label: "Client Portal", external: true },
       { href: "/support/submit-ticket", label: "Submit a ticket" },
-      { href: "https://assist.zoho.com/", label: "Remote support", external: true },
+      { href: "/support/remote-support", label: "Remote support" },
       { href: "/support/pay-invoice", label: "Pay an invoice" },
     ],
   },

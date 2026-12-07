@@ -5,6 +5,7 @@ import { drizzle as drizzlePg } from 'drizzle-orm/node-postgres';
 import ws from "ws";
 import * as schema from "@shared/schema";
 import { poolOptions } from "./dbPoolOptions";
+import { checkDatabaseIdentityGuard } from "./databaseFingerprint";
 
 neonConfig.webSocketConstructor = ws;
 
@@ -56,6 +57,15 @@ async function connectAtStart(): Promise<boolean> {
     console.log("⚠️ DATABASE_URL not set - running in memory-only mode");
     dbType = 'memory';
     return false;
+  }
+
+  const identity = checkDatabaseIdentityGuard(databaseUrl);
+  if (identity.fingerprint) {
+    console.log(`[db] identity fingerprint ${identity.fingerprint}`);
+  }
+  if (!identity.ok) {
+    console.error("[db] FATAL: DATABASE_URL matches a refused database fingerprint. Refusing to start.");
+    process.exit(1);
   }
 
   const isNeon = isNeonDatabase(databaseUrl);
