@@ -205,7 +205,7 @@ export const resourceLandingMeta: Record<string, ResourceLandingMeta> = {
       "1× combined technology + cybersecurity review per year",
     ],
     positioning:
-      "The right starting point for offices that need managed endpoint security but not yet the 24/7 MDR, deeper BCDR, compliance, and governance scope of ProActive Business.",
+      "The right starting point for offices that need managed endpoint security but not yet the deeper BCDR, compliance, and governance scope of ProActive Business. 24/7 MDR is a paid add-on, and is included in ProActive Enterprise and Enterprise GCCH.",
   },
   "proactive-business-ecosystem-datasheet": {
     tagline:

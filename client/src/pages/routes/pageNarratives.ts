@@ -193,7 +193,7 @@ export const pageNarratives: Record<string, PageNarrative> = {
       },
       {
         title: "Detect & triage",
-        description: "24/7 eyes on telemetry with human triage so noise doesn’t bury the real incident.",
+        description: "Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it.",
       },
       {
         title: "Contain",
@@ -229,7 +229,7 @@ export const pageNarratives: Record<string, PageNarrative> = {
         a: "Managed IT keeps the lights on. Detection & response assumes attackers are already trying. Most growing firms eventually need both.",
       },
     ],
-    ctaHeadline: "See what 24/7 detection would catch in your environment",
+    ctaHeadline: "See what security alert monitoring would catch in your environment",
     ctaBody:
       "Book a cyber risk assessment. We’ll review your current stack and tell you honestly whether you have monitoring — or just tools.",
   },

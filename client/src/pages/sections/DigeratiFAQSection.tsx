@@ -41,7 +41,7 @@ export const DigeratiFAQSection = (): JSX.Element => {
     },
     {
       question: "Is my data secure?",
-      answer: "Yes. We use enterprise-grade controls, 24/7 monitoring, and documented security protocols. We help Arizona businesses prepare for HIPAA, PCI DSS, SOC 2, and cyber-insurance reviews — with clear ownership of credentials, policies, and evidence."
+      answer: "Yes. We use enterprise-grade controls, security alert monitoring, and documented security protocols (24/7 MDR on Enterprise or as a paid add-on). We help Arizona businesses prepare for HIPAA, PCI DSS, SOC 2, and cyber-insurance reviews — with clear ownership of credentials, policies, and evidence."
     }
   ];
 

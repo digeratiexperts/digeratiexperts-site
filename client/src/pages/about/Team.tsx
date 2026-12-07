@@ -127,8 +127,8 @@ export default function Team() {
         facts={[
           {
             icon: Activity,
-            title: "24/7 monitoring",
-            text: "On ProActive Business and Enterprise, as documented in our SLA.",
+            title: "Security alert monitoring",
+            text: "Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it. 24/7 MDR on Enterprise or as a paid add-on.",
           },
           {
             icon: Clock,

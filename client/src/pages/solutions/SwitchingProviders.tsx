@@ -63,8 +63,8 @@ const PROMISES = [
   },
   {
     icon: BadgeCheck,
-    title: "30-day money-back guarantee",
-    text: "Not happy in the first 30 days? Cancel and get your service fees back, no questions asked.",
+    title: "30-day money-back guarantee on managed-service fees*",
+    text: "30-day money-back guarantee on managed services. If you're not satisfied, cancel within 30 days after your first managed-services Order Form starts and we'll refund 100% of the managed-services fees and DE onboarding/setup fees for those 30 days, within 14 days. Covers managed-service fees only. Hardware, kits, store purchases, non-refundable third-party licenses, assessments, completed project or incident-response work, telecom usage, taxes and fees are excluded, and any incumbent buyout credit DE advanced must be repaid. One per client and affiliates. See MSA Section 6.5.",
     href: "/about/guarantee",
     linkLabel: "Read the guarantee",
   },

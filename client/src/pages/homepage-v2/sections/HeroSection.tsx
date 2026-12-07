@@ -57,7 +57,6 @@ export function HeroSection(): JSX.Element {
         <a
           className="card deep assess"
           href={SAMPLE_REPORT_HREF}
-          aria-label="See a sample report: Cyber Risk Assessment overview"
           data-testid="link-hero-sample-report"
         >
           <DexMark size={66} className="dex-perch" title="Dex" />

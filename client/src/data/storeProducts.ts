@@ -146,7 +146,7 @@ export const storeProducts: StoreProduct[] = [
     sku: "DE-SVC-MGD-ENTERPRISE-MO",
     name: "ProActive Ecosystem - Enterprise",
     shortDescription: "Full compliance and security suite",
-    description: "Complete compliance and enterprise security package with 24/7 SOC, compliance reporting, and dedicated vCISO support.",
+    description: "Complete compliance and enterprise security package with 24/7 MDR included, compliance reporting, and dedicated vCISO support.",
     category: "contract_services",
     pricingType: "per_user",
     basePrice: pricing.enterprise.user,
@@ -156,7 +156,7 @@ export const storeProducts: StoreProduct[] = [
     isClientOnly: false,
     requiredClientType: "public",
     minimumQuantity: 1,
-    features: ["Everything in Business", "24/7 SOC Monitoring", "Full Compliance Suite", "vCISO Support", "Quarterly Security Reviews"],
+    features: ["Everything in Business", "24/7 MDR included", "Full Compliance Suite", "vCISO Support", "Quarterly Security Reviews"],
     sortOrder: 3,
   },
   {
@@ -190,7 +190,7 @@ export const storeProducts: StoreProduct[] = [
     isClientOnly: false,
     requiredClientType: "public",
     minimumQuantity: 1,
-    features: ["24/7 Threat Monitoring", "Incident Response", "Vulnerability Management", "Security Operations"],
+    features: ["Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it", "Incident Response", "Vulnerability Management", "Security Operations"],
     sortOrder: 5,
   },
   {
