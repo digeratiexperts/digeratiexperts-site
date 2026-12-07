@@ -63,7 +63,7 @@ beforeAll(async () => {
     ...directory,
     guards: [signedInAs],
     adminGuards: [signedInAs, adminOnly],
-    createDeskTicket: async ({ subject }: { subject: string }) => {
+    createHubTicket: async ({ subject }: { subject: string }) => {
       deskCalls.push(subject);
       return "desk-1";
     },

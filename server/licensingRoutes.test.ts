@@ -68,7 +68,7 @@ beforeAll(async () => {
     getClient: (id: string) => CLIENTS[id],
     findUser: (id: string) => USERS[id],
     listClientUsers: (clientId: string) => Object.values(USERS).filter((u) => u.clientId === clientId),
-    createDeskTicket: async () => "desk-1",
+    createHubTicket: async () => "desk-1",
   };
   registerServiceRequestRoutes(app, deps);
   registerLicensingRoutes(app, { ...deps, canManagePeople: (u: any) => u?.role === "admin" || Boolean(u?.isCompanyItContact) });

@@ -30,12 +30,8 @@ vi.mock("./replit_integrations/object_storage/objectStorage", () => {
 
 const PUBLIC = new Set(["GET /api/zoho/status", "GET /api/zoho/oauth/callback"]);
 
-// Self-scoped: each handler resolves the caller's own Desk contact / Billing customer from the session email.
+// Self-scoped: each handler resolves the caller's own Billing customer from the session email.
 const SELF_SCOPED = new Set([
-  "GET /api/zoho/desk/tickets/:id", // non-admins must own the ticket (contactId check in the handler)
-  "POST /api/zoho/desk/tickets",
-  "GET /api/zoho/desk/my-tickets",
-  "GET /api/zoho/desk/departments",
   "GET /api/zoho/billing/my-subscription",
   "GET /api/zoho/billing/my-invoices",
   "GET /api/zoho/billing/plans",
@@ -73,7 +69,6 @@ describe("raw Zoho routes are admin-gated unless explicitly allowlisted (#250)",
     const byKey = new Map(routes.map((r) => [r.key, r.guards]));
     expect(byKey.get("GET /api/zoho/crm/accounts")).toContain("requireAdmin");
     expect(byKey.get("GET /api/zoho/crm/accounts/:id")).toContain("requireAdmin");
-    expect(byKey.get("GET /api/zoho/desk/tickets")).toContain("requireAdmin");
   });
 
   it("the allowlist has no stale entries", () => {
@@ -81,13 +76,11 @@ describe("raw Zoho routes are admin-gated unless explicitly allowlisted (#250)",
     for (const k of [...PUBLIC, ...SELF_SCOPED]) expect(keys.has(k), k).toBe(true);
   });
 
-  it("Desk ticket-by-id refuses a non-admin whose Desk contact does not own the ticket", () => {
-    const src = readFileSync(new URL("./routes.ts", import.meta.url), "utf8");
-    const start = src.indexOf('app.get("/api/zoho/desk/tickets/:id"');
-    const handler = src.slice(start, src.indexOf("\n  });", start));
-    expect(handler).toContain('req.user?.role !== "admin"');
-    expect(handler).toContain("ticket.contactId !== contact.id");
-    expect(handler).toContain("403");
+  it("the raw Zoho Desk ticket routes are retired; tickets live in the Hub", () => {
+    const keys = new Set(routes.map((r) => r.key));
+    for (const k of ["GET /api/zoho/desk/tickets", "GET /api/zoho/desk/tickets/:id", "POST /api/zoho/desk/tickets", "GET /api/zoho/desk/my-tickets"]) {
+      expect(keys.has(k), k).toBe(false);
+    }
   });
 });
 

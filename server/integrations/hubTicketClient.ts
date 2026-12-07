@@ -1,12 +1,12 @@
 /**
  * The website's client for the Hub's portal ticket API (de.hub.portal-tickets/v1,
- * contract in ./hubTicketsContract.ts). Used only when TICKETS_SOURCE=hub
- * (server/ticketsSource.ts).
+ * contract in ./hubTicketsContract.ts). Every website ticket goes through it
+ * (server/hubTicketOutbox.ts).
  *
  * Signed portal_to_hub with the SCOPED secret only (PORTAL_TO_HUB_SECRET).
  * The Hub refuses the legacy shared secret on these routes, so there is no
  * fallback to it here: with no scoped secret the call is "not_configured"
- * and the caller stays on its Desk path. The signature covers path, query and
+ * and the ticket waits in the Hub queue. The signature covers path, query and
  * the exact JSON body sent.
  *
  * Never throws. Every outcome is a result the caller can act on:

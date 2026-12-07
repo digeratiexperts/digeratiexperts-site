@@ -29,7 +29,7 @@ import { applyOrganizationSchema, applyRouteMeta, readIndexShell, routeMetaFor }
 import { marketingRedirectFor } from "./marketingRedirects";
 import { applyPrerender, prerenderFor } from "./prerender";
 import { cacheControlFor } from "./staticCacheControl";
-import { deskTicketSpoolDir, quoteSpoolDir, spoolDir, spoolPendingCount, spoolWritable } from "./publicSolutionSpool";
+import { deskTicketSpoolDir, hubTicketSpoolDir, quoteSpoolDir, spoolDir, spoolPendingCount, spoolWritable } from "./publicSolutionSpool";
 import { registerCampaignAliasRedirects } from "./campaignAliasRedirects";
 import { createServer as createViteServer } from "vite";
 import path from "path";
@@ -178,6 +178,7 @@ app.all("/api/health", cookieParser(), async (req, res) => {
       quoteSpool: { pending: spoolPendingCount(quoteSpoolDir()), writable: spoolWritable(quoteSpoolDir()) },
       // DE Desk tickets the Desk API did not take (desk-ticket-failover).
       deskTicketSpool: { pending: spoolPendingCount(deskTicketSpoolDir()), writable: spoolWritable(deskTicketSpoolDir()) },
+      hubTicketSpool: { pending: spoolPendingCount(hubTicketSpoolDir()), writable: spoolWritable(hubTicketSpoolDir()) },
     },
     // Lets a reviewer confirm outbound mutations are locked down.
     stagingReview: stagingReviewStatus(),
@@ -841,11 +842,11 @@ function listEndpoints(): Array<{ method: string; path: string }> {
       .catch((error) => {
         log(`⚠️ payment readiness keep-warm not started: ${error?.message || error}`);
       });
-    // DE Desk tickets the Desk API did not take go in by API once it works (desk-ticket-failover).
-    void import("./deskTicketReplayWorker")
-      .then(({ startDeskTicketReplayWorker }) => startDeskTicketReplayWorker())
+    // Tickets the Hub did not take on the first send go in once it answers (server/hubTicketOutbox.ts).
+    void import("./hubTicketOutbox")
+      .then(({ startHubTicketReplayWorker }) => startHubTicketReplayWorker())
       .catch((error) => {
-        log(`⚠️ desk ticket replay worker not started: ${error?.message || error}`);
+        log(`⚠️ hub ticket replay worker not started: ${error?.message || error}`);
       });
     void import("./services/threat-intel/ingest")
       .then(({ startThreatIntelScheduler }) => startThreatIntelScheduler())

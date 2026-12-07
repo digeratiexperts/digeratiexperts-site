@@ -66,7 +66,7 @@ Uses the token manager: products `crm` and `desk`, wiring in `server/zoho/zohoAu
 **Call sites, Desk:**
 - `server/zoho/zohoDesk.ts` (through `getDeskClient()` / `getDeskUploadClient()`).
 - `server/widgetTicketRoute.ts` (`POST /api/portal/zoho/ticket`, `GET /api/zoho/desk/status`).
-- `server/deskTicketReplayWorker.ts` and `server/services/orderFulfillment.ts`.
+- `server/services/orderFulfillment.ts` (the website's other ticket paths now go to the Hub: `server/hubTicketOutbox.ts`).
 - `server/routes.ts`: `/api/zoho/desk/*`.
 - `server/index.ts`: `/api/health` (`zohoDesk`, `zoho.desk`).
 
