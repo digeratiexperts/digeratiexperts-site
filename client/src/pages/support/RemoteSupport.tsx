@@ -20,7 +20,7 @@ export default function RemoteSupport() {
   useSEO({
     title: "Remote Support | Digerati Experts",
     description:
-      "Secure remote assistance from Digerati Experts technicians. Join a Zoho Assist session, open a ticket, or call support.",
+      "Secure remote assistance from Digerati Experts technicians. Open a ticket or call, and a technician will start a session when one is needed.",
     canonical: "/support/remote-support",
   });
 
@@ -47,8 +47,7 @@ export default function RemoteSupport() {
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
           <HeroActions
-            primary={{ label: "Open Zoho Assist", href: "https://assist.zoho.com/", testId: "button-zoho-assist-hero" }}
-            secondary={{ label: "Submit Support Request", href: "/support/submit-ticket" }}
+            primary={{ label: "Submit a support request", href: "/support/submit-ticket", testId: "button-zoho-assist-hero" }}
           />
         </div>
       }
@@ -59,7 +58,7 @@ export default function RemoteSupport() {
             { label: "Connection", value: "2 mins typical" },
             { label: "Critical response", value: "15 min (SLA)" },
             { label: "Emergency availability", value: "24/7" },
-            { label: "Sessions", value: "Encrypted (Zoho Assist)" },
+            { label: "Sessions", value: "Encrypted" },
           ]}
         />
       }
@@ -70,7 +69,7 @@ export default function RemoteSupport() {
           { title: "2 mins", text: "Typical connection time" },
           { title: "15 min", text: "Critical response (SLA)" },
           { title: "24/7", text: "Emergency availability for critical incidents" },
-          { title: "Encrypted", text: "Zoho Assist sessions" },
+          { title: "Encrypted", text: "Encrypted remote sessions" },
         ]}
       />
 
@@ -105,10 +104,9 @@ export default function RemoteSupport() {
         tone="well"
         eyebrow="Right now"
         title="Need Immediate Help?"
-        lede="Join a secure Zoho Assist session with our MSP technicians, or open a ticket if you need us to reach out."
+        lede="Open a ticket or call, and a Digerati Experts technician will start a secure remote session when one is needed."
         showPhone={false}
-        primary={{ label: "Open Zoho Assist", href: "https://assist.zoho.com/", testId: "button-zoho-assist-remote" }}
-        secondary={{ label: "Submit Support Request", href: "/support/submit-ticket", testId: "button-submit-ticket-remote" }}
+        primary={{ label: "Submit a support request", href: "/support/submit-ticket", testId: "button-zoho-assist-remote" }}
       />
       <Chapter tone="well" compact seam={false}>
         <Container>

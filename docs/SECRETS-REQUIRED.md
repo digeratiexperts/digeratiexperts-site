@@ -16,6 +16,7 @@ Generated 2026-10-10 from `process.env.*`, `import.meta.env.*`, `env.*` and name
 | Name | Kind | Where used | Notes |
 |---|---|---|---|
 | `DATABASE_URL` | secret | `server/production.config.ts`, `server/index.ts` | Postgres connection string. Only CI's smoke run may omit it, with `DE_SMOKE_ALLOW_MEMORY_ONLY=1`. |
+| `REFUSE_DATABASE_FINGERPRINTS` | config | `server/databaseFingerprint.ts`, `server/db.ts`, `server/index.ts` | Optional comma-separated SHA-256 fingerprints of host plus database name. If `DATABASE_URL` matches one, the site refuses to start. Used to keep the website from opening the Hub database. Never put the DSN here. The boot log prints this app's fingerprint so the other app's value can be set. |
 | `JWT_SECRET` | secret | `server/production.config.ts`, `server/index.ts` | Signs portal session tokens. Placeholder values are rejected. |
 | `MFA_ENCRYPTION_KEY` | secret | `server/production.config.ts`, `server/portalAuthStore.ts` | Encrypts stored portal TOTP secrets. |
 
@@ -158,7 +159,7 @@ Optional per feature.
 | `STRIPE_LIVE_API_KEY` | secret | `server/production.config.ts` | Alias of the above. |
 | `STRIPE_WEBHOOK_SECRET` | secret | `server/production.config.ts` | Stripe webhook signature. |
 | `ENABLE_STRIPE` | config | `server/production.config.ts` | Kill switch. |
-| `ENABLE_ZOHO` | config | `server/production.config.ts` | Kill switch. |
+| `ENABLE_ZOHO` | config | `server/production.config.ts` | Off unless set to `true`. The live website already sets `true`, so it stays on until that value is removed. |
 | `ZEPTOMAIL_API_TOKEN` | secret | `server/services/notificationService.ts`, `server/routes.ts` | Transactional email. Without it notifications only log. |
 | `ADMIN_EMAIL` | config | `server/deskTicketFallback.ts`, `server/services/notificationService.ts` | Recipient of admin notifications. |
 | `SALES_LEAD_EMAIL` | config | `server/services/notificationService.ts` | Recipient of lead notifications. |

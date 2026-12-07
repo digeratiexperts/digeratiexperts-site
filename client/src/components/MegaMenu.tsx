@@ -783,9 +783,7 @@ export function MegaMenu() {
 
             {/* Restored from 61f25fc / live release 20260810193831 — Assist near Portal */}
             <a
-              href="https://assist.zoho.com/"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/support/remote-support"
               className="inline-flex min-h-6 items-center text-base font-medium leading-none text-white/90 transition-colors hover:text-de-magenta-ink"
               data-testid="utility-zoho-assist"
             >
@@ -1411,12 +1409,10 @@ export function MegaMenu() {
                 </PhoneLink>
 
                 <a
-                  href="https://assist.zoho.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/support/remote-support"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl border border-de-hairline bg-de-raised hover:border-white/25 transition-all group"
                   data-testid="mobile-zoho-assist"
-                  aria-label="Open Support remote session"
+                  aria-label="Open a remote support request"
                 >
                   <div className="w-10 h-10 rounded-lg border border-de-hairline bg-[#0a0a0a] flex items-center justify-center">
                     <Monitor className="h-5 w-5 text-[#D3126A]" aria-hidden="true" />

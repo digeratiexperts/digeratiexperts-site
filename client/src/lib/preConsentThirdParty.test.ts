@@ -23,8 +23,8 @@ describe("marketing shell before cookie consent", () => {
     expect(indexHtml).toContain("/fonts/space-grotesk-latin.woff2");
   });
 
-  it("loads the Zoho Desk ASAP script only when account and portal ids are provided", () => {
-    expect(asapSource).toContain("static.zohocdn.com/desk/web-client/asap/v1/api.js");
-    expect(asapSource.includes("if (!isEnabled || !accountId || !portalId) return")).toBe(true);
+  it("does not load the Zoho Desk ASAP script from the public Desk widget", () => {
+    expect(asapSource).not.toContain("static.zohocdn.com/desk/web-client/asap/v1/api.js");
+    expect(asapSource).not.toContain("ZohoDeskAsapConfig");
   });
 });

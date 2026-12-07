@@ -4827,12 +4827,12 @@ export async function registerRoutes(app: Express) {
     }
   });
 
-  // Signing remains Zoho Sign / TechSales-owned; portal does not counterfeit signatures locally.
+  // Signing is completed through the link DE sends; the portal does not collect signatures itself.
   app.post("/api/portal/contracts/:id/sign", [authMiddleware, validateInput], async (req: AuthenticatedRequest, res: Response) => {
     try {
       return res.status(501).json({
         message:
-          "E-signature is completed through the Zoho Sign link sent for this document (managed in TechSales). Contact your Company IT Contact or Digerati if you need the signing link resent.",
+          "E-signature is completed through the signing link DE sent for this document. Contact your Company IT Contact or Digerati Experts if you need the link resent.",
       });
     } catch (error: any) {
       logger.error("Failed to sign contract", error);
@@ -4844,7 +4844,7 @@ export async function registerRoutes(app: Express) {
     try {
       return res.status(501).json({
         message:
-          "To decline a pending agreement, use the Zoho Sign email link or ask Digerati / your Company IT Contact to recall the request in TechSales.",
+          "To decline a pending agreement, use the signing link DE sent, or ask Digerati Experts or your Company IT Contact to recall the request.",
       });
     } catch (error: any) {
       logger.error("Failed to decline contract", error);
