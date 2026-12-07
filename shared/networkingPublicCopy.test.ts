@@ -52,10 +52,31 @@ const TECHNICAL_VPN_STRINGS = new Set([
 
 function quotedSegments(line: string): string[] {
   const segs: string[] = [];
-  const re = /(['"`])((?:\\.|[\s\S])*?)\1/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(line))) segs.push(m[2]);
+  const quotes = "'`\"";
+  for (let i = 0; i < line.length; i += 1) {
+    const quote = line[i];
+    if (!quotes.includes(quote)) continue;
+    let value = "";
+    let closed = false;
+    i += 1;
+    while (i < line.length) {
+      const ch = line[i];
+      if (ch === "\\" && i + 1 < line.length) {
+        value += ch + line[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === quote) {
+        closed = true;
+        break;
+      }
+      value += ch;
+      i += 1;
+    }
+    if (closed) segs.push(value);
+  }
   const jsx = />([^<>{}]{1,200})</g;
+  let m: RegExpExecArray | null;
   while ((m = jsx.exec(line))) segs.push(m[1]);
   return segs;
 }
