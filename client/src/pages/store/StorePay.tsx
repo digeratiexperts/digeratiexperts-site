@@ -1,16 +1,21 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { AlertTriangle, ArrowLeft, Building2, CreditCard, Landmark, Loader2, Lock, ShoppingCart } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Building2, CreditCard, Landmark, Loader2, Lock, ShoppingCart, Truck } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
 import { readStoreCart, type StoreCart } from "@/lib/storeCart";
 import {
+  EMPTY_SHIP,
+  feeNote,
   formatCents,
   isStorePayEnabled,
   loadPayConfig,
   postPay,
+  shipProblems,
   type PayConfig,
   type PayError,
   type PayQuote,
+  type PayShippingMethod,
+  type ShipFields,
 } from "@/lib/storePay";
 
 /*
@@ -22,7 +27,7 @@ import {
  */
 
 const QUOTE_PATH = "/solutions/request";
-const SIGN_IN_PATH = "/portal/login";
+const SIGN_IN_PATH = "/portal/login?returnTo=%2Fstore%2Fpay";
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0a0f]";
 const field =
   "mt-1 block w-full min-h-11 rounded-xl border border-white/15 bg-white/5 px-3 text-base text-white placeholder:text-white/40 " +
@@ -114,6 +119,12 @@ export default function StorePay() {
   const [error, setError] = useState<PayError | null>(null);
   const [method, setMethod] = useState<"ach" | "card">("card");
   const [accepted, setAccepted] = useState<Record<string, boolean>>({});
+  // Hardware: the delivery address, and the shipping method when the Hub offers a choice.
+  const [needsShipTo, setNeedsShipTo] = useState(false);
+  const [ship, setShip] = useState<ShipFields>(EMPTY_SHIP);
+  const [shipProblemsState, setShipProblems] = useState<Partial<Record<keyof ShipFields, string>>>({});
+  const [shippingMethods, setShippingMethods] = useState<PayShippingMethod[]>([]);
+  const [shippingMethod, setShippingMethod] = useState("");
   const errorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -137,9 +148,21 @@ export default function StorePay() {
     if (quote && key !== "name" && key !== "email" && key !== "company") setQuote(null);
   };
 
+  const updateShip = (key: keyof ShipFields, value: string) => {
+    setShip((s) => ({ ...s, [key]: value }));
+    if (shipProblemsState[key]) setShipProblems((p) => ({ ...p, [key]: undefined }));
+    if (quote) setQuote(null);
+  };
+
   const requestBody = () => ({
     lineItems: cart?.lines ?? [],
     selection: cart?.selection ?? null,
+    ...(needsShipTo
+      ? {
+          shipTo: { line1: ship.line1.trim(), line2: ship.line2.trim(), city: ship.city.trim(), state: ship.state, postalCode: ship.postalCode.trim(), country: "US" },
+          ...(shippingMethod ? { shippingMethod } : {}),
+        }
+      : {}),
     billing: {
       name: billing.name.trim(),
       email: billing.email.trim(),
@@ -163,17 +186,34 @@ export default function StorePay() {
       document.getElementById(`pay-${Object.keys(found)[0]}`)?.focus();
       return;
     }
+    if (needsShipTo) {
+      const shipFound = shipProblems(ship, US_STATES);
+      setShipProblems(shipFound);
+      if (Object.keys(shipFound).length) {
+        document.getElementById(`ship-${Object.keys(shipFound)[0]}`)?.focus();
+        return;
+      }
+    }
     setQuoting(true);
     setError(null);
     const result = await postPay<PayQuote>("/api/store/checkout/stripe/quote", requestBody());
     setQuoting(false);
     if (!result.ok) {
+      // The cart has hardware: ask for a delivery address, and offer the Hub's shipping methods if it sent them.
+      if (result.error.code === "SHIP_TO_REQUIRED") setNeedsShipTo(true);
+      const offered = result.error.shipping?.methods;
+      if (offered && offered.length > 0) setShippingMethods(offered);
       setError(result.error);
       return;
     }
     setQuote(result.data);
     setMethod(result.data.recommendedPayment);
     setAccepted({});
+    if (result.data.requiresShipping) {
+      setNeedsShipTo(true);
+      setShippingMethods(result.data.shipping?.methods ?? []);
+      if (result.data.shipping?.selected) setShippingMethod(result.data.shipping.selected.key);
+    }
   };
 
   const agreements = quote?.agreements ?? (config && config !== "loading" ? config.agreements : []);
@@ -318,6 +358,108 @@ export default function StorePay() {
                 {input("postalCode", "ZIP code", { autoComplete: "postal-code", inputMode: "numeric", required: true })}
               </div>
             </div>
+            {needsShipTo && (
+              <fieldset className="mt-8 border-t border-white/10 pt-6" aria-describedby="pay-ship-help">
+                <legend className="flex items-center gap-2 text-xl font-bold">
+                  <Truck className="h-5 w-5 text-white/60" aria-hidden="true" /> Delivery address
+                </legend>
+                <p id="pay-ship-help" className="mt-1 text-sm text-white/65">
+                  This order includes hardware. Shipping, state delivery fees and sales tax are worked out from this address.
+                </p>
+                <button
+                  type="button"
+                  className={`mt-3 text-sm font-semibold text-[#fdba74] underline underline-offset-4 ${focusRing}`}
+                  onClick={() => {
+                    setShip({ line1: billing.line1, line2: billing.line2, city: billing.city, state: billing.state, postalCode: billing.postalCode });
+                    if (quote) setQuote(null);
+                  }}
+                >
+                  Same as the billing address
+                </button>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  {(
+                    [
+                      ["line1", "Street address", "address-line1", "sm:col-span-2"],
+                      ["line2", "Suite or unit (optional)", "address-line2", "sm:col-span-2"],
+                      ["city", "City", "address-level2", ""],
+                    ] as const
+                  ).map(([key, label, auto, span]) => (
+                    <label key={key} className={`block ${span}`} htmlFor={`ship-${key}`}>
+                      <span className={labelText}>{label}</span>
+                      <input
+                        id={`ship-${key}`}
+                        className={field}
+                        value={ship[key]}
+                        onChange={(e) => updateShip(key, e.target.value)}
+                        autoComplete={`shipping ${auto}`}
+                        aria-invalid={shipProblemsState[key] ? true : undefined}
+                        aria-describedby={shipProblemsState[key] ? `ship-${key}-error` : undefined}
+                      />
+                      {shipProblemsState[key] && (
+                        <span id={`ship-${key}-error`} className="mt-1 block text-sm text-[#fca5a5]">{shipProblemsState[key]}</span>
+                      )}
+                    </label>
+                  ))}
+                  <div className="grid grid-cols-2 gap-4">
+                    <label className="block" htmlFor="ship-state">
+                      <span className={labelText}>State</span>
+                      <select
+                        id="ship-state"
+                        className={field}
+                        value={ship.state}
+                        onChange={(e) => updateShip("state", e.target.value)}
+                        autoComplete="shipping address-level1"
+                        aria-invalid={shipProblemsState.state ? true : undefined}
+                        aria-describedby={shipProblemsState.state ? "ship-state-error" : undefined}
+                      >
+                        <option value="">Select</option>
+                        {US_STATES.map((s) => (
+                          <option key={s} value={s} className="text-black">{s}</option>
+                        ))}
+                      </select>
+                      {shipProblemsState.state && <span id="ship-state-error" className="mt-1 block text-sm text-[#fca5a5]">{shipProblemsState.state}</span>}
+                    </label>
+                    <label className="block" htmlFor="ship-postalCode">
+                      <span className={labelText}>ZIP code</span>
+                      <input
+                        id="ship-postalCode"
+                        className={field}
+                        value={ship.postalCode}
+                        onChange={(e) => updateShip("postalCode", e.target.value)}
+                        autoComplete="shipping postal-code"
+                        inputMode="numeric"
+                        aria-invalid={shipProblemsState.postalCode ? true : undefined}
+                        aria-describedby={shipProblemsState.postalCode ? "ship-postalCode-error" : undefined}
+                      />
+                      {shipProblemsState.postalCode && (
+                        <span id="ship-postalCode-error" className="mt-1 block text-sm text-[#fca5a5]">{shipProblemsState.postalCode}</span>
+                      )}
+                    </label>
+                  </div>
+                </div>
+                {shippingMethods.length > 1 && (
+                  <div role="radiogroup" aria-label="Shipping method" className="mt-5 grid gap-2">
+                    {shippingMethods.map((m) => (
+                      <label key={m.key} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border p-3 ${shippingMethod === m.key ? "border-[#f97316] bg-[#f97316]/10" : "border-white/15"}`}>
+                        <input
+                          type="radio"
+                          name="shipping-method"
+                          value={m.key}
+                          checked={shippingMethod === m.key}
+                          onChange={() => {
+                            setShippingMethod(m.key);
+                            if (quote) setQuote(null);
+                          }}
+                          className={`h-5 w-5 accent-[#f97316] ${focusRing}`}
+                        />
+                        <span className="flex-1 text-sm font-semibold">{m.label}{m.transitDays ? ` (${m.transitDays} days)` : ""}</span>
+                        <span className="text-sm tabular-nums">{formatCents(m.amountCents)}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </fieldset>
+            )}
             {!quote && (
               <button type="submit" className={`${primaryButton} mt-6`} disabled={quoting}>
                 {quoting ? <><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Calculating</> : "Calculate tax and total"}
@@ -329,7 +471,19 @@ export default function StorePay() {
             <div ref={errorRef} tabIndex={-1} className="outline-none">
               <Notice
                 tone="error"
-                title={error.quoteRequired ? "Some items need a quote" : error.status === 401 ? "Sign in to pay online" : "We could not continue"}
+                title={
+                  error.code === "STATE_NOT_SERVED"
+                    ? "We cannot deliver to that address"
+                    : error.code === "SHIPPING_METHOD_REQUIRED"
+                      ? "Choose a shipping method"
+                      : error.code === "SHIP_TO_REQUIRED"
+                        ? "Where should we send it?"
+                        : error.quoteRequired
+                          ? "Some items need a quote"
+                          : error.status === 401
+                            ? "Sign in to pay online"
+                            : "We could not continue"
+                }
                 action={
                   error.status === 401 ? (
                     <Link href={SIGN_IN_PATH} className={secondaryLink}>Sign in</Link>
@@ -339,6 +493,22 @@ export default function StorePay() {
                 }
               >
                 <p>{error.error}</p>
+                {error.reasons && error.reasons.length > 0 && (
+                  <ul className="mt-2 list-disc pl-5">
+                    {error.reasons.map((reason) => (
+                      <li key={reason}>{reason}</li>
+                    ))}
+                  </ul>
+                )}
+                {error.shipping && error.shipping.fees.length > 0 && (
+                  <ul className="mt-2 space-y-1">
+                    {error.shipping.fees.map((fee) => (
+                      <li key={fee.label + fee.region}>
+                        {fee.label}: {fee.status === "charged" ? formatCents(fee.amountCents) : feeNote(fee.status)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {error.skus && error.skus.length > 0 && <p className="mt-1">Items: {error.skus.join(", ")}</p>}
               </Notice>
             </div>
@@ -444,7 +614,24 @@ export default function StorePay() {
                 ))}
               </ul>
               <dl className="mt-2 space-y-2 border-t border-white/10 pt-4 text-sm">
-                <div className="flex justify-between"><dt className="text-white/70">Subtotal</dt><dd className="tabular-nums">{formatCents(quote.subtotalCents)}</dd></div>
+                <div className="flex justify-between">
+                  <dt className="text-white/70">{quote.shipping ? "Items" : "Subtotal"}</dt>
+                  <dd className="tabular-nums">{formatCents(quote.shipping ? quote.lines.reduce((sum, l) => sum + l.totalCents, 0) : quote.subtotalCents)}</dd>
+                </div>
+                {quote.shipping?.selected && (
+                  <div className="flex justify-between">
+                    <dt className="text-white/70">Shipping ({quote.shipping.selected.label})</dt>
+                    <dd className="tabular-nums">{formatCents(quote.shipping.shippingCents)}</dd>
+                  </div>
+                )}
+                {quote.shipping?.fees.map((fee) => (
+                  <div key={fee.label + fee.region} className="flex justify-between gap-4">
+                    <dt className="text-white/70">{fee.label}</dt>
+                    <dd className="text-right tabular-nums">
+                      {fee.status === "charged" ? formatCents(fee.amountCents) : <span className="text-xs text-white/60">{feeNote(fee.status)}</span>}
+                    </dd>
+                  </div>
+                ))}
                 <div className="flex justify-between"><dt className="text-white/70">Sales tax</dt><dd className="tabular-nums">{formatCents(quote.taxCents)}</dd></div>
                 <div className="flex justify-between border-t border-white/10 pt-3 text-lg font-bold"><dt>Total</dt><dd className="tabular-nums">{formatCents(quote.totalCents)}</dd></div>
               </dl>

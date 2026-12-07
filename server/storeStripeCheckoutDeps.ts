@@ -8,6 +8,7 @@ export function stripeCheckoutDeps(): StripeCheckoutDeps {
     repo: stripeCheckoutRepo,
     confirmationToken: orderConfirmationToken,
     isValidConfirmationToken: isValidOrderConfirmationToken,
+    hubCatalog: async () => (await import("./storeHubCatalog")).loadStoreHubCatalogFromHub(),
     priceOverrides: async (clientId) => {
       const { resolveClientPricingRows, toPriceOverrides } = await import("./storeClientPricing");
       return toPriceOverrides(await resolveClientPricingRows(clientId));

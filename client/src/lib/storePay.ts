@@ -31,8 +31,30 @@ export interface PayQuoteLine {
   totalCents: number;
 }
 
+export interface PayShippingMethod {
+  key: string;
+  label: string;
+  amountCents: number;
+  transitDays?: string;
+}
+
+/** The Hub's shipping quote: the shipping charge and each state fee as its own line. */
+export interface PayShipping {
+  quoteId: string;
+  expiresAt: string;
+  methods: PayShippingMethod[];
+  selected: PayShippingMethod | null;
+  shippingCents: number;
+  fees: Array<{ label: string; region: string; status: string; amountCents: number }>;
+  feeCents: number;
+  totalCents: number;
+  payable: boolean;
+}
+
 export interface PayQuote {
   lines: PayQuoteLine[];
+  requiresShipping: boolean;
+  shipping: PayShipping | null;
   subtotalCents: number;
   taxCents: number;
   totalCents: number;
@@ -47,6 +69,43 @@ export interface PayError {
   error: string;
   skus?: string[];
   quoteRequired?: boolean;
+  /** Plain reasons a shipping quote cannot be charged. */
+  reasons?: string[];
+  /** The Hub's quote, present when the quote could not be charged, so the page can still show it. */
+  shipping?: PayShipping;
+}
+
+export interface ShipFields {
+  line1: string;
+  line2: string;
+  city: string;
+  state: string;
+  postalCode: string;
+}
+
+export const EMPTY_SHIP: ShipFields = { line1: "", line2: "", city: "", state: "", postalCode: "" };
+
+export function shipProblems(s: ShipFields, states: readonly string[]): Partial<Record<keyof ShipFields, string>> {
+  const out: Partial<Record<keyof ShipFields, string>> = {};
+  if (!s.line1.trim()) out.line1 = "Enter the delivery street address.";
+  if (!s.city.trim()) out.city = "Enter the delivery city.";
+  if (!states.includes(s.state)) out.state = "Choose the delivery state.";
+  if (!/^\d{5}(-\d{4})?$/.test(s.postalCode.trim())) out.postalCode = "Enter a 5-digit delivery ZIP code.";
+  return out;
+}
+
+/** What a fee line says when the Hub did not charge it. */
+export function feeNote(status: string): string {
+  switch (status) {
+    case "charged":
+      return "";
+    case "exempt_buyer":
+      return "Not charged: tax exempt";
+    case "below_threshold":
+      return "Not charged: order is under the minimum";
+    default:
+      return "Not charged";
+  }
 }
 
 export type OrderStage =
@@ -108,6 +167,8 @@ async function readError(response: Response): Promise<PayError> {
             : "Something went wrong. Nothing was charged.",
     skus: Array.isArray(body.skus) ? body.skus : undefined,
     quoteRequired: body.quoteRequired === true,
+    reasons: Array.isArray(body.reasons) ? body.reasons.filter((r: unknown): r is string => typeof r === "string") : undefined,
+    shipping: body.shipping && typeof body.shipping === "object" ? (body.shipping as PayShipping) : undefined,
   };
 }
 

@@ -156,9 +156,11 @@ Optional per feature.
 | `STRIPE_SECRET_KEY` | secret | `server/payments/stripeApi.ts` | Stripe secret key for the store checkout. Test keys only (`sk_test_`/`rk_test_`); a live key is refused. Pasted by the owner, never committed. |
 | `STRIPE_WEBHOOK_SECRET` | secret | `server/storeStripeCheckout.ts` | Signing secret (`whsec_`) for `POST /api/webhooks/stripe`. |
 | `STORE_STRIPE_CHECKOUT` | config | `server/storeStripeCheckout.ts` | Flag, default off: open `/store/pay` checkout through Stripe (docs/STORE-STRIPE-CHECKOUT.md). |
-| `STRIPE_TAX_CODES_JSON` | config | `shared/stripeTaxCodes.ts` | Store category -> Stripe product tax code, confirmed by DE's tax adviser. Lines without a code go to a quote. |
+| `STRIPE_SHIPPING_TAX_CODE` | config | `shared/stripeTaxCodes.ts` | Stripe tax code (`txcd_` + 8 digits) for the store shipping charge, from DE's tax adviser. Unset keeps hardware quote-only. |
+| `STRIPE_FEE_TAX_CODE` | config | `shared/stripeTaxCodes.ts` | Stripe tax code for the state delivery and recycling fee lines the Hub quotes. Unset keeps hardware quote-only. |
+| `STORE_CATALOG_MAX_AGE_MINUTES` | config | `server/storeHubCatalog.ts` | Oldest saved Hub catalog (minutes) online payment will use when the Hub is unreachable. Default 360. |
 | `STORE_ACH_RECOMMENDED_FROM_CENTS` | config | `server/storeStripeCheckout.ts` | Order total (cents) from which bank payment is recommended. Default 100000. |
-| `STORE_RECEIPT_EMAIL` | config | `server/services/orderFulfillment.ts` | `hub` once the Hub sends store receipts; the site then sends none. Default `site`. |
+| `STORE_RECEIPT_EMAIL` | config | `server/services/orderFulfillment.ts` | Set to `hub` when the Hub's `SITE_ORDER_EMAILS_ENABLED` goes on; the site then sends none. Default `site`. |
 | `VITE_STORE_PAY` | config (build) | `client/src/lib/storePay.ts` | Shows `/store/pay`. Off by default. |
 | `STRIPE_LIVE_API_KEY` | secret | `server/production.config.ts` | Alias of the above. |
 | `STRIPE_WEBHOOK_SECRET` | secret | `server/production.config.ts` | Stripe webhook signature. |

@@ -2,42 +2,75 @@
 
 Status: built behind flags, off by default. No live keys. No change to the Stripe account is made by this code beyond test-mode customers and checkout sessions when test keys are set.
 
+The Intelligence Hub is the single source for what can be sold online, at what price, under which tax code, and what shipping and state fees apply. The site prices nothing on its own for this flow.
+
 ## Flow
 
 1. The buyer's cart (product id, SKU, quantity; never prices) is saved by the store or the guide in `de.store.cart.v1` (`client/src/lib/storeCart.ts`).
-2. `/store/pay` asks for the billing address and calls `POST /api/store/checkout/stripe/quote`. The server prices the cart from the catalog (client pricing applies), refuses recurring, auto-renew and hardware lines (they go to a quote), resolves each line's Stripe product tax code, and asks Stripe Tax for the tax on that address.
+2. `/store/pay` asks for the billing address (and a delivery address when the cart has hardware) and calls `POST /api/store/checkout/stripe/quote`. The server:
+   - reads the Hub public catalog (v2) fresh, or a saved copy no older than `STORE_CATALOG_MAX_AGE_MINUTES`; with neither, online payment is paused (`CATALOG_UNAVAILABLE`) and the buyer is sent to a quote;
+   - maps each site SKU to its Hub `code` (see below) and charges online only when the Hub marks that item `payableOnline`; anything else goes to a quote (`NOT_PAYABLE_ONLINE`);
+   - uses the Hub unit price, unless the client has a negotiated price on file, which stands;
+   - for hardware, asks the Hub for a shipping quote (see below) before anything is charged;
+   - asks Stripe Tax for the tax, passing each item's Hub `taxCode`.
 3. The buyer picks bank (ACH) or card. Bank is recommended from `STORE_ACH_RECOMMENDED_FROM_CENTS` up. The buyer opens and accepts each store document (unchecked boxes) and presses **I agree and place order**.
-4. `POST /api/store/checkout/stripe` checks the acceptances against the current approved versions, creates the order (`store_orders`, `awaiting_payment`, payment method `stripe`), records the acceptances server-side (time, IP, user agent from the request), creates a test-mode customer and a hosted Checkout Session with automatic tax, and returns the Stripe URL. Stripe idempotency keys are derived from the order id.
-5. Only a signed webhook (`POST /api/webhooks/stripe`, `Stripe-Signature`, 5-minute tolerance) marks the order paid, and only if the session id, currency, subtotal and total match the order. A bank payment stays unpaid until `checkout.session.async_payment_succeeded`. Event ids are stored so a redelivery does nothing twice. Live-mode events are ignored.
-6. Paid orders go through the existing paid-order outbox to the Hub (`de.site.paid-order/v1`) with the processor `stripe`, the PaymentIntent id as the reference, the buyer's order-scope acknowledgements and the guide selection. A Stripe order with no recorded acceptances is never sent; it is marked failed with an alert.
+4. `POST /api/store/checkout/stripe` re-quotes on the server, checks the acceptances against the current approved versions, creates the order (`store_orders`, `awaiting_payment`, payment method `stripe`), records the acceptances server-side (time, IP, user agent from the request), creates a test-mode customer and a hosted Checkout Session with automatic tax, and returns the Stripe URL. Stripe idempotency keys are derived from the order id.
+5. Only a signed webhook (`POST /api/webhooks/stripe`, `Stripe-Signature`, 5-minute tolerance) marks the order paid, and only if the session id, currency, subtotal, shipping, total and a `pi_` PaymentIntent id all match the order. A bank payment stays unpaid until `checkout.session.async_payment_succeeded`. Event ids are stored so a redelivery does nothing twice. Live-mode events are ignored.
+6. Paid orders go through the paid-order outbox to the Hub (`de.site.paid-order/v1`, `POST /api/integrations/site/orders/paid`) with:
+   - processor `stripe` and the PaymentIntent id (`pi_...`) as the payment reference, never the Checkout Session id;
+   - one acknowledgement, scope `order`, for every store document the buyer accepted: terms of sale and returns on every order, plus the limited warranty and the preinstalled-software notice when the order has hardware;
+   - for hardware, the delivery address as `shipTo`, and every line, including shipping and each fee line, as `fulfillment: "ship"`;
+   - the guide selection.
+
+   A Stripe order is never sent, and is marked failed with an alert, when the reference is not a `pi_` id, there are no order-scope acknowledgements, a required document is missing, or something ships with no delivery address. The Hub flags such orders for review rather than rejecting them, so the site stops them first.
 7. `/store/pay/complete` reads the order with the confirmation token and keeps checking while payment settles.
+
+## Catalog: Hub `code`, not SKU
+
+`shared/storeHubCatalog.ts` holds the one map, `SITE_TO_HUB_ITEMS`, from the site's `DE-SVC-*`, `DE-HW-*` and `DE-DIG-*` keys to Hub item `code`s. The site never matches by SKU. Rules:
+
+- Only one-time items are mapped. Recurring plans, and anything whose Hub code is ambiguous, are left out and stay quote-only.
+- Hardware maps to the Hub's resale categories (`RES-*`), which the Hub never marks payable, so hardware is quote-only until the Hub publishes payable hardware items. The map still carries what the Hub needs for a shipping quote: a device class and, for screens, `screenInches`.
+- Tiers are matched by Hub tier `id` or any of its `aliases` (case and punctuation ignored), never by the display label. The Hub's GCCH tiers have no site tier and match nothing.
+- `payableOnline` is checked again on the site: one-time, a price above zero, and a valid `txcd_` tax code.
+- Hub `taxCode` values come from the Hub's `STORE_CATALOG_TAX_CODES_JSON`, which DE's tax adviser approves on the Hub side. Until it is set, nothing is payable online.
+
+## Shipping and fees (hardware)
+
+Before payment the server calls the Hub shipping quote (`POST /api/integrations/v1/website/shipping-quote`, signed with `WEBSITE_TO_HUB_SECRET`) with the delivery address and each hardware line (`sku`, `quantity`, `unitAmountCents`, `deviceClass`, and `screenInches` for screens).
+
+- The Hub quotes shipping and the state fees (CO and MN retail delivery fees, CA battery and electronic waste fees). The site sends none of them as cart lines.
+- The shipping charge and each fee are separate lines on the page, in Stripe (a shipping option and one line per charged fee), on the order, and in the Hub hand-off. A fee the Hub did not charge is shown as "Not charged".
+- If the quote is not payable (`payable: false`, with hold reasons such as rates not set up), nothing is charged: the buyer sees the reasons and is sent to a quote. If the Hub offers several shipping methods and none is chosen, the page asks for one.
+- A 409 `state_not_served` shows the Hub's own message and charges nothing.
+- If the Hub cannot be reached, nothing is charged.
+- Shipping and fees are taxed under `STRIPE_SHIPPING_TAX_CODE` and `STRIPE_FEE_TAX_CODE`. Both are required, and never guessed; with either unset, hardware stays quote-only.
 
 ## Tax
 
 Stripe Tax computes state, county, city and special-district tax from the address and the product tax code. Nothing in the repository holds a rate. Rules:
 
-- A line needs a tax code from the Hub catalog (per SKU) or `STRIPE_TAX_CODES_JSON` (per store category). No code means quote only.
+- A line needs a Hub `taxCode`. No code means quote only. `STRIPE_TAX_CODES_JSON` is retired.
+- For hardware the tax address is the delivery address.
 - If the Stripe account has no active US registration, the quote is refused rather than returning zero everywhere.
 - Hosted voice / UCaaS seats are never sold through Stripe Tax: they carry communications taxes and regulatory fees (911, universal service and similar) that Stripe Tax does not calculate.
 - Any error, a total that does not add up, or a combined rate above 20% refuses payment.
 
-### Proposed tax codes (for DE's tax adviser to confirm before use)
-
-Codes are from Stripe's published product tax code list. They are not active until set in `STRIPE_TAX_CODES_JSON` or carried by the Hub catalog.
-
-| Store category | Proposed Stripe code | Stripe name |
-|---|---|---|
-| `contract_services`, `networking_projects`, `hardware_provisioning`, `ucaas_setup` | `txcd_20060017` | Technical Support Services (labor only) |
-| `professional_services` | `txcd_20060048` | Consulting Services |
-| `comanaged_onboarding` | `txcd_20060017` | Technical Support Services (labor only) |
-| `digital_assessments` | `txcd_10701300` | Website Data Processing |
-| `digital_templates` | `txcd_10503000` | Digital other news or documents, downloadable, permanent rights |
-| `digital_training` | `txcd_20060058` | Training Services, self-study web-based |
-| `comanaged_subscriptions`, `networking_managed` (when subscriptions open) | `txcd_10103001` | SaaS, business use |
-| `hardware_physical` (when hardware opens) | `txcd_99999999` | General, tangible goods |
-| `ucaas_subscriptions` | none | Not sold through Stripe Tax |
-
 Registrations (which states DE collects in) are set in the Stripe dashboard by the owner.
+
+### Reference for DE's tax adviser
+
+Starting points from Stripe's published product tax code list, for the adviser to confirm and enter in the Hub's `STORE_CATALOG_TAX_CODES_JSON`. None is active from this repository.
+
+| Kind of item | Stripe code to review | Stripe name |
+|---|---|---|
+| Labor and installation hours | `txcd_20060017` | Technical Support Services (labor only) |
+| Consulting hours | `txcd_20060048` | Consulting Services |
+| Assessments | `txcd_10701300` | Website Data Processing |
+| Downloadable templates | `txcd_10503000` | Digital other news or documents, downloadable, permanent rights |
+| Self-study training | `txcd_20060058` | Training Services, self-study web-based |
+| Tangible goods | `txcd_99999999` | General, tangible goods |
+| Shipping and fee lines | adviser to choose | `STRIPE_SHIPPING_TAX_CODE`, `STRIPE_FEE_TAX_CODE` |
 
 ## Settings
 
@@ -47,13 +80,30 @@ Registrations (which states DE collects in) are set in the Stripe dashboard by t
 | `VITE_STORE_PAY` | off | Shows `/store/pay` (build time). |
 | `STRIPE_SECRET_KEY` | unset | `sk_test_`/`rk_test_` only. A live key is refused. |
 | `STRIPE_WEBHOOK_SECRET` | unset | `whsec_` signing secret for the webhook endpoint. |
-| `STRIPE_TAX_CODES_JSON` | unset | Category to tax code, after adviser review. |
+| `STRIPE_SHIPPING_TAX_CODE` | unset | Stripe tax code for the shipping charge. Unset keeps hardware quote-only. |
+| `STRIPE_FEE_TAX_CODE` | unset | Stripe tax code for the state fee lines. Unset keeps hardware quote-only. |
+| `STORE_CATALOG_MAX_AGE_MINUTES` | 360 | How old a saved Hub catalog may be before online payment pauses. |
 | `STORE_ACH_RECOMMENDED_FROM_CENTS` | 100000 | Bank payment recommended from this total. |
-| `STORE_RECEIPT_EMAIL` | site | `hub` once the Hub sends receipts through its mail transport. |
+| `STORE_RECEIPT_EMAIL` | site | Set to `hub` when the Hub's order emails go on (see below). |
+| `HUB_PAID_ORDER_HANDOFF` | off | Sends paid orders to the Hub. While on, the site's own paid `store.order_created` event is not sent, because the hand-off is the paid signal. |
+
+### Turning on Hub emails
+
+When the Hub's `SITE_ORDER_EMAILS_ENABLED` goes on, set `STORE_RECEIPT_EMAIL=hub` on the site in the same change, so the buyer gets one receipt, from the Hub, and the site sends none. Keep it `site` until then.
+
+### Hub settings these depend on
+
+| Hub setting | Needed for |
+|---|---|
+| `SITE_PAID_ORDER_INTAKE_ENABLED` | Accepting the paid-order hand-off. |
+| `STORE_PUBLIC_CATALOG_ITEMS_ENABLED` and `STORE_CATALOG_TAX_CODES_JSON` | Catalog v2 with `payableOnline` and `taxCode`. |
+| `STORE_SHIPPING_QUOTE_ENABLED`, `STORE_SHIPPING_RATES_JSON`, `STORE_DELIVERY_FEE_REGIONS`, `STORE_CA_USE_TAX_REGISTERED` | Shipping and fee quotes. |
+| `SITE_ORDER_RELEASE_GATE_ENABLED` | The fulfilment release gate (N-0 and N-0b). |
+| `SITE_ORDER_EMAILS_ENABLED` | Order emails; pairs with `STORE_RECEIPT_EMAIL=hub`. |
 
 ## Not in this change
 
 - Live mode. Turning it on is a separate reviewed change after the processor decision.
-- Hardware and kits: shipping, the CO and MN delivery fees and the CA CEW fee must come from the Hub as separate lines first.
+- Payable hardware: the Hub marks hardware not payable until it publishes items for it.
 - Recurring services (subscriptions).
 - Store documents: their versions stay `null` in `shared/storeOrderAgreements.ts` until Legal approves the published text, so payment stays closed.

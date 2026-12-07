@@ -66,7 +66,13 @@ function unavailable(error: string): StripeTaxQuote {
 
 export async function quoteStripeTax(
   client: StripeClient,
-  input: { lines: StripeTaxLine[]; address: StripeTaxAddress; addressSource: "billing" | "shipping" },
+  input: {
+    lines: StripeTaxLine[];
+    /** Shipping, taxed under its own product tax code. */
+    shipping?: { amountCents: number; taxCode: string } | null;
+    address: StripeTaxAddress;
+    addressSource: "billing" | "shipping";
+  },
   options: { now?: () => number } = {},
 ): Promise<StripeTaxQuote> {
   if (input.lines.length === 0) return unavailable("Sales tax needs at least one item.");
@@ -94,10 +100,13 @@ export async function quoteStripeTax(
         },
         address_source: input.addressSource,
       },
+      ...(input.shipping
+        ? { shipping_cost: { amount: input.shipping.amountCents, tax_code: input.shipping.taxCode, tax_behavior: "exclusive" } }
+        : {}),
       expand: ["line_items"],
     });
 
-    const subtotalCents = input.lines.reduce((sum, line) => sum + line.amountCents, 0);
+    const subtotalCents = input.lines.reduce((sum, line) => sum + line.amountCents, 0) + (input.shipping?.amountCents ?? 0);
     const taxCents = Number(calc?.tax_amount_exclusive);
     const totalCents = Number(calc?.amount_total);
     if (
