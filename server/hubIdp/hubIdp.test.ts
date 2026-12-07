@@ -71,7 +71,7 @@ function fakeHub(handlers: { token?: TokenHandler; invoices?: (auth: string | nu
     if (url === `${ISSUER}/jwks`) return json({ keys: [jwk] });
     if (url === `${ISSUER}/token` && handlers.token) return handlers.token(params!, auth);
     if (url === `${ISSUER}/revoke`) return json({});
-    if (url === `${ISSUER}/invoices` && handlers.invoices) return handlers.invoices(auth);
+    if (url.startsWith(`${ISSUER}/invoices`) && handlers.invoices) return handlers.invoices(auth);
     return json({ error: "not_found" }, 404);
   });
   return { fetchImpl, calls };
@@ -330,6 +330,7 @@ describe("sign-in flow", () => {
         readOnly: true,
         invoices: [{ invoiceNumber: "INV-1", status: "sent", invoiceDate: "2026-11-01", dueDate: "2026-12-01", currencyCode: "USD", total: 10, balance: 10 }],
       });
+      expect(hubSide.calls.some((c) => c.url === `${ISSUER}/invoices?hubAccountId=41`)).toBe(true);
 
       const out = await fetch(`${base}/api/portal/auth/logout`, { method: "POST", headers: cookie });
       const { redirectTo } = await out.json();

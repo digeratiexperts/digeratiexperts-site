@@ -209,8 +209,10 @@ export function createOidcClient(config: HubIdpConfig, fetchImpl: FetchLike = fe
       return url.toString();
     },
 
-    async invoices(accessToken: string): Promise<{ status: number; body: any }> {
-      return fetchJson(fetchImpl, `${config.issuer}/invoices`, {
+    async invoices(accessToken: string, hubAccountId: string | number): Promise<{ status: number; body: any }> {
+      const url = new URL(`${config.issuer.replace(/\/+$/, "")}/invoices`);
+      url.searchParams.set("hubAccountId", String(hubAccountId));
+      return fetchJson(fetchImpl, url.toString(), {
         headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
       });
     },

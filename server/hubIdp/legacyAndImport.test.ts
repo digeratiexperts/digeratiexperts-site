@@ -9,7 +9,10 @@ import {
   importRequest,
   importTargetAllowed,
   IMPORT_CONTRACT,
+  knownHubAccountId,
+  portalUserMaySeeInvoices,
   sendImport,
+  sessionsValidAfterIso,
   spkiToCoseKey,
   summarizePlan,
   totpItem,
@@ -125,6 +128,47 @@ describe("account import", () => {
       active: true,
       sessionsValidAfter: "2026-12-06T19:00:00.000Z",
     });
+  });
+
+  it("sends billingAccess as an explicit boolean for portal invoice visibility", () => {
+    expect(portalUserMaySeeInvoices(user(1))).toBe(false);
+    expect(portalUserMaySeeInvoices(user(2, { clientRoles: ["billing"] }))).toBe(true);
+    expect(portalUserMaySeeInvoices(user(3, { clientRoles: ["owner"] }))).toBe(true);
+    expect(portalUserMaySeeInvoices(user(4, { isCompanyItContact: true }))).toBe(true);
+    expect(portalUserMaySeeInvoices(user(5, { orgRole: "company_it_contact" }))).toBe(true);
+    expect(portalUserMaySeeInvoices(user(6, { orgRole: "dept_it_contact" }))).toBe(true);
+    expect(portalUserMaySeeInvoices(user(7, { role: "admin" }))).toBe(true);
+    expect(portalUserMaySeeInvoices(user(8, { clientRoles: ["purchaser"], orgRole: "staff" }))).toBe(false);
+
+    const denied = identityItem(user(1), new Map());
+    expect(denied.billingAccess).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(denied, "billingAccess")).toBe(true);
+    expect(denied).not.toHaveProperty("hubAccountId");
+    expect(denied).not.toHaveProperty("sessionsValidAfter");
+  });
+
+  it("sends hubAccountId only when known and sessionsValidAfter only when there is a cutoff", () => {
+    expect(knownHubAccountId("41")).toBe(41);
+    expect(knownHubAccountId(" 42 ")).toBe(42);
+    expect(knownHubAccountId(7)).toBe(7);
+    expect(knownHubAccountId(null)).toBeUndefined();
+    expect(knownHubAccountId("")).toBeUndefined();
+    expect(knownHubAccountId("acme")).toBeUndefined();
+    expect(sessionsValidAfterIso(null)).toBeUndefined();
+    expect(sessionsValidAfterIso(undefined)).toBeUndefined();
+    expect(sessionsValidAfterIso("2026-12-06T19:00:00Z")).toBe("2026-12-06T19:00:00.000Z");
+
+    const unknown = identityItem(user(1, { sessionsValidAfter: null }), new Map([["c1", { id: "c1", hubAccountId: null }]]));
+    expect(unknown).not.toHaveProperty("hubAccountId");
+    expect(unknown).not.toHaveProperty("sessionsValidAfter");
+    expect(JSON.stringify(unknown)).not.toMatch(/hubAccountId|sessionsValidAfter/);
+
+    const known = identityItem(
+      user(1, { sessionsValidAfter: new Date("2026-12-06T19:00:00Z") }),
+      new Map([["c1", { id: "c1", hubAccountId: "41" }]]),
+    );
+    expect(known.hubAccountId).toBe(41);
+    expect(known.sessionsValidAfter).toBe("2026-12-06T19:00:00.000Z");
   });
 
   it("sends TOTP only for enabled authenticator users and never backup codes", () => {

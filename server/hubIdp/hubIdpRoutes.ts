@@ -279,15 +279,19 @@ export function createHubIdp(deps: HubIdpDeps) {
       return res.json({ redirectTo: await deps.oidc.endSessionUrl(record.idToken, randomToken(16)) });
     });
 
-    /** Read-only invoices from the Hub's synced copy; needs a Hub session. */
+    /** Read-only invoices from the Hub's synced copy; needs a Hub session, invoices:read, and a hubAccountId. */
     app.get("/api/portal/hub/invoices", async (req: Request, res: Response) => {
       if (!deps.ready) return res.status(404).json({ error: "not_found" });
       res.set("Cache-Control", "no-store");
       const session = await resolveSession(req, res);
       if (session.status === "unavailable") return res.status(503).json({ code: "hub_unavailable" });
       if (session.status !== "ok") return res.status(401).json({ code: "signin_required" });
+      const hubAccountId = session.record.claims.hubAccountId;
+      if (hubAccountId == null || hubAccountId === "") {
+        return res.json({ accountId: null, readOnly: true, invoices: [], code: "no_hub_account" });
+      }
       try {
-        const { status, body } = await deps.oidc.invoices(session.record.accessToken);
+        const { status, body } = await deps.oidc.invoices(session.record.accessToken, hubAccountId);
         if (status === 200 && body && Array.isArray(body.invoices)) {
           return res.json({
             accountId: body.accountId ?? null,

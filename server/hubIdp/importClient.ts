@@ -19,10 +19,11 @@ export interface ImportSiteUser {
   role: string;
   clientId?: string | null;
   clientRoles?: string[];
+  orgRole?: string | null;
   isCompanyItContact?: boolean;
   emailVerified?: boolean;
   isActive?: boolean;
-  sessionsValidAfter?: Date | null;
+  sessionsValidAfter?: Date | string | null;
   mfaEnabled?: boolean;
   mfaMethod?: string | null;
   mfaTotpSecret?: string | null;
@@ -48,11 +49,18 @@ export interface IdentityItem {
   fullName: string;
   emailVerified: boolean;
   portalClientId: string | null;
-  hubAccountId: number | null;
+  /** Sent only when the site already has a linked Hub account id. */
+  hubAccountId?: number;
   roles: string[];
+  /**
+   * Explicit boolean: may this portal user see invoices. Always sent (the Hub
+   * stores an omitted value as false). Not the staff users.billing_access
+   * field (none/view/control); the Hub does not derive this from roles.
+   */
   billingAccess: boolean;
   active: boolean;
-  sessionsValidAfter: string | null;
+  /** Sent only when the site has a real cutoff; null or omitted means none. */
+  sessionsValidAfter?: string;
 }
 
 export interface TotpItem {
@@ -66,24 +74,59 @@ export interface PasskeyItem {
   passkeys: Array<{ credentialId: string; publicKey: string; counter: number; transports: string[]; rpId: string; label: string | null }>;
 }
 
-const BILLING_ROLES = new Set(["owner", "billing", "company_it_contact"]);
+const INVOICE_CLIENT_ROLES = new Set(["owner", "billing"]);
+const INVOICE_ORG_ROLES = new Set(["company_it_contact", "dept_it_contact"]);
+
+/** Numeric Hub account id when the site already has one; otherwise undefined so the field is omitted. */
+export function knownHubAccountId(value: unknown): number | undefined {
+  if (typeof value === "number" && Number.isInteger(value) && value > 0) return value;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (/^\d+$/.test(trimmed)) {
+      const n = Number(trimmed);
+      if (n > 0) return n;
+    }
+  }
+  return undefined;
+}
+
+/** ISO cutoff only when the site has a real timestamp. The Hub keeps later cutoffs; null or omitted means none. */
+export function sessionsValidAfterIso(value: Date | string | null | undefined): string | undefined {
+  if (value == null || value === "") return undefined;
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return undefined;
+  return date.toISOString();
+}
+
+/**
+ * Whether this portal user may see invoices. Always returned as an explicit
+ * boolean. This is not the staff users.billing_access field (none/view/control).
+ */
+export function portalUserMaySeeInvoices(user: ImportSiteUser): boolean {
+  if (user.role === "admin") return true;
+  if (user.isCompanyItContact === true) return true;
+  if (user.orgRole && INVOICE_ORG_ROLES.has(user.orgRole)) return true;
+  return (user.clientRoles ?? []).some((r) => INVOICE_CLIENT_ROLES.has(r));
+}
 
 export function identityItem(user: ImportSiteUser, clients: Map<string, ImportSiteClient>): IdentityItem {
   const client = user.clientId ? clients.get(user.clientId) : undefined;
-  const hubAccount = client?.hubAccountId && /^\d+$/.test(client.hubAccountId) ? Number(client.hubAccountId) : null;
+  const hubAccount = knownHubAccountId(client?.hubAccountId);
   const roles = Array.from(new Set([...(user.clientRoles ?? []), user.role].filter(Boolean)));
-  return {
+  const item: IdentityItem = {
     siteUserId: user.id,
     email: user.email.trim().toLowerCase(),
     fullName: user.fullName,
     emailVerified: user.emailVerified === true,
     portalClientId: user.clientId ?? null,
-    hubAccountId: hubAccount,
     roles,
-    billingAccess: user.isCompanyItContact === true || roles.some((r) => BILLING_ROLES.has(r)),
+    billingAccess: portalUserMaySeeInvoices(user),
     active: user.isActive !== false,
-    sessionsValidAfter: user.sessionsValidAfter ? new Date(user.sessionsValidAfter).toISOString() : null,
   };
+  if (hubAccount !== undefined) item.hubAccountId = hubAccount;
+  const cutoff = sessionsValidAfterIso(user.sessionsValidAfter);
+  if (cutoff) item.sessionsValidAfter = cutoff;
+  return item;
 }
 
 /** Backup codes are stored hashed on the site, so they are never sent. */
@@ -180,6 +223,8 @@ export function summarizePlan(plan: ImportPlan) {
   return {
     identities: plan.identities.length,
     activeIdentities: plan.identities.filter((i) => i.active).length,
+    withHubAccountId: plan.identities.filter((i) => i.hubAccountId !== undefined).length,
+    withBillingAccess: plan.identities.filter((i) => i.billingAccess).length,
     totpEnabled: plan.totp.filter((t) => t.enabled).length,
     usersWithPasskeys: plan.passkeys.length,
     passkeys: plan.passkeys.reduce((n, p) => n + p.passkeys.length, 0),
