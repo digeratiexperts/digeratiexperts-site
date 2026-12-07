@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { verifyPaidOrderRequest } from "./hubPaidOrderContract";
 import {
+  goodsLinesForTaxQuote,
   parseHubTaxQuote,
   requestHubTaxQuote,
   storeTaxSource,
+  TAX_QUOTE_ON_HOLD,
+  TAX_QUOTE_ON_HOLD_COPY,
   TAX_QUOTE_PATH,
   type HubTaxQuoteInput,
 } from "./hubTaxQuote";
+import { STORE_STATE_NOT_SERVED_MESSAGE } from "@shared/storeStateBlocklist";
 
 const rawQuote = (over: Record<string, unknown> = {}) => ({
   quoteId: "taxq_1",
@@ -48,7 +52,11 @@ describe("parseHubTaxQuote", () => {
   it("rejects totals that do not add up, or that do not match the cart", () => {
     expect(parseHubTaxQuote(rawQuote({ taxCents: 800 }), 10_000)).toBeNull();
     expect(parseHubTaxQuote(rawQuote({ totalCents: 11_000 }), 10_000)).toBeNull();
-    expect(parseHubTaxQuote(rawQuote(), 9_000)).toBeNull();
+    // Subtotal may exceed the goods (the Hub adds shipping or fees). It may not fall short.
+    expect(parseHubTaxQuote(rawQuote(), 11_000)).toBeNull();
+    const expanded = parseHubTaxQuote(rawQuote({ subtotalCents: 11_500, totalCents: 12_375 }), 10_000);
+    expect(expanded?.subtotalCents).toBe(11_500);
+    expect(expanded?.totalCents).toBe(12_375);
   });
 
   it("rejects a missing, unpaid or implausible answer and never invents a rate", () => {
@@ -109,5 +117,64 @@ describe("requestHubTaxQuote", () => {
 
     const noOrigin = await requestHubTaxQuote(input, { origin: null, secret: "s3cret" });
     expect(noOrigin.ok).toBe(false);
+  });
+
+
+  it("does not send shipping or fee lines, and maps hold and blocklist answers", async () => {
+    let seen: any = null;
+    const mixed: HubTaxQuoteInput = {
+      ...input,
+      lines: [
+        ...input.lines,
+        { lineId: "ship", sku: "SHIPPING", description: "Shipping", quantity: 1, amountCents: 1500, taxCategory: "shipping" },
+        { lineId: "fee", sku: "FEE", description: "Retail delivery", quantity: 1, amountCents: 31, taxCategory: "delivery_fee" },
+      ],
+    };
+    expect(goodsLinesForTaxQuote(mixed.lines).map((l) => l.lineId)).toEqual(["l1"]);
+
+    const result = await requestHubTaxQuote(mixed, {
+      origin: "https://hub.test",
+      secret: "s3cret",
+      fetchImpl: (async (_url: string, init: RequestInit) => {
+        seen = JSON.parse(String(init.body));
+        return json(200, rawQuote());
+      }) as unknown as typeof fetch,
+    });
+    expect(result.ok).toBe(true);
+    expect(seen.shippingCents).toBeUndefined();
+    expect(seen.lines.map((l: { taxCategory?: string; lineId: string }) => l.lineId)).toEqual(["l1"]);
+    expect(seen.lines[0].taxCategory).toBeUndefined();
+
+    const held = await requestHubTaxQuote(input, {
+      origin: "https://hub.test",
+      secret: "s3cret",
+      fetchImpl: (async () =>
+        json(409, { code: "tax_quote_on_hold", error: "held", holds: ["tax_code_pending:AZ:hardware"] })) as unknown as typeof fetch,
+    });
+    expect(held).toMatchObject({
+      ok: false,
+      status: 409,
+      code: TAX_QUOTE_ON_HOLD,
+      message: TAX_QUOTE_ON_HOLD_COPY,
+      holds: ["tax_code_pending:AZ:hardware"],
+    });
+
+    const blocked = await requestHubTaxQuote(input, {
+      origin: "https://hub.test",
+      secret: "s3cret",
+      fetchImpl: (async () =>
+        json(409, {
+          code: "state_not_served",
+          error: "Digerati Experts does not currently sell into New York.",
+          blockedRegions: ["NY"],
+        })) as unknown as typeof fetch,
+    });
+    expect(blocked).toMatchObject({
+      ok: false,
+      status: 409,
+      code: "STATE_NOT_SERVED",
+      message: STORE_STATE_NOT_SERVED_MESSAGE,
+      blockedRegions: ["NY"],
+    });
   });
 });

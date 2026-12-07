@@ -6,6 +6,8 @@ import {
   storeStateBlocklist,
   storeStateBlocklistReady,
   STORE_STATE_NOT_SERVED_MESSAGE,
+  blockedStoreRegions,
+  buyerStateNotServedMessage,
 } from "./storeStateBlocklist";
 
 const complete = {
@@ -39,4 +41,21 @@ describe("store state blocklist", () => {
     expect(isBlockedStoreState("CA", {})).toBe(false);
   });
 });
+
+  it("maps a CA/NY/MA/HI blocklist refusal to the approved notice", () => {
+    expect(blockedStoreRegions(["ca", "HI", 7])).toEqual(["CA", "HI"]);
+    expect(
+      buyerStateNotServedMessage({
+        blockedRegions: ["HI"],
+        hubError: "We do not ship to Hawaii right now.",
+      }),
+    ).toBe(STORE_STATE_NOT_SERVED_MESSAGE);
+    expect(
+      buyerStateNotServedMessage({
+        blockedRegions: ["CA"],
+        blockedItemTypes: ["hardware"],
+        hubError: "Digerati Experts does not currently sell hardware into California.",
+      }),
+    ).toBe("Digerati Experts does not currently sell hardware into California.");
+  });
 

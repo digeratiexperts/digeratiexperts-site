@@ -13,6 +13,8 @@ import { createMemoryPaidOrderOutboxRepo } from "./integrations/hubPaidOrderOutb
 import { processPaidOrderOutbox } from "./integrations/hubPaidOrderWorker";
 import type { ShippingQuoteInput, ShippingQuoteResult } from "./integrations/hubShippingQuote";
 import type { HubTaxQuoteInput, TaxQuoteResult } from "./integrations/hubTaxQuote";
+import { TAX_QUOTE_ON_HOLD, TAX_QUOTE_ON_HOLD_COPY } from "./integrations/hubTaxQuote";
+import { STORE_STATE_NOT_SERVED_MESSAGE } from "@shared/storeStateBlocklist";
 import { createStripeClient } from "./payments/stripeApi";
 import { stripeSignatureHeader } from "./payments/stripeSignature";
 import { resetStripeTaxRegistrationCache } from "./payments/stripeTax";
@@ -107,6 +109,7 @@ const fakeStripe = (async (url: string, init: RequestInit) => {
 /* The Hub's shipping quote, as the Hub would answer it (the contract in its docs). */
 const HUB_BLOCK_MESSAGE = "We do not ship to Hawaii right now.";
 let shippingMode: "ok" | "blocked" | "hold" | "down" = "ok";
+let taxQuoteMode: "ok" | "hold" = "ok";
 const shippingRequests: ShippingQuoteInput[] = [];
 const fakeShippingQuote = async (input: ShippingQuoteInput): Promise<ShippingQuoteResult> => {
   shippingRequests.push(input);
@@ -171,7 +174,16 @@ const deps: StripeCheckoutDeps = {
     catalogAvailable ? parseHubStoreCatalog({ version: 2, source: "hub", publishedAt: "2026-12-07T17:00:00.000Z", tiers: [], items: catalogItems }) : null,
   shippingQuote: fakeShippingQuote,
   taxQuote: async (input: HubTaxQuoteInput): Promise<TaxQuoteResult> => {
-    const subtotal = input.lines.reduce((sum, line) => sum + line.amountCents, 0) + (input.shippingCents ?? 0);
+    if (taxQuoteMode === "hold") {
+      return {
+        ok: false,
+        status: 409,
+        code: TAX_QUOTE_ON_HOLD,
+        message: TAX_QUOTE_ON_HOLD_COPY,
+        holds: ["tax_code_pending:AZ:hardware"],
+      };
+    }
+    const subtotal = input.lines.reduce((sum, line) => sum + line.amountCents, 0);
     const taxCents = 700;
     return {
       ok: true,
@@ -180,9 +192,11 @@ const deps: StripeCheckoutDeps = {
         expiresAt: "2026-12-07T18:00:00.000Z",
         subtotalCents: subtotal,
         taxCents,
+        feeCents: 0,
         totalCents: subtotal + taxCents,
         payable: true,
         breakdown: [{ jurisdiction: "AZ", taxCents, reason: null }],
+        fees: [],
       },
     };
   },
@@ -523,12 +537,12 @@ describe("hardware orders: Hub shipping quote before payment", () => {
     expect(calc.body).toContain("tax_code]=txcd_00000000");
   });
 
-  it("shows a state the store does not serve exactly as the Hub worded it, and charges nothing", async () => {
+  it("refuses Hawaii with the approved blocked-state notice and charges nothing", async () => {
     shippingMode = "blocked";
     const before = repo.orders.size;
     const quote = await post("/api/store/checkout/stripe/quote", { lineItems: cart, billing, shipTo: { ...shipToColorado, state: "HI" } });
     expect(quote.status).toBe(409);
-    expect(quote.body).toMatchObject({ code: "STATE_NOT_SERVED", error: HUB_BLOCK_MESSAGE, blockedRegions: ["HI"] });
+    expect(quote.body).toMatchObject({ code: "STATE_NOT_SERVED", error: STORE_STATE_NOT_SERVED_MESSAGE, blockedRegions: ["HI"] });
     const placed = await post("/api/store/checkout/stripe", {
       lineItems: cart, billing, shipTo: { ...shipToColorado, state: "HI" }, paymentMethod: "card", acceptances: accept(),
     });
@@ -675,6 +689,7 @@ describe("store checkout tax source and California fees", () => {
     delete env.STORE_TAX_SOURCE;
     env.STRIPE_SHIPPING_TAX_CODE = "txcd_92010001";
     env.STRIPE_FEE_TAX_CODE = "txcd_00000000";
+    taxQuoteMode = "ok";
   };
   afterEach(resetTaxSource);
 
@@ -754,6 +769,37 @@ describe("store checkout tax source and California fees", () => {
     expect(quote.status).toBe(404);
     expect((await quote.json()).code).toBe("STORE_STATE_BLOCKLIST_REQUIRED");
     await new Promise<void>((resolve) => srv.close(() => resolve()));
+  });
+
+
+  it("puts a held Hub tax quote up for review, charges nothing, and never opens a Stripe session", async () => {
+    env.STORE_TAX_SOURCE = "hub";
+    taxQuoteMode = "hold";
+    stripeCalls.length = 0;
+    const before = repo.orders.size;
+    const quoted = await post("/api/store/checkout/stripe/quote", {
+      lineItems: [{ productId: service.id, sku: service.sku, quantity: 1 }],
+      billing,
+    });
+    expect(quoted.status).toBe(409);
+    expect(quoted.body).toMatchObject({
+      code: "TAX_QUOTE_ON_HOLD",
+      error: TAX_QUOTE_ON_HOLD_COPY,
+      quoteRequired: true,
+      holds: ["tax_code_pending:AZ:hardware"],
+    });
+    const started = await post("/api/store/checkout/stripe", {
+      lineItems: [{ productId: service.id, sku: service.sku, quantity: 1 }],
+      billing,
+      paymentMethod: "card",
+      acceptances: accept(),
+    });
+    expect(started.status).toBe(409);
+    expect(started.body.code).toBe("TAX_QUOTE_ON_HOLD");
+    expect(repo.orders.size).toBe(before);
+    expect(stripeCalls.some((c) => c.path === "/v1/checkout/sessions")).toBe(false);
+    taxQuoteMode = "ok";
+    resetTaxSource();
   });
 
   it("marks a Hub-tax order paid when Stripe reports the quoted total, even if amount_tax is zero", async () => {

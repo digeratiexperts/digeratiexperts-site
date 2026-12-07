@@ -478,7 +478,7 @@ export default function StorePay() {
               <Notice
                 tone="error"
                 title={
-                  error.code === "STATE_NOT_SERVED"
+                  error.code === "STATE_NOT_SERVED" || error.code === "TAX_QUOTE_ON_HOLD"
                     ? error.error
                     : error.code === "SHIPPING_METHOD_REQUIRED"
                       ? "Choose a shipping method"
@@ -498,7 +498,7 @@ export default function StorePay() {
                   ) : undefined
                 }
               >
-                {error.code === "STATE_NOT_SERVED" ? null : <p>{error.error}</p>}
+                {error.code === "STATE_NOT_SERVED" || error.code === "TAX_QUOTE_ON_HOLD" ? null : <p>{error.error}</p>}
                 {error.reasons && error.reasons.length > 0 && (
                   <ul className="mt-2 list-disc pl-5">
                     {error.reasons.map((reason) => (

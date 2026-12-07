@@ -12,9 +12,10 @@ import { hardwareChargeTaxCodes, resolveStripeTaxCode } from "@shared/stripeTaxC
 import {
   isBlockedStoreState,
   storeStateBlocklistReady,
+  buyerStateNotServedMessage,
   STORE_STATE_NOT_SERVED_MESSAGE,
 } from "@shared/storeStateBlocklist";
-import { SITE_TO_HUB_ITEMS, payableHubItem, type HubStoreCatalog } from "@shared/storeHubCatalog";
+import { hubItemForSiteSku, lineFactsForSiteSku, payableHubItem, type HubStoreCatalog } from "@shared/storeHubCatalog";
 import type { HubShippingQuote, ShippingQuoteInput, ShippingQuoteResult } from "./integrations/hubShippingQuote";
 import {
   autoRenewPayNowDecision,
@@ -31,6 +32,7 @@ import type { StripeCheckoutRepo } from "./storeStripeRepo";
 import {
   requestHubTaxQuote,
   storeTaxSource,
+  TAX_QUOTE_ON_HOLD,
   type HubTaxQuoteInput,
   type StoreTaxSource,
   type TaxQuoteResult,
@@ -268,43 +270,57 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
     address: { line1: string; line2?: string | null; city: string; state: string; postalCode: string };
     addressSource: "billing" | "shipping";
     subtotalCents: number;
+    catalog?: HubStoreCatalog | null;
   }): Promise<{ ok: true; tax: StoreCheckoutTax } | { ok: false; status: number; body: Record<string, unknown> }> {
     const fail = (error: string) => ({ ok: false as const, status: 503, body: { code: "TAX_RATE_UNAVAILABLE" as const, error } });
     const source = storeTaxSource(env());
     if (source === "hub") {
       const requestQuote = deps.taxQuote ?? ((payload: HubTaxQuoteInput) => requestHubTaxQuote(payload));
+      const goodsCents = input.lines.reduce((sum, line) => sum + cents(line.total), 0);
       const result = await requestQuote({
         address: input.address,
         addressSource: input.addressSource,
-        lines: [
-          ...input.lines.map((line) => ({
+        lines: input.lines.map((line) => {
+          const facts = lineFactsForSiteSku(line.sku, hubItemForSiteSku(input.catalog, line.sku));
+          return {
             lineId: line.sku,
             sku: line.sku,
             description: line.name,
             quantity: line.quantity,
             amountCents: cents(line.total),
             taxCode: line.taxCode,
-          })),
-          ...input.billedFees.map((fee) => ({
-            lineId: fee.lineId.slice(0, 200),
-            sku: fee.lineId.slice(0, 200),
-            description: fee.lineId,
-            quantity: 1,
-            amountCents: fee.amountCents,
-          })),
-        ],
-        shippingCents: input.shipping?.shippingCents ?? 0,
+            ...(facts.taxCategory ? { taxCategory: facts.taxCategory } : {}),
+            ...(facts.deviceClass ? { deviceClass: facts.deviceClass } : {}),
+            ...(facts.screenInches !== undefined ? { screenInches: facts.screenInches } : {}),
+            ...(facts.batteryDesign ? { batteryDesign: facts.batteryDesign } : {}),
+          };
+        }),
       });
+      if (!result.ok && result.code === TAX_QUOTE_ON_HOLD) {
+        return {
+          ok: false,
+          status: 409,
+          body: { code: result.code, error: result.message, quoteRequired: true, holds: result.holds },
+        };
+      }
+      if (!result.ok && result.code === "STATE_NOT_SERVED") {
+        return {
+          ok: false,
+          status: 409,
+          body: { code: result.code, error: result.message, ...(result.blockedRegions ? { blockedRegions: result.blockedRegions } : {}) },
+        };
+      }
       if (!result.ok) return { ok: false, status: result.status, body: { code: result.code, error: result.message } };
-      if (result.quote.subtotalCents !== input.subtotalCents) return fail("Sales tax could not be confirmed for this cart.");
+      if (result.quote.subtotalCents < goodsCents) return fail("Sales tax could not be confirmed for this cart.");
+      const goodsOnly = result.quote.subtotalCents === goodsCents;
       return {
         ok: true,
         tax: {
           source: "hub",
           calculationId: result.quote.quoteId,
-          subtotalCents: result.quote.subtotalCents,
+          subtotalCents: goodsOnly ? input.subtotalCents : result.quote.subtotalCents,
           taxCents: result.quote.taxCents,
-          totalCents: result.quote.totalCents,
+          totalCents: goodsOnly ? input.subtotalCents + result.quote.taxCents : result.quote.totalCents,
           breakdown: result.quote.breakdown,
         },
       };
@@ -464,26 +480,32 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
         billTo: billing.address,
         shippingMethod: text(req.body?.shippingMethod, 40) || null,
         lines: hardwareLines.map((line) => {
-          const ship = SITE_TO_HUB_ITEMS[line.sku]?.ship;
+          const facts = lineFactsForSiteSku(line.sku, hubItemForSiteSku(catalog, line.sku));
           return {
             lineId: line.sku,
             sku: line.sku,
             description: line.name,
             quantity: line.quantity,
             unitAmountCents: cents(line.unitPrice),
-            deviceClass: ship?.deviceClass ?? "other",
-            ...(ship?.screenInches !== undefined ? { screenInches: ship.screenInches } : {}),
+            taxCategory: facts.taxCategory ?? "hardware",
+            deviceClass: facts.deviceClass ?? "other",
+            ...(facts.screenInches !== undefined ? { screenInches: facts.screenInches } : {}),
+            ...(facts.batteryDesign ? { batteryDesign: facts.batteryDesign } : {}),
           };
         }),
       });
       if (!result.ok) {
-        // A state the store does not serve is shown exactly as the Hub worded it.
+        // CA/NY/MA/HI use the approved notice; other refusals keep the Hub wording.
+        const error =
+          result.code === "STATE_NOT_SERVED"
+            ? buyerStateNotServedMessage({ blockedRegions: result.blockedRegions, hubError: result.message })
+            : result.message;
         return {
           ok: false,
           status: result.status,
           body: {
             code: result.code,
-            error: result.message,
+            error,
             ...(result.blockedRegions ? { blockedRegions: result.blockedRegions } : {}),
             ...(result.code === "STATE_NOT_SERVED" ? {} : { quoteRequired: true }),
           },
@@ -536,6 +558,7 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
       address: shipTo ?? billing.address,
       addressSource: shipTo ? "shipping" : "billing",
       subtotalCents,
+      catalog,
     });
     if (!tax.ok) return tax;
 

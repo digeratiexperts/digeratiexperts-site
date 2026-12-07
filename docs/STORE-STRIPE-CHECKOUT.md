@@ -39,13 +39,13 @@ The Intelligence Hub is the single source for what can be sold online, at what p
 
 ## Shipping and fees (hardware)
 
-Before payment the server calls the Hub shipping quote (`POST /api/integrations/v1/website/shipping-quote`, signed with `WEBSITE_TO_HUB_SECRET`) with the delivery address and each hardware line (`sku`, `quantity`, `unitAmountCents`, `deviceClass`, and `screenInches` for screens).
+Before payment the server calls the Hub shipping quote (`POST /api/integrations/v1/website/shipping-quote`, signed with `WEBSITE_TO_HUB_SECRET`) with the delivery address and each hardware goods line (`sku`, `quantity`, `unitAmountCents`, `taxCategory`, `deviceClass`, `screenInches` for display devices, and `batteryDesign` when the catalog has it). The site never sends `shipping`, `delivery_fee`, `ewaste_fee`, `covered_electronic_device_fee` or `battery_fee` lines; the Hub adds those.
 
 - The Hub quotes shipping and the state fees (CO and MN retail delivery fees; California's sealed-battery fee and, separately, the video-display e-waste fee). The site sends none of them as cart lines and never computes a fee.
 - A UPS is not an e-waste (video display) device. The California battery fee applies to a UPS only if the battery is sealed; the site does not classify the product itself and only shows a fee the Hub quoted. While California is blocked, those fee lines do not appear on a live order.
 - The shipping charge and each fee are separate lines on the page, in Stripe (a shipping option and one line per charged fee), on the order, and in the Hub hand-off. A fee the Hub did not charge is shown as "Not charged".
 - If the quote is not payable (`payable: false`, with hold reasons such as rates not set up), nothing is charged: the buyer sees the reasons and is sent to a quote. If the Hub offers several shipping methods and none is chosen, the page asks for one.
-- A 409 `state_not_served` from the Hub shows the Hub's own message and charges nothing. When the site blocklist refuses CA, NY, MA, or HI, the buyer sees this notice, verbatim: "We don't sell or ship to California, New York, Massachusetts, or Hawaii."
+- A 409 `state_not_served` for California, New York, Massachusetts, or Hawaii uses this notice, verbatim, and charges nothing: "We don't sell or ship to California, New York, Massachusetts, or Hawaii." A narrower refusal (for example, unregistered hardware in a state that is otherwise served) keeps the Hub's wording. The site never adds a reason of its own.
 - If the Hub cannot be reached, nothing is charged.
 - Shipping and fees are taxed under `STRIPE_SHIPPING_TAX_CODE` and `STRIPE_FEE_TAX_CODE`. Both are required, and never guessed; with either unset, hardware stays quote-only.
 
@@ -54,7 +54,7 @@ Before payment the server calls the Hub shipping quote (`POST /api/integrations/
 Tax is quoted in one of two ways, selected by `STORE_TAX_SOURCE` (default `stripe`, unchanged):
 
 - **Stripe Tax** (default). Stripe Tax computes state, county, city and special-district tax from the address and the product tax code. Nothing in the repository holds a rate. Stripe shipping and fee tax codes stay required for hardware on this path.
-- **Hub tax quote** (`STORE_TAX_SOURCE=hub`). The site POSTs the cart, address, shipping and fee amounts to the Hub at `/api/integrations/v1/website/tax-quote` (website HMAC). The Hub applies its SST taxability matrix and state DOR guidance and returns the tax amount. The site never computes a rate or invents a tax code. A missing, malformed or implausible answer fails closed and payment is not taken. On this path, Stripe Checkout is created with automatic tax off and the quoted tax as its own line, so the buyer is charged the Hub's total. Stripe shipping and fee tax codes are not required on this path. The Hub service must be on before this flag is flipped.
+- **Hub tax quote** (`STORE_TAX_SOURCE=hub`). The site POSTs goods and services only (no shipping or fee lines) to the Hub at `/api/integrations/v1/website/tax-quote` (website HMAC), with `taxCategory`, and with `deviceClass`, `screenInches` and `batteryDesign` when those facts are known. The Hub adds shipping and fee lines and returns the tax amount. The site never computes a rate or invents a tax code, battery design or screen size. A missing, malformed or implausible answer fails closed and payment is not taken. A 409 `tax_quote_on_hold` (with `holds`) sends the order to review, shows a clear message, and never creates a Stripe session. A 409 `state_not_served` for CA, NY, MA or HI uses the approved notice and refuses checkout. On a successful quote, Stripe Checkout is created with automatic tax off and the quoted tax as its own line, so the buyer is charged the Hub's total. Stripe shipping and fee tax codes are not required on this path. The Hub service must be on before this flag is flipped. California fees are quoted only after DE is registered in CA.
 
 Catalog tax codes (`txcd_` values from the Hub, and `STRIPE_SHIPPING_TAX_CODE` / `STRIPE_FEE_TAX_CODE`) stay **proposed/pending, not final**, until Legal and the tax adviser approve them. Legal's December 7, 2026 map covers 408 state × item cells; 291 of those are unverified.
 
@@ -125,7 +125,16 @@ When the Hub's `SITE_ORDER_EMAILS_ENABLED` goes on, set `STORE_RECEIPT_EMAIL=hub
 | `SITE_ORDER_RELEASE_GATE_ENABLED` | The fulfilment release gate (N-0 and N-0b). |
 | `SITE_ORDER_EMAILS_ENABLED` | Order emails; pairs with `STORE_RECEIPT_EMAIL=hub`. |
 
+## Catalog gaps (never guessed)
+
+The Hub public catalog (draft #1915) does not yet publish `deviceClass`, `screenInches`, `batteryDesign` or `taxCategory`. The site sends what it can from the SKU map in `shared/storeHubCatalog.ts`, and will use Hub catalog values when those fields appear. Until then, these are unset — not invented:
+
+- `batteryDesign` for the UPS (`DE-HW-INFRA-UPS-1500-OT`) and for unclassified hardware (`other`), including the desktop PC and headset. A UPS quote to California holds without this field; California is also on the sales blocklist.
+- `taxCategory` for the vCIO hour (`DE-SVC-CONSULT-VCIO-HR`) and for the Cybersecurity Risk Assessment. Location for the vCIO hour is not in the catalog, so the site does not send `labor_remote` or `labor_onsite`.
+- `screenInches` for any display the site map does not already size. Only the base laptop is listed at 14 inches, from its product page.
+
 ## Not in this change
+
 
 - Live mode. Turning it on is a separate reviewed change after the processor decision.
 - Payable hardware: the Hub marks hardware not payable until it publishes items for it.

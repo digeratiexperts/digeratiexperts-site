@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { buildSignedHeaders, outboundSecret } from "./deSyncAuth";
 import { hubOrigin } from "./techSalesClient";
+import type { HubBatteryDesign, HubDeviceClass, HubTaxCategory } from "@shared/storeHubCatalog";
+import { HUB_SUPPLIED_TAX_CATEGORIES } from "@shared/storeHubCatalog";
+import { blockedStoreRegions, buyerStateNotServedMessage } from "@shared/storeStateBlocklist";
 
 /**
  * The Hub's shipping quote for an order with hardware
@@ -34,6 +37,8 @@ export interface ShippingQuoteInput {
     unitAmountCents: number;
     deviceClass: string;
     screenInches?: number;
+    batteryDesign?: HubBatteryDesign | string;
+    taxCategory?: HubTaxCategory | string;
   }>;
 }
 
@@ -74,7 +79,7 @@ export type ShippingQuoteResult =
       status: number;
       /** STATE_NOT_SERVED, SHIPPING_QUOTE_UNAVAILABLE or SHIPPING_QUOTE_INVALID. */
       code: string;
-      /** The Hub's own words for a state it does not serve; ours otherwise. */
+      /** Approved notice for CA/NY/MA/HI; the Hub's wording otherwise. */
       message: string;
       blockedRegions?: string[];
     };
@@ -160,15 +165,18 @@ export async function requestHubShippingQuote(
     shipTo: hubAddress(input.shipTo),
     ...(input.billTo ? { billTo: hubAddress(input.billTo) } : {}),
     ...(input.shippingMethod ? { shippingMethod: input.shippingMethod } : {}),
-    lines: input.lines.map((l) => ({
+    lines: input.lines
+      .filter((l) => !l.taxCategory || !HUB_SUPPLIED_TAX_CATEGORIES.has(l.taxCategory as any))
+      .map((l) => ({
       lineId: l.lineId,
       sku: l.sku,
       description: l.description,
-      taxCategory: "hardware",
+      taxCategory: l.taxCategory || "hardware",
       quantity: l.quantity,
       unitAmountCents: l.unitAmountCents,
       deviceClass: l.deviceClass,
       ...(l.screenInches !== undefined ? { screenInches: l.screenInches } : {}),
+      ...(l.batteryDesign ? { batteryDesign: l.batteryDesign } : {}),
     })),
   });
   const headers = buildSignedHeaders({
@@ -188,12 +196,17 @@ export async function requestHubShippingQuote(
     });
     const json: any = await res.json().catch(() => null);
     if (res.status === 409 && json?.code === "state_not_served") {
+      const blockedRegions = blockedStoreRegions(json.blockedRegions);
       return {
         ok: false,
         status: 409,
         code: "STATE_NOT_SERVED",
-        message: typeof json.error === "string" && json.error.trim() ? json.error : "We do not ship to that address.",
-        blockedRegions: Array.isArray(json.blockedRegions) ? json.blockedRegions.filter((r: unknown): r is string => typeof r === "string") : undefined,
+        message: buyerStateNotServedMessage({
+          blockedRegions,
+          blockedItemTypes: json.blockedItemTypes,
+          hubError: typeof json.error === "string" ? json.error : null,
+        }),
+        blockedRegions: blockedRegions.length ? blockedRegions : undefined,
       };
     }
     if (!res.ok) return UNAVAILABLE;

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { STORE_STATE_NOT_SERVED_MESSAGE } from "@shared/storeStateBlocklist";
 import { verifyPaidOrderRequest } from "./hubPaidOrderContract";
 import { parseShippingQuote, requestHubShippingQuote, SHIPPING_QUOTE_PATH, type ShippingQuoteInput } from "./hubShippingQuote";
 
@@ -96,7 +97,7 @@ describe("requestHubShippingQuote", () => {
       secret: "s3cret",
       fetchImpl: (async () => json(409, { code: "state_not_served", error: "We do not ship to Hawaii right now.", blockedRegions: ["HI", 7] })) as unknown as typeof fetch,
     });
-    expect(result).toEqual({ ok: false, status: 409, code: "STATE_NOT_SERVED", message: "We do not ship to Hawaii right now.", blockedRegions: ["HI"] });
+    expect(result).toEqual({ ok: false, status: 409, code: "STATE_NOT_SERVED", message: STORE_STATE_NOT_SERVED_MESSAGE, blockedRegions: ["HI"] });
   });
 
   it("is unavailable, not guessed, for a server error, a bad answer, a thrown error or no configuration", async () => {

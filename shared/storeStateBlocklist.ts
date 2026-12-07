@@ -66,3 +66,39 @@ export function isBlockedStoreState(
 
 export const STORE_STATE_NOT_SERVED_MESSAGE = "We don't sell or ship to California, New York, Massachusetts, or Hawaii.";
 
+/** Uppercase two-letter codes from a Hub `blockedRegions` list. Non-strings are dropped. */
+export function blockedStoreRegions(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const part of raw) {
+    if (typeof part !== "string") continue;
+    const state = part.trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(state) || seen.has(state)) continue;
+    seen.add(state);
+    out.push(state);
+  }
+  return out;
+}
+
+/**
+ * Buyer-facing 409 `state_not_served` copy. CA, NY, MA and HI on the
+ * whole-state list always use the approved notice. A narrowed item-type
+ * refusal (for example unregistered California hardware, if CA is ever
+ * taken off that list) keeps the Hub's wording. The site never adds a reason.
+ */
+export function buyerStateNotServedMessage(input: {
+  blockedRegions?: string[];
+  blockedItemTypes?: unknown;
+  hubError?: string | null;
+}): string {
+  const regions = (input.blockedRegions ?? []).map((r) => r.trim().toUpperCase());
+  const listed = regions.filter((r) => (REQUIRED_EXCLUDED_STORE_STATES as readonly string[]).includes(r));
+  const itemTypes = Array.isArray(input.blockedItemTypes)
+    ? input.blockedItemTypes.filter((t): t is string => typeof t === "string" && t.trim().length > 0)
+    : [];
+  if (listed.length > 0 && itemTypes.length === 0) return STORE_STATE_NOT_SERVED_MESSAGE;
+  const text = (input.hubError ?? "").trim();
+  return text || STORE_STATE_NOT_SERVED_MESSAGE;
+}
+

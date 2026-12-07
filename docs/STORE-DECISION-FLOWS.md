@@ -18,7 +18,7 @@ Tax codes used on either path are **proposed/pending, not final**. Legal's Decem
 flowchart TD
   A[Buyer enters billing or delivery address] --> B{STORE_TAX_SOURCE}
   B -->|stripe, the default| C[Quote tax with Stripe Tax and the published tax codes]
-  B -->|hub| D[POST the cart, address, shipping and fees to the Hub tax quote]
+  B -->|hub| D[POST goods and services only to the Hub tax quote]
   C --> E{Quote usable?}
   D --> E
   E -->|yes| F[Show sales tax and total, with the explanation below]
@@ -26,6 +26,13 @@ flowchart TD
 ```
 
 How lines are sent for tax (the site does not invent a split or a bundle price):
+
+- The site never sends `shipping`, `delivery_fee`, `ewaste_fee`, `covered_electronic_device_fee` or `battery_fee` lines to the Hub tax quote. The Hub adds those and the site shows the lines it returns.
+- Labor lines use `labor_remote` or `labor_onsite` when the location is known. The site does not send the older undifferentiated `labor` category when it knows the location.
+- Hardware lines send `deviceClass`, `screenInches` for display devices, and `batteryDesign` for a UPS (and other devices that need it) only when the Hub catalog or the site map has that fact. The site never guesses a battery design or a screen size.
+- A 409 `tax_quote_on_hold` (with a `holds` list) means the order goes to review. The buyer sees: "This order needs a review before payment can be taken. Nothing was charged. Request a quote and Digerati Experts will follow up." No payment and no Stripe session is created.
+- A 409 `state_not_served` for California, New York, Massachusetts or Hawaii uses the approved notice: "We don't sell or ship to California, New York, Massachusetts, or Hawaii." Checkout is refused.
+- California statutory fees are charged only when DE is registered there (`STORE_FEE_REGISTERED_STATES` includes CA, or `STORE_CA_USE_TAX_REGISTERED` on the Hub). The site never computes a CA fee.
 
 - **Managed plans** have no single Stripe tax code. They must be quoted as two lines: the platform/tool part (proposed `txcd_10103001`) and support labor (proposed `txcd_20060017`). The split ratio has to be reasonable, written down, and signed off. Recurring plans stay quote-only on this Stripe checkout path until the Hub publishes those two lines. Any rented hardware included in a plan is its own line.
 - **Preconfigured kits** are never taxed or charged as one line. The Hub itemizes each component at its real standalone price (`unbundle.ts`). The site prices each cart line from the Hub. A discounted kit price, if one is offered, should be spread pro rata by standalone price — that allocation still needs sign-off.

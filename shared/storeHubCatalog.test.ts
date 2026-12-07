@@ -3,6 +3,7 @@ import { storeProducts } from "../client/src/data/storeProducts";
 import {
   SITE_TO_HUB_ITEMS,
   hubItemForSiteSku,
+  lineFactsForSiteSku,
   nameToken,
   parseHubStoreCatalog,
   parseHubTiers,
@@ -56,10 +57,40 @@ describe("site key to Hub code map", () => {
 
   it("declares the screen size of laptops", () => {
     for (const row of Object.values(SITE_TO_HUB_ITEMS)) {
-      if (row.ship?.deviceClass === "laptop" || row.ship?.deviceClass === "monitor" || row.ship?.deviceClass === "tablet") {
+      if (row.ship?.deviceClass === "laptop" || row.ship?.deviceClass === "monitor" || row.ship?.deviceClass === "tablet" || row.ship?.deviceClass === "smart_display") {
         expect(row.ship.screenInches).toBeGreaterThan(0);
       }
     }
+  });
+
+  it("sends known device and labor facts and does not invent a UPS battery design", () => {
+    expect(lineFactsForSiteSku("DE-SVC-NET-ENG-HR").taxCategory).toBe("labor_remote");
+    expect(lineFactsForSiteSku("DE-SVC-NET-ONSITE-HR").taxCategory).toBe("labor_onsite");
+    expect(lineFactsForSiteSku("DE-SVC-FIELD-INSTALL-HR").taxCategory).toBe("labor_onsite");
+    expect(lineFactsForSiteSku("DE-SVC-CONSULT-VCIO-HR").taxCategory).toBeUndefined();
+    expect(lineFactsForSiteSku("DE-SVC-CONSULT-VCIO-HR").gaps.some((g) => g.includes("taxCategory"))).toBe(true);
+
+    const ups = lineFactsForSiteSku("DE-HW-INFRA-UPS-1500-OT");
+    expect(ups).toMatchObject({ taxCategory: "hardware", deviceClass: "ups" });
+    expect(ups.batteryDesign).toBeUndefined();
+    expect(ups.gaps.some((g) => g.includes("batteryDesign"))).toBe(true);
+
+    const laptop = lineFactsForSiteSku("DE-HW-ENDPOINT-LT-BASE-OT");
+    expect(laptop).toMatchObject({ taxCategory: "hardware", deviceClass: "laptop", screenInches: 14 });
+
+    const fromHub = lineFactsForSiteSku("DE-HW-INFRA-UPS-1500-OT", {
+      code: "RES-HARDWARE",
+      name: "UPS",
+      category: "hardware",
+      billing: "one_time",
+      unitPriceCents: 1,
+      priceListed: true,
+      taxCode: "txcd_99999999",
+      payableOnline: false,
+      batteryDesign: "user_removable",
+    });
+    expect(fromHub.batteryDesign).toBe("user_removable");
+    expect(fromHub.gaps.some((g) => g.includes("batteryDesign"))).toBe(false);
   });
 });
 
