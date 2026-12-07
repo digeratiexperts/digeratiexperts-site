@@ -116,8 +116,14 @@ export function createPortalCsrfGuard(options: PortalCsrfOptions = {}) {
   };
 }
 
-export const portalCsrfGuard = createPortalCsrfGuard({
-  trustedOrigins: process.env.PORTAL_CSRF_TRUSTED_ORIGINS,
-  cookieDomain: ".digeratiexperts.com",
-  production: process.env.NODE_ENV === "production",
-});
+let defaultGuard: ReturnType<typeof createPortalCsrfGuard> | null = null;
+
+/** The app-wide guard; reads its settings from env on first use. */
+export function portalCsrfGuard(req: Request, res: Response, next: NextFunction) {
+  defaultGuard ??= createPortalCsrfGuard({
+    trustedOrigins: process.env.PORTAL_CSRF_TRUSTED_ORIGINS,
+    cookieDomain: ".digeratiexperts.com",
+    production: process.env.NODE_ENV === "production",
+  });
+  return defaultGuard(req, res, next);
+}
