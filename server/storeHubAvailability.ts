@@ -12,29 +12,38 @@ import { parseHubOrderFulfillment, type HubOrderFulfillment } from "@shared/stor
  * Live Hub availability and order fulfillment, used only while
  * STORE_HUB_AVAILABILITY is on.
  *
- * Availability is not served from a saved snapshot: a stale "in stock" line
- * would be dishonest. If the Hub cannot be reached, the site shows no stock
- * or lead-time claim.
+ * The Hub sends Cache-Control: no-store. The site does not keep an in-process
+ * cache of the feed. If the Hub answers 404 (feed flag off) or cannot be
+ * reached, the routes fall back to quote_only for a requested SKU rather than
+ * an error page, and they never invent stock, a lead time or a payable flag.
  */
 
-const FRESH_CACHE_MS = 60 * 1000;
+/** The Hub feed is not cached (Cache-Control: no-store). Kept as a no-op for existing tests. */
+export function resetHubAvailabilityCache(): void {}
+
+export type HubGetResult =
+  | { ok: true; body: Record<string, unknown> }
+  | { ok: false; unavailable: boolean };
 
 export interface HubAvailabilitySources {
-  fetchPublic: () => Promise<Record<string, unknown> | null>;
-  fetchStaff: () => Promise<Record<string, unknown> | null>;
-  fetchFulfillment: (orderId: string) => Promise<Record<string, unknown> | null>;
-  now?: () => number;
+  fetchPublic: () => Promise<HubGetResult | Record<string, unknown> | null>;
+  fetchStaff: () => Promise<HubGetResult | Record<string, unknown> | null>;
+  fetchFulfillment: (orderId: string) => Promise<HubGetResult | Record<string, unknown> | null>;
   env?: NodeJS.ProcessEnv;
 }
 
-type CacheSlot<T> = { at: number; value: T } | null;
+export type LoadedAvailability<T extends HubAvailabilityItem> = {
+  feed: HubAvailabilityFeed<T> | null;
+  /** True when the Hub answered 404 (DISTRIBUTOR_FEED_ENABLED is not on). */
+  unavailable: boolean;
+};
 
-let publicCache: CacheSlot<HubAvailabilityFeed<HubAvailabilityItem>> = null;
-let staffCache: CacheSlot<HubAvailabilityFeed<HubStaffAvailabilityItem>> = null;
-
-export function resetHubAvailabilityCache(): void {
-  publicCache = null;
-  staffCache = null;
+export function normalizeHubGetResult(value: HubGetResult | Record<string, unknown> | null): HubGetResult {
+  if (value && typeof value === "object" && "ok" in value && typeof (value as HubGetResult).ok === "boolean") {
+    return value as HubGetResult;
+  }
+  if (!value) return { ok: false, unavailable: false };
+  return { ok: true, body: value as Record<string, unknown> };
 }
 
 export function defaultAvailabilitySources(): HubAvailabilitySources {
@@ -56,28 +65,30 @@ export function defaultAvailabilitySources(): HubAvailabilitySources {
 
 export async function loadPublicAvailability(
   sources: HubAvailabilitySources = defaultAvailabilitySources(),
-): Promise<HubAvailabilityFeed<HubAvailabilityItem> | null> {
+): Promise<LoadedAvailability<HubAvailabilityItem>> {
   const env = sources.env ?? process.env;
-  if (!isStoreHubAvailabilityEnabled(env)) return null;
-  const now = (sources.now ?? Date.now)();
-  if (publicCache && now - publicCache.at < FRESH_CACHE_MS) return publicCache.value;
-  const live = await sources.fetchPublic().catch(() => null);
-  const parsed = live ? parsePublicAvailability({ source: "hub", ...live }) : null;
-  if (parsed) publicCache = { at: now, value: parsed };
-  return parsed;
+  if (!isStoreHubAvailabilityEnabled(env)) return { feed: null, unavailable: false };
+  try {
+    const result = normalizeHubGetResult(await sources.fetchPublic());
+    if (!result.ok) return { feed: null, unavailable: result.unavailable };
+    return { feed: parsePublicAvailability({ source: "hub", ...result.body }), unavailable: false };
+  } catch {
+    return { feed: null, unavailable: false };
+  }
 }
 
 export async function loadStaffAvailability(
   sources: HubAvailabilitySources = defaultAvailabilitySources(),
-): Promise<HubAvailabilityFeed<HubStaffAvailabilityItem> | null> {
+): Promise<LoadedAvailability<HubStaffAvailabilityItem>> {
   const env = sources.env ?? process.env;
-  if (!isStoreHubAvailabilityEnabled(env)) return null;
-  const now = (sources.now ?? Date.now)();
-  if (staffCache && now - staffCache.at < FRESH_CACHE_MS) return staffCache.value;
-  const live = await sources.fetchStaff().catch(() => null);
-  const parsed = live ? parseStaffAvailability({ source: "hub", ...live }) : null;
-  if (parsed) staffCache = { at: now, value: parsed };
-  return parsed;
+  if (!isStoreHubAvailabilityEnabled(env)) return { feed: null, unavailable: false };
+  try {
+    const result = normalizeHubGetResult(await sources.fetchStaff());
+    if (!result.ok) return { feed: null, unavailable: result.unavailable };
+    return { feed: parseStaffAvailability({ source: "hub", ...result.body }), unavailable: false };
+  } catch {
+    return { feed: null, unavailable: false };
+  }
 }
 
 export async function loadOrderFulfillment(
@@ -88,12 +99,16 @@ export async function loadOrderFulfillment(
   if (!isStoreHubAvailabilityEnabled(env)) return null;
   const id = orderId.trim();
   if (!id) return null;
-  const live = await sources.fetchFulfillment(id).catch(() => null);
-  if (!live) return null;
-  const parsed = parseHubOrderFulfillment({ source: "hub", ...live });
-  if (parsed && parsed.orderId !== id && parsed.orderId) {
-    // The Hub may echo its own id. Accept the record when we asked with the site id.
+  try {
+    const result = normalizeHubGetResult(await sources.fetchFulfillment(id));
+    if (!result.ok) return null;
+    const parsed = parseHubOrderFulfillment({ source: "hub", ...result.body });
+    if (parsed && parsed.orderId !== id && parsed.orderId) {
+      // The Hub may echo its own id. Accept the record when we asked with the site id.
+      return parsed;
+    }
     return parsed;
+  } catch {
+    return null;
   }
-  return parsed;
 }

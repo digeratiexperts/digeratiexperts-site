@@ -2,14 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import {
   availabilityForSiteSku,
   buyerAvailabilityCopy,
+  quoteOnlyFallbackItem,
   type HubAvailabilityItem,
   type HubBuyerAvailabilityState,
 } from "@shared/storeHubAvailability";
 import type { HubOrderFulfillment } from "@shared/storeHubFulfillment";
 import { parseHubOrderFulfillment, buyerFulfillmentCopy } from "@shared/storeHubFulfillment";
-import { parsePublicAvailability } from "@shared/storeHubAvailability";
+import { parsePublicAvailability, toPublicAvailabilityJson } from "@shared/storeHubAvailability";
 
 const FLAG_ON = new Set(["1", "true", "yes", "on"]);
+const NO_STORE: RequestCache = "no-store";
 
 /** Build-time flag. Off unless VITE_STORE_HUB_AVAILABILITY is an explicit on-switch. */
 export function isViteStoreHubAvailabilityEnabled(
@@ -43,20 +45,32 @@ export function useHubAvailability() {
   const query = useQuery({
     queryKey: ["/api/store/availability"],
     enabled,
-    staleTime: 60_000,
+    staleTime: 0,
+    gcTime: 0,
     queryFn: async () => {
-      const res = await fetch("/api/store/availability", { credentials: "include" });
-      if (res.status === 404) return { source: "none" as const, items: [] as PublicAvailabilityRow[] };
-      if (!res.ok) return { source: "none" as const, items: [] as PublicAvailabilityRow[] };
-      const body = (await res.json()) as { source?: unknown; items?: unknown };
+      const res = await fetch("/api/store/availability", { credentials: "include", cache: NO_STORE });
+      // A 404 here is the site flag off, or an unexpected miss: show quote_only
+      // per SKU rather than an error page. The Hub feed's own 404 arrives as 200
+      // with feedStatus "unavailable".
+      if (res.status === 404 || !res.ok) {
+        return { source: "none" as const, feedStatus: "unavailable" as const, items: [] as PublicAvailabilityRow[] };
+      }
+      const body = (await res.json()) as { source?: unknown; feedStatus?: unknown; items?: unknown };
       const parsed = parsePublicAvailability({
         version: 1,
         source: body.source === "hub" ? "hub" : undefined,
         items: body.items,
       });
-      if (!parsed || body.source !== "hub") return { source: "none" as const, items: [] as PublicAvailabilityRow[] };
+      if (!parsed || body.source !== "hub") {
+        return {
+          source: "none" as const,
+          feedStatus: body.feedStatus === "unavailable" ? ("unavailable" as const) : ("missing" as const),
+          items: [] as PublicAvailabilityRow[],
+        };
+      }
       return {
         source: "hub" as const,
+        feedStatus: "ok" as const,
         items: [...parsed.items.values()].map((item) => ({
           ...item,
           buyerLabel: buyerAvailabilityCopy(item),
@@ -66,7 +80,11 @@ export function useHubAvailability() {
   });
 
   function forSku(siteSku: string): PublicAvailabilityRow | null {
-    if (!enabled || !query.data || query.data.source !== "hub") return null;
+    if (!enabled || !query.data) return null;
+    if (query.data.source !== "hub") {
+      const fallback = toPublicAvailabilityJson(quoteOnlyFallbackItem(siteSku));
+      return fallback;
+    }
     const parsed = parsePublicAvailability({
       version: 1,
       source: "hub",
@@ -84,11 +102,13 @@ export function useHubOrderFulfillment(orderId: string | undefined, confirmation
   return useQuery({
     queryKey: ["/api/store/orders", orderId, confirmationToken, "fulfillment"],
     enabled: Boolean(enabled && orderId),
-    staleTime: 30_000,
+    staleTime: 0,
+    gcTime: 0,
     queryFn: async () => {
       const ct = confirmationToken ? `?ct=${encodeURIComponent(confirmationToken)}` : "";
       const res = await fetch(`/api/store/orders/${encodeURIComponent(orderId!)}/fulfillment${ct}`, {
         credentials: "include",
+        cache: NO_STORE,
       });
       if (!res.ok) return { source: "none" as const, fulfillment: null as HubOrderFulfillment | null, label: null as string | null };
       const body = (await res.json()) as { source?: unknown; fulfillment?: unknown };

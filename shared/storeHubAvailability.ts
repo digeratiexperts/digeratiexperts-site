@@ -5,8 +5,9 @@
  *
  * The Hub is the one source for whether an item can be paid for online, whether
  * it is in stock or will ship in a stated number of days, and (for staff only)
- * unit cost. The site never talks to a distributor. Buyer-facing copy never
- * names a distributor and never invents stock or a lead time.
+ * unit cost. The site never talks to a distributor, never overrides
+ * payableOnline, and never names a source. Buyer-facing copy never invents
+ * stock or a lead time.
  *
  * Shared by the server (API routes) and the browser (product cards, product
  * pages), so both read the feed the same way.
@@ -15,6 +16,9 @@
  * lives on a separate, already-open store branch). Items are keyed by the
  * Hub's `code`. The Hub may also list the site's SKUs in `siteSkus` so this
  * branch can match workshop products before that catalog map is merged.
+ *
+ * The built Hub contract is in the Hub's docs/architecture/DISTRIBUTOR-FEED.md
+ * (Hub draft PRs for the distributor feed).
  */
 
 export const STORE_HUB_AVAILABILITY_ENV = "STORE_HUB_AVAILABILITY";
@@ -32,18 +36,31 @@ export type HubBuyerAvailabilityState = "in_stock" | "ships_in_days" | "quote_on
 
 const BUYER_STATES = new Set<string>(["in_stock", "ships_in_days", "quote_only"]);
 
+/** The Hub refuses CA, NY, MA and HI with this code, as a second check after the site. */
+export const HUB_STATE_NOT_SERVED = "state_not_served";
+
+/** Approved buyer notice when the Hub (or the site) refuses a blocked state. */
+export const STORE_STATE_NOT_SERVED_NOTICE =
+  "We don't sell or ship to California, New York, Massachusetts, or Hawaii.";
+
+export function buyerNoticeForHubCode(code: string | null | undefined): string | null {
+  return code === HUB_STATE_NOT_SERVED ? STORE_STATE_NOT_SERVED_NOTICE : null;
+}
+
 export interface HubAvailabilityItem {
   code: string;
   siteSkus: string[];
   payableOnline: boolean;
   buyerState: HubBuyerAvailabilityState;
-  /** Present only when buyerState is ships_in_days; a whole number of days from 1 to 365. */
+  /** A whole number 1-365 only when buyerState is ships_in_days; otherwise null. */
   shipsInDays: number | null;
 }
 
 /** Staff-only fields. Never returned by the public availability route. */
 export interface HubStaffAvailabilityItem extends HubAvailabilityItem {
+  /** Best current cost in cents when the Hub sent it. */
   unitCostCents: number | null;
+  /** Combined counted stock. The Hub leaves this out for subscriptions. */
   quantityOnHand: number | null;
 }
 
@@ -80,20 +97,41 @@ function siteSkusOf(row: Record<string, unknown>): string[] {
   return out;
 }
 
+/**
+ * When the Hub feed is off (404) or otherwise unavailable, the site may show
+ * this for a requested SKU. payableOnline is always false: the site must not
+ * invent a payable flag the Hub did not send.
+ */
+export function quoteOnlyFallbackItem(siteSku: string): HubAvailabilityItem {
+  const sku = siteSku.trim();
+  return {
+    code: sku,
+    siteSkus: sku ? [sku] : [],
+    payableOnline: false,
+    buyerState: "quote_only",
+    shipsInDays: null,
+  };
+}
+
 function parseBuyerItem(row: unknown): HubAvailabilityItem | null {
   if (!row || typeof row !== "object") return null;
   const i = row as Record<string, unknown>;
   if (typeof i.code !== "string" || !i.code.trim()) return null;
-  const buyerState = typeof i.buyerState === "string" && BUYER_STATES.has(i.buyerState) ? (i.buyerState as HubBuyerAvailabilityState) : null;
-  if (!buyerState) return null;
+  const rawState = typeof i.buyerState === "string" ? i.buyerState : "";
+  // Unknown states fall back to quote_only. The site never claims stock or a
+  // lead time it cannot prove. payableOnline is taken only from the Hub boolean.
+  const buyerState: HubBuyerAvailabilityState = BUYER_STATES.has(rawState)
+    ? (rawState as HubBuyerAvailabilityState)
+    : "quote_only";
   const shipsInDays = buyerState === "ships_in_days" ? wholeDays(i.shipsInDays) : null;
-  if (buyerState === "ships_in_days" && shipsInDays === null) return null;
+  const state: HubBuyerAvailabilityState =
+    buyerState === "ships_in_days" && shipsInDays === null ? "quote_only" : buyerState;
   return {
     code: i.code.trim(),
     siteSkus: siteSkusOf(i),
     payableOnline: i.payableOnline === true,
-    buyerState,
-    shipsInDays,
+    buyerState: state,
+    shipsInDays: state === "ships_in_days" ? shipsInDays : null,
   };
 }
 
@@ -104,6 +142,7 @@ function parseStaffItem(row: unknown): HubStaffAvailabilityItem | null {
   return {
     ...base,
     unitCostCents: wholeCents(i.unitCostCents),
+    // Absent or unusable for subscriptions (the Hub leaves the field out).
     quantityOnHand: wholeQuantity(i.quantityOnHand),
   };
 }
@@ -200,5 +239,24 @@ export function toPublicAvailabilityJson(item: HubAvailabilityItem): {
     buyerState: item.buyerState,
     shipsInDays: item.shipsInDays,
     buyerLabel: buyerAvailabilityCopy(item),
+  };
+}
+
+/** Staff JSON. Cost and quantity are omitted when the Hub did not send them. */
+export function toStaffAvailabilityJson(item: HubStaffAvailabilityItem): {
+  code: string;
+  siteSkus: string[];
+  payableOnline: boolean;
+  buyerState: HubBuyerAvailabilityState;
+  shipsInDays: number | null;
+  buyerLabel: string | null;
+  unitCostCents?: number;
+  quantityOnHand?: number;
+} {
+  const base = toPublicAvailabilityJson(item);
+  return {
+    ...base,
+    ...(item.unitCostCents !== null ? { unitCostCents: item.unitCostCents } : {}),
+    ...(item.quantityOnHand !== null ? { quantityOnHand: item.quantityOnHand } : {}),
   };
 }

@@ -3,8 +3,9 @@ import jwt from "jsonwebtoken";
 import {
   availabilityForSiteSku,
   isStoreHubAvailabilityEnabled,
+  quoteOnlyFallbackItem,
   toPublicAvailabilityJson,
-  type HubStaffAvailabilityItem,
+  toStaffAvailabilityJson,
 } from "@shared/storeHubAvailability";
 import { toPublicFulfillmentJson } from "@shared/storeHubFulfillment";
 import { getJwtSecretOrNull } from "./config/authSecrets";
@@ -78,14 +79,6 @@ function canReadOrder(req: Request, order: StoreOrderRow): "buyer" | "staff" | "
   }
 }
 
-function staffItemJson(item: HubStaffAvailabilityItem) {
-  return {
-    ...toPublicAvailabilityJson(item),
-    unitCostCents: item.unitCostCents,
-    quantityOnHand: item.quantityOnHand,
-  };
-}
-
 export function registerHubAvailabilityRoutes(app: Express, deps: HubAvailabilityRouteDeps = {}): void {
   app.get("/api/store/availability", async (_req: Request, res: Response) => {
     applyPrivateCacheHeaders(res);
@@ -93,15 +86,23 @@ export function registerHubAvailabilityRoutes(app: Express, deps: HubAvailabilit
       res.status(404).json({ error: "Not found" });
       return;
     }
-    const feed = await loadPublicAvailability(sourcesOf(deps));
-    if (!feed) {
-      res.json({ source: "none", publishedAt: null, items: [] });
+    const loaded = await loadPublicAvailability(sourcesOf(deps));
+    if (!loaded.feed) {
+      // A Hub 404 (feed flag off) is not an error page: buyers get quote_only
+      // on the per-SKU route. The list is empty; payableOnline is never invented.
+      res.json({
+        source: "none",
+        feedStatus: loaded.unavailable ? "unavailable" : "missing",
+        publishedAt: null,
+        items: [],
+      });
       return;
     }
     res.json({
       source: "hub",
-      publishedAt: feed.publishedAt,
-      items: [...feed.items.values()].map(toPublicAvailabilityJson),
+      feedStatus: "ok",
+      publishedAt: loaded.feed.publishedAt,
+      items: [...loaded.feed.items.values()].map(toPublicAvailabilityJson),
     });
   });
 
@@ -111,13 +112,23 @@ export function registerHubAvailabilityRoutes(app: Express, deps: HubAvailabilit
       res.status(404).json({ error: "Not found" });
       return;
     }
-    const feed = await loadPublicAvailability(sourcesOf(deps));
-    const item = availabilityForSiteSku(feed, String(req.params.siteSku ?? ""));
-    if (!item) {
-      res.json({ source: feed ? "hub" : "none", item: null });
+    const sku = String(req.params.siteSku ?? "");
+    const loaded = await loadPublicAvailability(sourcesOf(deps));
+    if (!loaded.feed) {
+      const item = quoteOnlyFallbackItem(sku);
+      res.json({
+        source: "none",
+        feedStatus: loaded.unavailable ? "unavailable" : "missing",
+        item: toPublicAvailabilityJson(item),
+      });
       return;
     }
-    res.json({ source: "hub", item: toPublicAvailabilityJson(item) });
+    const item = availabilityForSiteSku(loaded.feed, sku);
+    if (!item) {
+      res.json({ source: "hub", feedStatus: "ok", item: null });
+      return;
+    }
+    res.json({ source: "hub", feedStatus: "ok", item: toPublicAvailabilityJson(item) });
   });
 
   app.get("/api/internal/warehouse/availability", async (req: Request, res: Response) => {
@@ -126,15 +137,21 @@ export function registerHubAvailabilityRoutes(app: Express, deps: HubAvailabilit
       sendGenericNotFound(req, res);
       return;
     }
-    const feed = await loadStaffAvailability(sourcesOf(deps));
-    if (!feed) {
-      res.json({ source: "none", publishedAt: null, items: [] });
+    const loaded = await loadStaffAvailability(sourcesOf(deps));
+    if (!loaded.feed) {
+      res.json({
+        source: "none",
+        feedStatus: loaded.unavailable ? "unavailable" : "missing",
+        publishedAt: null,
+        items: [],
+      });
       return;
     }
     res.json({
       source: "hub",
-      publishedAt: feed.publishedAt,
-      items: [...feed.items.values()].map(staffItemJson),
+      feedStatus: "ok",
+      publishedAt: loaded.feed.publishedAt,
+      items: [...loaded.feed.items.values()].map(toStaffAvailabilityJson),
     });
   });
 
@@ -166,6 +183,7 @@ export function registerHubAvailabilityRoutes(app: Express, deps: HubAvailabilit
     }
     const record = await loadOrderFulfillment(order.id, sourcesOf(deps));
     if (!record) {
+      // Unknown to the Hub (404) or unreachable: no fulfillment block, not an error page.
       res.json({ source: "none", fulfillment: null });
       return;
     }
