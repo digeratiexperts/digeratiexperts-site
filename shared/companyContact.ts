@@ -3,8 +3,8 @@
  * Import from here instead of hardcoding phone/email literals.
  *
  * The public phone number is set in one place: PUBLIC_PHONE_NUMBER below.
- * Until DE has a dedicated public line it holds PUBLIC_PHONE_PLACEHOLDER, and
- * every call link, phone button and schema telephone stays hidden.
+ * When it holds PUBLIC_PHONE_PLACEHOLDER, every call link, phone button and
+ * schema telephone stays hidden and the placeholder is never shown to visitors.
  * Additional numbers must be labeled by function (Sales / Client Support / Emergency).
  * Do not invent alternate numbers; confirm with Joseph Petro before changing.
  * Never publish a personal/cell number as the public NAP.
@@ -98,10 +98,12 @@ export const PUBLIC_SOCIAL_LINKS = [
 export const PUBLIC_PHONE_PLACEHOLDER = "[DE_PUBLIC_PHONE]";
 
 /**
- * The public business number. Set this to the real line in 480-555-0100 form
- * to turn phone links, buttons and schema telephone back on everywhere.
+ * The public business number, in 480-555-0100 form. The display, tel:, E.164
+ * and schema forms are all derived from it. Set it back to
+ * PUBLIC_PHONE_PLACEHOLDER to hide every call link, phone button and schema
+ * telephone; the placeholder itself is never shown to visitors.
  */
-export const PUBLIC_PHONE_NUMBER: string = PUBLIC_PHONE_PLACEHOLDER;
+export const PUBLIC_PHONE_NUMBER: string = "480-896-0033";
 
 function nanpDigits(value: string): string | null {
   const digits = value.replace(/\D/g, "");
@@ -115,13 +117,14 @@ function buildPrimaryPhone(value: string): CompanyPhone {
   if (!digits) {
     return { role: "primary", display: PUBLIC_PHONE_PLACEHOLDER, telHref: "", e164: "", label: "Sales & Business" };
   }
-  const display = `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+  const dashed = `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+  const display = `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
   return {
     role: "primary",
     display,
     telHref: `tel:+1${digits}`,
     e164: `+1${digits}`,
-    schemaTelephone: `+1-${display}`,
+    schemaTelephone: `+1-${dashed}`,
     label: "Sales & Business",
   };
 }
