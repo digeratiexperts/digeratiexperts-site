@@ -2,6 +2,7 @@ import { LegalDocumentLayout } from "@/components/LegalDocumentLayout";
 import { Clock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PRIMARY_PHONE, hasPublicPhone } from "@/data/companyContact";
+import { SLA_TARGETS_LINE } from "@shared/publicServiceClaims";
 
 export default function SLA() {
   return (
@@ -42,7 +43,7 @@ export default function SLA() {
       <div className="mb-8 rounded-lg border border-[var(--de-paper-hairline)] border-l-4 border-l-[#D3126A] bg-white p-6">
         <h3 className="mb-3 text-xl font-semibold text-[#1A1228]">SLA Commitments Include:</h3>
         <ul className="list-disc space-y-2 pl-6 text-[#3A3448]">
-          <li>99.9% uptime for SOC monitoring and security services</li>
+          <li>{SLA_TARGETS_LINE}</li>
           <li>24/7/365 emergency incident response availability</li>
           <li>Monthly SLA performance reports</li>
           <li>Service credits for SLA violations</li>

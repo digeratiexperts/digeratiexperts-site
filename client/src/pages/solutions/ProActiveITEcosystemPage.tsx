@@ -23,7 +23,7 @@ const config: TierPageConfig = {
     "A documented, professionally managed Microsoft 365 and endpoint environment",
     "A single accountable help desk with response-time commitments — no more guessing who to call",
     "Clear visibility into user lifecycle, licensing, and device health",
-    "A managed security foundation that can step up cleanly into 24/7 MDR, deeper recovery, compliance, and governance",
+    "A managed security foundation that can step up cleanly into 24/7 MDR (on Enterprise or as a paid add-on), deeper recovery, compliance, and governance",
   ],
   included: [
     "Microsoft 365 / Entra ID tenant management",
@@ -43,7 +43,7 @@ const config: TierPageConfig = {
   ],
   notIncluded: [
     "Endpoint Backup, BCDR, and User Cloud Storage Backup (add-on or step up to Business)",
-    "24/7 Security Operations Center (SOC) and Managed Detection & Response (MDR)",
+    "24/7 MDR, included in ProActive Enterprise and Enterprise GCCH, or as a paid add-on",
     "Compliance and risk reporting (HIPAA, CMMC, PCI, SOC 2 mapping)",
     "Semi-annual technology + security reviews (vCIO / QBR cadence)",
   ],
@@ -58,7 +58,7 @@ const config: TierPageConfig = {
     },
     {
       label: "Step up to ProActive Office or Business",
-      desc: "Office adds managed endpoint detection (EDR) plus DE CoreStack Network and endpoint backup; Business adds 24/7 managed detection and response, deeper security operations, BCDR, compliance/risk reporting, and semi-annual reviews.",
+      desc: "Office adds managed endpoint detection (EDR) plus DE CoreStack Network and endpoint backup; Business adds deeper security operations, BCDR, compliance/risk reporting, and semi-annual reviews. 24/7 MDR is a paid add-on, and is included in ProActive Enterprise and Enterprise GCCH.",
     },
   ],
   reviewCadence:
