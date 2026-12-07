@@ -29,7 +29,7 @@ export function isGoalPickerPath(pathname: string, hostname = "digeratiexperts.c
 export const GOAL_PICKER_INCENTIVE = {
   status: "pending" as const,
   line: "Pick one and we'll start with a free Security Snapshot for qualified businesses.",
-  finePrint: "Fee waiver confirmed in writing by DE after review. Not available in CA, NY, MA or HI.",
+  finePrint: "Fee waiver confirmed in writing by DE after review.\nNot available in CA, NY, MA or HI.",
 };
 
 export const GOAL_PICKS = [

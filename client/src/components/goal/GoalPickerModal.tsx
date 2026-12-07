@@ -104,7 +104,7 @@ export function GoalPickerModal({ onClose, onPick, reducedMotion }: Props) {
               No thanks
             </button>
 
-            <p className="mt-6 max-w-sm text-center text-[11px] leading-relaxed text-white/55">
+            <p className="mt-6 max-w-sm whitespace-pre-line text-center text-[11px] leading-relaxed text-white/55">
               {GOAL_PICKER_INCENTIVE.finePrint}
             </p>
           </div>

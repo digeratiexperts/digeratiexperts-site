@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DESK_GOAL_STORAGE_KEY,
+  GOAL_PICKER_INCENTIVE,
   GOAL_SCROLL_THRESHOLD,
   deskGoalPageContext,
   goalPickerEnabled,
@@ -49,7 +50,18 @@ describe("isGoalPickerPath", () => {
   });
 
   it("stays off the portal, store, checkout, order, desk and form pages", () => {
-    for (const path of ["/portal", "/store", "/checkout", "/contact", "/book", "/assessment", "/legal/privacy-policy"]) {
+    for (const path of [
+      "/portal",
+      "/store",
+      "/checkout",
+      "/contact",
+      "/book",
+      "/assessment",
+      "/describe-your-situation",
+      "/signup",
+      "/support/submit-ticket",
+      "/legal/privacy-policy",
+    ]) {
       expect(isGoalPickerPath(path)).toBe(false);
     }
   });
@@ -79,5 +91,16 @@ describe("scroll trigger", () => {
     expect(scrollProgress(40, 200, 100)).toBeGreaterThanOrEqual(GOAL_SCROLL_THRESHOLD);
     expect(scrollProgress(39, 200, 100)).toBeLessThan(GOAL_SCROLL_THRESHOLD);
     expect(scrollProgress(0, 100, 100)).toBe(1);
+  });
+});
+
+describe("incentive copy", () => {
+  it("stays pending and avoids price claims until the wording is approved", () => {
+    expect(GOAL_PICKER_INCENTIVE.status).toBe("pending");
+    const copy = `${GOAL_PICKER_INCENTIVE.line} ${GOAL_PICKER_INCENTIVE.finePrint}`;
+    expect(copy).not.toMatch(/\$\d/);
+    expect(copy).not.toMatch(/\d+\s*%/);
+    expect(copy).toMatch(/in writing/i);
+    expect(copy).toMatch(/CA, NY, MA or HI/);
   });
 });
