@@ -1,5 +1,4 @@
 import { Calendar, Clock, MapPin, ShieldCheck, Video } from "lucide-react";
-import { GUARANTEE_MENU_LABEL, GUARANTEE_SHORT } from "@shared/publicGuarantee";
 import { SiGoogle } from "react-icons/si";
 import { PageTemplate } from "@/components/PageTemplate";
 import {
@@ -12,7 +11,8 @@ import {
 } from "@/components/site/chapters";
 import { useSEO } from "@/hooks/useSEO";
 import { CTA } from "@/lib/ctaCopy";
-import { COMPANY, PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
+import { COMPANY, PRIMARY_PHONE, hasPublicPhone } from "@/data/companyContact";
+import { PhoneLink } from "@/components/PhoneLink";
 
 const calendars = [
   { href: "https://calendar.google.com", label: "Google Calendar", testId: "button-google-calendar", icon: "google" },
@@ -69,12 +69,14 @@ export default function ThankYouSuccess() {
                 <h3 className="font-heading text-xl font-semibold text-[#1A1228]">Schedule Your Consultation</h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#3A3448]">
                   Thank you for your interest. Click below to book a time that works for you.
-                  <br />
-                  Call our office at{" "}
-                  <a href={PUBLIC_PHONE_CTA.href} className="font-medium text-de-magenta-paper-ink underline underline-offset-4">
-                    {PUBLIC_PHONE_CTA.numberLabel}
-                  </a>{" "}
-                  if you have any questions.
+                  {hasPublicPhone() && (
+                    <>
+                      <br />
+                      Call our office at{" "}
+                      <PhoneLink className="font-medium text-de-magenta-paper-ink underline underline-offset-4">{PRIMARY_PHONE.display}</PhoneLink>{" "}
+                      if you have any questions.
+                    </>
+                  )}
                 </p>
 
                 <ul className="my-6 space-y-3 border-y border-[var(--de-paper-hairline)] py-5 text-sm text-[#1A1228]">
@@ -143,8 +145,8 @@ export default function ThankYouSuccess() {
               >
                 <ShieldCheck className="h-5 w-5 text-white" aria-hidden="true" />
                 <span>
-                  <span className="block text-xs font-semibold text-white">{GUARANTEE_MENU_LABEL}</span>
-                  <span className="block text-xs text-white/65 underline">{GUARANTEE_SHORT}</span>
+                  <span className="block text-xs font-semibold text-white">30-day money-back guarantee on managed-service fees*</span>
+                  <span className="block text-xs text-white/65 underline">Managed-service fees only. See MSA Section 6.5.</span>
                 </span>
               </a>
             </li>

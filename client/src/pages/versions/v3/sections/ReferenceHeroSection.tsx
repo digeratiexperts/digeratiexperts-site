@@ -10,10 +10,11 @@ import { PronunciationCard } from "@/components/PronunciationCard";
 import { useBooking } from "@/contexts/BookingContext";
 import { analytics } from "@/lib/analytics";
 import { CTA } from "@/lib/ctaCopy";
-import { COMPANY, PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
+import { COMPANY, PRIMARY_PHONE, hasPublicPhone } from "@/data/companyContact";
 // 50KB WebP (was a 2.0MB PNG): at 30% opacity under the dark field, the
 // aggressive compression is invisible — review finding F1.
 import heroCityLights from "@assets/de-hero-arizona-dusk-1600.webp";
+import { PhoneLink } from "@/components/PhoneLink";
 
 const trustItems = [
   {
@@ -38,7 +39,7 @@ const trustItems = [
     icon: MapPin,
     code: "04 / LOCAL & RESPONSIVE",
     title: `${COMPANY.addressLocality}, Arizona.`,
-    body: `${COMPANY.addressLocality}, ${COMPANY.addressRegion}. ${PUBLIC_PHONE_CTA.label}. Service levels are set in your signed agreement.`,
+    body: `${COMPANY.addressLocality}, ${COMPANY.addressRegion}. ${hasPublicPhone() ? `Call ${PRIMARY_PHONE.display}. ` : ""}Response targets are published in our SLA.`,
   },
 ];
 
@@ -186,13 +187,12 @@ export function ReferenceHeroSection(): JSX.Element {
               <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
               Response within one business day
             </span>
-            <a
-              href={PUBLIC_PHONE_CTA.href}
+            <PhoneLink
               className="font-medium text-white/80 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-white/50"
               data-testid="link-hero-phone"
             >
-              {PUBLIC_PHONE_CTA.label}
-            </a>
+              Call {PRIMARY_PHONE.display}
+            </PhoneLink>
           </div>
 
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/58">

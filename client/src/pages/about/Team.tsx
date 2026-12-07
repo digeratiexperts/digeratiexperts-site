@@ -21,7 +21,7 @@ import {
 import { useSEO } from "@/hooks/useSEO";
 import { photography } from "@/lib/visualAssets";
 import { CTA } from "@/lib/ctaCopy";
-import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
+import { PRIMARY_PHONE, phoneAction } from "@/data/companyContact";
 import { TEAM_OWNER } from "@/data/teamProfile";
 import { ALERT_MONITORING_CLAIM } from "@shared/publicSecurityClaims";
 
@@ -73,10 +73,7 @@ export default function Team() {
         <div className="flex flex-col gap-3 sm:flex-row">
           <HeroActions
             primary={{ label: CTA.primary, href: "/book" }}
-            secondary={{
-              label: PUBLIC_PHONE_CTA.label,
-              href: PUBLIC_PHONE_CTA.href,
-            }}
+            secondary={phoneAction(`Call ${PRIMARY_PHONE.display}`)}
           />
         </div>
       }
@@ -131,8 +128,8 @@ export default function Team() {
         facts={[
           {
             icon: Activity,
-            title: "Alert monitoring",
-            text: ALERT_MONITORING_CLAIM,
+            title: "Security alert monitoring",
+            text: "Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it. 24/7 MDR on Enterprise or as a paid add-on.",
           },
           {
             icon: Clock,

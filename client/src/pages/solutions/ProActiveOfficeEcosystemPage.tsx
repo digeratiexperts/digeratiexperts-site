@@ -16,7 +16,7 @@ const config: TierPageConfig = {
   whoFor: [
     "Small offices (typically 5–30 users) that need dependable IT plus a professionally managed network",
     "Teams that want endpoint backup included rather than bolted on later",
-    "Organizations that want managed endpoint security, network and backup without the deeper BCDR, compliance, and governance scope of Business. 24/7 Managed Detection and Response is available as an add-on",
+    "Organizations that want managed endpoint security, network and backup without the deeper BCDR, compliance, and governance scope of Business. 24/7 MDR is a paid add-on, and is included in ProActive Enterprise and Enterprise GCCH",
     "Buyers who want transparent per-user pricing with a predictable monthly minimum",
   ],
   outcomes: [
@@ -64,7 +64,7 @@ const config: TierPageConfig = {
     "ProActive Office clients receive a monthly operational report and an annual combined technology + cyber review. Semi-annual reviews are part of ProActive Business; quarterly executive reviews are part of Enterprise.",
   pricingNote:
     `ProActive Office Ecosystem starts at ${formatUserPrice("office")} with a ${formatPrice(pricing.office.monthlyMin)}/mo minimum. Final pricing is confirmed after a short assessment of your environment, user count, and add-on selections.`,
-  ctaPrimary: { label: "View Pricing & Matrix", href: "/proactive-ecosystem-pricing" },
+  ctaPrimary: { label: "View Pricing & Matrix", href: "/pricing" },
 };
 
 export default function ProActiveOfficeEcosystemPage() {

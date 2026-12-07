@@ -7,6 +7,7 @@ import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
 import { HOME_CTA } from "../cta";
 import "./09-team.css";
 import { ChapterPattern } from "@/components/site/Atmosphere";
+import { PhoneLink } from "@/components/PhoneLink";
 
 /**
  * 09 · The people behind your technology (mock: sections/09-team.html).
@@ -107,9 +108,9 @@ export function V8Team(): JSX.Element {
               >
                 {HOME_CTA.secondary} <ArrowRight {...icon} />
               </a>
-              <a className="v8-link--quiet lead__phone" href={PUBLIC_PHONE_CTA.href} data-testid="link-team-phone">
-                or call {PUBLIC_PHONE_CTA.numberLabel}
-              </a>
+              <PhoneLink className="v8-link--quiet lead__phone" data-testid="link-team-phone">
+                or call {PRIMARY_PHONE.display}
+              </PhoneLink>
             </p>
           </div>
         </motion.div>

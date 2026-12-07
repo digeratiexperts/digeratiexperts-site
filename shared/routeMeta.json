@@ -28,8 +28,8 @@
     "ogImage": "https://digeratiexperts.com/og-image.png"
   },
   "/about/guarantee": {
-    "title": "Our 30-Day Money-Back Guarantee | Digerati Experts",
-    "description": "30-day money-back guarantee on managed services: if you're not satisfied, tell us in writing within 30 days of your start date and we'll refund 100% of your managed-service fees for that period, no questions asked. Hardware, kits, and third-party licenses are not covered.",
+    "title": "30-Day Money-Back Guarantee | Digerati Experts",
+    "description": "30-day money-back guarantee on managed services. If you're not satisfied, cancel within 30 days after your first managed-services Order Form starts and we'll refund 100% of the managed-services fees and DE onboarding/setup fees for those 30 days, within 14 days. Covers managed-service fees only. Hardware, kits, store purchases, non-refundable third-party licenses, assessments, completed project or incident-response work, telecom usage, taxes and fees are excluded, and any incumbent buyout credit DE advanced must be repaid. One per client and affiliates. See MSA Section 6.5.",
     "canonical": "/about/guarantee",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -64,7 +64,7 @@
   },
   "/contact": {
     "title": "Contact | Digerati Experts",
-    "description": "Contact Digerati Experts in Chandler, Arizona. Call 325-480-9870 or send a message for a Cyber Risk Assessment.",
+    "description": "Contact Digerati Experts in Chandler, Arizona. Send a message for a Cyber Risk Assessment.",
     "canonical": "/contact",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -73,7 +73,7 @@
     "title": "Live Sessions and Webinars | Digerati Experts",
     "description": "Free live sessions from Digerati Experts on cyber insurance readiness, invoice fraud, ransomware recovery and co-managed IT. All times Arizona.",
     "canonical": "/events",
-    "robots": "index, follow",
+    "robots": "noindex, nofollow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
   },
   "/events/cyber-insurance-renewal-readiness": {
@@ -157,6 +157,13 @@
     "title": "Ransomware Readiness and Backup for Arizona Businesses | Digerati Experts",
     "description": "Assess whether ransomware would encrypt your backups and whether Arizona operations can restore. Digerati Experts connects backup, identity, and response.",
     "canonical": "/go/ransomware-readiness",
+    "robots": "index, follow",
+    "ogImage": "https://digeratiexperts.com/og-image.png"
+  },
+  "/help-desk": {
+    "title": "IT Help Desk for Arizona Businesses | Digerati Experts",
+    "description": "Paid, on-request IT support from Digerati Experts for businesses without a managed plan and for work a plan doesn't cover. Open a ticket, join a secure remote session, get it fixed.",
+    "canonical": "/help-desk",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
   },
@@ -261,7 +268,7 @@
   "/pricing": {
     "title": "ProActive Ecosystem Pricing — Managed IT & Cybersecurity Packages | Digerati Experts",
     "description": "Estimate your ProActive Ecosystem starting point across IT, Office, Business, and Enterprise packages. Final pricing is confirmed after assessment.",
-    "canonical": "/proactive-ecosystem-pricing",
+    "canonical": "/pricing",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
   },
@@ -568,14 +575,14 @@
   },
   "/services/ucaas": {
     "title": "Business Phone Systems | UCaaS Voice & Meetings | Digerati Experts",
-    "description": "We design, secure, and run your business phone system and meeting stack so it actually supports the business. E911 compliance, call routing, retention policies, and support as set in your signed agreement.",
+    "description": "We design, secure, and run your business phone system and meeting stack so it actually supports the business. E911 compliance, call routing, retention policies, and emergency support for the phone system.",
     "canonical": "/services/ucaas",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
   },
   "/solutions": {
     "title": "Managed IT & Security Solutions | Digerati Experts",
-    "description": "Comprehensive managed IT and cybersecurity solutions. Network security, endpoint protection, cloud security, and compliance support for Arizona businesses. Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it.",
+    "description": "Comprehensive managed IT and cybersecurity solutions. Network security, endpoint protection, cloud security, compliance support, and 24/7 MDR on Enterprise or as a paid add-on, for Arizona businesses.",
     "canonical": "/solutions",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -638,7 +645,7 @@
   },
   "/solutions/proactive-business-ecosystem": {
     "title": "ProActive Business Ecosystem | Digerati Experts",
-    "description": "Security-first managed IT for Arizona SMBs. Starts at $245/user/mo with a $5,400/mo minimum. Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it. Includes Security Awareness Training, full backup and BCDR, compliance/risk reporting, and semi-annual technology + security reviews.",
+    "description": "Security-first managed IT for Arizona SMBs. Starts at $245/user/mo with a $5,400/mo minimum. Includes Security Awareness Training, full backup and BCDR, compliance/risk reporting, and semi-annual technology + security reviews. 24/7 MDR is available as a paid add-on.",
     "canonical": "/solutions/proactive-business-ecosystem",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -692,9 +699,16 @@
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
   },
+  "/solutions/switching-it-providers": {
+    "title": "Switching IT Providers in Arizona | Digerati Experts",
+    "description": "Thinking about leaving your current IT provider? What to get back first, how a switch to Digerati Experts works, and the guarantees we put in writing.",
+    "canonical": "/solutions/switching-it-providers",
+    "robots": "index, follow",
+    "ogImage": "https://digeratiexperts.com/og-image.png"
+  },
   "/solutions/threat-detection": {
     "title": "Threat Detection & Response | Digerati Experts",
-    "description": "Threat Detection & Response is detection + triage + containment + guided recovery. Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it. When we see something, we investigate, contain (isolate endpoints, reset credentials), and walk you through recovery. Not just alerts—real response.",
+    "description": "Threat Detection & Response is detection + triage + containment + guided recovery. We monitor endpoints, cloud apps, email, and network events, with alerts triaged by DE technicians during business hours, on plans that include it. 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans. When we see something, we investigate, contain (isolate endpoints, reset credentials), and walk you through recovery. Not just alerts—real response.",
     "canonical": "/solutions/threat-detection",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"

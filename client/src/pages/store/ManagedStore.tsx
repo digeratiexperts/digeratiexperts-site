@@ -19,7 +19,9 @@ import { CTA } from "@/lib/ctaCopy";
 import { pricing, getPricingFooterText } from "@/data/pricing";
 import { ProductMedia } from "@/components/store/ProductMedia";
 import { getProductVisual } from "@/data/productImages";
-import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
+import { PRIMARY_PHONE } from "@/data/companyContact";
+import { PhoneLink } from "@/components/PhoneLink";
+import { PUBLIC_GUARANTEE_BADGE, PUBLIC_GUARANTEE_FOOTNOTE } from "@shared/publicGuarantee";
 import { ALERT_MONITORING_CLAIM_PHRASE } from "@shared/publicSecurityClaims";
 
 const ManagedStore = () => {
@@ -307,10 +309,10 @@ const ManagedStore = () => {
                 className="h-14 border-2 border-white/30 bg-transparent px-8 text-lg font-semibold text-white hover:bg-white/10"
                 data-testid="button-call-us"
               >
-                <a href={PUBLIC_PHONE_CTA.href}>
+                <PhoneLink>
                   <Phone className="mr-2 h-5 w-5" />
-                  {PUBLIC_PHONE_CTA.numberLabel}
-                </a>
+                  {PRIMARY_PHONE.display}
+                </PhoneLink>
               </Button>
             </div>
             

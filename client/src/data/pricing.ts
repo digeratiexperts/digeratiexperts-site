@@ -97,7 +97,7 @@ const tiers = {
     learnMoreUrl: "/solutions/proactive-business-ecosystem",
     inclusions: [
       "Everything in Office, plus",
-      "DE Security Foundation with " + ALERT_MONITORING_CLAIM_PHRASE,
+      "DE Security Foundation with business-hours triage; 24/7 MDR available as an add-on",
       "Enhanced security operations / threat detection",
       "Security awareness training",
       "Backup & disaster recovery posture",
@@ -120,7 +120,7 @@ const tiers = {
     learnMoreUrl: "/solutions/proactive-enterprise-ecosystem",
     inclusions: [
       "Everything in Business, plus",
-      "Includes 24/7 human-led threat monitoring and response",
+      "24/7 MDR included",
       "Unified security posture reporting",
       "Advanced compliance / risk reporting",
       "Custom BCDR architecture support",

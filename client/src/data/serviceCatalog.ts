@@ -46,7 +46,7 @@ export const serviceCatalog: ServiceCategory[] = [
         documentKey: 'de-core-it-infrastructure-and-support-2026',
         tier: 'office',
         features: [
-          ALERT_MONITORING_CLAIM_PHRASE,
+          'Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it',
           'Help desk support',
           'Patch management',
           'Asset inventory',
@@ -127,7 +127,7 @@ export const serviceCatalog: ServiceCategory[] = [
         id: 'security-stack-business',
         name: 'Security Stack & Operations - Business',
         shortName: 'Security Business',
-        description: 'Advanced security with ' + ALERT_MONITORING_CLAIM_PHRASE,
+        description: 'Advanced security with 24/7 MDR included',
         category: 'security',
         pricingType: 'custom',
         basePrice: 0,
@@ -137,7 +137,7 @@ export const serviceCatalog: ServiceCategory[] = [
         tier: 'business',
         features: [
           'Everything in Office tier',
-          ALERT_MONITORING_CLAIM_PHRASE,
+          '24/7 MDR included',
           'SIEM integration',
           'Incident response',
           'Vulnerability scanning'
@@ -253,7 +253,7 @@ export const serviceCatalog: ServiceCategory[] = [
         minQuantity: 1,
         documentKey: 'de-network-integration-and-advanced-networking-2026',
         features: [
-          'Network alert monitoring, on plans that include it',
+          'Network monitoring, with alerts triaged during business hours',
           'Configuration management',
           'Performance optimization',
           'Security policies',

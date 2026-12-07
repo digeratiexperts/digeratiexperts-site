@@ -29,7 +29,7 @@ const config: TierPageConfig = {
   ],
   included: [
     "Everything in ProActive Business Ecosystem",
-    ENTERPRISE_MDR_CLAIM,
+    "24/7 MDR included",
     "DE Security Foundation at the deepest managed-security tier",
     "Unified Security Posture (cross-tool correlation, custom dashboards, executive reporting)",
     "Advanced / custom compliance & risk reporting (HIPAA, CMMC, PCI, SOC 2, NIST CSF, cyber insurance)",

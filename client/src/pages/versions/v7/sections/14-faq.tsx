@@ -33,7 +33,7 @@ const faqs: FAQ[] = [
   },
   {
     question: "Is my data secure?",
-    answer: "Yes. We use enterprise-grade controls and documented security protocols, with monitoring matched to your plan. " + ALERT_MONITORING_CLAIM + " We help Arizona businesses prepare for HIPAA, PCI DSS, SOC 2, and cyber-insurance reviews — with clear ownership of credentials, policies, and evidence."
+    answer: "Yes. We use enterprise-grade controls, security alert monitoring, and documented security protocols (24/7 MDR on Enterprise or as a paid add-on). We help Arizona businesses prepare for HIPAA, PCI DSS, SOC 2, and cyber-insurance reviews — with clear ownership of credentials, policies, and evidence."
   }
 ];
 

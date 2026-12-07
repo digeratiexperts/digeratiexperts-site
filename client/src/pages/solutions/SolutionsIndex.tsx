@@ -27,7 +27,7 @@ import { ALERT_MONITORING_CLAIM, ALERT_MONITORING_CLAIM_PHRASE } from "@shared/p
 const SolutionsIndex = () => {
   useSEO({
     title: 'Managed IT & Security Solutions',
-    description: "Comprehensive managed IT and cybersecurity solutions. Network security, endpoint protection, cloud security, and compliance support for Arizona businesses. " + ALERT_MONITORING_CLAIM,
+    description: 'Comprehensive managed IT and cybersecurity solutions. Network security, endpoint protection, cloud security, compliance support, and 24/7 MDR on Enterprise or as a paid add-on, for Arizona businesses.',
     canonical: '/solutions',
   });
 
@@ -77,9 +77,9 @@ const SolutionsIndex = () => {
   const securityServices = [
     {
       icon: Lock,
-      title: ALERT_MONITORING_CLAIM_PHRASE,
-      description: ALERT_MONITORING_CLAIM,
-      tier: "Business+"
+      title: "Security alert monitoring",
+      description: "Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it. 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans.",
+      tier: "Enterprise, or add-on"
     },
     {
       icon: Zap,
@@ -129,7 +129,7 @@ const SolutionsIndex = () => {
   ];
 
   const trustFacts = [
-    { icon: Lock, title: ALERT_MONITORING_CLAIM_PHRASE, text: "On ProActive Business and Enterprise" },
+    { icon: Lock, title: "Security alert monitoring", text: "24/7 MDR on Enterprise or as a paid add-on" },
     { icon: MapPin, title: "Arizona local engineering team", text: "Chandler / East Valley operator" },
     { icon: Shield, title: "8 blocks", text: "Assessed & protected" },
     { icon: Activity, title: "RTO / RPO defined", text: "Recovery targets set in your signed agreement" },
@@ -259,7 +259,7 @@ const SolutionsIndex = () => {
             tone="well"
             eyebrow="Security"
             title="Security & Threat Containment"
-            lede={ALERT_MONITORING_CLAIM}
+            lede="Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it. 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans."
           />
           <div className="mb-12">
             <IncidentFlow />

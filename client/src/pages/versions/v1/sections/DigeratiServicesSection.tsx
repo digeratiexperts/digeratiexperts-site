@@ -77,7 +77,7 @@ const capabilityPreview: {
     icon: Eye,
     title: "Alert Monitoring",
     link: "/solutions/security-operations",
-    desc: ALERT_MONITORING_CLAIM,
+    desc: "Security alert monitoring (24/7 MDR on Enterprise or as a paid add-on).",
   },
   {
     icon: ShieldCheck,

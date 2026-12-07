@@ -59,7 +59,8 @@ import { GuidedBuyingWizard } from "@/components/store/GuidedBuyingWizard";
 import { StorePageAtmosphere } from "@/components/store/StorePageAtmosphere";
 import { StoreClientBar } from "@/components/store/StoreClientBar";
 import { CTA } from "@/lib/ctaCopy";
-import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
+import { PRIMARY_PHONE } from "@/data/companyContact";
+import { PhoneLink } from "@/components/PhoneLink";
 
 const categoryIcons: Record<ProductCategory, typeof Shield> = {
   contract_services: Building,
@@ -630,10 +631,10 @@ const StoreLanding = () => {
                 className="h-12 border-2 border-white/30 bg-transparent px-6 text-white hover:bg-white/10"
                 data-testid="button-call-us"
               >
-                <a href={PUBLIC_PHONE_CTA.href}>
+                <PhoneLink>
                   <Phone className="mr-2 h-4 w-4" />
-                  {PUBLIC_PHONE_CTA.numberLabel}
-                </a>
+                  {PRIMARY_PHONE.display}
+                </PhoneLink>
               </Button>
             </div>
           </motion.section>

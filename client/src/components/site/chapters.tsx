@@ -23,6 +23,7 @@ import {
   type ChapterTone,
   type FieldTone,
 } from "@/components/home/HomeChapter";
+import { PhoneLink } from "@/components/PhoneLink";
 
 /**
  * Site chapter grammar (Tier 2, design/UI-STYLE-RULES.md §5–6).
@@ -615,16 +616,10 @@ export function ClosingCta({
               />
             ) : (
               showPhone && (
-                !PRIMARY_PHONE.display.startsWith("[") ? (
-                  <a href={PUBLIC_PHONE_CTA.href} className={buttonSecondary(tone)} data-testid={phoneTestId}>
-                    <Phone className="h-4 w-4" aria-hidden="true" />
-                    <span className="whitespace-nowrap">{PRIMARY_PHONE.display}</span>
-                  </a>
-                ) : (
-                  <a href="/contact" className={buttonSecondary(tone)} data-testid={phoneTestId}>
-                    Contact us
-                  </a>
-                )
+                <PhoneLink className={buttonSecondary(tone)} data-testid={phoneTestId}>
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  <span className="whitespace-nowrap">{PRIMARY_PHONE.display}</span>
+                </PhoneLink>
               )
             )}
           </div>

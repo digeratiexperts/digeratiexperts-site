@@ -1,7 +1,7 @@
 import { LegalDocumentLayout } from "@/components/LegalDocumentLayout";
 import { FileText, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PRIMARY_PHONE, PUBLIC_PHONE_CTA, formatAddressOneLine } from "@/data/companyContact";
+import { PRIMARY_PHONE, formatAddressOneLine, hasPublicPhone } from "@/data/companyContact";
 
 export default function MSA() {
   return (
@@ -51,16 +51,18 @@ export default function MSA() {
           <Mail className="mr-2 h-5 w-5" />
           Request MSA via Email
         </Button>
-        <Button
-          variant="outline"
-          className="border-black/25 text-[#1A1228] hover:bg-black/5"
-          onClick={() => {
-            window.location.href = PUBLIC_PHONE_CTA.href;
-          }}
-          data-testid="button-call-legal"
-        >
-          {PUBLIC_PHONE_CTA.label}
-        </Button>
+        {hasPublicPhone() && (
+            <Button
+            variant="outline"
+            className="border-black/25 text-[#1A1228] hover:bg-black/5"
+            onClick={() => {
+              window.location.href = PRIMARY_PHONE.telHref;
+            }}
+            data-testid="button-call-legal"
+          >
+            Call {PRIMARY_PHONE.display}
+          </Button>
+        )}
       </div>
 
       <div className="mt-12 rounded-lg border border-[var(--de-paper-hairline)] bg-white p-6">
@@ -68,9 +70,9 @@ export default function MSA() {
         <p className="mb-2 text-[#3A3448]">
           <strong className="text-[#1A1228]">Email:</strong> legal@digeratiexperts.com
         </p>
-        <p className="mb-2 text-[#3A3448]">
-          <strong className="text-[#1A1228]">Phone:</strong> {PUBLIC_PHONE_CTA.numberLabel}
-        </p>
+        {hasPublicPhone() && <p className="mb-2 text-[#3A3448]">
+          <strong className="text-[#1A1228]">Phone:</strong> {PRIMARY_PHONE.display}
+        </p>}
         <p className="text-[#3A3448]">
           <strong className="text-[#1A1228]">Address:</strong> {formatAddressOneLine()}
         </p>

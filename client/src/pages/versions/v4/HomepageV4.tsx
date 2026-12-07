@@ -15,7 +15,6 @@ import { V4OutcomesChapter } from "./V4OutcomesChapter";
 import { V4ProofChapter } from "./V4ProofChapter";
 import { V4FitChapter } from "./V4FitChapter";
 import { V4CloseChapter } from "./V4CloseChapter";
-import { GUARANTEE_SHORT } from "@shared/publicGuarantee";
 
 /**
  * Digerati Experts homepage — Version 4.
@@ -67,8 +66,11 @@ function GuaranteeFigure() {
     <figure className="border-l border-white/20 pl-6 sm:pl-8">
       <figcaption className={`${T.label} text-white/55`}>From the published guarantee</figcaption>
       <blockquote className={`mt-3 ${T.h3} text-balance text-de-paper`}>
-        {GUARANTEE_SHORT}
+        “30-day money-back guarantee on managed services. If you're not satisfied, cancel within 30 days after your first managed-services Order Form starts and we'll refund 100% of the managed-services fees and DE onboarding/setup fees for those 30 days, within 14 days. Covers managed-service fees only. Hardware, kits, store purchases, non-refundable third-party licenses, assessments, completed project or incident-response work, telecom usage, taxes and fees are excluded, and any incumbent buyout credit DE advanced must be repaid. One per client and affiliates. See MSA Section 6.5.”
       </blockquote>
+      <p className={`mt-3 ${T.small} text-white/60`}>
+        30-day money-back guarantee on managed-service fees*
+      </p>
       <Link
         href="/about/guarantee"
         data-testid="v4-link-guarantee"

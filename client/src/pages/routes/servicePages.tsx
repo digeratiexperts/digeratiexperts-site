@@ -17,7 +17,7 @@ export const servicePageData = {
     benefits: [
       "Predictable monthly costs with no surprises",
       "Zero internal IT staff required",
-      "Security baseline built into every plan; " + ALERT_MONITORING_CLAIM_PHRASE,
+      "Security baseline built into every plan; 24/7 MDR on Enterprise or as a paid add-on",
       "Vendor coordination handled—no more vendor juggling",
       "Compliance optional: add modules only when needed",
       "Monthly service summaries and quarterly business reviews available"
@@ -124,12 +124,12 @@ export const servicePageData = {
   'co-managed-it': {
     title: "Co-Managed IT",
     subtitle: "Augment your internal IT team with DE expertise and stack",
-    description: "Already have internal IT? Co-Managed IT partners with your team to fill skill gaps, add alert monitoring on plans that include it, and add specialized muscle. You keep control; we provide stack, automation, security maturity, and Tier 2/3 escalation. Avoid burnout and tap into deep expertise.",
+    description: "Already have internal IT? Co-Managed IT partners with your team to fill skill gaps, add after-hours emergency incident response and specialized muscle. You keep control; we provide stack, automation, security maturity, and Tier 2/3 escalation. Avoid burnout and tap into deep expertise.",
     features: [
       { title: "Shared Tooling Platform", description: "Access to DE security and management platform with full visibility into your environment" },
       { title: "Responsibility Matrix", description: "Clear SOW defining who owns onboarding, patching, vendor comms, and incidents" },
       { title: "Tier 2/3 Escalation", description: "Expert escalation for complex issues, security incidents, and strategic decisions" },
-      { title: "Monitoring and response, on plans that include it", description: "Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it. Around-the-clock monitoring by human security analysts is available only through our optional 24/7 Managed Detection and Response add-on." },
+      { title: "Monitoring & Response", description: "Business-hours alert triage, with 24/7 MDR on Enterprise or as a paid add-on, plus emergency incident response so your team doesn't burn out" },
       { title: "Quarterly Posture Meetings", description: "Regular check-ins with your IT lead on stack optimization and roadmap" },
       { title: "Specialized Expertise", description: "Security, compliance, infrastructure, and cloud experts available on demand" }
     ],
@@ -146,10 +146,10 @@ export const servicePageData = {
   },
   'threat-detection': {
     title: "Threat Detection & Response",
-    subtitle: ALERT_MONITORING_CLAIM_PHRASE,
-    description: "Threat Detection & Response is detection + triage + containment + guided recovery. " + ALERT_MONITORING_CLAIM + " When we see something, we investigate, contain (isolate endpoints, reset credentials), and walk you through recovery. Not just alerts—real response.",
+    subtitle: "Security alert monitoring and real incident response, with 24/7 MDR on Enterprise or as a paid add-on",
+    description: "Threat Detection & Response is detection + triage + containment + guided recovery. We monitor endpoints, cloud apps, email, and network events, with alerts triaged by DE technicians during business hours, on plans that include it. 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans. When we see something, we investigate, contain (isolate endpoints, reset credentials), and walk you through recovery. Not just alerts—real response.",
     features: [
-      { title: "Telemetry monitoring, on plans that include it", description: "Real-time monitoring of endpoints, cloud apps, email, and gateway security events" },
+      { title: "Telemetry monitoring", description: "Automated security alert monitoring of endpoints, cloud apps, email, and gateway security events, with alerts triaged during business hours on plans that include it" },
       { title: "Advanced Endpoint Detection", description: "DE EDR detects suspicious behavior, lateral movement, and advanced techniques" },
       { title: "Automated Containment", description: "Safe automated actions like endpoint isolation, credential reset, and session termination" },
       { title: "Incident Runbooks", description: "Documented response playbooks maintained in DE documentation platform, customized to your environment" },
@@ -157,12 +157,12 @@ export const servicePageData = {
       { title: "DE SIEM Integration", description: "Deeper log correlation and retention for complex organizations" }
     ],
     benefits: [
-      ALERT_MONITORING_CLAIM_PHRASE,
+      "Threat detection with business-hours triage; 24/7 MDR on Enterprise or as a paid add-on",
       "Service levels are set in your signed agreement",
       "Automated containment stops spread in seconds",
       "Forensic investigation and root cause analysis",
       "Compliance-ready incident documentation",
-      "Detection and response, not just alerts, on plans that include it",
+      "Detection and real response, not 'good luck with alerts'. 24/7 MDR on Enterprise or as a paid add-on"
     ],
     gradientColors: "from-[#050312] via-[#0a0a0a] to-[#050312]",
     stat: toDisplayStat(getCyberFact("dbir-smb-ransomware-victims-2026")),

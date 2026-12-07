@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { StoreStateBlocklistNotice } from "@/components/store/StoreStateBlocklistNotice";
 import { Link } from "wouter";
 import { MegaMenu } from "@/components/MegaMenu";
 import { DigeratiEnhancedFooterSection } from "@/pages/sections/DigeratiEnhancedFooterSection";
@@ -1234,6 +1235,7 @@ export default function PublicSolutionWorkspace() {
                         lede={DELIVERY_RULE}
                         testId="delivery-chapter"
                       >
+                        <StoreStateBlocklistNotice className="mt-4" />
                         <div className="mt-6">
                           <ChoiceTiles<InstallMode>
                             name="installation"

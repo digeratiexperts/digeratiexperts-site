@@ -1,4 +1,3 @@
-import { GUARANTEE_MENU_LABEL, GUARANTEE_SHORT } from "@shared/publicGuarantee";
 import {
   Star,
   Shield,
@@ -158,8 +157,8 @@ export default function ClientBillOfRights() {
       <ClosingCta
         tone="surface"
         eyebrow="See also"
-        title={GUARANTEE_SHORT}
-        primary={{ label: GUARANTEE_MENU_LABEL, href: "/about/guarantee", testId: "link-guarantee" }}
+        title="See also our money-back guarantee"
+        primary={{ label: "30-Day Money-Back Guarantee", href: "/about/guarantee", testId: "link-guarantee" }}
         showPhone={false}
       />
     </PageTemplate>

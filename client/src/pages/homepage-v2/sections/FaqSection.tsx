@@ -1,7 +1,8 @@
 import { CheckIcon } from "../icons";
-import { ALERT_MONITORING_CLAIM } from "@shared/publicSecurityClaims";
+import { FAQJsonLd } from "@/components/JsonLd";
 
-const QUESTIONS = [
+/** Rendered as the visible FAQ and as FAQPage structured data, so the two never drift. */
+export const QUESTIONS = [
   {
     question: "What is your best service?",
     answer: "There isn't a universally \"best\" package. ProActive is four operating models — IT, Office, Business, and Enterprise — matched to users, devices, locations, infrastructure, security, compliance, and whether you need fully or co-managed coverage.",
@@ -20,7 +21,7 @@ const QUESTIONS = [
   },
   {
     question: "Is my data secure?",
-    answer: "Yes. We use enterprise-grade controls and documented security protocols, with monitoring matched to your plan. " + ALERT_MONITORING_CLAIM + " We help Arizona businesses prepare for HIPAA, PCI DSS, SOC 2, and cyber-insurance reviews, with clear ownership of credentials, policies, and evidence.",
+    answer: "Yes. We use enterprise-grade controls and documented security protocols, with monitoring matched to your plan — 24/7 MDR on Enterprise or as a paid add-on. We help Arizona businesses prepare for HIPAA, PCI DSS, SOC 2, and cyber-insurance reviews, with clear ownership of credentials, policies, and evidence.",
   },
 ];
 
@@ -36,6 +37,7 @@ const CITIES = [
 export function FaqSection(): JSX.Element {
   return (
     <section className="sec t-sonoran" id="faq">
+      <FAQJsonLd faqs={QUESTIONS} />
       <div className="wrap">
         <div className="head">
           <div>

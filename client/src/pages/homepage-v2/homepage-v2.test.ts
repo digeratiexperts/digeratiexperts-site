@@ -33,12 +33,11 @@ describe("Homepage v2 content rules", () => {
     expect(everySource).not.toMatch(/https:\/\/digeratiexperts\.com/);
   });
 
-  it("uses the shared alert-monitoring wording and does not publish a contracted SOC partner or unqualified 24/7 coverage", () => {
-    expect(everySource).toMatch(/from "@shared\/publicSecurityClaims"/);
-    expect(everySource).toMatch(/ALERT_MONITORING_CLAIM/);
-    expect(everySource).not.toMatch(/24\/7 SOC(?! 2)/i);
+  it("uses the Assessment-first wording and no unqualified 24/7 monitoring or published SLA claim", () => {
+    expect(everySource).not.toMatch(/24\/7 (SOC\/)?MDR on Business/i);
+    expect(everySource).not.toMatch(/24\/7 monitoring(?! matched to your plan)/i);
+    expect(everySource).toMatch(/24\/7 MDR on Enterprise or as a paid add-on/i);
     expect(everySource).not.toMatch(/24\/7\/365/);
-    expect(everySource).not.toMatch(/security operations partner/i);
     expect(everySource).not.toMatch(/published SLA/i);
   });
 });

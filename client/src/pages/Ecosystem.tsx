@@ -14,8 +14,8 @@ export default function Ecosystem() {
     { 
       name: "DE SECURITY", 
       icon: Shield,
-      desc: "Email Protection · EDR · Alert monitoring · Security Awareness · DLP",
-      details: [ALERT_MONITORING_CLAIM_PHRASE, "Endpoint Detection & Response", "Phishing Protection", "Security Logging & Reporting"]
+      desc: "Email Protection · EDR · SOC/MDR · Security Awareness · DLP",
+      details: ["Security alert monitoring (24/7 MDR on Enterprise or as a paid add-on)", "Endpoint Detection & Response", "Phishing Protection", "Security Logging & Reporting"]
     },
     { 
       name: "DE INFRASTRUCTURE", 

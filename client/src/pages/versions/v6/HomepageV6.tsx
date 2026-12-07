@@ -7,14 +7,14 @@ import { DE_LOGO_REVERSE } from "@/lib/brandAssets";
 import { CTA } from "@/lib/ctaCopy";
 import { DashboardMockup } from "@/components/graphics/DashboardMockup";
 import { PronunciationCard } from "@/components/PronunciationCard";
-import { COMPANY, COMPANY_SOCIAL, PRIMARY_PHONE, PUBLIC_PHONE_CTA, formatAddressOneLine } from "@/data/companyContact";
+import { COMPANY, COMPANY_SOCIAL, PRIMARY_PHONE, formatAddressOneLine, reachUsPhrase, hasPublicPhone } from "@/data/companyContact";
 import { pricingTiers, formatPrice, PRICING_SCOPE_NOTE } from "@/data/pricing";
 import { getHomepageCyberFacts } from "@/data/cyberAwarenessFacts";
 import { ProtectionCommandDeck } from "@/components/visual/ProtectionCommandDeck";
 import { useThreatFeed } from "@/hooks/useThreatFeed";
 import { THREAT_ATTRIBUTION } from "@shared/threatFeed";
 import "./v6.css";
-import { ALERT_MONITORING_CLAIM } from "@shared/publicSecurityClaims";
+import { PhoneLink } from "@/components/PhoneLink";
 
 /**
  * Digerati Experts homepage, Version 6: live homepage cleaned in the current
@@ -67,7 +67,7 @@ const PATHS = [
 
 /** The live services section's six capabilities, with their pages. */
 const CAPABILITIES = [
-  { title: "Alert monitoring", body: ALERT_MONITORING_CLAIM, href: "/solutions/security-operations" },
+  { title: "SOC / MDR monitoring", body: "Security alert monitoring (24/7 MDR on Enterprise or as a paid add-on).", href: "/solutions/security-operations" },
   { title: "Endpoint security (EDR)", body: "Protect devices across the environment.", href: "/solutions/threat-detection" },
   { title: "SMART Identity (MFA + SSO)", body: "Stronger access without user chaos.", href: "/solutions/unified-security" },
   { title: "Privileged access controls", body: "Admin controls and audit visibility.", href: "/solutions/unified-security" },
@@ -92,7 +92,7 @@ const OUTCOMES = [
 
 const PROOF = [
   { title: "Client Bill of Rights", body: "What you can expect from us, in writing.", href: "/about/client-bill-of-rights", link: "Read the Bill of Rights" },
-  { title: "30-Day Guarantee", body: "30-day money-back guarantee on managed services only. Hardware, kits, and third-party licenses are not covered.", href: "/about/guarantee", link: "Our guarantee" },
+  { title: "30-day money-back guarantee on managed-service fees*", body: "30-day money-back guarantee on managed services. If you're not satisfied, cancel within 30 days after your first managed-services Order Form starts and we'll refund 100% of the managed-services fees and DE onboarding/setup fees for those 30 days, within 14 days. Covers managed-service fees only. Hardware, kits, store purchases, non-refundable third-party licenses, assessments, completed project or incident-response work, telecom usage, taxes and fees are excluded, and any incumbent buyout credit DE advanced must be repaid. One per client and affiliates. See MSA Section 6.5.", href: "/about/guarantee", link: "Our guarantee" },
   { title: "Trust Center", body: "Security documentation and operating expectations in one place for diligence and cyber-insurance conversations.", href: "/trust/trust-center", link: "Open the Trust Center" },
   { title: "Case studies", body: "Real engagements with challenge, approach and outcome, published with client permission.", href: "/resources/case-studies", link: "View case studies" },
 ];
@@ -155,7 +155,7 @@ const FAQ = [
   },
   {
     q: "Is my data secure?",
-    a: "Yes. We use enterprise-grade controls and documented security protocols, with monitoring matched to your plan. " + ALERT_MONITORING_CLAIM + " We help Arizona businesses prepare for HIPAA, PCI DSS, SOC 2 and cyber-insurance reviews, with clear ownership of credentials, policies and evidence.",
+    a: "Yes. We use enterprise-grade controls, security alert monitoring and documented security protocols (24/7 MDR on Enterprise or as a paid add-on). We help Arizona businesses prepare for HIPAA, PCI DSS, SOC 2 and cyber-insurance reviews, with clear ownership of credentials, policies and evidence.",
   },
 ];
 
@@ -249,7 +249,7 @@ function PrimaryAction({ className = "" }: { className?: string }) {
 
 function Status({ state, sent }: { state: SendState; sent: string }) {
   if (state === "sent") return <p className="v6-status v6-status-ok" role="status">{sent}</p>;
-  if (state === "error") return <p className="v6-status v6-status-err" role="alert">Something went wrong. Please try again, or call {PUBLIC_PHONE_CTA.numberLabel}.</p>;
+  if (state === "error") return <p className="v6-status v6-status-err" role="alert">Something went wrong. Please try again, or {reachUsPhrase()}.</p>;
   if (state === "sending") return <p className="v6-status" role="status">Sending.</p>;
   return null;
 }
@@ -436,9 +436,9 @@ export default function HomepageV6(): JSX.Element {
             </ul>
           </nav>
           <div className="v6-header-actions">
-            <a className="v6-phone" href={PUBLIC_PHONE_CTA.href} aria-label={PUBLIC_PHONE_CTA.label}>
-              {PUBLIC_PHONE_CTA.numberLabel}
-            </a>
+            <PhoneLink className="v6-phone" aria-label={`Call ${PRIMARY_PHONE.display}`}>
+              {PRIMARY_PHONE.display}
+            </PhoneLink>
             <PrimaryAction className="v6-header-cta" />
             <details className="v6-menu">
               <summary aria-label="Open menu">Menu</summary>
@@ -448,7 +448,7 @@ export default function HomepageV6(): JSX.Element {
                     {item.label}
                   </Link>
                 ))}
-                <a href={PUBLIC_PHONE_CTA.href}>{PUBLIC_PHONE_CTA.label}</a>
+                <PhoneLink>Call {PRIMARY_PHONE.display}</PhoneLink>
                 <PrimaryAction className="v6-menu-cta" />
               </div>
             </details>
@@ -479,7 +479,7 @@ export default function HomepageV6(): JSX.Element {
                 <li>No obligation</li>
                 <li>Response within one business day</li>
                 <li>
-                  <a href={PUBLIC_PHONE_CTA.href}>{PUBLIC_PHONE_CTA.label}</a>
+                  <PhoneLink>Call {PRIMARY_PHONE.display}</PhoneLink>
                 </li>
               </ul>
               <PronunciationCard variant="compact" />
@@ -951,9 +951,9 @@ export default function HomepageV6(): JSX.Element {
               </ul>
               <div className="v6-actions" style={{ marginTop: 28 }}>
                 <PrimaryAction />
-                <a className="v6-phone" href={PUBLIC_PHONE_CTA.href}>
-                  or call {PUBLIC_PHONE_CTA.numberLabel}
-                </a>
+                <PhoneLink className="v6-phone">
+                  or call {PRIMARY_PHONE.display}
+                </PhoneLink>
               </div>
             </div>
             <AssessmentForm />
@@ -1016,9 +1016,9 @@ export default function HomepageV6(): JSX.Element {
             </ul>
             <div className="v6-actions" style={{ marginTop: 32 }}>
               <PrimaryAction />
-              <a className="v6-btn v6-btn-secondary" href={PUBLIC_PHONE_CTA.href}>
-                {PUBLIC_PHONE_CTA.label}
-              </a>
+              <PhoneLink className="v6-btn v6-btn-secondary">
+                Call {PRIMARY_PHONE.display}
+              </PhoneLink>
             </div>
           </div>
         </section>
@@ -1034,10 +1034,14 @@ export default function HomepageV6(): JSX.Element {
               </div>
               <dl>
                 <div>
-                  <dt>Phone</dt>
-                  <dd>
-                    <a href={PUBLIC_PHONE_CTA.href}>{PUBLIC_PHONE_CTA.numberLabel}</a>
-                  </dd>
+                  {hasPublicPhone() && (
+                    <>
+                      <dt>Phone</dt>
+                      <dd>
+                        <PhoneLink>{PRIMARY_PHONE.display}</PhoneLink>
+                      </dd>
+                    </>
+                  )}
                 </div>
                 <div>
                   <dt>Email</dt>
@@ -1095,9 +1099,9 @@ export default function HomepageV6(): JSX.Element {
                 Cybersecurity-first managed IT for Arizona businesses. {COMPANY.addressLocality}, {region}.
               </p>
               <p style={{ marginTop: 10 }}>
-                <a href={PUBLIC_PHONE_CTA.href}>
-                  <b>{PUBLIC_PHONE_CTA.numberLabel}</b>
-                </a>{" "}
+                <PhoneLink>
+                  <b>{PRIMARY_PHONE.display}</b>
+                </PhoneLink>{" "}
                 · <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
               </p>
             </div>

@@ -1,8 +1,9 @@
 import { PageTemplate } from "@/components/PageTemplate";
 import { Shield, Lock, FileCheck, Award, Eye, Server } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
-import { PRIMARY_PHONE, PUBLIC_PHONE_CTA } from "@/data/companyContact";
+import { PRIMARY_PHONE, phoneAction } from "@/data/companyContact";
 import { EvidenceFrame } from "@/components/evidence/EvidenceFrame";
+import { EmailDomainNotice } from "@/components/EmailDomainNotice";
 import {
   Chapter,
   Container,
@@ -65,8 +66,8 @@ export default function TrustCenter() {
   const technicalControls = [
     "Encryption in transit and at rest on the systems that hold client data",
     "Multi-factor authentication (MFA)",
-    ALERT_MONITORING_CLAIM_PHRASE,
-    "ProActive Enterprise includes 24/7 Managed Detection and Response: around-the-clock human-led monitoring, threat containment, and endpoint isolation.",
+    "Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it. 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans.",
+    "Intrusion detection/prevention",
     "Regular vulnerability scanning"
   ];
 
@@ -189,6 +190,12 @@ export default function TrustCenter() {
         </Container>
       </Chapter>
 
+      <Chapter tone="well">
+        <Container>
+          <EmailDomainNotice />
+        </Container>
+      </Chapter>
+
       <ClosingCta
         tone="well"
         eyebrow="Documentation"
@@ -200,7 +207,7 @@ export default function TrustCenter() {
           href: "mailto:security@digeratiexperts.com?subject=Security Documentation Request",
           testId: "button-request-docs",
         }}
-        secondary={{ label: PUBLIC_PHONE_CTA.label, href: PUBLIC_PHONE_CTA.href, testId: "button-call-trust" }}
+        secondary={phoneAction(`Call ${PRIMARY_PHONE.display}`, "button-call-trust")}
       />
     </PageTemplate>
   );

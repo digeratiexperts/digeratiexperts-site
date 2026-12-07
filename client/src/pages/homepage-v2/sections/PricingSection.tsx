@@ -29,7 +29,7 @@ const TIERS = [
     price: "$245",
     minimum: "$5,400 monthly minimum",
     summary: "Deeper infrastructure, cyber operations, recovery, governance, and strategy.",
-    features: ["Identity, endpoint, and email", ALERT_MONITORING_CLAIM_PHRASE, "BCDR and strategy reviews"],
+    features: ["Identity, endpoint, and email", "Business-hours triage; 24/7 MDR available as an add-on", "BCDR and strategy reviews"],
     cta: "ProActive Business",
     ctaClass: "btn btn-cta",
     flagship: true,
@@ -40,13 +40,13 @@ const TIERS = [
     price: "$345",
     minimum: "$9,000 monthly minimum",
     summary: "Multi-site, regulated, or security-sensitive environments that need the greatest depth.",
-    features: ["Advanced governance", "Audit-ready reporting", "Quarterly strategy"],
+    features: ["24/7 MDR included", "Audit-ready reporting", "Quarterly strategy"],
     cta: "ProActive Enterprise",
     ctaClass: "btn btn-line",
   },
 ];
 
-/** Alert monitoring is included on Business and Enterprise (approved content rule). */
+/** 24/7 MDR / SOC is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans. */
 export function PricingSection(): JSX.Element {
   return (
     <section className="sec t-ink" id="pricing">
