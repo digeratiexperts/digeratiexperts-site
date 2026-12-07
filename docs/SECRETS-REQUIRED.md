@@ -159,6 +159,8 @@ Optional per feature.
 | `STRIPE_WEBHOOK_SECRET` | secret | `server/production.config.ts` | Stripe webhook signature. |
 | `ENABLE_STRIPE` | config | `server/production.config.ts` | Kill switch. |
 | `ENABLE_ZOHO` | config | `server/production.config.ts` | Kill switch. |
+| `ZOHO_CRM_WRITES` | config | `server/zohoCrmWrites.ts` | Set to `false` to stop website forms writing to Zoho CRM after the Hub outbox receipt is confirmed. Unset keeps the current soft-fail Zoho calls. |
+| `HUB_DATABASE_FINGERPRINT` | config | `server/peerDatabaseGuard.ts` | SHA-256 of the Hub database host and name from `node scripts/database-fingerprint.mjs`. When set, the website refuses to start if its own database fingerprints the same. Unset, the guard does nothing. Never log the DSN. |
 | `ZEPTOMAIL_API_TOKEN` | secret | `server/services/notificationService.ts`, `server/routes.ts` | Transactional email. Without it notifications only log. |
 | `ADMIN_EMAIL` | config | `server/deskTicketFallback.ts`, `server/services/notificationService.ts` | Recipient of admin notifications. |
 | `SALES_LEAD_EMAIL` | config | `server/services/notificationService.ts` | Recipient of lead notifications. |
@@ -231,6 +233,9 @@ Safe defaults; set only to override.
 | Name | Kind | Where used | Notes |
 |---|---|---|---|
 | `VITE_TURNSTILE_SITE_KEY` | config | `client/src/components/TurnstileWidget.tsx` | Turnstile widget site key (public by design). |
+| `VITE_RETIRE_ZOHO_PUBLIC_WIDGETS` | config | `client/src/lib/publicZohoWidgets.ts` | Set to `1` at build time to stop loading the public Desk ASAP script, switch booking off the Zoho calendar, and hide Assist links. |
+| `VITE_HUB_BOOKING_URL` | config | `client/src/lib/publicZohoWidgets.ts` | Public booking URL used when the widgets are retired. Site path or `https` only. Unset falls back to `/contact`. |
+| `VITE_REMOTE_SUPPORT_URL` | config | `client/src/lib/publicZohoWidgets.ts` | Public remote-support URL used when the widgets are retired. Site path or `https` only. Unset hides the Assist links. |
 | `VITE_CLARITY_ID` | config | `client/src/lib/analytics.ts` | Microsoft Clarity. |
 | `VITE_META_PIXEL_ID` | config | `client/src/lib/analytics.ts` | Meta pixel. |
 | `VITE_BING_UET_TAG_ID` | config | `client/src/lib/analytics.ts` | Bing UET. |
