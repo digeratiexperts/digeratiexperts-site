@@ -8,6 +8,10 @@ import { logger } from "../logger";
 import { shouldBlockMutation } from "../stagingReviewGuard";
 import { COMPANY } from "@shared/companyContact";
 import { renderAutoRenewTermsEmailSection, type AutoRenewEmailTerms } from "./autoRenewEmail";
+import { EMAIL_VERIFICATION_TTL_MS, PASSWORD_RESET_TTL_MS } from "../portalAuthTokens";
+import { siteTransactionalMailEnabled, sendEmailVerificationMail, sendPasswordResetMail, sendSignInCodeMail } from "../integrations/hubTransactionalMail";
+import { checkHubSuppression, siteSuppressionCheckEnabled, suppressionCheckAllowsSend } from "../integrations/hubMailOptOuts";
+import { hubUnsubscribeUrl, siteHubUnsubscribeLinksEnabled } from "../integrations/hubUnsubscribe";
 
 const ZEPTOMAIL_API_URL = "https://api.zeptomail.com/v1.1/email";
 const FROM_EMAIL = "noreply@digeratiexperts.com";
@@ -48,6 +52,16 @@ export async function sendEmail(options: EmailOptions): Promise<boolean> {
     return false;
   }
 
+  const recipients = Array.isArray(options.to) ? options.to : [options.to];
+
+  if (options.listUnsubscribe && siteSuppressionCheckEnabled()) {
+    const check = await checkHubSuppression({ scope: "marketing", emails: recipients });
+    if (!suppressionCheckAllowsSend(check)) {
+      logger.warn("Marketing email not sent: the Hub suppression check did not clear the recipient");
+      return false;
+    }
+  }
+
   const apiToken = process.env.ZEPTOMAIL_API_TOKEN;
 
   if (!apiToken) {
@@ -58,10 +72,12 @@ export async function sendEmail(options: EmailOptions): Promise<boolean> {
     return false;
   }
 
-  const recipients = Array.isArray(options.to) ? options.to : [options.to];
-  
   const unsubMailto = `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent("Unsubscribe")}`;
-  const unsubUrl = `${process.env.APP_URL || "https://digeratiexperts.com"}/legal/privacy-policy#email-preferences`;
+  let unsubUrl = `${process.env.APP_URL || "https://digeratiexperts.com"}/legal/privacy-policy#email-preferences`;
+  if (options.listUnsubscribe && siteHubUnsubscribeLinksEnabled() && recipients.length === 1) {
+    const hubUrl = hubUnsubscribeUrl({ address: recipients[0] });
+    if (hubUrl) unsubUrl = hubUrl;
+  }
 
   const payload: Record<string, unknown> = {
     from: {
@@ -568,6 +584,16 @@ export const notificationService = {
       <p style="color: #888; font-size: 12px; margin-top: 20px;">This link will expire in 1 hour. If you didn't request this, please ignore this email.</p>
     `;
 
+    if (siteTransactionalMailEnabled()) {
+      const minutes = Math.round(PASSWORD_RESET_TTL_MS / 60_000);
+      const result = await sendPasswordResetMail({
+        to: data.email,
+        resetUrl: data.resetLink,
+        expiresInMinutes: minutes,
+      });
+      return result.ok;
+    }
+
     return sendEmail({
       to: data.email,
       subject: "Password Reset Request - Digerati Experts",
@@ -636,6 +662,15 @@ export const notificationService = {
       <p style="color: #888; font-size: 13px;">This code expires in 10 minutes. If you didn't request this, please secure your account immediately.</p>
     `;
 
+    if (siteTransactionalMailEnabled()) {
+      const result = await sendSignInCodeMail({
+        to: data.email,
+        code: data.code,
+        expiresInMinutes: 10,
+      });
+      return result.ok;
+    }
+
     return sendEmail({
       to: data.email,
       subject: `${data.code} — Digerati Experts Verification Code`,
@@ -655,6 +690,16 @@ export const notificationService = {
       <a href="${escapeEmailHtml(data.verificationLink)}" class="button">Verify My Email</a>
       <p style="color: #888; font-size: 12px; margin-top: 20px;">This link expires in 24 hours. If you didn't create an account, you can safely ignore this email.</p>
     `;
+
+    if (siteTransactionalMailEnabled()) {
+      const minutes = Math.round(EMAIL_VERIFICATION_TTL_MS / 60_000);
+      const result = await sendEmailVerificationMail({
+        to: data.email,
+        verifyUrl: data.verificationLink,
+        expiresInMinutes: minutes,
+      });
+      return result.ok;
+    }
 
     return sendEmail({
       to: data.email,
