@@ -45,7 +45,7 @@ export interface PayShipping {
   methods: PayShippingMethod[];
   selected: PayShippingMethod | null;
   shippingCents: number;
-  fees: Array<{ label: string; region: string; status: string; amountCents: number }>;
+  fees: Array<{ label: string; region: string; kind?: string; status: string; amountCents: number }>;
   feeCents: number;
   totalCents: number;
   payable: boolean;
@@ -106,6 +106,73 @@ export function feeNote(status: string): string {
     default:
       return "Not charged";
   }
+}
+
+/** Plain-language tax and fee copy. No rates or tax codes are invented here. */
+export const SALES_TAX_EXPLANATION =
+  "Sales tax is calculated from the address on this order and from what is in the cart. The rate is not set on this page.";
+
+export const SALES_TAX_WITH_SHIPPING_EXPLANATION =
+  "Shipping, state fees and sales tax are calculated from the delivery address. Sales tax follows the rules that apply there. The rate is not set on this page.";
+
+export const HARDWARE_PAYABLE_COPY =
+  "This item can be paid for online now. Sales tax, and any shipping or state fees, are calculated before you pay.";
+
+export const HARDWARE_QUOTE_ONLY_COPY =
+  "This item is sold by quote. Request a quote and Digerati Experts will confirm the price, tax and any shipping before anything is charged.";
+
+export const CART_QUOTE_ONLY_COPY =
+  "These items are not open for online payment yet. Request a quote and Digerati Experts will confirm the price, tax and any shipping before anything is charged.";
+
+/** Shown when the Hub quotes California's covered battery-embedded product fee. The site does not classify the product. */
+export const CA_BATTERY_FEE_EXPLANATION =
+  "California adds a battery recycling fee on some products with a sealed battery. The amount shown is the fee quoted for this order. Digerati Experts collects it and remits it as required.";
+
+/** Shown when the Hub quotes California's electronic-waste fee for a listed video display device. The site does not classify the product. */
+export const CA_EWASTE_FEE_EXPLANATION =
+  "California adds an electronic-waste recycling fee on some video display devices. The amount shown is the fee quoted for this order. Digerati Experts collects it and remits it as required.";
+
+function feeKind(fee: { kind?: string }): string {
+  return (fee.kind ?? "").toLowerCase().replace(/[\s-]+/g, "_");
+}
+
+function feeLabel(fee: { label?: string }): string {
+  return (fee.label ?? "").toLowerCase();
+}
+
+function inCalifornia(fee: { region?: string }): boolean {
+  return (fee.region ?? "").toUpperCase() === "CA";
+}
+
+/** True when the Hub returned a California covered-battery (CBE) fee line. */
+export function isCaBatteryFee(fee: { kind?: string; region?: string; label?: string }): boolean {
+  const kind = feeKind(fee);
+  if (kind.includes("battery") && (kind.includes("ca") || inCalifornia(fee))) return true;
+  return inCalifornia(fee) && feeLabel(fee).includes("battery") && !isCaEwasteLabel(feeLabel(fee));
+}
+
+function isCaEwasteLabel(label: string): boolean {
+  return label.includes("electronic waste") || label.includes("e-waste") || label.includes("ewaste") || label.includes("video display");
+}
+
+/** True when the Hub returned a California video-display (VDD / e-waste) fee line. */
+export function isCaEwasteFee(fee: { kind?: string; region?: string; label?: string }): boolean {
+  const kind = feeKind(fee);
+  if ((kind.includes("ewaste") || kind.includes("electronic_waste") || kind.includes("e_waste") || kind.includes("vdd") || kind.includes("covered_electronic")) && (kind.includes("ca") || inCalifornia(fee))) {
+    return true;
+  }
+  return inCalifornia(fee) && isCaEwasteLabel(feeLabel(fee)) && !feeLabel(fee).includes("battery");
+}
+
+/** True when the Hub returned either California fee line. The site does not classify the product itself. */
+export function isCaRecyclingFee(fee: { kind?: string; region?: string; label?: string }): boolean {
+  return isCaBatteryFee(fee) || isCaEwasteFee(fee);
+}
+
+export function feeExplanation(fee: { kind?: string; region?: string; label?: string }): string | null {
+  if (isCaBatteryFee(fee)) return CA_BATTERY_FEE_EXPLANATION;
+  if (isCaEwasteFee(fee)) return CA_EWASTE_FEE_EXPLANATION;
+  return null;
 }
 
 export type OrderStage =

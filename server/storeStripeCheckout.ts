@@ -9,6 +9,11 @@ import {
   type StoreOrderAgreement,
 } from "@shared/storeOrderAgreements";
 import { hardwareChargeTaxCodes, resolveStripeTaxCode } from "@shared/stripeTaxCodes";
+import {
+  isBlockedStoreState,
+  storeStateBlocklistReady,
+  STORE_STATE_NOT_SERVED_MESSAGE,
+} from "@shared/storeStateBlocklist";
 import { SITE_TO_HUB_ITEMS, payableHubItem, type HubStoreCatalog } from "@shared/storeHubCatalog";
 import type { HubShippingQuote, ShippingQuoteInput, ShippingQuoteResult } from "./integrations/hubShippingQuote";
 import {
@@ -21,17 +26,27 @@ import {
 } from "./secureStoreCheckout";
 import { createStripeClient, stripeConfig, StripeApiError, type StripeClient } from "./payments/stripeApi";
 import { verifyStripeSignature } from "./payments/stripeSignature";
-import { quoteStripeTax, type StripeTaxQuote } from "./payments/stripeTax";
+import { quoteStripeTax } from "./payments/stripeTax";
 import type { StripeCheckoutRepo } from "./storeStripeRepo";
+import {
+  requestHubTaxQuote,
+  storeTaxSource,
+  type HubTaxQuoteInput,
+  type StoreTaxSource,
+  type TaxQuoteResult,
+} from "./integrations/hubTaxQuote";
 
 /**
  * Store checkout through Stripe (hosted Checkout), test mode only.
  *
- * Off unless STORE_STRIPE_CHECKOUT is on and test keys are set. The server
- * prices the cart from the catalog, quotes tax with Stripe Tax, records the
- * buyer's acceptance of the store documents, creates the order, and sends the
- * buyer to Stripe. Only a signed Stripe webhook marks an order paid; the paid
- * order then goes to the Hub through the paid-order outbox like any other.
+ * Off unless STORE_STRIPE_CHECKOUT is on, the CA/NY/MA/HI state blocklist is
+ * on and complete, and test keys are set. Checkout cannot be enabled while
+ * that list is empty or off (Store Terms 1.6). The server prices the cart
+ * from the catalog, quotes tax (Stripe Tax by default, or the Hub tax quote
+ * when STORE_TAX_SOURCE=hub), records the buyer's acceptance of the store
+ * documents, creates the order, and sends the buyer to Stripe. Only a signed
+ * Stripe webhook marks an order paid; the paid order then goes to the Hub
+ * through the paid-order outbox like any other.
  *
  * Bank payments (ACH) are offered for every order and recommended from
  * STORE_ACH_RECOMMENDED_FROM_CENTS up, because they cost far less than cards.
@@ -47,9 +62,14 @@ type Middleware = (req: CheckoutRequest, res: Response, next: NextFunction) => u
 
 export type PaymentChoice = "ach" | "card";
 
-export function isStripeCheckoutEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+export function isStripeCheckoutFlagOn(env: NodeJS.ProcessEnv = process.env): boolean {
   const raw = (env.STORE_STRIPE_CHECKOUT || "").trim().toLowerCase();
   return raw === "1" || raw === "true" || raw === "on";
+}
+
+/** Open only when the checkout flag is on and the CA/NY/MA/HI blocklist is on and complete. */
+export function isStripeCheckoutEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return isStripeCheckoutFlagOn(env) && storeStateBlocklistReady(env);
 }
 
 export function achRecommendedFromCents(env: NodeJS.ProcessEnv = process.env): number {
@@ -74,6 +94,8 @@ export interface StripeCheckoutDeps {
   hubCatalog?: () => Promise<HubStoreCatalog | null>;
   /** The Hub's shipping quote for orders with hardware. */
   shippingQuote?: (input: ShippingQuoteInput) => Promise<ShippingQuoteResult>;
+  /** The Hub's sales tax quote, used only when STORE_TAX_SOURCE=hub. */
+  taxQuote?: (input: HubTaxQuoteInput) => Promise<TaxQuoteResult>;
   agreements?: readonly StoreOrderAgreement[];
   /** Called once when an order becomes paid. Defaults to the paid-order fulfilment (Hub outbox). */
   onPaid?: (orderId: string) => Promise<unknown>;
@@ -166,7 +188,7 @@ export function shippingView(q: HubShippingQuote) {
     methods: q.methods,
     selected: q.selected,
     shippingCents: q.shippingCents,
-    fees: q.fees.map((f) => ({ label: f.label, region: f.region, status: f.status, amountCents: f.amountCents })),
+    fees: q.fees.map((f) => ({ label: f.label, region: f.region, kind: f.kind, status: f.status, amountCents: f.amountCents })),
     feeCents: q.feeCents,
     totalCents: q.totalCents,
     payable: q.payable,
@@ -174,6 +196,15 @@ export function shippingView(q: HubShippingQuote) {
 }
 
 type PreparedLine = CanonicalCheckoutLineItem & { taxCode: string; ships: boolean };
+
+export type StoreCheckoutTax = {
+  source: StoreTaxSource;
+  calculationId: string;
+  subtotalCents: number;
+  taxCents: number;
+  totalCents: number;
+  breakdown: Array<{ jurisdiction: string; taxCents: number; reason: string | null }>;
+};
 
 type Prepared =
   | {
@@ -188,7 +219,7 @@ type Prepared =
       shipTo: ShipToInput | null;
       shipping: HubShippingQuote | null;
       chargeCodes: { shipping: string; fee: string } | null;
-      tax: Extract<StripeTaxQuote, { ok: true }>;
+      tax: StoreCheckoutTax;
       agreements: StoreOrderAgreement[];
     }
   | { ok: false; status: number; body: Record<string, unknown> };
@@ -229,8 +260,93 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
   const stripe = () => deps.stripe ?? createStripeClient({ env: env() });
   const agreementList = () => deps.agreements ?? STORE_ORDER_AGREEMENTS;
 
+  async function quoteSalesTax(input: {
+    lines: PreparedLine[];
+    shipping: HubShippingQuote | null;
+    chargeCodes: { shipping: string; fee: string } | null;
+    billedFees: Array<{ lineId: string; amountCents: number }>;
+    address: { line1: string; line2?: string | null; city: string; state: string; postalCode: string };
+    addressSource: "billing" | "shipping";
+    subtotalCents: number;
+  }): Promise<{ ok: true; tax: StoreCheckoutTax } | { ok: false; status: number; body: Record<string, unknown> }> {
+    const fail = (error: string) => ({ ok: false as const, status: 503, body: { code: "TAX_RATE_UNAVAILABLE" as const, error } });
+    const source = storeTaxSource(env());
+    if (source === "hub") {
+      const requestQuote = deps.taxQuote ?? ((payload: HubTaxQuoteInput) => requestHubTaxQuote(payload));
+      const result = await requestQuote({
+        address: input.address,
+        addressSource: input.addressSource,
+        lines: [
+          ...input.lines.map((line) => ({
+            lineId: line.sku,
+            sku: line.sku,
+            description: line.name,
+            quantity: line.quantity,
+            amountCents: cents(line.total),
+            taxCode: line.taxCode,
+          })),
+          ...input.billedFees.map((fee) => ({
+            lineId: fee.lineId.slice(0, 200),
+            sku: fee.lineId.slice(0, 200),
+            description: fee.lineId,
+            quantity: 1,
+            amountCents: fee.amountCents,
+          })),
+        ],
+        shippingCents: input.shipping?.shippingCents ?? 0,
+      });
+      if (!result.ok) return { ok: false, status: result.status, body: { code: result.code, error: result.message } };
+      if (result.quote.subtotalCents !== input.subtotalCents) return fail("Sales tax could not be confirmed for this cart.");
+      return {
+        ok: true,
+        tax: {
+          source: "hub",
+          calculationId: result.quote.quoteId,
+          subtotalCents: result.quote.subtotalCents,
+          taxCents: result.quote.taxCents,
+          totalCents: result.quote.totalCents,
+          breakdown: result.quote.breakdown,
+        },
+      };
+    }
+    const tax = await quoteStripeTax(stripe(), {
+      lines: [
+        ...input.lines.map((line) => ({ reference: line.sku, amountCents: cents(line.total), quantity: line.quantity, taxCode: line.taxCode })),
+        ...input.billedFees.map((fee) => ({
+          reference: fee.lineId.slice(0, 200),
+          amountCents: fee.amountCents,
+          quantity: 1,
+          taxCode: (input.chargeCodes as { fee: string }).fee,
+        })),
+      ],
+      shipping: input.shipping && input.chargeCodes ? { amountCents: input.shipping.shippingCents, taxCode: input.chargeCodes.shipping } : null,
+      address: input.address,
+      addressSource: input.addressSource,
+    });
+    if (!tax.ok) return { ok: false, status: 503, body: { code: tax.code, error: tax.error } };
+    if (tax.subtotalCents !== input.subtotalCents) return fail("Sales tax could not be confirmed for this cart.");
+    return {
+      ok: true,
+      tax: {
+        source: "stripe",
+        calculationId: tax.calculationId,
+        subtotalCents: tax.subtotalCents,
+        taxCents: tax.taxCents,
+        totalCents: tax.totalCents,
+        breakdown: tax.breakdown,
+      },
+    };
+  }
+
   function availability(): { ok: true } | { ok: false; status: number; body: Record<string, unknown> } {
-    if (!isStripeCheckoutEnabled(env())) return { ok: false, status: 404, body: { code: "STRIPE_CHECKOUT_OFF", error: "Online payment is not open yet." } };
+    if (!isStripeCheckoutFlagOn(env())) return { ok: false, status: 404, body: { code: "STRIPE_CHECKOUT_OFF", error: "Online payment is not open yet." } };
+    if (!storeStateBlocklistReady(env())) {
+      return {
+        ok: false,
+        status: 404,
+        body: { code: "STORE_STATE_BLOCKLIST_REQUIRED", error: "Online payment is not open yet." },
+      };
+    }
     const config = stripeConfig(env());
     if (!config.ok) {
       return {
@@ -309,7 +425,7 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
           code: "NOT_PAYABLE_ONLINE",
           quoteRequired: true,
           skus: notPayable,
-          error: "These items are not open for online payment yet. Request a quote for them.",
+          error: "These items are not open for online payment yet. Request a quote and Digerati Experts will confirm the price, tax and any shipping before anything is charged.",
         },
       };
     }
@@ -325,19 +441,22 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
       const parsed = parseShipTo(req.body?.shipTo);
       if ("error" in parsed) return { ok: false, status: 422, body: parsed };
       shipTo = parsed;
-      const codes = hardwareChargeTaxCodes(env());
-      if (!codes.ok) {
-        return {
-          ok: false,
-          status: 409,
-          body: {
-            code: "NOT_PAYABLE_ONLINE",
-            quoteRequired: true,
-            error: "Shipping is not set up for online sales tax yet. Request a quote for these items.",
-          },
-        };
+      const taxSource = storeTaxSource(env());
+      if (taxSource === "stripe") {
+        const codes = hardwareChargeTaxCodes(env());
+        if (!codes.ok) {
+          return {
+            ok: false,
+            status: 409,
+            body: {
+              code: "NOT_PAYABLE_ONLINE",
+              quoteRequired: true,
+              error: "Shipping is not set up for online sales tax yet. Request a quote for these items.",
+            },
+          };
+        }
+        chargeCodes = { shipping: codes.shipping, fee: codes.fee };
       }
-      chargeCodes = { shipping: codes.shipping, fee: codes.fee };
       const requestQuote =
         deps.shippingQuote ?? (async (input: ShippingQuoteInput) => (await import("./integrations/hubShippingQuote")).requestHubShippingQuote(input));
       const result = await requestQuote({
@@ -389,6 +508,19 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
       }
     }
 
+    const servedState = (shipTo ?? billing.address).state;
+    if (isBlockedStoreState(servedState, env())) {
+      return {
+        ok: false,
+        status: 409,
+        body: {
+          code: "STATE_NOT_SERVED",
+          error: STORE_STATE_NOT_SERVED_MESSAGE,
+          blockedRegions: [servedState.trim().toUpperCase()],
+        },
+      };
+    }
+
     const subtotalCents = goodsCents + (shipping?.shippingCents ?? 0) + (shipping?.feeCents ?? 0);
     const supplied = Number(req.body?.subtotal);
     if (Number.isFinite(supplied) && cents(supplied) !== subtotalCents) {
@@ -396,23 +528,20 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
     }
 
     const chargedFees = (shipping?.fees ?? []).filter((fee) => fee.status === "charged" && fee.amountCents > 0);
-    const tax = await quoteStripeTax(stripe(), {
-      lines: [
-        ...lines.map((line) => ({ reference: line.sku, amountCents: cents(line.total), quantity: line.quantity, taxCode: line.taxCode })),
-        ...chargedFees.map((fee) => ({ reference: fee.lineId.slice(0, 200), amountCents: fee.amountCents, quantity: 1, taxCode: (chargeCodes as { fee: string }).fee })),
-      ],
-      shipping: shipping && chargeCodes ? { amountCents: shipping.shippingCents, taxCode: chargeCodes.shipping } : null,
+    const tax = await quoteSalesTax({
+      lines,
+      shipping,
+      chargeCodes,
+      billedFees: chargedFees,
       address: shipTo ?? billing.address,
       addressSource: shipTo ? "shipping" : "billing",
+      subtotalCents,
     });
-    if (!tax.ok) return { ok: false, status: 503, body: { code: tax.code, error: tax.error } };
-    if (tax.subtotalCents !== subtotalCents) {
-      return { ok: false, status: 503, body: { code: "TAX_RATE_UNAVAILABLE", error: "Sales tax could not be confirmed for this cart." } };
-    }
+    if (!tax.ok) return tax;
 
     // Warranty and preinstalled software documents join the list when hardware ships.
     const agreements = agreementsForCart({ hasHardware: hardware }, agreementList());
-    return { ok: true, billing, lines, goodsCents, subtotalCents, hardware, shipTo, shipping, chargeCodes, tax, agreements };
+    return { ok: true, billing, lines, goodsCents, subtotalCents, hardware, shipTo, shipping, chargeCodes, tax: tax.tax, agreements };
   }
 
   function quoteBody(p: Extract<Prepared, { ok: true }>) {
@@ -497,7 +626,7 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
           postalCode: p.billing.address.postalCode,
         },
         notes:
-          `Sales tax quoted $${money(p.tax.taxCents)} by Stripe Tax (${p.tax.calculationId}); billing ${p.billing.address.city}, ${p.billing.address.state} ${p.billing.address.postalCode}; payment ${choice}.` +
+          `Sales tax quoted $${money(p.tax.taxCents)} by ${p.tax.source === "hub" ? "Hub tax quote" : "Stripe Tax"} (${p.tax.calculationId}); billing ${p.billing.address.city}, ${p.billing.address.state} ${p.billing.address.postalCode}; payment ${choice}.` +
           (p.shipping ? ` Shipping quote ${p.shipping.quoteId}: shipping $${money(p.shipping.shippingCents)}, fees $${money(p.shipping.feeCents)}; ship to ${p.shipTo?.city}, ${p.shipTo?.state}.` : ""),
       },
       { processor: "stripe", taxCalculationId: p.tax.calculationId, shipToAddress: p.shipTo, selection },
@@ -570,8 +699,12 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
               price_data: {
                 currency: "usd",
                 unit_amount: cents(line.unitPrice),
-                tax_behavior: "exclusive",
-                product_data: { name: line.name.slice(0, 250), tax_code: line.taxCode, metadata: { sku: line.sku } },
+                ...(p.tax.source === "stripe" ? { tax_behavior: "exclusive" } : {}),
+                product_data: {
+                  name: line.name.slice(0, 250),
+                  ...(p.tax.source === "stripe" ? { tax_code: line.taxCode } : {}),
+                  metadata: { sku: line.sku },
+                },
               },
             })),
             // State delivery fees, each as the Hub's own separate line.
@@ -580,12 +713,29 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
               price_data: {
                 currency: "usd",
                 unit_amount: fee.amountCents,
-                tax_behavior: "exclusive",
-                product_data: { name: fee.label.slice(0, 250), tax_code: (p.chargeCodes as { fee: string }).fee, metadata: { feeLine: fee.lineId.slice(0, 200) } },
+                ...(p.tax.source === "stripe" ? { tax_behavior: "exclusive" } : {}),
+                product_data: {
+                  name: fee.label.slice(0, 250),
+                  ...(p.tax.source === "stripe" && p.chargeCodes ? { tax_code: p.chargeCodes.fee } : {}),
+                  metadata: { feeLine: fee.lineId.slice(0, 200) },
+                },
               },
             })),
+            // When tax was quoted by the Hub, add it as a line so Stripe charges the quoted total.
+            ...(p.tax.source === "hub" && p.tax.taxCents > 0
+              ? [
+                  {
+                    quantity: 1,
+                    price_data: {
+                      currency: "usd",
+                      unit_amount: p.tax.taxCents,
+                      product_data: { name: "Sales tax", metadata: { taxSource: "hub" } },
+                    },
+                  },
+                ]
+              : []),
           ],
-          ...(p.shipping?.selected && p.chargeCodes
+          ...(p.shipping?.selected
             ? {
                 shipping_options: [
                   {
@@ -593,14 +743,15 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
                       type: "fixed_amount",
                       fixed_amount: { amount: p.shipping.shippingCents, currency: "usd" },
                       display_name: p.shipping.selected.label.slice(0, 100),
-                      tax_behavior: "exclusive",
-                      tax_code: p.chargeCodes.shipping,
+                      ...(p.tax.source === "stripe" && p.chargeCodes
+                        ? { tax_behavior: "exclusive" as const, tax_code: p.chargeCodes.shipping }
+                        : {}),
                     },
                   },
                 ],
               }
             : {}),
-          automatic_tax: { enabled: true },
+          automatic_tax: { enabled: p.tax.source === "stripe" },
           payment_method_types: [choice === "ach" ? "us_bank_account" : "card"],
           ...(choice === "ach"
             ? { payment_method_options: { us_bank_account: { verification_method: "instant" } } }
@@ -609,7 +760,7 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
             description: `Digerati Experts order ${orderNumber}`,
             metadata: { orderId: order.id, orderNumber },
           },
-          metadata: { orderId: order.id, orderNumber, taxCalculationId: p.tax.calculationId, ...(p.shipping ? { shippingQuoteId: p.shipping.quoteId } : {}) },
+          metadata: { orderId: order.id, orderNumber, taxSource: p.tax.source, taxCalculationId: p.tax.calculationId, ...(p.shipping ? { shippingQuoteId: p.shipping.quoteId } : {}) },
           success_url: `${base}/store/pay/complete?${returnQuery}`,
           cancel_url: `${base}/store/pay?cancelled=1`,
         },
@@ -736,8 +887,20 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
     const taxCents = Number(session?.total_details?.amount_tax ?? 0);
     const totalCents = Number(session?.amount_total);
     const paymentIntent = typeof session?.payment_intent === "string" ? session.payment_intent : "";
+    const quotedTaxCents = cents(Number(order.tax));
+    const taxSource = session?.metadata?.taxSource === "hub" ? "hub" : "stripe";
     // Stripe reports shipping beside the line items; accept the subtotal with or without it.
-    const subtotalOk = sessionSubtotal === subtotalCents - shippingOrdered || sessionSubtotal === subtotalCents;
+    // A Hub tax quote is charged as its own line, so Stripe's amount_tax may be zero and the
+    // line-item subtotal includes the quoted tax.
+    const subtotalOk =
+      taxSource === "hub"
+        ? sessionSubtotal === subtotalCents - shippingOrdered + quotedTaxCents || sessionSubtotal === subtotalCents + quotedTaxCents
+        : sessionSubtotal === subtotalCents - shippingOrdered || sessionSubtotal === subtotalCents;
+    const totalOk =
+      Number.isSafeInteger(totalCents) &&
+      (taxSource === "hub"
+        ? totalCents === subtotalCents + quotedTaxCents
+        : Number.isSafeInteger(taxCents) && totalCents === subtotalCents + taxCents);
     const reason =
       payment.sessionId !== session?.id
         ? "session_mismatch"
@@ -745,7 +908,7 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
           ? "currency_mismatch"
           : !subtotalOk || sessionShipping !== shippingOrdered
             ? "subtotal_mismatch"
-            : !Number.isSafeInteger(taxCents) || !Number.isSafeInteger(totalCents) || totalCents !== subtotalCents + taxCents
+            : !totalOk
               ? "total_mismatch"
               : !/^pi_[A-Za-z0-9_]+$/.test(paymentIntent)
                 ? "payment_intent_missing"
@@ -755,12 +918,12 @@ export function createStripeCheckoutService(deps: StripeCheckoutDeps) {
       await repo.appendNote(orderId, `Payment received but not accepted automatically (${reason}); needs review`, now());
       return null;
     }
-    const quotedTaxCents = cents(Number(order.tax));
+    const collectedTax = taxSource === "hub" ? quotedTaxCents : taxCents;
     const note =
-      quotedTaxCents === taxCents
-        ? `Paid through Stripe; sales tax $${money(taxCents)}`
-        : `Paid through Stripe; sales tax $${money(taxCents)} (quoted $${money(quotedTaxCents)})`;
-    const changed = await repo.markPaid(orderId, { paymentId: paymentIntent, taxCents, totalCents, note, now: now() });
+      quotedTaxCents === collectedTax
+        ? `Paid through Stripe; sales tax $${money(collectedTax)}`
+        : `Paid through Stripe; sales tax $${money(collectedTax)} (quoted $${money(quotedTaxCents)})`;
+    const changed = await repo.markPaid(orderId, { paymentId: paymentIntent, taxCents: collectedTax, totalCents, note, now: now() });
     if (!changed) return null;
     console.log("[SECURITY] ORDER_STATUS_CHANGED", { orderId, orderNumber: order.orderNumber, newStatus: "paid", triggeredBy: "stripe_webhook" });
     return orderId;

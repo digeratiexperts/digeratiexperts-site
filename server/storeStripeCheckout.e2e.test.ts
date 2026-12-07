@@ -1,7 +1,7 @@
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import express from "express";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { storeProducts } from "../client/src/data/storeProducts";
 import { readStoreCart, writeStoreCart } from "../client/src/lib/storeCart";
 import { STORE_ORDER_AGREEMENTS } from "@shared/storeOrderAgreements";
@@ -12,6 +12,7 @@ import { handOffPaidOrder, orderAcceptancesAsAcknowledgements } from "./integrat
 import { createMemoryPaidOrderOutboxRepo } from "./integrations/hubPaidOrderOutbox";
 import { processPaidOrderOutbox } from "./integrations/hubPaidOrderWorker";
 import type { ShippingQuoteInput, ShippingQuoteResult } from "./integrations/hubShippingQuote";
+import type { HubTaxQuoteInput, TaxQuoteResult } from "./integrations/hubTaxQuote";
 import { createStripeClient } from "./payments/stripeApi";
 import { stripeSignatureHeader } from "./payments/stripeSignature";
 import { resetStripeTaxRegistrationCache } from "./payments/stripeTax";
@@ -72,6 +73,8 @@ let catalogAvailable = true;
 
 const env = {
   STORE_STRIPE_CHECKOUT: "on",
+  DE_STORE_STATE_BLOCKLIST_ENABLED: "on",
+  DE_STORE_STATE_BLOCKLIST: "CA,NY,MA,HI",
   STRIPE_SECRET_KEY: "sk_test_e2e",
   STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
   STRIPE_SHIPPING_TAX_CODE: "txcd_92010001",
@@ -115,7 +118,12 @@ const fakeShippingQuote = async (input: ShippingQuoteInput): Promise<ShippingQuo
   }
   const ground = { key: "ground", label: "Ground", amountCents: 1500, transitDays: "3-5" };
   const colorado = input.shipTo.state === "CO";
-  const fees = colorado ? [{ lineId: "fee:co_retail_delivery_fee", kind: "co_retail_delivery_fee", region: "CO", label: "Retail delivery fees", status: "charged", amountCents: 31, quantity: 1 }] : [];
+  const california = input.shipTo.state === "CA";
+  const fees = colorado
+    ? [{ lineId: "fee:co_retail_delivery_fee", kind: "co_retail_delivery_fee", region: "CO", label: "Retail delivery fees", status: "charged", amountCents: 31, quantity: 1 }]
+    : california
+      ? [{ lineId: "fee:ca_battery_fee", kind: "ca_battery_fee", region: "CA", label: "California battery fee", status: "charged", amountCents: 100, quantity: 1 }]
+      : [];
   const feeCents = fees.reduce((s, f) => s + f.amountCents, 0);
   const hold = shippingMode === "hold";
   return {
@@ -162,6 +170,22 @@ const deps: StripeCheckoutDeps = {
   hubCatalog: async () =>
     catalogAvailable ? parseHubStoreCatalog({ version: 2, source: "hub", publishedAt: "2026-12-07T17:00:00.000Z", tiers: [], items: catalogItems }) : null,
   shippingQuote: fakeShippingQuote,
+  taxQuote: async (input: HubTaxQuoteInput): Promise<TaxQuoteResult> => {
+    const subtotal = input.lines.reduce((sum, line) => sum + line.amountCents, 0) + (input.shippingCents ?? 0);
+    const taxCents = 700;
+    return {
+      ok: true,
+      quote: {
+        quoteId: "taxq_e2e",
+        expiresAt: "2026-12-07T18:00:00.000Z",
+        subtotalCents: subtotal,
+        taxCents,
+        totalCents: subtotal + taxCents,
+        payable: true,
+        breakdown: [{ jurisdiction: "AZ", taxCents, reason: null }],
+      },
+    };
+  },
   confirmationToken: (id) => `ct-${id}`,
   isValidConfirmationToken: (id, token) => token === `ct-${id}`,
   onPaid: async (orderId) => {
@@ -476,7 +500,7 @@ describe("hardware orders: Hub shipping quote before payment", () => {
     expect(quote.status).toBe(200);
     expect(quote.body.requiresShipping).toBe(true);
     expect(quote.body.shipping).toMatchObject({ shippingCents: 1500, feeCents: 31, payable: true });
-    expect(quote.body.shipping.fees).toEqual([{ label: "Retail delivery fees", region: "CO", status: "charged", amountCents: 31 }]);
+    expect(quote.body.shipping.fees).toMatchObject([{ kind: "co_retail_delivery_fee", label: "Retail delivery fees", region: "CO", status: "charged", amountCents: 31 }]);
     expect(quote.body.subtotalCents).toBe(subtotal);
     expect(quote.body.taxCents).toBe(Math.round(subtotal * TAX_RATE));
     expect(quote.body.agreements.map((a: any) => a.key).sort()).toEqual([
@@ -545,12 +569,16 @@ describe("hardware orders: Hub shipping quote before payment", () => {
   it("is quote-only when shipping has no tax code set", async () => {
     const result = await post("/api/store/checkout/stripe/quote", { lineItems: cart, billing, shipTo: shipToColorado });
     expect(result.status).toBe(200);
-    const saved = { ...env };
-    deps.env = { ...env, STRIPE_SHIPPING_TAX_CODE: "" };
-    const refused = await post("/api/store/checkout/stripe/quote", { lineItems: cart, billing, shipTo: shipToColorado });
-    deps.env = saved;
-    expect(refused.status).toBe(409);
-    expect(refused.body).toMatchObject({ code: "NOT_PAYABLE_ONLINE", quoteRequired: true });
+    const previous = env.STRIPE_SHIPPING_TAX_CODE;
+    env.STRIPE_SHIPPING_TAX_CODE = "";
+    try {
+      const refused = await post("/api/store/checkout/stripe/quote", { lineItems: cart, billing, shipTo: shipToColorado });
+      expect(refused.status).toBe(409);
+      expect(refused.body).toMatchObject({ code: "NOT_PAYABLE_ONLINE", quoteRequired: true });
+    } finally {
+      env.STRIPE_SHIPPING_TAX_CODE = previous;
+      deps.env = env;
+    }
   });
 
   it("places the order with shipping and the fee as separate Stripe lines, on the delivery address", async () => {
@@ -639,5 +667,128 @@ describe("hardware orders: Hub shipping quote before payment", () => {
       loadContext: async () => ({ acknowledgements: [], hubAccountId: null, orderAcceptances: orderAcceptancesAsAcknowledgements(all), paymentReference: "pi_hw3", shipTo: null }),
     });
     expect(noAddress.state).toBe("failed");
+  });
+});
+
+describe("store checkout tax source and California fees", () => {
+  const resetTaxSource = () => {
+    delete env.STORE_TAX_SOURCE;
+    env.STRIPE_SHIPPING_TAX_CODE = "txcd_92010001";
+    env.STRIPE_FEE_TAX_CODE = "txcd_00000000";
+  };
+  afterEach(resetTaxSource);
+
+  it("quotes tax from the Hub when STORE_TAX_SOURCE is hub, and does not enable Stripe Tax on the session", async () => {
+    env.STORE_TAX_SOURCE = "hub";
+    stripeCalls.length = 0;
+    const quoted = await post("/api/store/checkout/stripe/quote", {
+      lineItems: [{ productId: service.id, sku: service.sku, quantity: 1 }],
+      billing,
+    });
+    expect(quoted.status).toBe(200);
+    expect(quoted.body.taxCents).toBe(700);
+    expect(quoted.body.totalCents).toBe(HUB_SERVICE_CENTS + 700);
+
+    const started = await post("/api/store/checkout/stripe", {
+      lineItems: [{ productId: service.id, sku: service.sku, quantity: 1 }],
+      billing,
+      paymentMethod: "card",
+      acceptances: accept(),
+    });
+    expect(started.status).toBe(200);
+    const session = stripeCalls.find((c) => c.path === "/v1/checkout/sessions")!;
+    expect(session.body).toContain("automatic_tax[enabled]=false");
+    expect(session.body).toContain("Sales tax");
+    expect(session.body).toContain("[unit_amount]=700");
+    expect(session.body).toContain("[taxSource]=hub");
+    resetTaxSource();
+  });
+
+  it("still sells hardware on the Hub tax path when Stripe shipping tax codes are unset", async () => {
+    env.STORE_TAX_SOURCE = "hub";
+    delete env.STRIPE_SHIPPING_TAX_CODE;
+    delete env.STRIPE_FEE_TAX_CODE;
+    const quoted = await post("/api/store/checkout/stripe/quote", {
+      lineItems: [{ productId: firewall.id, sku: firewall.sku, quantity: 1 }],
+      billing,
+      shipTo: shipToColorado,
+      shippingMethod: "ground",
+    });
+    expect(quoted.status).toBe(200);
+    expect(quoted.body.taxCents).toBe(700);
+    expect(quoted.body.shipping.fees[0].kind).toBe("co_retail_delivery_fee");
+    resetTaxSource();
+  });
+
+  it("refuses a California delivery address because CA is on the store blocklist", async () => {
+    const quoted = await post("/api/store/checkout/stripe/quote", {
+      lineItems: [{ productId: firewall.id, sku: firewall.sku, quantity: 1 }],
+      billing,
+      shipTo: { line1: "1 Market St", city: "San Francisco", state: "CA", postalCode: "94105", country: "US" },
+      shippingMethod: "ground",
+    });
+    expect(quoted.status).toBe(409);
+    expect(quoted.body).toMatchObject({ code: "STATE_NOT_SERVED", blockedRegions: ["CA"] });
+    expect(quoted.body.error).toMatch(/does not sell to this state/i);
+  });
+
+  it("stays off when the checkout flag is on but the CA/NY/MA/HI blocklist is empty or off", async () => {
+    const off = express();
+    off.use(express.json());
+    registerStoreStripeCheckout(
+      off,
+      { auth: (_q, _s, n) => n(), requireBuyer: (_q, _s, n) => n() },
+      { ...deps, env: { ...env, DE_STORE_STATE_BLOCKLIST_ENABLED: "off", DE_STORE_STATE_BLOCKLIST: "" } },
+    );
+    const srv = await new Promise<Server>((resolve) => {
+      const s = off.listen(0, "127.0.0.1", () => resolve(s));
+    });
+    const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
+    const config = await fetch(`${url}/api/store/checkout/stripe/config`).then((r) => r.json());
+    expect(config.enabled).toBe(false);
+    const quote = await fetch(`${url}/api/store/checkout/stripe/quote`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lineItems: [{ productId: service.id, sku: service.sku, quantity: 1 }], billing }),
+    });
+    expect(quote.status).toBe(404);
+    expect((await quote.json()).code).toBe("STORE_STATE_BLOCKLIST_REQUIRED");
+    await new Promise<void>((resolve) => srv.close(() => resolve()));
+  });
+
+  it("marks a Hub-tax order paid when Stripe reports the quoted total, even if amount_tax is zero", async () => {
+    env.STORE_TAX_SOURCE = "hub";
+    const started = await post("/api/store/checkout/stripe", {
+      lineItems: [{ productId: service.id, sku: service.sku, quantity: 1 }],
+      billing,
+      paymentMethod: "card",
+      acceptances: accept(),
+    });
+    expect(started.status).toBe(200);
+    const id = started.body.orderId as string;
+    const subtotal = HUB_SERVICE_CENTS;
+    const event = {
+      id: "evt_hub_tax_paid",
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          id: "cs_test_e2e",
+          object: "checkout.session",
+          client_reference_id: id,
+          currency: "usd",
+          amount_subtotal: subtotal + 700,
+          amount_total: subtotal + 700,
+          total_details: { amount_tax: 0, amount_shipping: 0 },
+          payment_intent: "pi_hub_tax_e2e",
+          payment_status: "paid",
+          metadata: { orderId: id, taxSource: "hub" },
+        },
+      },
+    };
+    expect((await webhook(event)).status).toBe(200);
+    const order = await repo.getOrder(id);
+    expect(order?.status).toBe("paid");
+    expect(Number(order?.tax)).toBe(7);
+    resetTaxSource();
   });
 });

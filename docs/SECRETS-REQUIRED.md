@@ -155,9 +155,12 @@ Optional per feature.
 | `MSP_ADVISOR_MODEL` | config | `server/services/msp-advisor/advisor.ts`, `server/services/msp-advisor/portal-assist.ts` | Model id for the MSP advisor. |
 | `STRIPE_SECRET_KEY` | secret | `server/payments/stripeApi.ts` | Stripe secret key for the store checkout. Test keys only (`sk_test_`/`rk_test_`); a live key is refused. Pasted by the owner, never committed. |
 | `STRIPE_WEBHOOK_SECRET` | secret | `server/storeStripeCheckout.ts` | Signing secret (`whsec_`) for `POST /api/webhooks/stripe`. |
-| `STORE_STRIPE_CHECKOUT` | config | `server/storeStripeCheckout.ts` | Flag, default off: open `/store/pay` checkout through Stripe (docs/STORE-STRIPE-CHECKOUT.md). |
-| `STRIPE_SHIPPING_TAX_CODE` | config | `shared/stripeTaxCodes.ts` | Stripe tax code (`txcd_` + 8 digits) for the store shipping charge, from DE's tax adviser. Unset keeps hardware quote-only. |
-| `STRIPE_FEE_TAX_CODE` | config | `shared/stripeTaxCodes.ts` | Stripe tax code for the state delivery and recycling fee lines the Hub quotes. Unset keeps hardware quote-only. |
+| `STORE_STRIPE_CHECKOUT` | config | `server/storeStripeCheckout.ts` | Flag, default off: open `/store/pay` checkout through Stripe (docs/STORE-STRIPE-CHECKOUT.md). Stays closed if the CA/NY/MA/HI blocklist is empty or off. |
+| `DE_STORE_STATE_BLOCKLIST_ENABLED` | config | `shared/storeStateBlocklist.ts` | Flag, default off: enforce the store state blocklist. Checkout cannot be enabled while this is off or the list is missing CA, NY, MA, or HI. Do not turn this on in a live environment from this change. |
+| `DE_STORE_STATE_BLOCKLIST` | config | `shared/storeStateBlocklist.ts` | Comma-separated state codes. Must include `CA,NY,MA,HI` (Store Terms 1.6) before checkout can be enabled. Empty today. |
+| `STRIPE_SHIPPING_TAX_CODE` | config | `shared/stripeTaxCodes.ts` | Stripe tax code (`txcd_` + 8 digits) for the store shipping charge. Proposed, pending: `txcd_92010001`. Unset keeps hardware quote-only when `STORE_TAX_SOURCE` is Stripe Tax (the default). |
+| `STRIPE_FEE_TAX_CODE` | config | `shared/stripeTaxCodes.ts` | Stripe tax code for the state delivery and recycling fee lines the Hub quotes (proposed/pending, not final). Unset keeps hardware quote-only when `STORE_TAX_SOURCE` is Stripe Tax. |
+| `STORE_TAX_SOURCE` | config | `server/integrations/hubTaxQuote.ts` | `stripe` (default) uses Stripe Tax. `hub` uses the Hub tax quote (SST taxability matrix and state DOR guidance). Leave `stripe` until the Hub tax-quote service is on. |
 | `STORE_CATALOG_MAX_AGE_MINUTES` | config | `server/storeHubCatalog.ts` | Oldest saved Hub catalog (minutes) online payment will use when the Hub is unreachable. Default 360. |
 | `STORE_ACH_RECOMMENDED_FROM_CENTS` | config | `server/storeStripeCheckout.ts` | Order total (cents) from which bank payment is recommended. Default 100000. |
 | `STORE_RECEIPT_EMAIL` | config | `server/services/orderFulfillment.ts` | Set to `hub` when the Hub's `SITE_ORDER_EMAILS_ENABLED` goes on; the site then sends none. Default `site`. |

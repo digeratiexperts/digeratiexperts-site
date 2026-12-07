@@ -5,6 +5,9 @@ import { useSEO } from "@/hooks/useSEO";
 import { readStoreCart, type StoreCart } from "@/lib/storeCart";
 import {
   EMPTY_SHIP,
+  SALES_TAX_EXPLANATION,
+  SALES_TAX_WITH_SHIPPING_EXPLANATION,
+  feeExplanation,
   feeNote,
   formatCents,
   isStorePayEnabled,
@@ -328,7 +331,7 @@ export default function StorePay() {
             <h2 id="pay-billing-heading" className="flex items-center gap-2 text-xl font-bold">
               <Building2 className="h-5 w-5 text-white/60" aria-hidden="true" /> Billing details
             </h2>
-            <p className="mt-1 text-sm text-white/65">Sales tax is calculated from this address.</p>
+            <p className="mt-1 text-sm text-white/65">{SALES_TAX_EXPLANATION}</p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               {input("name", "Full name", { autoComplete: "name", required: true })}
               {input("email", "Email for the receipt", { type: "email", autoComplete: "email", inputMode: "email", required: true })}
@@ -364,7 +367,7 @@ export default function StorePay() {
                   <Truck className="h-5 w-5 text-white/60" aria-hidden="true" /> Delivery address
                 </legend>
                 <p id="pay-ship-help" className="mt-1 text-sm text-white/65">
-                  This order includes hardware. Shipping, state delivery fees and sales tax are worked out from this address.
+                  This order includes hardware. {SALES_TAX_WITH_SHIPPING_EXPLANATION}
                 </p>
                 <button
                   type="button"
@@ -461,9 +464,12 @@ export default function StorePay() {
               </fieldset>
             )}
             {!quote && (
-              <button type="submit" className={`${primaryButton} mt-6`} disabled={quoting}>
-                {quoting ? <><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Calculating</> : "Calculate tax and total"}
-              </button>
+              <>
+                <button type="submit" className={`${primaryButton} mt-6`} disabled={quoting}>
+                  {quoting ? <><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Calculating</> : "Calculate tax and total"}
+                </button>
+                <p className="mt-3 text-xs leading-relaxed text-white/55">{SALES_TAX_EXPLANATION}</p>
+              </>
             )}
           </form>
 
@@ -505,6 +511,7 @@ export default function StorePay() {
                     {error.shipping.fees.map((fee) => (
                       <li key={fee.label + fee.region}>
                         {fee.label}: {fee.status === "charged" ? formatCents(fee.amountCents) : feeNote(fee.status)}
+                        {feeExplanation(fee) ? <p className="mt-1 text-xs leading-relaxed text-white/70">{feeExplanation(fee)}</p> : null}
                       </li>
                     ))}
                   </ul>
@@ -625,14 +632,18 @@ export default function StorePay() {
                   </div>
                 )}
                 {quote.shipping?.fees.map((fee) => (
-                  <div key={fee.label + fee.region} className="flex justify-between gap-4">
-                    <dt className="text-white/70">{fee.label}</dt>
-                    <dd className="text-right tabular-nums">
-                      {fee.status === "charged" ? formatCents(fee.amountCents) : <span className="text-xs text-white/60">{feeNote(fee.status)}</span>}
-                    </dd>
+                  <div key={fee.label + fee.region} className="space-y-1">
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-white/70">{fee.label}</dt>
+                      <dd className="text-right tabular-nums">
+                        {fee.status === "charged" ? formatCents(fee.amountCents) : <span className="text-xs text-white/60">{feeNote(fee.status)}</span>}
+                      </dd>
+                    </div>
+                    {feeExplanation(fee) ? <p className="text-xs leading-relaxed text-white/50">{feeExplanation(fee)}</p> : null}
                   </div>
                 ))}
                 <div className="flex justify-between"><dt className="text-white/70">Sales tax</dt><dd className="tabular-nums">{formatCents(quote.taxCents)}</dd></div>
+                <p className="text-xs leading-relaxed text-white/50">{quote.shipping ? SALES_TAX_WITH_SHIPPING_EXPLANATION : SALES_TAX_EXPLANATION}</p>
                 <div className="flex justify-between border-t border-white/10 pt-3 text-lg font-bold"><dt>Total</dt><dd className="tabular-nums">{formatCents(quote.totalCents)}</dd></div>
               </dl>
               <button type="button" onClick={onPlace} className={`${primaryButton} mt-6`} disabled={placing || !allAccepted || !agreementsOpen} aria-describedby="pay-place-help">

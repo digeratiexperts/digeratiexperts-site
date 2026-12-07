@@ -4,6 +4,8 @@ Status: built behind flags, off by default. No live keys. No change to the Strip
 
 The Intelligence Hub is the single source for what can be sold online, at what price, under which tax code, and what shipping and state fees apply. The site prices nothing on its own for this flow.
 
+> **Warning — CA/NY/MA/HI blocklist is empty and off.** Store Terms of Sale §1.6 excludes California, New York, Massachusetts, and Hawaii. `DE_STORE_STATE_BLOCKLIST_ENABLED` is off and `DE_STORE_STATE_BLOCKLIST` is empty (the Hub list is in the same state). **Checkout cannot be enabled while that list is empty or off** — even if `STORE_STRIPE_CHECKOUT` is turned on, the API stays closed (`STORE_STATE_BLOCKLIST_REQUIRED`). Filling the list and turning the flag on is a reviewed change; this document does not do it, and no live environment is changed here.
+
 ## Flow
 
 1. The buyer's cart (product id, SKU, quantity; never prices) is saved by the store or the guide in `de.store.cart.v1` (`client/src/lib/storeCart.ts`).
@@ -39,7 +41,8 @@ The Intelligence Hub is the single source for what can be sold online, at what p
 
 Before payment the server calls the Hub shipping quote (`POST /api/integrations/v1/website/shipping-quote`, signed with `WEBSITE_TO_HUB_SECRET`) with the delivery address and each hardware line (`sku`, `quantity`, `unitAmountCents`, `deviceClass`, and `screenInches` for screens).
 
-- The Hub quotes shipping and the state fees (CO and MN retail delivery fees, CA battery and electronic waste fees). The site sends none of them as cart lines.
+- The Hub quotes shipping and the state fees (CO and MN retail delivery fees; California's sealed-battery fee and, separately, the video-display e-waste fee). The site sends none of them as cart lines and never computes a fee.
+- A UPS is not an e-waste (video display) device. The California battery fee applies to a UPS only if the battery is sealed; the site does not classify the product itself and only shows a fee the Hub quoted. While California is blocked, those fee lines do not appear on a live order.
 - The shipping charge and each fee are separate lines on the page, in Stripe (a shipping option and one line per charged fee), on the order, and in the Hub hand-off. A fee the Hub did not charge is shown as "Not charged".
 - If the quote is not payable (`payable: false`, with hold reasons such as rates not set up), nothing is charged: the buyer sees the reasons and is sent to a quote. If the Hub offers several shipping methods and none is chosen, the page asks for one.
 - A 409 `state_not_served` shows the Hub's own message and charges nothing.
@@ -48,7 +51,22 @@ Before payment the server calls the Hub shipping quote (`POST /api/integrations/
 
 ## Tax
 
-Stripe Tax computes state, county, city and special-district tax from the address and the product tax code. Nothing in the repository holds a rate. Rules:
+Tax is quoted in one of two ways, selected by `STORE_TAX_SOURCE` (default `stripe`, unchanged):
+
+- **Stripe Tax** (default). Stripe Tax computes state, county, city and special-district tax from the address and the product tax code. Nothing in the repository holds a rate. Stripe shipping and fee tax codes stay required for hardware on this path.
+- **Hub tax quote** (`STORE_TAX_SOURCE=hub`). The site POSTs the cart, address, shipping and fee amounts to the Hub at `/api/integrations/v1/website/tax-quote` (website HMAC). The Hub applies its SST taxability matrix and state DOR guidance and returns the tax amount. The site never computes a rate or invents a tax code. A missing, malformed or implausible answer fails closed and payment is not taken. On this path, Stripe Checkout is created with automatic tax off and the quoted tax as its own line, so the buyer is charged the Hub's total. Stripe shipping and fee tax codes are not required on this path. The Hub service must be on before this flag is flipped.
+
+Catalog tax codes (`txcd_` values from the Hub, and `STRIPE_SHIPPING_TAX_CODE` / `STRIPE_FEE_TAX_CODE`) stay **proposed/pending, not final**, until Legal and the tax adviser approve them. Legal's December 7, 2026 map covers 408 state × item cells; 291 of those are unverified.
+
+Invoice lines the Hub is expected to publish (the site does not invent these splits or prices):
+
+- Managed plans are two lines: platform/tool (proposed `txcd_10103001`) and support labor (proposed `txcd_20060017`). The split ratio needs sign-off. Recurring plans stay quote-only on this path until those lines exist. Rented hardware in a plan is its own line.
+- Preconfigured kits are itemized at each component's standalone price, never taxed as one bundled line.
+- Shipping is its own line at actual carrier cost. The proposed Stripe shipping code is `txcd_92010001` (pending approval). Do not set it as a live default from this change.
+
+Rules for Stripe Tax:
+
+
 
 - A line needs a Hub `taxCode`. No code means quote only. `STRIPE_TAX_CODES_JSON` is retired.
 - For hardware the tax address is the delivery address.
@@ -70,18 +88,24 @@ Starting points from Stripe's published product tax code list, for the adviser t
 | Downloadable templates | `txcd_10503000` | Digital other news or documents, downloadable, permanent rights |
 | Self-study training | `txcd_20060058` | Training Services, self-study web-based |
 | Tangible goods | `txcd_99999999` | General, tangible goods |
-| Shipping and fee lines | adviser to choose | `STRIPE_SHIPPING_TAX_CODE`, `STRIPE_FEE_TAX_CODE` |
+| Shipping | `txcd_92010001` (proposed, pending) | Shipping |
+| Managed plan, tool / platform part | `txcd_10103001` (proposed, pending) | SaaS – business use. Must be a separate line from labor. |
+| Managed plan, support labor | `txcd_20060017` (proposed, pending) | Technical Support Services |
+| State fee lines | adviser to choose (unverified) | `STRIPE_FEE_TAX_CODE` |
 
 ## Settings
 
 | Name | Default | Meaning |
 |---|---|---|
-| `STORE_STRIPE_CHECKOUT` | off | Opens the API routes. |
+| `STORE_STRIPE_CHECKOUT` | off | Opens the API routes. Has no effect while the state blocklist is empty or off. |
 | `VITE_STORE_PAY` | off | Shows `/store/pay` (build time). |
+| `DE_STORE_STATE_BLOCKLIST_ENABLED` | off | Enforce the store state blocklist. Leave off until Joseph turns it on with the list below. |
+| `DE_STORE_STATE_BLOCKLIST` | empty | Must include `CA,NY,MA,HI` before checkout can be enabled. Empty today. |
 | `STRIPE_SECRET_KEY` | unset | `sk_test_`/`rk_test_` only. A live key is refused. |
 | `STRIPE_WEBHOOK_SECRET` | unset | `whsec_` signing secret for the webhook endpoint. |
-| `STRIPE_SHIPPING_TAX_CODE` | unset | Stripe tax code for the shipping charge. Unset keeps hardware quote-only. |
-| `STRIPE_FEE_TAX_CODE` | unset | Stripe tax code for the state fee lines. Unset keeps hardware quote-only. |
+| `STRIPE_SHIPPING_TAX_CODE` | unset | Stripe tax code for the shipping charge. Proposed, pending: `txcd_92010001`. Unset keeps hardware quote-only when tax is quoted through Stripe Tax. Do not set this from this change. |
+| `STRIPE_FEE_TAX_CODE` | unset | Stripe tax code for the state fee lines (proposed/pending, not final). Unset keeps hardware quote-only when tax is quoted through Stripe Tax. |
+| `STORE_TAX_SOURCE` | stripe | `stripe` (default) or `hub`. `hub` uses the Hub tax quote; leave the default until that service is on. |
 | `STORE_CATALOG_MAX_AGE_MINUTES` | 360 | How old a saved Hub catalog may be before online payment pauses. |
 | `STORE_ACH_RECOMMENDED_FROM_CENTS` | 100000 | Bank payment recommended from this total. |
 | `STORE_RECEIPT_EMAIL` | site | Set to `hub` when the Hub's order emails go on (see below). |
@@ -106,4 +130,6 @@ When the Hub's `SITE_ORDER_EMAILS_ENABLED` goes on, set `STORE_RECEIPT_EMAIL=hub
 - Live mode. Turning it on is a separate reviewed change after the processor decision.
 - Payable hardware: the Hub marks hardware not payable until it publishes items for it.
 - Recurring services (subscriptions).
-- Store documents: their versions stay `null` in `shared/storeOrderAgreements.ts` until Legal approves the published text, so payment stays closed.
+- Store documents: their versions stay `null` in `shared/storeOrderAgreements.ts` until Joseph approves the MSA and the published store texts (including fixing the text drift Legal found). The label proposed after that approval is `2026.10-store`. Do not set the versions or `approvedBy` ahead of that, so payment stays closed.
+
+See also `docs/STORE-DECISION-FLOWS.md` for the buyer-facing tax, hardware payable, California fee and GCC High flows.

@@ -7,6 +7,11 @@
  * closed for any cart that needs it, so an order can never be paid against a
  * draft. Setting a version is a reviewed change that names who approved it.
  *
+ * These four versions stay null until Joseph approves the MSA and the
+ * published store texts. Text drift between the site pages and the source
+ * documents has to be fixed first. The label proposed for that approval is
+ * `2026.10-store`. Do not set the versions, or approvedBy, ahead of that.
+ *
  * The pages themselves are published by the legal-pages work (see
  * /legal/store-terms-of-sale and the related store policy routes).
  */
