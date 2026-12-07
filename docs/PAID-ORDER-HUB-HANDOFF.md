@@ -1,6 +1,6 @@
 # Paid store order hand-off to the Hub
 
-Status: site client built, **off by default** (`HUB_PAID_ORDER_HANDOFF`). The Hub receiver is Intelligence Hub PR 1907, also off by default (`SITE_PAID_ORDER_INTAKE_ENABLED`). While that flag is off the Hub answers 503 with `Retry-After: 900`, and the site keeps the order queued. Nothing is sent until both flags are on and the money path is approved.
+Status: site client built in this change, **off by default** (`HUB_PAID_ORDER_HANDOFF`). The Hub receiver is already merged (Intelligence Hub #1907), also **off by default** (`SITE_PAID_ORDER_INTAKE_ENABLED`). While Hub intake is off the Hub answers 503 with `Retry-After: 900`, and the site keeps the order queued. Nothing is sent until both flags are on, in the order below, and the money path is approved.
 
 Contract name: `de.site.paid-order/v1`. Machine-readable files: [`hub-paid-order/paid-order.schema.json`](hub-paid-order/paid-order.schema.json) (generated from `server/integrations/hubPaidOrderContract.ts`; a test fails if they drift) and [`hub-paid-order/paid-order.example.json`](hub-paid-order/paid-order.example.json) (fake data).
 
@@ -127,6 +127,16 @@ A 2xx is only sent after the order, its lines, its acknowledgements and the tick
 - **Alerts:** `held`, `payload_invalid` (the order cannot satisfy the contract, for example no buyer email; recorded as `failed`), `stuck` (3 failed attempts), `failed` (permanent error or attempts used up), and `review_required` when a 2xx body has `reviewRequired: true`. They go to the server log with the event name `paid_order_handoff.alert`. Staff also see the counts under `services.paidOrderHandoff` on `/api/health`.
 - **Staging review:** a review instance (`DE_STAGING_REVIEW=1`) never sends; orders stay queued.
 
-## 5. Hub receiver (PR 1907)
+## 5. Hub receiver (Intelligence Hub #1907, merged, flag off)
 
-The endpoint, signature check, storage, upsert and ticket are built in Intelligence Hub PR 1907, behind `SITE_PAID_ORDER_INTAKE_ENABLED` (off unless set to `1`). The secret is `WEBSITE_TO_HUB_SECRET`; no new secret. A stack-provision request is not opened yet, and acknowledgement ids are stored with the order but not yet written into the Hub agreement ledger.
+The endpoint, signature check, storage, upsert and ticket are already on the Hub master (Intelligence Hub #1907), behind `SITE_PAID_ORDER_INTAKE_ENABLED` (off unless set to `1`). The secret is `WEBSITE_TO_HUB_SECRET`; no new secret. A stack-provision request is not opened yet, and acknowledgement ids are stored with the order but not yet written into the Hub agreement ledger.
+
+## 6. Flag order
+
+Both flags stay off until this site change is merged and the owner approves the money path. Then turn them on in this order, not the reverse:
+
+1. Merge and deploy this site change with `HUB_PAID_ORDER_HANDOFF` left off. Paid orders are written to the outbox as `held` and are not sent. Hub #1907 is already on the Hub master with intake off.
+2. On the Hub, set `SITE_PAID_ORDER_INTAKE_ENABLED=1`. The signed endpoint then accepts orders. If this step is skipped, a later site send gets 503 and retries every 15 minutes.
+3. On the site, set `HUB_PAID_ORDER_HANDOFF=on`. Held orders are released and new paid orders are sent.
+
+Do not turn the site flag on before the Hub flag. A review instance (`DE_STAGING_REVIEW=1`) never sends, even when the site flag is on. Turning either flag on is a live environment change and needs the owner's yes.
