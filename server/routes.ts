@@ -48,6 +48,7 @@ import {
 import { registerPortalPasskeyEnrollmentRoutes } from "./portalPasskeyEnrollmentRoutes";
 import { registerPortalPasskeyLoginRoutes, type PortalMfaChallenge } from "./portalPasskeyLoginRoutes";
 import { sendStorageUnavailable } from "./storageUnavailableResponse";
+import { rejectMissingOrBlockedStoreState, rejectIfStoreStateBlocked, readStateField } from "./storeStateBlocklistGuard";
 import { registerPortalDashboardRoute } from "./portalDashboardStats";
 import {
   parseZohoTicketId,
@@ -5137,6 +5138,8 @@ export async function registerRoutes(app: Express) {
       if (typeof email !== "string" || !email.includes("@")) {
         return res.status(400).json({ error: "A valid company email is required" });
       }
+      const serviceState = readStateField(req.body, ["serviceState", "state", "region"]);
+      if (rejectMissingOrBlockedStoreState(res, serviceState)) return;
       // Optional quiz answers that never change the match; only known ids survive (issue 419).
       const context = sanitizeQuoteContext(req.body.context);
       const contextLine = describeQuoteContext(context);
@@ -6039,6 +6042,15 @@ export async function registerRoutes(app: Express) {
       
       if (!contactName || !contactEmail) {
         return res.status(400).json({ error: "Contact name and email are required" });
+      }
+      const serviceState = readStateField(req.body, ["serviceState", "state", "region"]);
+      const billTo = readStateField(req.body, ["billTo", "billingState"]);
+      const shipTo = readStateField(req.body, ["shipTo", "shippingState"]);
+      if (billTo || shipTo) {
+        if (rejectIfStoreStateBlocked(res, serviceState, billTo, shipTo)) return;
+        if (!serviceState && rejectMissingOrBlockedStoreState(res, billTo || shipTo)) return;
+      } else if (rejectMissingOrBlockedStoreState(res, serviceState)) {
+        return;
       }
 
       const { canonicalizeQuoteItems } = await import("./storeQuoteCommerce");
