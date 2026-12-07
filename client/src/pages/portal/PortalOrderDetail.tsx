@@ -116,7 +116,6 @@ export default function PortalOrderDetail() {
     try {
       const response = await fetch(`/api/portal/orders/${orderId}/receipt`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("portalToken")}`,
         },
       });
       // A 401/404/500 body must never be saved to disk as a "receipt" —

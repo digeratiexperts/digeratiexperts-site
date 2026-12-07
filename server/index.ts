@@ -114,6 +114,9 @@ const log = (message: string) => {
 
 import { setSecurityHeaders } from "./middleware/security";
 import { registerCspReportRoute } from "./cspReport";
+import { portalCsrfGuard } from "./portalCsrfGuard";
+import { registerLegacyPasswordRoute } from "./hubIdp/legacyPasswordRoute";
+import { listUniqueUsers } from "./portalAuthStore";
 import { preparePaymentPageHtml } from "./paymentPageHtml";
 import { isPaymentPagePath } from "@shared/paymentPage";
 import { registerVersionPreviewRobots } from "./versionPreviewRobots";
@@ -437,6 +440,13 @@ app.use("/api/portal", (_req, res, next) => {
   res.setHeader("Cache-Control", "private, no-cache");
   next();
 });
+// Hub-to-site legacy password check: needs the raw body for its signature, so it
+// mounts before the JSON parser. Answers 404 unless Hub sign-in is switched on.
+registerLegacyPasswordRoute(app, {
+  enabled: () => (process.env.PORTAL_HUB_IDP_ENABLED ?? "").trim() === "1",
+  secret: () => (process.env.HUB_TO_WEBSITE_SECRET ?? "").trim(),
+  findUserById: (siteUserId) => listUniqueUsers().find((user) => user.id === siteUserId) ?? null,
+});
 app.use(express.json());
 
 app.use((_req, res, next) => {
@@ -446,6 +456,10 @@ app.use((_req, res, next) => {
 app.use(express.urlencoded({ extended: false }));
 registerCspReportRoute(app);
 app.use(cookieParser());
+// Same-origin check on cookie-authenticated writes (server/portalCsrfGuard.ts).
+app.use(function csrfProtection(req, res, next) {
+  return portalCsrfGuard(req, res, next);
+});
 app.use((req, res, next) => {
   if (headerSignalsGpc(req.get(GPC_HEADER))) {
     res.cookie(GPC_COOKIE, "1", { sameSite: "lax", path: "/", httpOnly: false });

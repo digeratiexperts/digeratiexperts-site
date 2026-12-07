@@ -1,16 +1,15 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
-import { AlertCircle, Mail, CheckCircle2 } from "lucide-react";
 import { Link } from "wouter";
-import { DE_LOGO_PRIMARY, DE_LOGO_REVERSE } from '@/lib/brandAssets';
-import "@/styles/portal.css";
-import { usePortalAppearance } from "@/components/portal/shell/portalTheme";
 import TurnstileWidget from "@/components/TurnstileWidget";
+import { useSEO } from "@/hooks/useSEO";
+import { AuthAlert, AuthField, AuthLayout, AuthSecondary, AuthSubmit, AuthSupportLine } from "@/components/portal/auth/AuthKit";
 
 export default function PortalForgotPassword() {
-  const { theme } = usePortalAppearance();
+  useSEO({
+    title: "Reset your Client Portal password",
+    description: "Request a password reset link for the Digerati Experts Client Portal.",
+    noIndex: true,
+  });
   const [email, setEmail] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
   // Turnstile tokens are single-use: remount the widget after a failed
@@ -53,86 +52,66 @@ export default function PortalForgotPassword() {
     }
   };
 
+  if (success) {
+    return (
+      <AuthLayout
+        title="Check your email."
+        subtitle="If an account exists for that address, a reset link is on its way."
+        footer={<AuthSupportLine />}
+        testId="portal-forgot-sent"
+      >
+        <AuthAlert tone="ok">
+          We sent the link to <strong className="break-all">{email}</strong> if it matches an account. Check your inbox and spam folder.
+        </AuthAlert>
+        <AuthSecondary asChild>
+          <Link href="/portal/login" data-testid="link-back-to-login">
+            Back to sign in
+          </Link>
+        </AuthSecondary>
+      </AuthLayout>
+    );
+  }
+
   return (
-    <main id="main-content" tabIndex={-1} className={`de-portal ${theme !== "light" ? "dark" : ""} relative flex min-h-dvh items-center justify-center overflow-hidden p-4`} data-theme={theme}>
-      <div aria-hidden="true" className="pt-login-glow pointer-events-none absolute inset-0" />
-      <div aria-hidden="true" className="pt-login-line pointer-events-none absolute inset-x-0 top-0 h-px" />
-      <div className="w-full max-w-md">
-        <div className="flex justify-center mb-8">
-          <img src={theme === "light" ? DE_LOGO_PRIMARY : DE_LOGO_REVERSE} alt="Digerati Experts" className="h-10 w-auto" />
-        </div>
+    <AuthLayout
+      title="Reset your password."
+      subtitle="Enter the email you sign in with and we'll send you a reset link."
+      footer={
+        <>
+          <p>
+            Remembered it?{" "}
+            <Link href="/portal/login" data-testid="link-back-login">
+              Sign in
+            </Link>
+          </p>
+          <AuthSupportLine />
+        </>
+      }
+      testId="portal-forgot"
+    >
+      <form onSubmit={handleSubmit}>
+        {error && <AuthAlert>{error}</AuthAlert>}
 
-        <Card className="pt-still relative border-border bg-card shadow-none">
-          <CardHeader className="space-y-2">
-            <h1 className="font-heading text-2xl font-semibold leading-none tracking-tight">Reset Password</h1>
-            <CardDescription className="text-muted-foreground">
-              Enter your email and we'll send you a reset link
-            </CardDescription>
-          </CardHeader>
+        <AuthField
+          id="forgot-email"
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="you@company.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          data-testid="input-email"
+        />
 
-          <CardContent>
-            {success ? (
-              <div className="space-y-4">
-                <div role="status" className="pt-callout pt-tone-ok pt-ink flex items-start gap-3 rounded-lg border p-4">
-                  <CheckCircle2 className="h-5 w-5 flex-shrink-0 mt-0.5" />
-                  <p className="text-sm">
-                    If an account exists for <strong>{email}</strong>, a password reset link has been sent. Check your inbox and spam folder.
-                  </p>
-                </div>
-                <Button asChild variant="outline" className="w-full border-border bg-background hover:bg-accent">
-                  <Link href="/portal/login" data-testid="link-back-to-login">
-                    Back to Login
-                  </Link>
-                </Button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {error && (
-                  <div role="alert" className="pt-callout pt-tone-bad pt-ink flex items-center gap-2 rounded-lg border p-3 text-sm">
-                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                    {error}
-                  </div>
-                )}
+        <TurnstileWidget key={turnstileKey} onVerify={setTurnstileToken} />
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Email Address</label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-4 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      type="email"
-                      placeholder="you@company.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="border-input bg-background pl-9"
-                      required
-                      data-testid="input-email"
-                    />
-                  </div>
-                </div>
-
-                <TurnstileWidget key={turnstileKey} onVerify={setTurnstileToken} />
-
-                <Button
-                  type="submit"
-                  disabled={loading}
-                  variant="brand"
-                  className="w-full"
-                  data-testid="button-send-reset"
-                >
-                  {loading ? "Sending..." : "Send Reset Link"}
-                </Button>
-
-                <p className="text-center text-sm text-muted-foreground">
-                  Remember your password?{" "}
-                  <Link href="/portal/login" className="text-de-magenta-ink underline underline-offset-2 hover:no-underline" data-testid="link-back-login">
-                    Sign in
-                  </Link>
-                </p>
-              </form>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-    </main>
+        <AuthSubmit loading={loading} loadingLabel="Sending..." data-testid="button-send-reset">
+          Send reset link
+        </AuthSubmit>
+      </form>
+    </AuthLayout>
   );
 }

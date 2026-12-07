@@ -1,3 +1,4 @@
+import { endHubSession } from "@/lib/hubIdp";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import type { ClientType } from "@/data/storeProducts";
 import { portalLoginWithReturn } from "@/lib/portalUrls";
@@ -25,7 +26,6 @@ export interface StoreAuthState {
   isLoggedIn: boolean;
   isLoading: boolean;
   user: PortalUser | null;
-  token: string | null;
   clientType: ClientType;
   clientId: string | null;
   storeRole: StoreRole;
@@ -39,12 +39,12 @@ export interface StoreAuthState {
 }
 
 const PORTAL_USER_KEY = "portalUser";
-const PORTAL_TOKEN_KEY = "portalToken";
+// Retired bearer-token key; only cleared on sign-out for older browsers.
+const LEGACY_PORTAL_TOKEN_KEY = "portalToken";
 
 export function useStoreAuth(): StoreAuthState {
   const [isLoading, setIsLoading] = useState(true);
   const [user, setUser] = useState<PortalUser | null>(null);
-  const [token, setToken] = useState<string | null>(null);
   const [clientType, setClientType] = useState<ClientType>("public");
   const [clientPricing, setClientPricing] = useState<ClientPricing[]>([]);
 
@@ -90,10 +90,9 @@ export function useStoreAuth(): StoreAuthState {
         });
         if (!response.ok) {
           localStorage.removeItem(PORTAL_USER_KEY);
-          localStorage.removeItem(PORTAL_TOKEN_KEY);
+          localStorage.removeItem(LEGACY_PORTAL_TOKEN_KEY);
           if (!cancelled) {
             setUser(null);
-            setToken(null);
             setClientType("public");
             setClientPricing([]);
           }
@@ -105,13 +104,11 @@ export function useStoreAuth(): StoreAuthState {
         localStorage.setItem("portalUserId", data.user.id || "portal-user");
         if (data.user.email) localStorage.setItem("userEmail", data.user.email);
         setUser(data.user);
-        setToken(localStorage.getItem(PORTAL_TOKEN_KEY));
         await Promise.all([fetchClientInfo(), fetchClientPricing()]);
       } catch (error) {
         console.error("Failed to initialize store auth:", error);
         if (!cancelled) {
           setUser(null);
-          setToken(null);
           setClientType("public");
           setClientPricing([]);
         }
@@ -123,7 +120,7 @@ export function useStoreAuth(): StoreAuthState {
     void initAuth();
     const handleAuthChange = () => void initAuth();
     const handleStorageChange = (event: StorageEvent) => {
-      if (!event.key || event.key === PORTAL_USER_KEY || event.key === PORTAL_TOKEN_KEY) {
+      if (!event.key || event.key === PORTAL_USER_KEY) {
         void initAuth();
       }
     };
@@ -146,16 +143,20 @@ export function useStoreAuth(): StoreAuthState {
 
   const logout = useCallback(() => {
     localStorage.removeItem(PORTAL_USER_KEY);
-    localStorage.removeItem(PORTAL_TOKEN_KEY);
+    localStorage.removeItem(LEGACY_PORTAL_TOKEN_KEY);
     localStorage.removeItem("portalUserId");
     localStorage.removeItem("impersonatingCompany");
     setUser(null);
-    setToken(null);
     setClientType("public");
     setClientPricing([]);
-    void fetch("/api/portal/logout", { method: "POST", credentials: "include" }).finally(() => {
-      window.dispatchEvent(new CustomEvent("de-portal-auth-changed"));
-    });
+    void fetch("/api/portal/logout", { method: "POST", credentials: "include" })
+      .catch(() => undefined)
+      .then(() => endHubSession())
+      .then((hubRedirect) => {
+        window.dispatchEvent(new CustomEvent("de-portal-auth-changed"));
+        // A Hub session also ends at the Hub, which then returns to /portal/signed-out.
+        if (hubRedirect && hubRedirect !== "/portal/signed-out") window.location.href = hubRedirect;
+      });
   }, []);
 
   const refreshPricing = useCallback(async () => {
@@ -188,7 +189,6 @@ export function useStoreAuth(): StoreAuthState {
     isLoggedIn,
     isLoading,
     user,
-    token,
     clientType,
     clientId,
     storeRole,

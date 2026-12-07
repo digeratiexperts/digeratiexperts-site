@@ -4,6 +4,8 @@ import { CreditCard, Download, Eye, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PortalLayout } from "./PortalLayout";
 import { portalGet } from "@/lib/portalApi";
+import { HubInvoicesPanel, type HubInvoicesResponse } from "@/components/portal/HubInvoicesPanel";
+import { useHubIdpStatus } from "@/lib/hubIdp";
 import { Callout, DataTable, EmptyState, GenericStatus, Panel, StatTile, type DataColumn } from "@/components/portal/ui";
 
 interface Invoice {
@@ -26,6 +28,20 @@ export default function PortalInvoices() {
   const { data, isLoading, isError, error } = useQuery<InvoicesResponse>({
     queryKey: ["/api/portal/invoices"],
     queryFn: () => portalGet<InvoicesResponse>("/api/portal/invoices"),
+  });
+
+  // With Hub sign-in on, a Hub session reads the Hub's read-only invoice copy instead.
+  const hubIdp = useHubIdpStatus();
+  const hubInvoices = useQuery<HubInvoicesResponse | null>({
+    queryKey: ["/api/portal/hub/invoices"],
+    enabled: hubIdp.enabled,
+    retry: false,
+    queryFn: async () => {
+      const res = await fetch("/api/portal/hub/invoices", { credentials: "include", cache: "no-store" });
+      if (!res.ok) return null;
+      const body = await res.json().catch(() => null);
+      return body && Array.isArray(body.invoices) ? (body as HubInvoicesResponse) : null;
+    },
   });
 
   const invoices = data?.invoices || [];
@@ -118,6 +134,16 @@ export default function PortalInvoices() {
       ),
     },
   ];
+
+  if (hubInvoices.data) {
+    return (
+      <PortalLayout title="Invoices" description="Your invoices from Digerati Experts." width="wide">
+        <div className="space-y-4">
+          <HubInvoicesPanel data={hubInvoices.data} />
+        </div>
+      </PortalLayout>
+    );
+  }
 
   return (
     <PortalLayout title="Invoices" description="View, download and pay your invoices." width="wide">

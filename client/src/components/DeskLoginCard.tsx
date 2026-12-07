@@ -54,9 +54,8 @@ export default function DeskLoginCard({ onSignedIn, onBack }: DeskLoginCardProps
     }
   };
 
-  const storeSession = (user: PortalUserSession, token?: string) => {
+  const storeSession = (user: PortalUserSession) => {
     localStorage.setItem("portalUser", JSON.stringify(user));
-    if (token) localStorage.setItem("portalToken", token);
     localStorage.setItem("portalUserId", user.id || "portal-user");
     localStorage.setItem("userEmail", user.email || email);
     window.dispatchEvent(new CustomEvent("de-portal-auth-changed"));
@@ -163,7 +162,7 @@ export default function DeskLoginCard({ onSignedIn, onBack }: DeskLoginCardProps
         setStep("mfa");
         return;
       }
-      storeSession(data.user, data.token);
+      storeSession(data.user);
     } catch {
       setError("Connection error. Please try again.");
       resetTurnstile();
@@ -188,7 +187,7 @@ export default function DeskLoginCard({ onSignedIn, onBack }: DeskLoginCardProps
         setError(data.message || "Verification failed");
         return;
       }
-      storeSession(data.user, data.token);
+      storeSession(data.user);
     } catch {
       setError("Connection error. Please try again.");
     } finally {
