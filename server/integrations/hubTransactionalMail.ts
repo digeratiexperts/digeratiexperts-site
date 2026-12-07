@@ -1,7 +1,13 @@
 /**
- * Send sign-in, password-reset and email-verification mail through the Hub
+ * Send transactional (and newsletter) mail through the Hub
  * (de.site.transactional-mail/v1). Off unless SITE_TRANSACTIONAL_MAIL_ENABLED=1.
- * When the flag is on, these three messages never go through another sender.
+ * When the flag is on, a matching template never goes through another sender:
+ * a 503, 403 or a missing secret is a failed send, not a fallback.
+ *
+ * 503 covers a missing Hub flag or secret, a placeholder phone or postal
+ * address still in the Hub copy, and a newsletter whose compliance header
+ * is not configured. Those are logged as unavailable (template, messageId
+ * and HTTP status only). Never log an address, URL or unsubscribe token.
  */
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
@@ -14,29 +20,96 @@ import { hubOrigin } from "./techSalesClient";
 export const SITE_TRANSACTIONAL_MAIL_CONTRACT = "de.site.transactional-mail/v1";
 export const SITE_TRANSACTIONAL_MAIL_PATH = "/api/integrations/site/mail/transactional";
 export const SITE_TRANSACTIONAL_MAIL_FLAG = "SITE_TRANSACTIONAL_MAIL_ENABLED";
-export const SITE_TRANSACTIONAL_MAIL_TEMPLATES = ["sign-in-code", "password-reset", "email-verification"] as const;
+export const SITE_TRANSACTIONAL_MAIL_TEMPLATES = [
+  "sign-in-code",
+  "password-reset",
+  "email-verification",
+  "welcome",
+  "portal-invite",
+  "ticket-update",
+  "lead-acknowledgement",
+  "newsletter",
+] as const;
 export type TransactionalMailTemplate = (typeof SITE_TRANSACTIONAL_MAIL_TEMPLATES)[number];
+
+export const TICKET_UPDATE_STATUSES = ["opened", "in_progress", "waiting_on_you", "resolved", "closed"] as const;
+export type TicketUpdateStatus = (typeof TICKET_UPDATE_STATUSES)[number];
+
+export const LEAD_ACK_TOPICS = ["assessment", "consultation", "quote", "general"] as const;
+export type LeadAckTopic = (typeof LEAD_ACK_TOPICS)[number];
+
+/** Matches PORTAL_INVITE_TTL_MS (7 days). Kept here to avoid a circular import. */
+export const PORTAL_INVITE_EXPIRES_IN_MINUTES = 10_080;
 
 const messageIdSchema = z.string().regex(/^[A-Za-z0-9_-]{8,64}$/);
 const emailSchema = z.string().trim().min(3).max(254).email();
+const plain = (max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(max)
+    .regex(/^[^<>\u0000-\u001f\u007f]+$/);
+
+const httpsUrl = z.string().max(2048).superRefine((value, ctx) => {
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
+      ctx.addIssue({ code: "custom", message: "https url required" });
+    }
+  } catch {
+    ctx.addIssue({ code: "custom", message: "https url required" });
+  }
+});
 
 const signInDataSchema = z.strictObject({
   code: z.string().regex(/^\d{6,8}$/),
   expiresInMinutes: z.number().int().min(1).max(60),
 });
 const passwordResetDataSchema = z.strictObject({
-  resetUrl: z.string().max(2048),
+  resetUrl: httpsUrl,
   expiresInMinutes: z.number().int().min(1).max(1440),
 });
 const emailVerificationDataSchema = z.strictObject({
-  verifyUrl: z.string().max(2048),
+  verifyUrl: httpsUrl,
   expiresInMinutes: z.number().int().min(1).max(10_080),
+});
+const welcomeDataSchema = z.strictObject({
+  firstName: plain(60).optional(),
+  portalUrl: httpsUrl.optional(),
+});
+const portalInviteDataSchema = z.strictObject({
+  firstName: plain(60).optional(),
+  inviteUrl: httpsUrl,
+  expiresInMinutes: z.number().int().min(1).max(43_200),
+});
+const ticketUpdateDataSchema = z.strictObject({
+  ticketNumber: z.string().regex(/^[A-Za-z0-9-]{1,24}$/),
+  subject: plain(120),
+  status: z.enum(TICKET_UPDATE_STATUSES),
+  ticketUrl: httpsUrl.optional(),
+});
+const leadAckDataSchema = z.strictObject({
+  firstName: plain(60).optional(),
+  topic: z.enum(LEAD_ACK_TOPICS),
+  reference: z.string().regex(/^[A-Za-z0-9-]{1,40}$/).optional(),
+});
+const newsletterDataSchema = z.strictObject({
+  subject: plain(120),
+  headline: plain(160),
+  paragraphs: z.array(plain(2000)).min(1).max(8),
+  cta: z.strictObject({ label: plain(80), url: httpsUrl }).optional(),
 });
 
 export const transactionalMailDataSchemas = {
   "sign-in-code": signInDataSchema,
   "password-reset": passwordResetDataSchema,
   "email-verification": emailVerificationDataSchema,
+  welcome: welcomeDataSchema,
+  "portal-invite": portalInviteDataSchema,
+  "ticket-update": ticketUpdateDataSchema,
+  "lead-acknowledgement": leadAckDataSchema,
+  newsletter: newsletterDataSchema,
 } as const;
 
 export const transactionalMailRequestSchema = z.strictObject({
@@ -55,6 +128,30 @@ export function siteTransactionalMailEnabled(
 
 export function newMailMessageId(): string {
   return randomBytes(18).toString("base64url");
+}
+
+export function firstNameFromFullName(name: string | null | undefined): string | undefined {
+  if (!name) return undefined;
+  const first = name.trim().split(/\s+/)[0] ?? "";
+  const parsed = plain(60).safeParse(first);
+  return parsed.success ? parsed.data : undefined;
+}
+
+export function mapTicketStatusForHub(status: string): TicketUpdateStatus | null {
+  const key = status.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  const aliases: Record<string, TicketUpdateStatus> = {
+    opened: "opened",
+    open: "opened",
+    in_progress: "in_progress",
+    inprogress: "in_progress",
+    waiting_on_you: "waiting_on_you",
+    waitingonyou: "waiting_on_you",
+    waiting_on_customer: "waiting_on_you",
+    pending_client: "waiting_on_you",
+    resolved: "resolved",
+    closed: "closed",
+  };
+  return aliases[key] ?? null;
 }
 
 export function buildTransactionalMailBody(input: {
@@ -117,6 +214,20 @@ export type TransactionalMailFailure = {
 
 export type TransactionalMailResult = TransactionalMailSuccess | TransactionalMailFailure;
 
+/** Log a failed Hub send without an address, URL or token. */
+export function logTransactionalMailFailure(
+  result: TransactionalMailFailure,
+  template: TransactionalMailTemplate,
+): void {
+  if (result.kind === "disabled") return;
+  logger.warn("Hub transactional mail was not sent", {
+    template,
+    kind: result.kind,
+    httpStatus: result.httpStatus ?? null,
+    messageId: result.messageId ?? null,
+  });
+}
+
 export interface TransactionalMailDeps {
   fetchImpl?: typeof fetch;
   resolveOrigin?: () => string | null;
@@ -162,13 +273,17 @@ export async function sendTransactionalMail(
   const env = deps.env ?? process.env;
   if (!siteTransactionalMailEnabled(env)) return { ok: false, kind: "disabled" };
   if (shouldBlockMutation(`Hub transactional mail: ${input.template}`)) {
-    return { ok: false, kind: "blocked" };
+    const failure: TransactionalMailFailure = { ok: false, kind: "blocked" };
+    logTransactionalMailFailure(failure, input.template);
+    return failure;
   }
 
   const origin = (deps.resolveOrigin ?? hubOrigin)();
   const secret = (deps.resolveSecret ?? (() => outboundSecret("website_to_hub", SITE_TRANSACTIONAL_MAIL_PATH)))();
   if (!origin || !secret) {
-    return { ok: false, kind: "not_configured", error: "Hub transactional mail is not configured" };
+    const failure: TransactionalMailFailure = { ok: false, kind: "not_configured", error: "Hub transactional mail is not configured" };
+    logTransactionalMailFailure(failure, input.template);
+    return failure;
   }
 
   const messageId = input.messageId ?? newMailMessageId();
@@ -181,17 +296,28 @@ export async function sendTransactionalMail(
       data: input.data,
     });
   } catch (error) {
-    return { ok: false, kind: "invalid", messageId, error: error instanceof Error ? error.message : String(error) };
+    const failure: TransactionalMailFailure = {
+      ok: false,
+      kind: "invalid",
+      messageId,
+      error: error instanceof Error ? error.message : String(error),
+    };
+    logTransactionalMailFailure(failure, input.template);
+    return failure;
   }
 
   let last: TransactionalMailResult = { ok: false, kind: "network", messageId };
   for (let attempt = 0; attempt <= INLINE_RETRIES; attempt += 1) {
     last = await deliverOnce({ origin, secret, body, messageId, deps });
     if (last.ok) return last;
-    if (!RETRYABLE_STATUS.has(last.kind) || attempt === INLINE_RETRIES) return last;
+    if (!RETRYABLE_STATUS.has(last.kind) || attempt === INLINE_RETRIES) {
+      logTransactionalMailFailure(last, input.template);
+      return last;
+    }
     const wait = Math.min(last.retryAfterMs ?? 250, INLINE_RETRY_CAP_MS);
     await sleep(wait);
   }
+  logTransactionalMailFailure(last, input.template);
   return last;
 }
 
@@ -235,12 +361,10 @@ async function deliverOnce(input: {
       messageId,
       httpStatus: response.status,
       retryAfterMs: retryAfterMs(response.headers?.get?.("retry-after")),
-      error: typeof parsed.error === "string" ? parsed.error : typeof parsed.code === "string" ? parsed.code : raw.slice(0, 200),
+      error: typeof parsed.code === "string" ? parsed.code : typeof parsed.error === "string" ? parsed.error : undefined,
     };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    logger.warn("Hub transactional mail request failed", { template: "request", error: message });
-    return { ok: false, kind: "network", messageId: input.messageId, httpStatus: null, error: message };
+  } catch {
+    return { ok: false, kind: "network", messageId: input.messageId, httpStatus: null };
   } finally {
     clearTimeout(timer);
   }
@@ -285,6 +409,116 @@ export function sendEmailVerificationMail(
       to: input.to,
       template: "email-verification",
       data: { verifyUrl: input.verifyUrl, expiresInMinutes: input.expiresInMinutes },
+      messageId: input.messageId,
+    },
+    deps,
+  );
+}
+
+export function sendWelcomeMail(
+  input: { to: string; firstName?: string; portalUrl?: string; messageId?: string },
+  deps?: TransactionalMailDeps,
+): Promise<TransactionalMailResult> {
+  return sendTransactionalMail(
+    {
+      to: input.to,
+      template: "welcome",
+      data: {
+        ...(input.firstName ? { firstName: input.firstName } : {}),
+        ...(input.portalUrl ? { portalUrl: input.portalUrl } : {}),
+      },
+      messageId: input.messageId,
+    },
+    deps,
+  );
+}
+
+export function sendPortalInviteMail(
+  input: { to: string; firstName?: string; inviteUrl: string; expiresInMinutes?: number; messageId?: string },
+  deps?: TransactionalMailDeps,
+): Promise<TransactionalMailResult> {
+  return sendTransactionalMail(
+    {
+      to: input.to,
+      template: "portal-invite",
+      data: {
+        ...(input.firstName ? { firstName: input.firstName } : {}),
+        inviteUrl: input.inviteUrl,
+        expiresInMinutes: input.expiresInMinutes ?? PORTAL_INVITE_EXPIRES_IN_MINUTES,
+      },
+      messageId: input.messageId,
+    },
+    deps,
+  );
+}
+
+export function sendTicketUpdateMail(
+  input: {
+    to: string;
+    ticketNumber: string;
+    subject: string;
+    status: TicketUpdateStatus;
+    ticketUrl?: string;
+    messageId?: string;
+  },
+  deps?: TransactionalMailDeps,
+): Promise<TransactionalMailResult> {
+  return sendTransactionalMail(
+    {
+      to: input.to,
+      template: "ticket-update",
+      data: {
+        ticketNumber: input.ticketNumber,
+        subject: input.subject,
+        status: input.status,
+        ...(input.ticketUrl ? { ticketUrl: input.ticketUrl } : {}),
+      },
+      messageId: input.messageId,
+    },
+    deps,
+  );
+}
+
+export function sendLeadAcknowledgementMail(
+  input: { to: string; firstName?: string; topic: LeadAckTopic; reference?: string; messageId?: string },
+  deps?: TransactionalMailDeps,
+): Promise<TransactionalMailResult> {
+  return sendTransactionalMail(
+    {
+      to: input.to,
+      template: "lead-acknowledgement",
+      data: {
+        ...(input.firstName ? { firstName: input.firstName } : {}),
+        topic: input.topic,
+        ...(input.reference ? { reference: input.reference } : {}),
+      },
+      messageId: input.messageId,
+    },
+    deps,
+  );
+}
+
+export function sendNewsletterMail(
+  input: {
+    to: string;
+    subject: string;
+    headline: string;
+    paragraphs: string[];
+    cta?: { label: string; url: string };
+    messageId?: string;
+  },
+  deps?: TransactionalMailDeps,
+): Promise<TransactionalMailResult> {
+  return sendTransactionalMail(
+    {
+      to: input.to,
+      template: "newsletter",
+      data: {
+        subject: input.subject,
+        headline: input.headline,
+        paragraphs: input.paragraphs,
+        ...(input.cta ? { cta: input.cta } : {}),
+      },
       messageId: input.messageId,
     },
     deps,

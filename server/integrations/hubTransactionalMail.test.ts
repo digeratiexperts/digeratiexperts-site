@@ -9,6 +9,13 @@ import {
   sendPasswordResetMail,
   sendSignInCodeMail,
   sendTransactionalMail,
+  sendWelcomeMail,
+  sendPortalInviteMail,
+  sendTicketUpdateMail,
+  sendLeadAcknowledgementMail,
+  sendNewsletterMail,
+  firstNameFromFullName,
+  mapTicketStatusForHub,
 } from "./hubTransactionalMail";
 
 const SECRET = "test-secret";
@@ -170,5 +177,131 @@ describe("sendTransactionalMail", () => {
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.kind).toBe("not_configured");
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
+
+describe("new Hub templates", () => {
+  it("builds welcome, portal-invite, ticket-update, lead-acknowledgement and newsletter bodies", () => {
+    expect(JSON.parse(buildTransactionalMailBody({
+      messageId: "welcome01",
+      to: "pat@example.com",
+      template: "welcome",
+      data: { firstName: "Pat", portalUrl: "https://portal.digeratiexperts.com/portal" },
+    }))).toEqual({
+      contract: SITE_TRANSACTIONAL_MAIL_CONTRACT,
+      messageId: "welcome01",
+      to: "pat@example.com",
+      template: "welcome",
+      data: { firstName: "Pat", portalUrl: "https://portal.digeratiexperts.com/portal" },
+    });
+    expect(JSON.parse(buildTransactionalMailBody({
+      messageId: "invite001",
+      to: "pat@example.com",
+      template: "portal-invite",
+      data: { inviteUrl: "https://digeratiexperts.com/portal/reset-password?token=abc", expiresInMinutes: 10080 },
+    })).data.expiresInMinutes).toBe(10080);
+    expect(JSON.parse(buildTransactionalMailBody({
+      messageId: "ticket001",
+      to: "pat@example.com",
+      template: "ticket-update",
+      data: { ticketNumber: "TCK-1042", subject: "Printer offline", status: "resolved" },
+    })).data.status).toBe("resolved");
+    expect(JSON.parse(buildTransactionalMailBody({
+      messageId: "leadack01",
+      to: "pat@example.com",
+      template: "lead-acknowledgement",
+      data: { topic: "general", reference: "SR-1001" },
+    })).data.topic).toBe("general");
+    const newsletter = JSON.parse(buildTransactionalMailBody({
+      messageId: "news0001",
+      to: "pat@example.com",
+      template: "newsletter",
+      data: {
+        subject: "April notes",
+        headline: "What changed this month",
+        paragraphs: ["A short update for clients."],
+        cta: { label: "Read more", url: "https://digeratiexperts.com/insights" },
+      },
+    }));
+    expect(newsletter.data.paragraphs).toHaveLength(1);
+  });
+
+  it("rejects angle brackets, a non-https link, a long ticket number and a future-looking invite expiry", () => {
+    expect(() => buildTransactionalMailBody({
+      messageId: "welcome02",
+      to: "pat@example.com",
+      template: "welcome",
+      data: { firstName: "Pat<script>" },
+    })).toThrow(/invalid transactional mail data/);
+    expect(() => buildTransactionalMailBody({
+      messageId: "invite002",
+      to: "pat@example.com",
+      template: "portal-invite",
+      data: { inviteUrl: "http://digeratiexperts.com/portal/reset-password?token=abc", expiresInMinutes: 10080 },
+    })).toThrow(/invalid transactional mail data/);
+    expect(() => buildTransactionalMailBody({
+      messageId: "ticket002",
+      to: "pat@example.com",
+      template: "ticket-update",
+      data: { ticketNumber: "550e8400-e29b-41d4-a716-446655440000", subject: "Printer", status: "resolved" },
+    })).toThrow(/invalid transactional mail data/);
+    expect(() => buildTransactionalMailBody({
+      messageId: "invite003",
+      to: "pat@example.com",
+      template: "portal-invite",
+      data: { inviteUrl: "https://digeratiexperts.com/portal/reset-password?token=abc", expiresInMinutes: 43201 },
+    })).toThrow(/invalid transactional mail data/);
+  });
+
+  it("maps common site ticket statuses onto the Hub list", () => {
+    expect(mapTicketStatusForHub("Resolved")).toBe("resolved");
+    expect(mapTicketStatusForHub("open")).toBe("opened");
+    expect(mapTicketStatusForHub("pending_client")).toBe("waiting_on_you");
+    expect(mapTicketStatusForHub("in_progress")).toBe("in_progress");
+    expect(mapTicketStatusForHub("unknown")).toBeNull();
+    expect(firstNameFromFullName("Pat Owner")).toBe("Pat");
+    expect(firstNameFromFullName("Pat<x>")).toBeUndefined();
+  });
+
+  it("treats a 503 as not-sent and does not log an address or URL", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fetchImpl = vi.fn(async () =>
+      new Response(JSON.stringify({ status: "unavailable", messageId: "welcome03" }), { status: 503 }),
+    );
+    const result = await sendWelcomeMail(
+      { to: "pat@example.com", firstName: "Pat", portalUrl: "https://portal.digeratiexperts.com/portal", messageId: "welcome03" },
+      { fetchImpl: fetchImpl as unknown as typeof fetch, resolveOrigin: () => ORIGIN, resolveSecret: () => SECRET, env: enabledEnv() },
+    );
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.kind).toBe("unavailable");
+    const dumped = JSON.stringify(warn.mock.calls);
+    expect(dumped).not.toContain("pat@example.com");
+    expect(dumped).not.toContain("portal.digeratiexperts.com");
+    warn.mockRestore();
+  });
+
+  it("posts the typed helpers to the transactional route", async () => {
+    const seen: string[] = [];
+    const fetchImpl = vi.fn(async (_url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body));
+      seen.push(body.template);
+      return new Response(JSON.stringify({ status: "accepted", messageId: body.messageId }), { status: 202 });
+    });
+    const deps = {
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      resolveOrigin: () => ORIGIN,
+      resolveSecret: () => SECRET,
+      env: enabledEnv(),
+    };
+    await expect(sendPortalInviteMail({ to: "pat@example.com", inviteUrl: "https://digeratiexperts.com/portal/reset-password?token=abc" }, deps)).resolves.toMatchObject({ ok: true });
+    await expect(sendTicketUpdateMail({ to: "pat@example.com", ticketNumber: "TCK-1042", subject: "Printer offline", status: "resolved" }, deps)).resolves.toMatchObject({ ok: true });
+    await expect(sendLeadAcknowledgementMail({ to: "pat@example.com", topic: "general", reference: "SR-1001" }, deps)).resolves.toMatchObject({ ok: true });
+    await expect(sendNewsletterMail({
+      to: "pat@example.com",
+      subject: "April notes",
+      headline: "What changed this month",
+      paragraphs: ["A short update for clients."],
+    }, deps)).resolves.toMatchObject({ ok: true });
+    expect(seen).toEqual(["portal-invite", "ticket-update", "lead-acknowledgement", "newsletter"]);
   });
 });

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { signDeSyncRequest } from "./deSyncAuth";
 import {
   declinePortalPurchase,
+  getPortalTicketRating,
   ratePortalTicket,
 } from "./hubPortalReads";
 import {
@@ -38,9 +39,9 @@ const fixture = JSON.parse(
   readFileSync(join(dirname(fileURLToPath(import.meta.url)), "deSyncContract.fixture.json"), "utf8"),
 ) as {
   reads: {
-    portalTicketCsat: { signingSample: SigningSample; contract: string };
-    portalRoadmap: { signingSample: SigningSample; contract: string };
-    portalPurchaseApprovals: { signingSample: SigningSample; contract: string };
+    portalTicketCsat: { signingSample: SigningSample; signingSampleGet: SigningSample; contract: string };
+    portalRoadmap: { signingSample: SigningSample; signingSampleGet: SigningSample; contract: string };
+    portalPurchaseApprovals: { signingSample: SigningSample; signingSampleGet: SigningSample; contract: string };
   };
 };
 
@@ -77,7 +78,66 @@ describe("Hub portal read signing samples", () => {
   });
 });
 
+describe("Hub portal GET signing samples", () => {
+  it("matches reads.portalTicketCsat GET", () => {
+    const sample = fixture.reads.portalTicketCsat.signingSampleGet;
+    expect(sample.method).toBe("GET");
+    expect(sample.body).toBe("{}");
+    expect(signDeSyncRequest(sample)).toBe(sample.signature);
+  });
+
+  it("matches reads.portalRoadmap GET", () => {
+    const sample = fixture.reads.portalRoadmap.signingSampleGet;
+    expect(sample.method).toBe("GET");
+    expect(sample.body).toBe("{}");
+    expect(signDeSyncRequest(sample)).toBe(sample.signature);
+  });
+
+  it("matches reads.portalPurchaseApprovals GET", () => {
+    const sample = fixture.reads.portalPurchaseApprovals.signingSampleGet;
+    expect(sample.method).toBe("GET");
+    expect(sample.body).toBe("{}");
+    expect(signDeSyncRequest(sample)).toBe(sample.signature);
+  });
+});
+
 describe("hub portal read client", () => {
+  it("signs a CSAT GET over {} and does not send a body", async () => {
+    const fetchImpl = vi.fn(async (url: string, init: RequestInit) => {
+      expect(init.method).toBe("GET");
+      expect(init.body).toBeUndefined();
+      const headers = new Headers(init.headers);
+      const parsed = new URL(url);
+      expect(parsed.pathname).toBe("/api/webhooks/portal/tickets/1201/rating");
+      expect(
+        signDeSyncRequest({
+          method: "GET",
+          path: `${parsed.pathname}${parsed.search}`,
+          timestamp: headers.get("X-DE-Timestamp")!,
+          eventId: headers.get("X-DE-Event-ID")!,
+          body: "{}",
+          secret: "test-secret",
+        }),
+      ).toBe(headers.get("X-DE-Signature"));
+      return new Response(
+        JSON.stringify({
+          contract: HUB_PORTAL_CSAT_CONTRACT,
+          ticketId: 1201,
+          canRate: true,
+          rating: null,
+        }),
+        { status: 200 },
+      );
+    });
+
+    const result = await getPortalTicketRating(
+      { accountId: "41", portalClientId: "client-1" },
+      "1201",
+      { fetch: fetchImpl as unknown as typeof fetch, base: () => "https://hub.example.com/api", secret: () => "test-secret", timeoutMs: 1000 },
+    );
+    expect(result.ok).toBe(true);
+  });
+
   it("signs a CSAT rating with the portal scheme", async () => {
     const fetchImpl = vi.fn(async (url: string, init: RequestInit) => {
       const headers = new Headers(init.headers);

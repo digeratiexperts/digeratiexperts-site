@@ -67,6 +67,8 @@ async function main() {
 
   let added = 0;
   let alreadyListed = 0;
+  let received = 0;
+  let rejectedCount = 0;
   for (let i = 0; i < entries.length; i += BATCH) {
     const slice = entries.slice(i, i + BATCH);
     const body = JSON.stringify({ contract: CONTRACT, entries: slice });
@@ -82,6 +84,10 @@ async function main() {
       body,
     });
     const raw = await response.text();
+    if (response.status === 400) {
+      console.error("Hub rejected the request as malformed (400)");
+      process.exit(1);
+    }
     if (response.status !== 200) {
       console.error(`Hub returned ${response.status}`);
       process.exit(1);
@@ -95,8 +101,16 @@ async function main() {
     }
     added += Number(parsed.added) || 0;
     alreadyListed += Number(parsed.alreadyListed) || 0;
+    received += Number(parsed.received) || slice.length;
+    const rejected = Array.isArray(parsed.rejected) ? parsed.rejected : [];
+    rejectedCount += rejected.length;
+    for (const item of rejected) {
+      const index = i + Number(item.index);
+      const reason = typeof item.reason === "string" ? item.reason : "invalid_entry";
+      console.log(`rejected[${index}]: ${reason}`);
+    }
   }
-  console.log(`Imported ${entries.length} addresses (${added} added, ${alreadyListed} already listed)`);
+  console.log(`Imported ${entries.length} entries (received ${received}, ${added} added, ${alreadyListed} already listed, ${rejectedCount} rejected)`);
 }
 
 main().catch((error) => {

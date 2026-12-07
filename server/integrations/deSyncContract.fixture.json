@@ -516,6 +516,15 @@
         "body": "{\"rating\":5,\"comment\":\"Fixed fast, thank you.\"}",
         "secret": "test-secret",
         "signature": "1db7ebff3b5951b2df3385af1441ad983781b6ccc7ec0ffd49d89a723a890ec9"
+      },
+      "signingSampleGet": {
+        "method": "GET",
+        "path": "/api/webhooks/portal/tickets/1201/rating?accountId=41&portalClientId=client-1",
+        "timestamp": "2026-12-07T16:00:00.000Z",
+        "eventId": "88888888-8888-4888-8888-888888888801",
+        "body": "{}",
+        "secret": "test-secret",
+        "signature": "57df9878c78f37e6c9ab8ba7183a7ef0d633ffd54adf6ffbc8a0c3cc37e89ae3"
       }
     },
     "portalRoadmap": {
@@ -620,6 +629,15 @@
         "body": "{\"decision\":\"approve\",\"decidedByName\":\"Pat Client\",\"decidedByContactId\":\"contact-9\"}",
         "secret": "test-secret",
         "signature": "85355f31e31e6a952b503641b96949f1fee6ba2663890bfe3a5adf1b86b499ec"
+      },
+      "signingSampleGet": {
+        "method": "GET",
+        "path": "/api/webhooks/portal/roadmap?accountId=41&portalClientId=client-1",
+        "timestamp": "2026-12-07T16:00:00.000Z",
+        "eventId": "88888888-8888-4888-8888-888888888802",
+        "body": "{}",
+        "secret": "test-secret",
+        "signature": "9174281e84443d615126005e507325e61f64166e386ea373d280009ebbc6d864"
       }
     },
     "portalPurchaseApprovals": {
@@ -758,6 +776,15 @@
         "body": "{\"actorName\":\"Sample Office Manager\",\"reason\":\"We will reuse the spare laptops first.\",\"sentAt\":\"2026-11-23T07:30:00.000Z\"}",
         "secret": "test-secret",
         "signature": "4fe813cf4bed0a528b2b7fde7df0cb7c93d2a24b4313a6c6accd67d72acb9897"
+      },
+      "signingSampleGet": {
+        "method": "GET",
+        "path": "/api/webhooks/portal/purchase-approvals?accountId=41&contactEmail=owner%40example.com",
+        "timestamp": "2026-12-07T16:00:00.000Z",
+        "eventId": "88888888-8888-4888-8888-888888888803",
+        "body": "{}",
+        "secret": "test-secret",
+        "signature": "c8f25747fb346142f21c297ec83b1797d47bd89b61848919c39c16b61e1a2e09"
       }
     }
   }
