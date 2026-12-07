@@ -21,8 +21,6 @@ import {
 } from "@/lib/solutionDraft";
 import {
   ACKNOWLEDGEMENTS_VERSION,
-  TIER_LABELS,
-  QUOTED_AFTER_REVIEW,
   acknowledgementsFor,
   answerQuestion,
   applyCartEdits,
@@ -42,9 +40,11 @@ import {
   lineTotal,
   questionOrder,
   readGuideState,
-  recommendedTier,
+  recommendedGuideTier,
   selectedValues,
   tierCostLabel,
+  tierLabel,
+  visibleGuideTiers,
   writeGuideHandoff,
   writeGuideState,
   type AcknowledgementId,
@@ -71,7 +71,6 @@ const chromeLink =
 const ghostButton =
   "inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-white/70 hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899]";
 const PROFILE_STEPS: QuestionId[] = ["itToday", "people", "counts", "ownership"];
-const TIERS: GuideTier[] = ["it", "office", "business", "enterprise", "enterprise_gcch"];
 const STORE_PAY_PATH = "/store/pay";
 const PAY_ENABLED = storeGuidePayEnabled(import.meta.env);
 const HUB_CATALOG = hubCatalogWanted(import.meta.env);
@@ -417,7 +416,8 @@ function CartStep({
   const edits = state.edits;
   const removed = cartLines.filter((line) => line.removable && (edits.removed ?? []).includes(line.id));
   const missing = PROFILE_STEPS.find((id) => !isAnswered(id, state.answers));
-  const suggestedTier = path === "managed" ? recommendedTier(state.answers) : null;
+  const suggestedTier = path === "managed" ? recommendedGuideTier(state.answers) : null;
+  const tiers = visibleGuideTiers(state.answers);
 
   const setQty = (line: GuideLine, qty: number) => onEdits({ ...edits, qty: { ...(edits.qty ?? {}), [line.id]: clampQty(qty) } });
   const remove = (line: GuideLine) => onEdits({ ...edits, removed: [...(edits.removed ?? []), line.id] });
@@ -434,7 +434,7 @@ function CartStep({
         <fieldset className="mt-6">
           <legend className="text-sm font-semibold text-white/80">Plan</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            {TIERS.map((key) => {
+            {tiers.map((key) => {
               const active = tier === key;
               return (
                 <button
@@ -447,10 +447,10 @@ function CartStep({
                   }`}
                 >
                   <span className="font-medium">
-                    {TIER_LABELS[key]}
+                    {tierLabel(key)}
                     {key === suggestedTier ? <span className="ml-2 rounded bg-white/10 px-1.5 py-0.5 text-[11px] text-white/70">Suggested</span> : null}
                   </span>
-                  <span className="text-xs text-white/55">{key === "enterprise_gcch" ? QUOTED_AFTER_REVIEW : tierCostLabel(key)}</span>
+                  <span className="text-xs text-white/55">{tierCostLabel(key)}</span>
                 </button>
               );
             })}
@@ -542,7 +542,11 @@ function CartStep({
 
       {onPayOnline ? (
         <p className="mt-6 text-sm text-white/60" data-testid="guide-pay-note">
-          Already a DE client? You can pay for these one-time items online. Tax is worked out on the next page, before you pay.
+          These items can be paid for online now. Prices shown are before tax. Sales tax is calculated at checkout from your address, before you pay. Already a Digerati Experts client? You can go straight to payment.
+        </p>
+      ) : lines.length > 0 ? (
+        <p className="mt-6 text-sm text-white/60" data-testid="guide-quote-note">
+          This recommendation is sold by quote, or it includes a plan we confirm before billing. Request a quote and Digerati Experts will confirm the price, tax and any shipping before anything is charged.
         </p>
       ) : null}
 

@@ -6,11 +6,15 @@ import { SITE_TO_HUB_ITEMS } from "@shared/storeHubCatalog";
 import {
   GUIDE_TIER_KEYS,
   applyHubCatalog,
+  commercialKeyForGcchTier,
   guideCatalogItem,
   guideCatalogSource,
+  guideGcchTier,
   guideTier,
   hubCatalogWanted,
+  isHubGcchTier,
   loadHubCatalog,
+  parseHubGcchCatalog,
   parseHubPublicCatalog,
   payableGuideLines,
   resetHubCatalog,
@@ -54,6 +58,20 @@ describe("Hub public catalog over the site snapshot", () => {
     expect(guideTier("business")).toMatchObject({ perUser: 250, monthlyMinimum: 2500 });
     expect(guideTier("enterprise")).toMatchObject({ perUser: 320, monthlyMinimum: 4000 });
     expect(guideTier("it").perUser).toBe(pricing.it.user);
+    expect(guideGcchTier("enterprise")).toMatchObject({ perUser: 999, monthlyMinimum: 9999, label: "Enterprise GCCH" });
+    expect(guideGcchTier("business").perUser).toBeNull();
+  });
+
+  it("keeps GCC High prices off the commercial tiers and quotes them when the Hub has no price", () => {
+    expect(parseHubPublicCatalog({ source: "hub", tiers: [{ key: "Business-GCCH", perUserMonthly: 999, gcch: true }] })).toEqual({});
+    expect(parseHubGcchCatalog({ source: "hub", tiers: [{ key: "Business-GCCH", perUserMonthly: 999, gcch: true }] }).business).toMatchObject({
+      perUser: 999,
+      monthlyMinimum: null,
+    });
+    expect(isHubGcchTier({ key: "Business-GCCH", id: "Business-GCCH", label: "Business-GCCH", aliases: [], gcch: false })).toBe(true);
+    expect(commercialKeyForGcchTier({ key: "ENT-GCCH", id: "enterprise-gcch", label: "ProActive Enterprise GCCH", aliases: ["Enterprise GCCH"] })).toBe("enterprise");
+    expect(guideGcchTier("it").perUser).toBeNull();
+    expect(guideGcchTier("it").label).toBe("ProActive IT GCCH");
   });
 
   it("ignores missing, empty or malformed catalogs", () => {

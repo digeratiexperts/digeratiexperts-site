@@ -1,7 +1,7 @@
 import { pricing, type ProActiveTierKey } from "@/data/pricing";
 import { storeProducts, isResolvedPrice, type StoreProduct } from "@/data/storeProducts";
 import { CANONICAL_CSRA_ONE_TIME, CANONICAL_CSRA_STORE_SKU } from "@shared/canonicalCsra";
-import { parseHubStoreCatalog, parseHubTiers, payableHubItem, siteTierFor, type HubStoreCatalog } from "@shared/storeHubCatalog";
+import { nameToken, parseHubStoreCatalog, parseHubTiers, payableHubItem, siteTierFor, type HubStoreCatalog } from "@shared/storeHubCatalog";
 
 /*
  * The one place the store guide reads prices.
@@ -62,42 +62,123 @@ type HubTierPrices = Partial<Record<ProActiveTierKey, { perUser: number; monthly
 let hubTierPrices: HubTierPrices = {};
 let hubCatalog: HubStoreCatalog | null = null;
 
+
 /** True when the build asks the guide to read the Hub's published catalog. */
 export function hubCatalogWanted(env: { readonly [key: string]: unknown } | undefined): boolean {
   return env?.VITE_STORE_CATALOG_SOURCE === "hub";
 }
 
+type HubGcchPrices = Partial<Record<ProActiveTierKey, { perUser: number; monthlyMinimum: number | null; label: string }>>;
+let hubGcchTierPrices: HubGcchPrices = {};
+
+function hubNameTokens(tier: { key: string; id: string; label: string; aliases: string[] }): string[] {
+  return [tier.id, tier.key, tier.label, ...tier.aliases].map(nameToken).filter(Boolean);
+}
+
+/** True when the Hub marks the row as GCC High, or its name ends in GCCH. */
+export function isHubGcchTier(tier: { key: string; id: string; label: string; aliases: string[]; gcch: boolean }): boolean {
+  return tier.gcch === true || hubNameTokens(tier).some((name) => name.endsWith("gcch"));
+}
+
+/**
+ * The commercial ProActive tier a Hub GCC High row corresponds to, from its
+ * id, key, label or aliases after a trailing "gcch" is dropped. "Enterprise
+ * GCCH" and "Business-GCCH" map to enterprise and business; a name that does
+ * not resolve is ignored.
+ */
+export function commercialKeyForGcchTier(tier: { key: string; id: string; label: string; aliases: string[] }): ProActiveTierKey | null {
+  for (const name of hubNameTokens(tier)) {
+    const base = name.endsWith("gcch") ? name.slice(0, -4) : name;
+    for (const key of GUIDE_TIER_KEYS) {
+      if (base === key || base === `proactive${key}`) return key;
+    }
+  }
+  const fallback = siteTierFor(tier);
+  return fallback && GUIDE_TIER_KEYS.includes(fallback) ? fallback : null;
+}
+
 /**
  * Reads the tiers of the site's copy of the Hub public catalog. A Hub tier is
- * matched to the site's tier by its id or any alias, never by its label; the
- * GCC High tiers match none. Anything unexpected is ignored, so a bad or empty
+ * matched to the site's tier by its id or any alias, never by its label. GCC
+ * High rows are not written over the commercial prices; they are kept in
+ * parseHubGcchCatalog. Anything unexpected is ignored, so a bad or empty
  * catalog leaves the snapshot in place.
  */
 export function parseHubPublicCatalog(raw: unknown): HubTierPrices {
   const out: HubTierPrices = {};
   for (const tier of parseHubTiers(raw)) {
+    if (isHubGcchTier(tier)) continue;
     const siteKey = siteTierFor(tier);
-    if (!siteKey || !GUIDE_TIER_KEYS.includes(siteKey) || tier.gcch) continue;
+    if (!siteKey || !GUIDE_TIER_KEYS.includes(siteKey)) continue;
     out[siteKey] = { perUser: tier.perUserMonthly, monthlyMinimum: tier.monthlyMinimum };
   }
   return out;
 }
 
+/** GCC High prices from the Hub only. A missing price is not invented. */
+export function parseHubGcchCatalog(raw: unknown): HubGcchPrices {
+  const out: HubGcchPrices = {};
+  for (const tier of parseHubTiers(raw)) {
+    if (!isHubGcchTier(tier)) continue;
+    const siteKey = commercialKeyForGcchTier(tier);
+    if (!siteKey) continue;
+    out[siteKey] = { perUser: tier.perUserMonthly, monthlyMinimum: tier.monthlyMinimum, label: tier.label };
+  }
+  return out;
+}
+
+export type GuideGcchTierPrice = {
+  key: ProActiveTierKey;
+  label: string;
+  name: string;
+  note: string;
+  /** Null when the Hub has not published a GCC High price; the guide quotes it. */
+  perUser: number | null;
+  monthlyMinimum: number | null;
+};
+
+/** Default public name for a GCC High plan; the Hub label wins when it sent one. */
+export function defaultGcchLabel(key: ProActiveTierKey): string {
+  return `${pricing[key].label} GCCH`;
+}
+
+/**
+ * A GCC High plan's price, from the Hub catalog only. When the Hub has not
+ * published one, perUser and monthlyMinimum are null and the guide shows
+ * "Quoted after review".
+ */
+export function guideGcchTier(key: ProActiveTierKey): GuideGcchTierPrice {
+  const fallback = defaultGcchLabel(key);
+  const hub = hubGcchTierPrices[key];
+  const label = hub?.label?.trim() ? hub.label.trim() : fallback;
+  return {
+    key,
+    label,
+    name: label,
+    note: "",
+    perUser: hub?.perUser ?? null,
+    monthlyMinimum: hub ? hub.monthlyMinimum : null,
+  };
+}
+
 /** Applies a Hub catalog; returns true when it changed at least one price source. */
 export function applyHubCatalog(raw: unknown): boolean {
   const next = parseHubPublicCatalog(raw);
+  const gcch = parseHubGcchCatalog(raw);
   hubTierPrices = next;
+  hubGcchTierPrices = gcch;
   hubCatalog = parseHubStoreCatalog(raw);
-  return Object.keys(next).length > 0 || (hubCatalog?.items.size ?? 0) > 0;
+  return Object.keys(next).length > 0 || Object.keys(gcch).length > 0 || (hubCatalog?.items.size ?? 0) > 0;
 }
 
 export function resetHubCatalog(): void {
   hubTierPrices = {};
+  hubGcchTierPrices = {};
   hubCatalog = null;
 }
 
 export function guideCatalogSource(): GuideCatalogSource {
-  return Object.keys(hubTierPrices).length || hubCatalog ? "hub" : GUIDE_CATALOG_SOURCE;
+  return Object.keys(hubTierPrices).length || Object.keys(hubGcchTierPrices).length || hubCatalog ? "hub" : GUIDE_CATALOG_SOURCE;
 }
 
 /** Loads the Hub catalog through the site. Never throws; false keeps the snapshot. */
