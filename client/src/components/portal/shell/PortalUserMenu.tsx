@@ -30,9 +30,24 @@ export function initialsOf(user: PortalUserSession | null): string {
   return (first + second).toUpperCase();
 }
 
+/** Client hats (Lane A), most senior first; shown when the org role is plain staff. */
+const CLIENT_ROLE_LABEL: [string, string][] = [
+  ["owner", "Owner"],
+  ["client_admin", "Company admin"],
+  ["billing", "Billing contact"],
+  ["approver", "Approver"],
+  ["purchaser", "Purchaser"],
+];
+
 export function roleLabel(user: PortalUserSession | null): string {
   if (user?.role === "admin") return "DE administrator";
-  return ROLE_LABEL[resolveOrgRole(user)] ?? "Portal user";
+  const org = resolveOrgRole(user);
+  if (org === "staff" || !ROLE_LABEL[org]) {
+    const hats = (user?.clientRoles ?? []) as string[];
+    const hat = CLIENT_ROLE_LABEL.find(([key]) => hats.includes(key));
+    if (hat) return hat[1];
+  }
+  return ROLE_LABEL[org] ?? "Portal user";
 }
 
 const THEME_OPTIONS: { value: PortalThemePreference; label: string; Icon: typeof Sun }[] = [
@@ -60,9 +75,12 @@ export function PortalUserMenu({ user, themePreference, onTheme, onSignOut, comp
         aria-label={`Account menu for ${name}`}
         data-testid="button-user-menu"
       >
-        <span className="grid h-6 w-6 place-items-center rounded-full bg-secondary text-[11px] font-semibold" aria-hidden="true">
-          {initialsOf(user)}
-        </span>
+        {/* Initials are drawn by CSS so they are not read as the button's visible text (axe label-content-name-mismatch). */}
+        <span
+          className="grid h-6 w-6 place-items-center rounded-full bg-secondary text-[11px] font-semibold before:content-[attr(data-initials)]"
+          data-initials={initialsOf(user)}
+          aria-hidden="true"
+        />
         {!compact && <span className="hidden max-w-[140px] truncate text-sm sm:inline">{name.split(" ")[0]}</span>}
         <ChevronDown className="hidden h-3.5 w-3.5 text-muted-foreground sm:block" aria-hidden="true" />
       </DropdownMenuTrigger>

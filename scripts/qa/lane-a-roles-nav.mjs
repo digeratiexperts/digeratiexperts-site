@@ -169,7 +169,7 @@ try {
         const items = await labels();
         if (!baseline) {
           if (role === 'break-glass') {
-            for (const expected of ['Dashboard', 'DE Questionnaires', 'Infrastructure Issues', 'Data Import', 'Manage Agents', 'VPN Access']) {
+            for (const expected of ['Dashboard', 'DE Questionnaires', 'Infrastructure Issues', 'Data Import', 'Manage Agents', 'Secure Access']) {
               assert(items.includes(expected), `break-glass keeps ${expected} (got ${items.join(', ')})`);
             }
             assert(!items.includes('Home'), 'break-glass keeps today’s labels (no rename)');

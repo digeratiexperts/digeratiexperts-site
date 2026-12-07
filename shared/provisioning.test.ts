@@ -78,3 +78,15 @@ describe("provisioning summary", () => {
     expect(orderProvisioningState("pending")).toBeNull();
   });
 });
+
+describe("client-facing provisioning wording", () => {
+  it("names the steps without vendor names", () => {
+    const summary = buildProvisioningSummary({ run: run() } as Parameters<typeof buildProvisioningSummary>[0]);
+    const labels = summary.steps.map((s) => s.label).join(" | ");
+    expect(labels).not.toMatch(/blackpoint|jumpcloud/i);
+  });
+
+  it("treats a summary without steps as not live instead of throwing", () => {
+    expect(provisioningIsLive({} as Parameters<typeof provisioningIsLive>[0])).toBe(false);
+  });
+});

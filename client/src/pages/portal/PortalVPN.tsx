@@ -38,9 +38,9 @@ const CLIENTS = [
   { label: "iOS / Android", hint: "App Store", icon: Smartphone, testId: "button-download-mobile" },
 ];
 
-const PAGE_TITLE = "VPN Access";
-const SAMPLE_DESCRIPTION = "Install the client, download your personal configuration and see which devices are allowed on the DE VPN.";
-const LIVE_DESCRIPTION = "Install the client and see which of your company's devices are on the DE VPN.";
+const PAGE_TITLE = "Secure Access";
+const SAMPLE_DESCRIPTION = "Install the DE ZeroTrust Connect SASE client, download your personal configuration and see which devices are allowed to connect.";
+const LIVE_DESCRIPTION = "Install the DE ZeroTrust Connect SASE client and see which of your company's devices are connected.";
 
 function SampleVPN() {
   const connectedCount = connections.filter((c) => c.status === "connected").length;
@@ -78,13 +78,13 @@ function SampleVPN() {
           The status, devices and configuration shown here are examples. Downloads and configuration changes are unavailable in this preview.
         </Callout>
 
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="VPN figures">
-          <StatTile label="VPN status" value="Active" tone="ok" hint="sample" />
+        <section className="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="Secure access figures">
+          <StatTile label="Connection status" value="Active" tone="ok" hint="sample" />
           <StatTile label="Connected devices" value={connectedCount} suffix="/5" hint="of your allowance" />
           <StatTile label="Server location" value="Phoenix, AZ" hint="nearest gateway" className="col-span-2 lg:col-span-1" />
         </section>
 
-        <Panel id="vpn-clients" title="Download VPN client" description="Install the VPN client on your devices to securely connect to company resources">
+        <Panel id="vpn-clients" title="Download the client" description="Install the DE ZeroTrust Connect SASE client on your devices to reach company resources securely">
           <div className="grid gap-3 sm:grid-cols-3">
             {CLIENTS.map((c) => {
               const Icon = c.icon;
@@ -101,8 +101,8 @@ function SampleVPN() {
 
         <Panel
           id="vpn-config"
-          title="VPN configuration"
-          description="Your personal VPN configuration file"
+          title="Connection profile"
+          description="Your personal connection profile"
           actions={
             <Button variant="outline" size="sm" className="border-border bg-card hover:bg-accent" disabled data-testid="button-regenerate-config">
               <RefreshCw aria-hidden="true" />
@@ -125,14 +125,14 @@ function SampleVPN() {
           </div>
         </Panel>
 
-        <Panel id="vpn-devices" title="Connected devices" description="Devices authorized to use your VPN connection" flush>
+        <Panel id="vpn-devices" title="Connected devices" description="Devices allowed to connect with your profile" flush>
           <DataTable<VPNConnection>
             columns={columns}
             rows={connections}
             rowKey={(conn) => conn.id}
             rowTestId={(conn) => `device-${conn.id}`}
             caption="Connected devices"
-            empty={<EmptyState compact icon={Monitor} title="No devices yet" description="Devices appear here once they connect through the VPN client." />}
+            empty={<EmptyState compact icon={Monitor} title="No devices yet" description="Devices appear here once they connect through the client." />}
           />
         </Panel>
 
@@ -253,7 +253,7 @@ export default function PortalVPN() {
   if (mode === "hidden") {
     return (
       <PortalLayout title={PAGE_TITLE}>
-        <IntegrationHiddenNotice what="VPN Access" />
+        <IntegrationHiddenNotice what="Secure Access" />
       </PortalLayout>
     );
   }
@@ -272,7 +272,7 @@ function LiveVPN() {
   let body: ReactNode;
   if (query.isError) {
     body = (
-      <Callout tone="bad" title="VPN data isn't available right now" testId="callout-vpn-error">
+      <Callout tone="bad" title="Secure access data isn't available right now" testId="callout-vpn-error">
         Try again in a few minutes. If it keeps happening,{" "}
         <Link href="/portal/tickets" className="pt-link hover:underline">
           submit a support ticket
@@ -281,14 +281,14 @@ function LiveVPN() {
       </Callout>
     );
   } else if (res?.needsCompany) {
-    body = <IntegrationNeedsCompanyNotice what="VPN devices" />;
+    body = <IntegrationNeedsCompanyNotice what="Secure access devices" />;
   } else if (res?.notMapped) {
     body = (
       <Panel id="vpn-not-linked" flush>
         <EmptyState
           icon={Link2Off}
-          title="Your VPN isn't linked to the portal yet"
-          description="DE hasn't connected your company's VPN account to this page, so there are no devices to show. Your DE account team can link it."
+          title="Your secure access isn't linked to the portal yet"
+          description="DE hasn't connected your company's secure access account to this page, so there are no devices to show. Your DE account team can link it."
           action={
             <Button asChild variant="outline" className="border-border bg-card hover:bg-accent">
               <Link href="/portal/tickets" data-testid="link-vpn-not-linked-ticket">
@@ -329,7 +329,7 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
 
   const remove = async (device: VpnDevice) => {
     if (!manageClientId) return;
-    if (!window.confirm(`Remove "${device.name}" from this company's VPN devices?`)) return;
+    if (!window.confirm(`Remove "${device.name}" from this company's secure access devices?`)) return;
     setActionError(null);
     const qs = new URLSearchParams({ clientId: manageClientId, kind: "vpn_device" });
     try {
@@ -401,19 +401,19 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
 
   return (
     <>
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="VPN figures">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="Secure access figures">
         {data?.service.status === "staff_managed" ? (
-          <StatTile label="VPN service" value="Managed by DE" tone="info" hint="device list kept by DE staff" loading={loading} />
+          <StatTile label="Secure access" value="Managed by DE" tone="info" hint="device list kept by DE staff" loading={loading} />
         ) : (
           <StatTile
-            label="VPN service"
+            label="Secure access"
             value="Linked"
             tone="ok"
             hint={data ? `${data.providerName} answered ${formatDeskTimestamp(data.service.checkedAt)}` : undefined}
             loading={loading}
           />
         )}
-        <StatTile label="Devices" value={devices.length} hint="on your company's VPN" loading={loading} />
+        <StatTile label="Devices" value={devices.length} hint="connected through DE" loading={loading} />
         {data?.reportsLiveStatus ? (
           <StatTile label="Connected now" value={onlineCount} tone={onlineCount ? "ok" : "neutral"} hint={`of ${devices.length}`} loading={loading} className="col-span-2 lg:col-span-1" />
         ) : (
@@ -422,7 +422,7 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
       </section>
 
       {links.length > 0 && (
-        <Panel id="vpn-clients" title="Download VPN client" description={`Install the ${data?.provider === "manual" ? "VPN" : data?.providerName} client on your devices to securely connect to company resources`}>
+        <Panel id="vpn-clients" title="Download the client" description={`Install the ${data?.provider === "manual" ? "DE ZeroTrust Connect SASE" : data?.providerName} client on your devices to securely connect to company resources`}>
           <div className={`grid gap-3 ${links.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
             {links.map((c) => {
               const Icon = c.icon;
@@ -445,8 +445,8 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
       )}
 
       {data && (
-        <Callout tone="info" title="Your VPN profile is issued by DE" testId="callout-vpn-profile">
-          {PROFILE_TEXT[provider] ?? "DE sets up your VPN access."} To add a device or replace a profile,{" "}
+        <Callout tone="info" title="Your connection profile is issued by DE" testId="callout-vpn-profile">
+          {PROFILE_TEXT[provider] ?? "DE sets up your secure access."} To add a device or replace a profile,{" "}
           <Link href="/portal/tickets" className="pt-link hover:underline">
             submit a support ticket
           </Link>
@@ -493,8 +493,8 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
 
       <Panel
         id="vpn-devices"
-        title={data?.reportsLiveStatus ? "Connected devices" : "VPN devices"}
-        description="Your company's devices on the DE VPN"
+        title={data?.reportsLiveStatus ? "Connected devices" : "Secure access devices"}
+        description="Your company's devices on DE ZeroTrust Connect SASE"
         flush
         actions={
           canManage && editing === null && !importing ? (
@@ -534,7 +534,7 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
           rowKey={(d) => d.id}
           rowTestId={(d) => `device-${d.id}`}
           loading={loading}
-          caption="VPN devices"
+          caption="Secure access devices"
           empty={
             <EmptyState
               compact
@@ -544,8 +544,8 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
                 canManage
                   ? "Add the WireGuard or OpenVPN devices DE has issued to this company."
                   : provider === "manual"
-                    ? "DE hasn't listed any VPN devices for your company yet."
-                    : "Devices appear here once they connect through the VPN client."
+                    ? "DE hasn't listed any devices for your company yet."
+                    : "Devices appear here once they connect through the client."
               }
             />
           }
@@ -614,7 +614,7 @@ function ManualDeviceForm({ clientId, device, onDone, onCancel }: { clientId: st
   };
 
   return (
-    <Panel id="vpn-device-form" title={device ? `Edit ${device.name}` : "Add a VPN device"} description="Staff-entered. Do not paste keys or config files here.">
+    <Panel id="vpn-device-form" title={device ? `Edit ${device.name}` : "Add a device"} description="Staff-entered. Do not paste keys or config files here.">
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Device name" htmlFor="vpn-device-name" required error={error && !form.name.trim() ? error : undefined}>

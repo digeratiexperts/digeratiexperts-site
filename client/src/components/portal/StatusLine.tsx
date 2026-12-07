@@ -19,9 +19,10 @@ const TONE: Record<OverallState, string> = {
 export function StatusLine() {
   const status = useQuery({ queryKey: STATUS_QUERY_KEY, queryFn: statusApi.view, refetchInterval: 60_000 });
   const data = status.data;
-  if (!data) return null;
-  const open = data.active.length + data.inProgress.length;
-  const next = data.upcoming[0];
+  // A partial or unexpected payload hides the line instead of taking Home down.
+  if (!data || !(data.overall in OVERALL_LABELS)) return null;
+  const open = (data.active?.length ?? 0) + (data.inProgress?.length ?? 0);
+  const next = data.upcoming?.[0];
   const detail = open > 0
     ? `${open} open ${open === 1 ? "item" : "items"}`
     : next

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { ArrowRight, CreditCard, Download, ExternalLink, FileText, RefreshCcw } from "lucide-react";
+import { ArrowRight, CreditCard, Download, FileText, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PortalLayout } from "./PortalLayout";
@@ -350,14 +350,6 @@ export default function PortalBilling() {
               </dl>
 
               <div className="flex flex-wrap gap-2">
-                {subscription.zohoLink && (
-                  <Button asChild variant="outline" className="border-border bg-card hover:bg-accent">
-                    <a href={subscription.zohoLink} target="_blank" rel="noopener noreferrer" data-testid="button-manage-subscription">
-                      <ExternalLink aria-hidden="true" />
-                      Manage in Zoho
-                    </a>
-                  </Button>
-                )}
                 <Button
                   variant="outline"
                   className="border-border bg-card hover:bg-accent"

@@ -390,7 +390,7 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
   // ── Tools ──
   {
     href: "/portal/vpn",
-    label: "VPN Access",
+    label: "Secure Access",
     icon: Shield,
     key: "other",
     hint: "Remote access profiles",
@@ -611,7 +611,7 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
     label: "Data Sources",
     icon: Plug,
     key: "other",
-    hint: "VPN, phone, shipping setup",
+    hint: "Secure access, phone, shipping setup",
     section: "admin",
     rule: { superAdminOnly: true, featureReady: true },
   },

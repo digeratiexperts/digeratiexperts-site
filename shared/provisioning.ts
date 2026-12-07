@@ -101,14 +101,14 @@ export function buildProvisioningSummary(input: {
   const steps: ProvisioningStep[] = [
     {
       key: "jumpcloud",
-      label: offboard ? "JumpCloud account removed" : "JumpCloud account",
+      label: offboard ? "Sign-in account removed" : "Sign-in account",
       state: jcState,
       detail: integrationDetail(run?.jumpcloud, jcState),
       at,
     },
     {
       key: "blackpoint",
-      label: offboard ? "Blackpoint protection removed" : "Blackpoint protection",
+      label: offboard ? "Security monitoring removed" : "Security monitoring",
       state: bpState,
       detail: integrationDetail(run?.blackpoint, bpState),
       at,
@@ -156,5 +156,5 @@ export function buildProvisioningSummary(input: {
 
 /** True while anything is still moving, so the client polls faster. */
 export function provisioningIsLive(summary: ProvisioningSummary | null | undefined): boolean {
-  return !!summary?.steps.some((s) => s.state === "in_progress");
+  return !!summary?.steps?.some((s) => s.state === "in_progress");
 }
