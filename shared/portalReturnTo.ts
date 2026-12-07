@@ -58,8 +58,27 @@ function isAllowedPath(path: string): boolean {
   return EXTRA_ALLOWED.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
+/** Store pay links that resume after sign-in (the pay page needs a portal session). */
+const STORE_RESUME_PREFIXES = ["/store/pay"];
+
+/**
+ * A Store pay link survives sign-in only as a same-origin relative path:
+ * no scheme, no host, no protocol-relative or backslash tricks, no control characters.
+ */
+export function storeResumePath(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) return null;
+  if (trimmed.length > 500 || /[\u0000-\u001f\u007f]/.test(trimmed)) return null;
+  const path = trimmed.split("#")[0];
+  const pathname = path.split("?")[0];
+  return STORE_RESUME_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)) ? path : null;
+}
+
 /** Public Store is Door 2. Existing-client catalog lives at /portal/marketplace. */
 export function marketplaceReturnTo(raw: unknown): string {
+  const resume = storeResumePath(raw);
+  if (resume) return resume;
   const path = extractReturnPath(raw);
   if (path) {
     const pathname = path.split("?")[0] || path;

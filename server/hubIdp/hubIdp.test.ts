@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { hubIdpConfig, hubIdpReady, parseProviders, type HubIdpConfig } from "./config";
 import { createOidcClient } from "./oidc";
 import { createHubIdp, openTx, safeReturnTo, sealTx } from "./hubIdpRoutes";
+import { createPortalCsrfGuard } from "../portalCsrfGuard";
 import { createMemoryHubSessionStore } from "./sessionStore";
 import { b64url, deSignature, randomToken, sha256b64url, verifyDeSignature } from "./signing";
 
@@ -91,6 +92,7 @@ function buildApp(config: HubIdpConfig, fetchImpl: any, opts: { now?: () => numb
   });
   const app = express();
   app.use(cookieParser());
+  app.use(createPortalCsrfGuard());
   app.use(express.json());
   hub.register(app);
   app.get("/whoami", async (req, res) => {

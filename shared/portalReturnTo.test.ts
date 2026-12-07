@@ -4,6 +4,7 @@ import {
   PORTAL_DASHBOARD_PATH,
   PORTAL_MARKETPLACE_PATH,
   sanitizeReturnTo,
+  storeResumePath,
 } from "./portalReturnTo";
 
 describe("sanitizeReturnTo", () => {
@@ -47,5 +48,26 @@ describe("marketplaceReturnTo", () => {
     expect(sanitizeReturnTo("/internal/warehouse/quote-request")).toBe(
       "/internal/warehouse/quote-request",
     );
+  });
+});
+
+describe("Store pay links resume after sign-in", () => {
+  it("returns to the pay page with its query", () => {
+    expect(marketplaceReturnTo("/store/pay?order=ord_123&t=abc")).toBe("/store/pay?order=ord_123&t=abc");
+    expect(marketplaceReturnTo("/store/pay/ord_123")).toBe("/store/pay/ord_123");
+    expect(marketplaceReturnTo("/store/pay#top")).toBe("/store/pay");
+  });
+
+  it("accepts relative same-origin paths only", () => {
+    expect(storeResumePath("https://digeratiexperts.com/store/pay")).toBeNull();
+    expect(storeResumePath("//evil.example/store/pay")).toBeNull();
+    expect(storeResumePath("/\\evil.example/store/pay")).toBeNull();
+    expect(storeResumePath("/store/pay\r\nSet-Cookie: x")).toBeNull();
+    expect(storeResumePath("/store/payments-evil")).toBeNull();
+    expect(marketplaceReturnTo("https://evil.example/store/pay")).toBe(PORTAL_DASHBOARD_PATH);
+  });
+
+  it("keeps other Store paths going to Client Marketplace", () => {
+    expect(marketplaceReturnTo("/store/checkout")).toBe(PORTAL_MARKETPLACE_PATH);
   });
 });

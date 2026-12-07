@@ -419,7 +419,7 @@ function attachLivePortalUser(
  * Hub sign-in (PORTAL_HUB_IDP_ENABLED): the opaque __Host-de_portal session maps
  * to the live site account; the Hub tokens stay on the server.
  */
-async function authenticateHubSession(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+async function continueWithHubIdentity(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   const hub = getHubIdp();
   const resolved = hub ? await hub.resolveSession(req, res) : ({ status: "none" } as const);
   if (resolved.status === "unavailable") {
@@ -457,7 +457,7 @@ export async function authMiddleware(req: AuthenticatedRequest, res: Response, n
   // Prefer the shared HttpOnly cookie; Bearer remains a fallback for non-browser/API clients.
   const token = cookieToken || bearer;
   if (!token) {
-    return authenticateHubSession(req, res, next);
+    return continueWithHubIdentity(req, res, next);
   }
   // Fail closed until the durable revocation set is loaded (#393): checking a
   // token against an empty set would accept one that was logged out.

@@ -4,6 +4,7 @@ import { hubIdpConfig, hubIdpReady, HUB_IDP_SIGNED_OUT_PATH, type HubIdpConfig, 
 import { createAuthTransaction, createOidcClient, HubIdpError, type FetchLike, type HubOidcClient } from "./oidc";
 import { createMemoryHubSessionStore, SESSION_ABSOLUTE_MS, type HubPortalClaims, type HubSessionRecord, type HubSessionStore } from "./sessionStore";
 import { b64url, b64urlDecode, randomToken, safeEqual } from "./signing";
+import { portalCsrfGuard } from "../portalCsrfGuard";
 
 const TX_MAX_AGE_MS = 10 * 60 * 1000;
 /** Refresh when the access token has less than a minute left. */
@@ -264,7 +265,7 @@ export function createHubIdp(deps: HubIdpDeps) {
       }
     });
 
-    app.post("/api/portal/auth/logout", async (req: Request, res: Response) => {
+    app.post("/api/portal/auth/logout", portalCsrfGuard, async (req: Request, res: Response) => {
       if (!deps.ready) return res.status(404).json({ error: "not_found" });
       res.set("Cache-Control", "no-store");
       const sessionId = readSessionId(req);
