@@ -494,7 +494,6 @@ export function PortalAdvancedForms() {
           ),
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("portalToken")}`,
           },
         },
       );

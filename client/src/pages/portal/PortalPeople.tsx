@@ -68,14 +68,13 @@ export function PortalPeople() {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const token = () => localStorage.getItem("portalToken") || "";
 
   const load = async () => {
     setError(null);
     setLoading(true);
     try {
       const res = await fetch(`/api/portal/org/people${companyQuery}`, {
-        headers: { Authorization: `Bearer ${token()}` },
+        credentials: "include",
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to load people");
@@ -98,7 +97,6 @@ export function PortalPeople() {
       const res = await fetch(`/api/portal/org/people/${person.id}`, {
         method: "PATCH",
         headers: {
-          Authorization: `Bearer ${token()}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify(patch),
@@ -119,7 +117,6 @@ export function PortalPeople() {
       const res = await fetch("/api/portal/org/departments", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${token()}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify(viewingCompanyId ? { name: deptName.trim(), clientId: viewingCompanyId } : { name: deptName.trim() }),

@@ -230,7 +230,6 @@ export function AdminCompanies() {
       return response.json();
     },
     onSuccess: (data: any) => {
-      localStorage.setItem("portalToken", data.token);
       localStorage.setItem("impersonatingCompany", JSON.stringify(data.company));
       toast({ title: "Impersonation Active", description: `Now viewing as ${data.company.companyName}` });
       window.location.href = "/portal/dashboard";

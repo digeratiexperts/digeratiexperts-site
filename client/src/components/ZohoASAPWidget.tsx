@@ -587,7 +587,7 @@ export const ZohoASAPWidget = ({
       });
     };
     const onStorage = (event: StorageEvent) => {
-      if (!event.key || event.key === "portalUser" || event.key === "portalToken") {
+      if (!event.key || event.key === "portalUser") {
         syncPortalSession();
       }
     };

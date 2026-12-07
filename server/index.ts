@@ -114,6 +114,7 @@ const log = (message: string) => {
 
 import { setSecurityHeaders } from "./middleware/security";
 import { registerCspReportRoute } from "./cspReport";
+import { portalCsrfGuard } from "./portalCsrfGuard";
 import { preparePaymentPageHtml } from "./paymentPageHtml";
 import { isPaymentPagePath } from "@shared/paymentPage";
 import { registerVersionPreviewRobots } from "./versionPreviewRobots";
@@ -446,6 +447,7 @@ app.use((_req, res, next) => {
 app.use(express.urlencoded({ extended: false }));
 registerCspReportRoute(app);
 app.use(cookieParser());
+app.use(portalCsrfGuard);
 app.use((req, res, next) => {
   if (headerSignalsGpc(req.get(GPC_HEADER))) {
     res.cookie(GPC_COOKIE, "1", { sameSite: "lax", path: "/", httpOnly: false });

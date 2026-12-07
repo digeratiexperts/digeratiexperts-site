@@ -32,15 +32,12 @@ export const viewAsDestination = (path: string): string =>
   path.startsWith("/portal/") && !path.startsWith("/portal/admin") ? path : "/portal/dashboard";
 
 async function stopViewAs(): Promise<void> {
-  const token = localStorage.getItem("portalToken");
   const res = await fetch("/api/portal/admin/stop-impersonation", {
     method: "POST",
-    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json" },
     credentials: "include",
   });
   if (!res.ok) throw new Error("Could not leave View as");
-  const data = await res.json();
-  if (data?.token) localStorage.setItem("portalToken", data.token);
   localStorage.removeItem("impersonatingCompany");
   resetPortalSession();
 }
@@ -48,7 +45,6 @@ async function stopViewAs(): Promise<void> {
 export async function startViewAs(companyId: string): Promise<void> {
   const res = await apiRequest("/api/portal/admin/impersonate", "POST", { companyId });
   const data = await res.json();
-  if (data?.token) localStorage.setItem("portalToken", data.token);
   localStorage.setItem("impersonatingCompany", JSON.stringify(data.company));
   resetPortalSession();
 }
