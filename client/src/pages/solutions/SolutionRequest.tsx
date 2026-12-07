@@ -27,6 +27,8 @@ import {
 import { ASSESSMENT_LABELS, installModeDetail, RELATIONSHIP_LABELS, resolveInstallMode, SUPPORT_LABELS } from "@/lib/solutionPackage";
 import { coverageForFamilies, solutionAdvisorSeed } from "@/lib/solutionGuidance";
 import { PUBLIC_CONTACT_MESSAGES, publicContactProblems, type PublicContactField, type PublicContactFields } from "@shared/publicContact";
+import { StoreStateBlocklistNotice, UsStateSelect, serviceStateError } from "@/components/store/StoreStateBlocklistNotice";
+import { STORE_STATE_BLOCKLIST_NOTICE } from "@shared/storeStateBlocklist";
 import { COMPANY } from "@shared/companyContact";
 import { DOOR_2_ELIGIBILITY } from "@shared/checkoutEligibility";
 
@@ -81,6 +83,10 @@ type SummaryRow = { label: string; text: string };
 function joinNames(names: readonly string[]): string {
   if (names.length <= 1) return names[0] ?? "";
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+function stateProblem(state: string): string | null {
+  return serviceStateError(state) ?? null;
 }
 
 function trimFields(fields: PublicContactFields): PublicContactFields {
@@ -173,6 +179,7 @@ export default function SolutionRequest() {
   const wide = useMinWidth(1024);
 
   const [fields, setFields] = useState<PublicContactFields>(EMPTY_FIELDS);
+  const [serviceState, setServiceState] = useState("");
   // Reuse the name captured in the profile step instead of asking again.
   useEffect(() => {
     setFields((current) => {
@@ -319,6 +326,7 @@ export default function SolutionRequest() {
           contactName: contact.contactName,
           contactEmail: contact.contactEmail,
           contactPhone: contact.contactPhone,
+          serviceState,
           idempotencyKey: key,
           company_website: honeypot,
           turnstileToken,
@@ -326,6 +334,11 @@ export default function SolutionRequest() {
       });
       const data: Record<string, unknown> = await response.json().catch(() => ({}));
 
+      if (response.status === 409) {
+        const message = typeof data.error === "string" ? data.error : STORE_STATE_BLOCKLIST_NOTICE;
+        setFormError(message);
+        return;
+      }
       if (response.ok) {
         const reference = typeof data.reference === "string" ? data.reference : "";
         if (!reference) {
@@ -401,6 +414,11 @@ export default function SolutionRequest() {
     event.preventDefault();
     if (sending || blocked || awaitingCheck) return;
     const contact = trimFields(fields);
+    const blockedState = stateProblem(serviceState);
+    if (blockedState) {
+      setFormError(blockedState);
+      return;
+    }
     const local = publicContactProblems(contact);
     if (Object.keys(local).length) {
       placeProblems(local);
@@ -468,6 +486,14 @@ export default function SolutionRequest() {
                 <div className="d2-card">
                   <form noValidate onSubmit={onSubmit} data-eligibility={DOOR_2_ELIGIBILITY} data-testid="request-form">
                     <fieldset disabled={sending || blocked} className="min-w-0 space-y-5">
+                      <StoreStateBlocklistNotice />
+                      <UsStateSelect
+                        id="sr-service-state"
+                        value={serviceState}
+                        onChange={setServiceState}
+                        error={serviceState ? serviceStateError(serviceState) : undefined}
+                        testId="select-solution-state"
+                      />
                       {FIELDS.map((field) => {
                         const problem = problems[field.key];
                         const errorId = `${field.id}-error`;

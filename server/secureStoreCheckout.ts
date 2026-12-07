@@ -12,6 +12,7 @@ import { paymentRateLimiter } from "./middleware/rateLimiter";
 import type { TaxableLine } from "./services/salesTax";
 import { autoRenewConsentRequiredSkus } from "@shared/autoRenewContract";
 import { isAutoRenewContractEnabled } from "./config/autoRenewContract";
+import { rejectIfStoreStateBlocked } from "./storeStateBlocklistGuard";
 
 type StoreRole = "public" | "prospect" | "managed" | "comanaged" | "admin";
 
@@ -353,6 +354,10 @@ export function registerSecureZohoStoreCheckout(
           return res.status(400).json({ error: "Valid billing name and email are required" });
         }
         const billingAddress = billingAddressValue(billing?.address);
+        const shippingAddress = billingAddressValue(billing?.shippingAddress ?? billing?.shipTo ?? req.body?.shippingAddress);
+        if (rejectIfStoreStateBlocked(res, billingAddress?.state, shippingAddress?.state, billing?.serviceState, req.body?.serviceState)) {
+          return;
+        }
         const { booksTaxConnected, isTaxAddress, quotePayNowSalesTax } = await import("./services/salesTax");
         if (booksTaxConnected() && !isTaxAddress(billingAddress)) {
           return res.status(400).json({

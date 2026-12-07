@@ -199,6 +199,26 @@ describe("auto-renew routes", () => {
     expect(hub.cancel).not.toHaveBeenCalled();
   });
 
+
+  it("refuses a California customer state before calling the Hub", async () => {
+    const { app, hub } = appWith({ enabled: true });
+    const res = await invoke(app, "POST", "/api/store/subscriptions", {
+      portalClientId: "client-1",
+      skuIds: ["DE-DIG-ASMT-PHISH-MO"],
+      priceCents: 19900,
+      currency: "USD",
+      frequency: "month",
+      termMonths: 1,
+      customerType: "business",
+      customerState: "CA",
+      consent,
+      lineItems: [phishingLine],
+    });
+    expect(res.status).toBe(409);
+    expect(res.json.code).toBe("state_not_served");
+    expect(res.json.error).toBe("We don't sell or ship to California, New York, Massachusetts, or Hawaii.");
+    expect(hub.create).not.toHaveBeenCalled();
+  });
   it("rejects a create with missing consent fields and does not call the Hub", async () => {
     const { app, hub } = appWith({ enabled: true });
     const res = await invoke(app, "POST", "/api/store/subscriptions", {
