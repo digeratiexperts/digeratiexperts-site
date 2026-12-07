@@ -15,10 +15,11 @@ preliminary quote, order confirmation, portal receipt and solution packet.
 ## Transaction family
 
 Each document combines the registers in the same order:
-1. **Brief band** (graphite, reverse logo): what the document is, its number, who it is for, and a status stamp (Preliminary, Paid, Awaiting Payment, Draft).
+1. **Brief band** (graphite, reverse logo, decorative tile motif): what the document is, its number, who it is for, and a status stamp (Preliminary, Paid, Awaiting Payment, Draft).
 2. **Spec strip**: labelled identification cells.
 3. **Spec body**: numbered sections, a line-item table with a repeating header, cadence labels and a ruled total.
-4. **Brief close**: next step with live `tel:`, `mailto:` and portal or site links.
+4. **What happens next**: a compact four-step path (orders replace the old one-sentence panel; quotes and solution packets add a short path under the spec strip).
+5. **Brief close**: next step with live `tel:`, `mailto:` and portal or site links.
 
 Every page after the first carries a running header with the document type, number and ID. The footer reads "Page N of M".
 

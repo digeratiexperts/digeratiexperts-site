@@ -4,6 +4,9 @@
  * One source for the resource PDFs (`scripts/de-documents/`) and the Store
  * client documents (`server/pdf/`). Approved record:
  * `design/approved/de-document-system-2026-10-03.md`.
+ *
+ * Status colours in DE_DOC_STATUS_TOKENS are proposed for client reports.
+ * They are not yet an approved addition to the 2026-10-03 record.
  */
 
 export const DE_DOC_TOKENS = {
@@ -17,6 +20,26 @@ export const DE_DOC_TOKENS = {
   paperRule: "#ddd7ce",
   mag: "#D3126A", // brand magenta: rules, bars, marks only (5.2:1 on white)
   magText: "#B80F5C", // magenta for text (6.4:1 on white, 5.9:1 on paper)
+} as const;
+
+/**
+ * Proposed status colours for report gauges, chips and finding cards.
+ * Text pairs are at least 4.5:1 on white and on their own tint. Gauge arcs
+ * are at least 3:1 on white (graphics). Approve before using in live
+ * (non-sample) client documents.
+ */
+export const DE_DOC_STATUS_TOKENS = {
+  healthyText: "#0B6B3A", // 6.6:1 on white
+  healthyArc: "#1E8E4F", // 4.2:1 on white
+  healthyBg: "#E3F4EA",
+  improveText: "#8A5300", // 6.3:1 on white
+  improveArc: "#C77700", // 3.5:1 on white
+  improveBg: "#FFF1D6",
+  actNowText: "#A4161A", // 7.8:1 on white
+  actNowArc: "#D32F2F", // 5.0:1 on white
+  actNowBg: "#FDE4E4",
+  infoText: "#1747B8", // 8.0:1 on white
+  infoAccent: "#1D6FF2", // 4.6:1 on white
 } as const;
 
 /**

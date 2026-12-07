@@ -15,6 +15,7 @@ import {
   specStrip,
   usd,
 } from "./pdf/dePdfBrand";
+import { nextPathHtml, STORE_QUOTE_PATH } from "@shared/deReportVisuals";
 import { renderHtmlToPdf } from "./pdf/renderHtmlToPdf";
 
 export type QuotePdfInput = {
@@ -90,6 +91,7 @@ export function buildQuotePdfHtml(quote: QuotePdfInput): string {
     ["Email", quote.contactEmail],
   ])}
   <main class="wrap">
+    <div class="panel" style="margin-top:8pt"><span class="lbl">What happens next</span>${nextPathHtml(STORE_QUOTE_PATH, { layout: "table", current: 1 })}</div>
     ${section(1, "Investment summary", kpis)}
     ${section(2, "Requested line items", items)}
     ${notes ? section(3, "Notes from request", `<div class="callout">${esc(notes).replace(/\n/g, "<br/>")}</div>`) : ""}
