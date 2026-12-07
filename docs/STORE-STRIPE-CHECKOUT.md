@@ -45,7 +45,7 @@ Before payment the server calls the Hub shipping quote (`POST /api/integrations/
 - A UPS is not an e-waste (video display) device. The California battery fee applies to a UPS only if the battery is sealed; the site does not classify the product itself and only shows a fee the Hub quoted. While California is blocked, those fee lines do not appear on a live order.
 - The shipping charge and each fee are separate lines on the page, in Stripe (a shipping option and one line per charged fee), on the order, and in the Hub hand-off. A fee the Hub did not charge is shown as "Not charged".
 - If the quote is not payable (`payable: false`, with hold reasons such as rates not set up), nothing is charged: the buyer sees the reasons and is sent to a quote. If the Hub offers several shipping methods and none is chosen, the page asks for one.
-- A 409 `state_not_served` shows the Hub's own message and charges nothing.
+- A 409 `state_not_served` from the Hub shows the Hub's own message and charges nothing. When the site blocklist refuses CA, NY, MA, or HI, the buyer sees this notice, verbatim: "We don't sell or ship to California, New York, Massachusetts, or Hawaii."
 - If the Hub cannot be reached, nothing is charged.
 - Shipping and fees are taxed under `STRIPE_SHIPPING_TAX_CODE` and `STRIPE_FEE_TAX_CODE`. Both are required, and never guessed; with either unset, hardware stays quote-only.
 

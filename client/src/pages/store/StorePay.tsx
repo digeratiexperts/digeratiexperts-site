@@ -479,7 +479,7 @@ export default function StorePay() {
                 tone="error"
                 title={
                   error.code === "STATE_NOT_SERVED"
-                    ? "We cannot deliver to that address"
+                    ? error.error
                     : error.code === "SHIPPING_METHOD_REQUIRED"
                       ? "Choose a shipping method"
                       : error.code === "SHIP_TO_REQUIRED"
@@ -498,7 +498,7 @@ export default function StorePay() {
                   ) : undefined
                 }
               >
-                <p>{error.error}</p>
+                {error.code === "STATE_NOT_SERVED" ? null : <p>{error.error}</p>}
                 {error.reasons && error.reasons.length > 0 && (
                   <ul className="mt-2 list-disc pl-5">
                     {error.reasons.map((reason) => (

@@ -729,7 +729,7 @@ describe("store checkout tax source and California fees", () => {
     });
     expect(quoted.status).toBe(409);
     expect(quoted.body).toMatchObject({ code: "STATE_NOT_SERVED", blockedRegions: ["CA"] });
-    expect(quoted.body.error).toMatch(/does not sell to this state/i);
+    expect(quoted.body.error).toBe("We don't sell or ship to California, New York, Massachusetts, or Hawaii.");
   });
 
   it("stays off when the checkout flag is on but the CA/NY/MA/HI blocklist is empty or off", async () => {

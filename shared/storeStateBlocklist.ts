@@ -64,5 +64,5 @@ export function isBlockedStoreState(
   return storeStateBlocklist(env).includes(region);
 }
 
-export const STORE_STATE_NOT_SERVED_MESSAGE = "Digerati Experts does not sell to this state.";
+export const STORE_STATE_NOT_SERVED_MESSAGE = "We don't sell or ship to California, New York, Massachusetts, or Hawaii.";
 

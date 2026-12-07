@@ -5,6 +5,7 @@ import {
   isStoreStateBlocklistEnabled,
   storeStateBlocklist,
   storeStateBlocklistReady,
+  STORE_STATE_NOT_SERVED_MESSAGE,
 } from "./storeStateBlocklist";
 
 const complete = {
@@ -27,6 +28,9 @@ describe("store state blocklist", () => {
     expect(storeStateBlocklistReady(complete)).toBe(true);
     expect(storeStateBlocklistReady({ ...complete, DE_STORE_STATE_BLOCKLIST: "ca, ny, ma, hi, pr" })).toBe(true);
     expect(storeStateBlocklist(complete)).toEqual(["CA", "NY", "MA", "HI"]);
+    expect(STORE_STATE_NOT_SERVED_MESSAGE).toBe(
+      "We don't sell or ship to California, New York, Massachusetts, or Hawaii.",
+    );
   });
 
   it("recognizes a blocked state only from the configured list", () => {
