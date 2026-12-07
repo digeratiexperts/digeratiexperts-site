@@ -3,6 +3,7 @@ import { zohoCRMService } from "./zoho/zohoCRM";
 import type { CanonicalQuoteLine } from "./storeQuoteCommerce";
 import { quoteTotals } from "./storeQuoteCommerce";
 import { websiteLeadTaxonomy } from "./zoho/leadTaxonomy";
+import { zohoCrmWritesEnabled } from "./zohoCrmWrites";
 
 export type StoreQuoteCrmInput = {
   quoteNumber: string;
@@ -65,6 +66,10 @@ export function buildCrmQuoteDescription(quote: StoreQuoteCrmInput): string {
  * is qualified (issue 206, ADR-MAP-004; Joe, 2026-10-08).
  */
 export async function syncStoreQuoteToCrm(quote: StoreQuoteCrmInput): Promise<StoreQuoteCrmResult | null> {
+  if (!zohoCrmWritesEnabled()) {
+    console.info("[store-quote] CRM sync skipped — ZOHO_CRM_WRITES=false");
+    return null;
+  }
   if (!zohoClient.isConfigured()) {
     console.info("[store-quote] CRM sync skipped — Zoho is not configured");
     return null;

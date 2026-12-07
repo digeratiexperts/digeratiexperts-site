@@ -5,6 +5,7 @@ import { drizzle as drizzlePg } from 'drizzle-orm/node-postgres';
 import ws from "ws";
 import * as schema from "@shared/schema";
 import { poolOptions } from "./dbPoolOptions";
+import { assertNotPeerDatabase, PeerDatabaseCollisionError } from "./peerDatabaseGuard";
 
 neonConfig.webSocketConstructor = ws;
 
@@ -56,6 +57,16 @@ async function connectAtStart(): Promise<boolean> {
     console.log("⚠️ DATABASE_URL not set - running in memory-only mode");
     dbType = 'memory';
     return false;
+  }
+
+  try {
+    assertNotPeerDatabase(databaseUrl);
+  } catch (error) {
+    if (error instanceof PeerDatabaseCollisionError) {
+      console.error("[db]", error.message);
+      process.exit(1);
+    }
+    throw error;
   }
 
   const isNeon = isNeonDatabase(databaseUrl);
