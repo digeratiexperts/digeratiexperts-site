@@ -16,7 +16,7 @@ const config: TierPageConfig = {
   whoFor: [
     "Small offices (typically 5–30 users) that need dependable IT plus a professionally managed network",
     "Teams that want endpoint backup included rather than bolted on later",
-    "Organizations that want managed endpoint security, network and backup without the 24/7 MDR, deeper BCDR, compliance, and governance scope of Business",
+    "Organizations that want managed endpoint security, network and backup without the deeper BCDR, compliance, and governance scope of Business. 24/7 MDR is a paid add-on, and is included in ProActive Enterprise and Enterprise GCCH",
     "Buyers who want transparent per-user pricing with a predictable monthly minimum",
   ],
   outcomes: [

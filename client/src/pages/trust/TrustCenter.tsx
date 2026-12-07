@@ -66,7 +66,7 @@ export default function TrustCenter() {
     "AES-256 encryption at rest",
     "TLS 1.3 encryption in transit",
     "Multi-factor authentication (MFA)",
-    "24/7 Security Operations Center",
+    "Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it. 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans.",
     "Intrusion detection/prevention",
     "Regular vulnerability scanning"
   ];

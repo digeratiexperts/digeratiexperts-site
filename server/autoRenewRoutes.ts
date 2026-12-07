@@ -23,6 +23,7 @@ import {
 } from "./integrations/hubSubscriptionsContract";
 import { hubSubscriptionsClient, type HubSubscriptionsClient } from "./integrations/hubSubscriptionsClient";
 import { paymentRateLimiter } from "./middleware/rateLimiter";
+import { rejectIfStoreStateBlocked } from "./storeStateBlocklistGuard";
 import { queueSubscriptionConfirmation } from "./services/autoRenewEmailDelivery";
 
 type StoreRole = "public" | "prospect" | "managed" | "comanaged" | "admin";
@@ -261,6 +262,7 @@ export function registerAutoRenewRoutes(
           fields: parsed.error.issues.map((issue) => issue.path.join(".")).filter(Boolean),
         });
       }
+      if (rejectIfStoreStateBlocked(res, parsed.data.customerState)) return;
 
       const role = storeRole(req);
       let lineItems: CanonicalCheckoutLineItem[];
