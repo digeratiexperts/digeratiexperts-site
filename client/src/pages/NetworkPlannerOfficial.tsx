@@ -120,7 +120,7 @@ export default function NetworkPlannerOfficial() {
 }
 
 function NetworkPlannerOfficialApp() {
-  const [cloudShield, setCloudShield] = useState(true);
+  const [zeroTrustConnect, setZeroTrustConnect] = useState(true);
   const [coreStack, setCoreStack] = useState(true);
   const [sites, setSites] = useState(1);
   const [users, setUsers] = useState(20);
@@ -149,12 +149,12 @@ function NetworkPlannerOfficialApp() {
   }, [selectedGateway, billingTerm]);
 
   const pricing = useMemo(() => {
-    let cloudShieldMRC = 0;
-    let cloudShieldNRC = 0;
+    let zeroTrustConnectMRC = 0;
+    let zeroTrustConnectNRC = 0;
     let coreStackMRC = 0;
     let coreStackNRC = 0;
 
-    if (cloudShield) {
+    if (zeroTrustConnect) {
       const baseSASE = 29 * users;
       const uplinks = csUplinksPerSite * sites * 49;
       const warmSpare = csWarmSites * 59;
@@ -162,8 +162,8 @@ function NetworkPlannerOfficialApp() {
       const ipsec = csIpsec * 29;
       const cloudIps = csIPs * 19;
       
-      cloudShieldMRC = baseSASE + uplinks + warmSpare + ipsec + cloudIps;
-      cloudShieldNRC = warmSpareSetup + (sites * 299);
+      zeroTrustConnectMRC = baseSASE + uplinks + warmSpare + ipsec + cloudIps;
+      zeroTrustConnectNRC = warmSpareSetup + (sites * 299);
     }
 
     if (coreStack) {
@@ -178,13 +178,13 @@ function NetworkPlannerOfficialApp() {
       coreStackNRC = sites * 499;
     }
 
-    const totalMRC = cloudShieldMRC + coreStackMRC;
-    const totalNRC = cloudShieldNRC + coreStackNRC;
-    const mergedDiscount = (cloudShield && coreStack) ? Math.round(totalMRC * 0.1) : 0;
+    const totalMRC = zeroTrustConnectMRC + coreStackMRC;
+    const totalNRC = zeroTrustConnectNRC + coreStackNRC;
+    const mergedDiscount = (zeroTrustConnect && coreStack) ? Math.round(totalMRC * 0.1) : 0;
 
     return {
-      cloudShieldMRC,
-      cloudShieldNRC,
+      zeroTrustConnectMRC,
+      zeroTrustConnectNRC,
       coreStackMRC,
       coreStackNRC,
       totalMRC: totalMRC - mergedDiscount,
@@ -192,10 +192,10 @@ function NetworkPlannerOfficialApp() {
       mergedDiscount,
       perUser: users > 0 ? Math.round((totalMRC - mergedDiscount) / users) : 0,
     };
-  }, [cloudShield, coreStack, users, sites, csUplinksPerSite, csWarmSites, csIpsec, csIPs, gatewayPrice, sw8, sw24, sw48, aps, tenG]);
+  }, [zeroTrustConnect, coreStack, users, sites, csUplinksPerSite, csWarmSites, csIpsec, csIPs, gatewayPrice, sw8, sw24, sw48, aps, tenG]);
 
   const handleReset = () => {
-    setCloudShield(true);
+    setZeroTrustConnect(true);
     setCoreStack(true);
     setSites(1);
     setUsers(20);
@@ -253,7 +253,7 @@ function NetworkPlannerOfficialApp() {
           <h2 className="text-xl font-extrabold text-white/80 mb-4">Solutions</h2>
           <div className="grid md:grid-cols-2 gap-4">
             <label className="cursor-pointer group">
-              <div className={`flex items-center gap-3 p-4 rounded-xl border transition-all ${cloudShield ? 'border-[#D3126A] bg-de-bg' : 'border-de-hairline bg-de-bg hover:border-white/25'}`} onClick={() => setCloudShield(!cloudShield)} data-testid="toggle-cloudshield">
+              <div className={`flex items-center gap-3 p-4 rounded-xl border transition-all ${zeroTrustConnect ? 'border-[#D3126A] bg-de-bg' : 'border-de-hairline bg-de-bg hover:border-white/25'}`} onClick={() => setZeroTrustConnect(!zeroTrustConnect)} data-testid="toggle-zerotrust-connect">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-de-hairline bg-de-bg">
                   <Shield className="w-5 h-5 text-de-accent-ink" />
                 </div>
@@ -261,7 +261,7 @@ function NetworkPlannerOfficialApp() {
                   <div className="font-extrabold text-white/80">DE ZeroTrust Connect SASE</div>
                   <div className="text-xs text-slate-400">(SASE)</div>
                 </div>
-                <div className={`flex h-6 w-6 items-center justify-center rounded-lg border border-[#D3126A] bg-[#D3126A] transition-all ${cloudShield ? 'opacity-100 scale-100' : 'opacity-0 scale-75'}`}>
+                <div className={`flex h-6 w-6 items-center justify-center rounded-lg border border-[#D3126A] bg-[#D3126A] transition-all ${zeroTrustConnect ? 'opacity-100 scale-100' : 'opacity-0 scale-75'}`}>
                   <Check className="w-4 h-4 text-white" strokeWidth={3} />
                 </div>
               </div>
@@ -314,8 +314,8 @@ function NetworkPlannerOfficialApp() {
           </div>
         </section>
 
-        {/* CloudShield Needs */}
-        {cloudShield && (
+        {/* DE ZeroTrust Connect SASE needs */}
+        {zeroTrustConnect && (
           <section className="rounded-2xl border border-de-hairline bg-de-raised p-5 mb-4 shadow-xl">
             <h2 className="text-xl font-extrabold text-white/80 mb-4">DE ZeroTrust Connect SASE — Needs</h2>
             <div className="grid md:grid-cols-4 gap-4">
@@ -466,7 +466,7 @@ function NetworkPlannerOfficialApp() {
 
           {/* Breakdown */}
           <div className="grid md:grid-cols-2 gap-4">
-            {cloudShield && (
+            {zeroTrustConnect && (
               <div className="rounded-xl border border-de-hairline bg-de-bg p-4">
                 <h3 className="font-bold text-de-accent-ink mb-3">DE ZeroTrust Connect SASE</h3>
                 <table className="w-full text-sm">
@@ -476,8 +476,8 @@ function NetworkPlannerOfficialApp() {
                     {csWarmSites > 0 && <tr><td className="py-2 text-slate-400">Warm Spare ({csWarmSites} sites × $59)</td><td className="py-2 text-right font-semibold">${(csWarmSites * 59).toLocaleString()}</td></tr>}
                     {csIpsec > 0 && <tr><td className="py-2 text-slate-400">IPSec Connectors ({csIpsec} × $29)</td><td className="py-2 text-right font-semibold">${(csIpsec * 29).toLocaleString()}</td></tr>}
                     {csIPs > 0 && <tr><td className="py-2 text-slate-400">Cloud IPs ({csIPs} × $19)</td><td className="py-2 text-right font-semibold">${(csIPs * 19).toLocaleString()}</td></tr>}
-                    <tr className="border-t border-white/10"><td className="py-2 font-bold text-white">Subtotal MRC</td><td className="py-2 text-right font-bold text-white">${pricing.cloudShieldMRC.toLocaleString()}</td></tr>
-                    <tr><td className="py-2 text-slate-400">Setup (one-time)</td><td className="py-2 text-right font-semibold">${pricing.cloudShieldNRC.toLocaleString()}</td></tr>
+                    <tr className="border-t border-white/10"><td className="py-2 font-bold text-white">Subtotal MRC</td><td className="py-2 text-right font-bold text-white">${pricing.zeroTrustConnectMRC.toLocaleString()}</td></tr>
+                    <tr><td className="py-2 text-slate-400">Setup (one-time)</td><td className="py-2 text-right font-semibold">${pricing.zeroTrustConnectNRC.toLocaleString()}</td></tr>
                   </tbody>
                 </table>
               </div>

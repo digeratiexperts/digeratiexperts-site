@@ -136,7 +136,7 @@ export const ucaas: Doc = {
         { t: "section", title: "Where it fits", body: [{ t: "list", items: [
           "An optional infrastructure add-on when clients build a package.",
           "Useful during office moves, new site launches, phone replacement or collaboration platform cleanup.",
-          "Can be paired with Managed Network & Connectivity and Managed Workplace for stronger operational results.",
+          "Can be paired with DE CoreStack Network and Managed Workplace for stronger operational results.",
         ] }] },
         { t: "section", title: "Typical deliverables", body: [{ t: "list", items: [
           "Voice and meeting requirements map",
@@ -268,7 +268,7 @@ export const ecosystemOverview: Doc = {
         widths: ["20%", "27%", "38%", "15%"],
         rows: [
           ["ProActive IT", "Businesses that need core managed IT and security direction.", "Foundational support, endpoint visibility, DE Security Foundation, security awareness and a documented baseline.", lv("it")],
-          ["ProActive Office", "Teams that need secure workplace operations.", "Users, devices, productivity platforms, managed network, endpoint backup and 24/7 managed detection and response.", lv("office")],
+          ["ProActive Office", "Teams that need secure workplace operations.", "Users, devices, productivity platforms, DE CoreStack Network, endpoint backup and 24/7 managed detection and response.", lv("office")],
           ["ProActive Business", "Companies that need stronger protection and leadership reporting.", "Backup and DR posture, user cloud backup, enhanced threat detection, security awareness training, compliance and risk reporting, semi-annual reviews.", lv("business")],
           ["ProActive Enterprise", "Complex, multi-site or compliance-driven organizations.", "Advanced or custom security, compliance reporting, business continuity, quarterly planning and audit-grade evidence.", lv("enterprise")],
         ],

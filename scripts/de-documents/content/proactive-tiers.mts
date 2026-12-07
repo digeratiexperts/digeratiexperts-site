@@ -19,9 +19,9 @@ export const proactiveOffice: Doc = {
   kicker: "ProActive Ecosystem · Level 2 of 4",
   h1: "ProActive Office",
   subtitle:
-    "Managed IT, workplace operations, secure productivity support, managed network connectivity, endpoint backup and 24/7 managed detection and response for growing offices.",
+    "Managed IT, workplace operations, secure productivity support, DE CoreStack Network, endpoint backup and 24/7 managed detection and response for growing offices.",
   lede:
-    "ProActive Office is built for companies that need Digerati Experts to manage the everyday employee technology environment. It adds workplace operations, productivity platform support, endpoint backup and managed network connectivity over the ProActive IT baseline.",
+    "ProActive Office is built for companies that need Digerati Experts to manage the everyday employee technology environment. It adds workplace operations, productivity platform support, endpoint backup and DE CoreStack Network over the ProActive IT baseline.",
   aside: {
     tier: "office",
     facts: [
@@ -58,7 +58,7 @@ export const proactiveOffice: Doc = {
         rows: [
           { cap: "The ProActive IT baseline", st: "in", detail: "Builds on what matters at the IT level: service desk, DE Security Foundation, security baseline, awareness and documented environment." },
           { cap: "Managed Workplace", st: "in", detail: "Support for users and productivity platforms: Microsoft 365, Google Workspace and Zoho." },
-          { cap: "Managed network and connectivity", st: "in", detail: "Office reliability and secure access planning." },
+          { cap: "DE CoreStack Network", st: "in", detail: "Office reliability and secure access planning." },
           { cap: "Stronger identity controls", st: "in", detail: "MFA, SSO and password hygiene." },
           { cap: "Advanced email anti-phishing", st: "in", detail: "Stronger protection against phishing and impersonation." },
           { cap: "24/7 managed detection and response", st: "in", detail: "Part of the DE Security Foundation at this level." },
@@ -132,7 +132,7 @@ export const proactiveBusiness: Doc = {
       body: [{
         t: "scope",
         rows: [
-          { cap: "Everything in ProActive Office", st: "in", detail: "Workplace, managed network, endpoint backup and the IT baseline." },
+          { cap: "Everything in ProActive Office", st: "in", detail: "Workplace, DE CoreStack Network, endpoint backup and the IT baseline." },
           { cap: "24/7 managed detection and response", st: "in", detail: "DE Security Foundation with enhanced security operations and threat detection." },
           { cap: "Backup and disaster recovery posture", st: "in", detail: "Endpoint backup, BCDR and user cloud storage protection." },
           { cap: "Security awareness training", st: "in", detail: "Included for users." },

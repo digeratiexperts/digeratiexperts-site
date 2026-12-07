@@ -45,7 +45,17 @@ try {
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
   browser = await chromium.launch({ headless: true });
   const observations = [];
-  const expected = ['DE-SVC-MGD-BUSINESS-MO', 'DE-SVC-MGD-ENTERPRISE-MO', 'DE-SVC-MGD-CYBER-MO', 'DE-DIG-TPL-IR-RUNBOOK-OT'];
+  const expected = [
+    'DE-SVC-MGD-BUSINESS-MO',
+    'DE-SVC-MGD-ENTERPRISE-MO',
+    'DE-SVC-MGD-CYBER-MO',
+    'DE-DIG-TPL-IR-RUNBOOK-OT',
+    'DE-SVC-NET-MANAGED-CORE-MO',
+    'DE-SVC-NET-MANAGED-ADV-MO',
+    'DE-SVC-NET-MANAGED-MSITE-MO',
+    'DE-SVC-NET-ZT-CONNECT-MO',
+    'DE-SVC-NET-SECURESITE-PRO-MO',
+  ];
   for (const width of [390, 768, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 1000 }, reducedMotion: 'reduce' });
     page.setDefaultTimeout(15_000);
