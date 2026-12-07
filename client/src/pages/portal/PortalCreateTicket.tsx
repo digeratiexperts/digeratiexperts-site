@@ -211,7 +211,7 @@ export default function PortalCreateTicket() {
             <Field label="Subject" htmlFor="ticket-subject" required hint="One line that says what's wrong">
               <Input
                 id="ticket-subject"
-                placeholder="e.g. VPN drops every 20 minutes from home"
+                placeholder="e.g. Remote access drops every 20 minutes from home"
                 value={formData.subject}
                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                 required

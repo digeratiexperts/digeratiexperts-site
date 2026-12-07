@@ -56,7 +56,7 @@ export function ProvisioningStatusPanel() {
       category="account"
       icon={ShieldCheck}
       title="Account provisioning"
-      description="What DE has set up for you: your JumpCloud sign-in, Blackpoint protection and any Store orders being set up."
+      description="What DE has set up for you: your sign-in account, security monitoring and any Store orders being set up."
       actions={overall ? <Token label={overall.label} tone={overall.tone} dot={live} /> : undefined}
     >
       {isLoading ? (
@@ -65,7 +65,7 @@ export function ProvisioningStatusPanel() {
             <Skeleton key={i} className="h-10" />
           ))}
         </div>
-      ) : isError || !data ? (
+      ) : isError || !data || !Array.isArray(data.steps) ? (
         <p className="text-sm text-muted-foreground">Provisioning status is unavailable right now. It refreshes on its own; if it stays this way, open a ticket.</p>
       ) : (
         <div aria-live="polite">
@@ -87,9 +87,9 @@ export function ProvisioningStatusPanel() {
               );
             })}
           </ul>
-          {data.orders.length > 0 && (
+          {(data.orders ?? []).length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-2" aria-label="Orders being set up">
-              {data.orders.map((o) => (
+              {(data.orders ?? []).map((o) => (
                 <li key={o.id}>
                   <Link href={o.detailPath} className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-medium hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <span className="pt-num">{o.orderNumber}</span>
