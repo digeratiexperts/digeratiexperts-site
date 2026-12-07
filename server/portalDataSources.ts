@@ -76,7 +76,7 @@ export type ProviderRequirement = {
 
 export const AREA_LABELS: Record<IntegrationArea, string> = {
   vpn: "Connect to office",
-  phone: "Cytracom Phone",
+  phone: "DE CoreStack Voice",
   shipping: "Ship Center",
 };
 

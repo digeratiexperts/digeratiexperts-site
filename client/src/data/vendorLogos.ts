@@ -138,6 +138,15 @@ export const deOwnedServiceSkus: ReadonlySet<string> = new Set([
   "DE-SVC-NET-MANAGED-MSITE-MO",
   "DE-SVC-NET-ZT-CONNECT-MO",
   "DE-SVC-NET-SECURESITE-PRO-MO",
+  "DE-SVC-UC-SEAT-STD-MO",
+  "DE-SVC-UC-SEAT-PRO-MO",
+  "DE-SVC-UC-AUTOATT-MO",
+  "DE-SVC-UC-SMS-MO",
+  "DE-SVC-UC-ONBOARD-S-OT",
+  "DE-SVC-UC-ONBOARD-M-OT",
+  "DE-SVC-UC-ONBOARD-L-OT",
+  "DE-SVC-UC-PORT-OT",
+  "DE-SVC-UC-CALLFLOW-OT",
 ]);
 
 /** Security providers that never appear as a Store mark on a DE-owned service. */

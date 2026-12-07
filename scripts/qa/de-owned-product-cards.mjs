@@ -55,6 +55,15 @@ try {
     'DE-SVC-NET-MANAGED-MSITE-MO',
     'DE-SVC-NET-ZT-CONNECT-MO',
     'DE-SVC-NET-SECURESITE-PRO-MO',
+    'DE-SVC-UC-SEAT-STD-MO',
+    'DE-SVC-UC-SEAT-PRO-MO',
+    'DE-SVC-UC-AUTOATT-MO',
+    'DE-SVC-UC-SMS-MO',
+    'DE-SVC-UC-ONBOARD-S-OT',
+    'DE-SVC-UC-ONBOARD-M-OT',
+    'DE-SVC-UC-ONBOARD-L-OT',
+    'DE-SVC-UC-PORT-OT',
+    'DE-SVC-UC-CALLFLOW-OT',
   ];
   for (const width of [390, 768, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 1000 }, reducedMotion: 'reduce' });

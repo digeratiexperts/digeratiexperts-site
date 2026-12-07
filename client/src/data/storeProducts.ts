@@ -5,7 +5,12 @@ import {
   DE_SECURESITE_PRO_SKU,
   DE_ZEROTRUST_CONNECT_SASE,
   DE_ZEROTRUST_CONNECT_SASE_SKU,
-  PRICING_AFTER_REVIEW_LABEL,
+  NETWORK_PLANNER_LINK_LABEL,
+  NETWORK_PRICING_ESTIMATE_NOTE,
+  OFFICIAL_NETWORK_PLANNER_PATH,
+  SECURESITE_PRO_ESTIMATE_LABEL,
+  SECURESITE_PRO_ESTIMATE_NOTE,
+  ZT_CONNECT_ESTIMATE_LABEL,
 } from "@shared/networkingLineup";
 import { pricing } from "./pricing";
 
@@ -57,8 +62,13 @@ export interface StoreProduct {
   sortOrder: number;
   /** Optional custom product art; prefer getProductVisual() over reading directly. */
   imageUrl?: string;
-  /** When a public price is not approved, formatPrice returns this instead of a dollar amount. */
+  /** When a public price is not a firm checkout amount, formatPrice returns this instead of a dollar amount. */
   priceLabel?: string;
+  /** Short explanation under the listed price (estimates, review). */
+  priceNote?: string;
+  /** Optional route for how the estimate is calculated (for example the official network planner). */
+  priceHref?: string;
+  priceHrefLabel?: string;
 }
 
 export const categoryLabels: Record<ProductCategory, string> = {
@@ -512,7 +522,10 @@ export const storeProducts: StoreProduct[] = [
       "Related SASE functions",
     ],
     sortOrder: 33,
-    priceLabel: PRICING_AFTER_REVIEW_LABEL,
+    priceLabel: ZT_CONNECT_ESTIMATE_LABEL,
+    priceNote: NETWORK_PRICING_ESTIMATE_NOTE,
+    priceHref: OFFICIAL_NETWORK_PLANNER_PATH,
+    priceHrefLabel: NETWORK_PLANNER_LINK_LABEL,
   },
   {
     id: "prod-034",
@@ -536,7 +549,10 @@ export const storeProducts: StoreProduct[] = [
       "Segmentation across locations",
     ],
     sortOrder: 34,
-    priceLabel: PRICING_AFTER_REVIEW_LABEL,
+    priceLabel: SECURESITE_PRO_ESTIMATE_LABEL,
+    priceNote: SECURESITE_PRO_ESTIMATE_NOTE,
+    priceHref: OFFICIAL_NETWORK_PLANNER_PATH,
+    priceHrefLabel: NETWORK_PLANNER_LINK_LABEL,
   },
 
   // C2) Networking - Project labor (checkout-enabled)

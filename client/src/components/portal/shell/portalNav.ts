@@ -402,7 +402,7 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
   },
   {
     href: "/portal/cytracom",
-    label: "Cytracom Phone",
+    label: "DE CoreStack Voice",
     icon: Phone,
     key: "other",
     hint: "Phone system",

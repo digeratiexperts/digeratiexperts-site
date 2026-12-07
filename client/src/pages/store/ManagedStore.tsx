@@ -99,6 +99,17 @@ const ManagedStore = () => {
             <span className="text-white/50 text-xs ml-1.5">/ {product.pricingUnit || 'user'} / month</span>
           </>
         )}
+        {product.priceNote && (
+          <p className="mt-1 text-xs leading-snug text-white/55">{product.priceNote}</p>
+        )}
+        {product.priceHref && (
+          <a
+            href={product.priceHref}
+            className="mt-1 inline-block text-xs font-medium text-violet-300 hover:underline"
+          >
+            {product.priceHrefLabel ?? "Open the official network planner"}
+          </a>
+        )}
       </div>
 
       <p className="text-white/70 text-xs sm:text-sm mb-3 leading-relaxed line-clamp-2">

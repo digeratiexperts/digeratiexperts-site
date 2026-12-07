@@ -82,15 +82,16 @@ function isAllowed(relative: string, segment: string, name: string): boolean {
     }
   }
 
-  // Phone / UCaaS still uses the Cytracom brand until a DE voice name is chosen.
+  // Internal provider identifiers and routes may still mention Cytracom.
+  // Public, store, and portal labels use DE CoreStack Voice.
   if (name === "Cytracom") {
     if (
       rel.endsWith("client/src/components/portal/shell/portalNav.ts") ||
       rel.endsWith("client/src/App.tsx") ||
       rel.endsWith("shared/licenseShelf.ts") ||
       /\/portal\/cytracom/.test(segment) ||
-      /Cytracom Phone/.test(segment) ||
-      /PORTAL_PHONE_CYTRACOM/.test(segment)
+      /PORTAL_PHONE_CYTRACOM/.test(segment) ||
+      /starter:cytracom-seat/.test(segment)
     ) {
       return true;
     }

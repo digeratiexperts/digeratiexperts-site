@@ -24,9 +24,19 @@ describe("formatPrice", () => {
     expect(formatPrice(bySku("DE-SVC-MGD-WORKPLACE-MO"))).toBe("Contact for Quote");
   });
 
-  it("shows Pricing after review for unpriced lineup SKUs", () => {
-    expect(formatPrice(bySku("DE-SVC-NET-ZT-CONNECT-MO"))).toBe("Pricing after review");
-    expect(formatPrice(bySku("DE-SVC-NET-SECURESITE-PRO-MO"))).toBe("Pricing after review");
+  it("lists ZeroTrust Connect and SecureSite Pro as estimates, not checkout prices", () => {
+    const zt = bySku("DE-SVC-NET-ZT-CONNECT-MO");
+    const pro = bySku("DE-SVC-NET-SECURESITE-PRO-MO");
+    expect(formatPrice(zt)).toBe("$29 / user / month, estimate");
+    expect(zt.isCheckoutEnabled).toBe(false);
+    expect(zt.isContractOnly).toBe(true);
+    expect(zt.basePrice).toBe(0);
+    expect(zt.priceHref).toBe("/official-network-planner");
+    expect(formatPrice(pro)).toBe("Estimate from the planner");
+    expect(pro.isCheckoutEnabled).toBe(false);
+    expect(pro.isContractOnly).toBe(true);
+    expect(pro.basePrice).toBe(0);
+    expect(pro.priceHref).toBe("/official-network-planner");
   });
 
   it("never emits concatenated unit bugs", () => {
