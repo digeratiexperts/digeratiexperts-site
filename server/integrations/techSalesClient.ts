@@ -639,6 +639,78 @@ export async function fetchPax8ConnectorHealth(): Promise<HubConnectorHealth | n
   }
 }
 
+export async function fetchPublicAvailability(): Promise<Record<string, unknown> | null> {
+  const origin = hubOrigin();
+  const path = "/api/integrations/v1/public-availability";
+  const secret = origin ? outboundSecret("website_to_hub", path) : "";
+  if (!origin || !secret) return null;
+  const headers = buildSignedHeaders({
+    method: "GET",
+    path,
+    eventId: "00000000-0000-4000-8000-000000000010",
+    source: "website",
+    body: "{}",
+    secret,
+  });
+  try {
+    const res = await fetch(`${origin}${path}`, { method: "GET", headers: { ...headers, Accept: "application/json" } });
+    if (!res.ok) return null;
+    return (await res.json()) as Record<string, unknown>;
+  } catch (error) {
+    logger.warn("public availability fetch failed", { message: error instanceof Error ? error.message : String(error) });
+    return null;
+  }
+}
+
+export async function fetchStaffAvailability(): Promise<Record<string, unknown> | null> {
+  const origin = hubOrigin();
+  const path = "/api/integrations/v1/staff-availability";
+  const secret = origin ? outboundSecret("website_to_hub", path) : "";
+  if (!origin || !secret) return null;
+  const headers = buildSignedHeaders({
+    method: "GET",
+    path,
+    eventId: "00000000-0000-4000-8000-000000000011",
+    source: "website",
+    body: "{}",
+    secret,
+  });
+  try {
+    const res = await fetch(`${origin}${path}`, { method: "GET", headers: { ...headers, Accept: "application/json" } });
+    if (!res.ok) return null;
+    return (await res.json()) as Record<string, unknown>;
+  } catch (error) {
+    logger.warn("staff availability fetch failed", { message: error instanceof Error ? error.message : String(error) });
+    return null;
+  }
+}
+
+/** Fulfillment for a store order id. Returns null when the Hub has no record or cannot be reached. */
+export async function fetchOrderFulfillment(orderId: string): Promise<Record<string, unknown> | null> {
+  const origin = hubOrigin();
+  const id = orderId.trim();
+  if (!origin || !id) return null;
+  const path = `/api/integrations/v1/orders/${encodeURIComponent(id)}/fulfillment`;
+  const secret = outboundSecret("website_to_hub", path);
+  if (!secret) return null;
+  const headers = buildSignedHeaders({
+    method: "GET",
+    path,
+    eventId: "00000000-0000-4000-8000-000000000012",
+    source: "website",
+    body: "{}",
+    secret,
+  });
+  try {
+    const res = await fetch(`${origin}${path}`, { method: "GET", headers: { ...headers, Accept: "application/json" } });
+    if (!res.ok) return null;
+    return (await res.json()) as Record<string, unknown>;
+  } catch (error) {
+    logger.warn("order fulfillment fetch failed", { message: error instanceof Error ? error.message : String(error) });
+    return null;
+  }
+}
+
 export async function pingHub(): Promise<{ ok: boolean; latencyMs: number; status?: number }> {
   const origin = hubOrigin();
   if (!origin) return { ok: false, latencyMs: 0 };
