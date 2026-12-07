@@ -214,7 +214,6 @@ export default function PortalChat() {
   const [connected, setConnected] = useState(true);
   const [chatAllowed, setChatAllowed] = useState(true);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [token, setToken] = useState<string>("");
   const [deskSessions, setDeskSessions] = useState<DeskSession[]>([]);
   const [openDeskIds, setOpenDeskIds] = useState<string[]>([]);
   const [selectedDesk, setSelectedDesk] = useState<string | null>(null);
@@ -309,12 +308,11 @@ export default function PortalChat() {
     [openPastId, pastMessages],
   );
 
-  const loadLiveMessages = useCallback(async (authToken: string | null, since?: string) => {
+  const loadLiveMessages = useCallback(async (since?: string) => {
     const url = since
       ? `/api/portal/chat/messages?since=${encodeURIComponent(since)}`
       : "/api/portal/chat/messages";
     const res = await fetch(url, {
-      headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
       credentials: "include",
     });
     if (res.status === 403) {
@@ -406,11 +404,7 @@ export default function PortalChat() {
   }, []);
 
   useEffect(() => {
-    const authToken = localStorage.getItem("portalToken");
-    setToken(authToken || "");
-
     fetch("/api/portal/chat/status", {
-      headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
       credentials: "include",
     })
       .then((r) => r.json())
@@ -424,14 +418,14 @@ export default function PortalChat() {
       })
       .catch(() => {});
 
-    loadLiveMessages(authToken).catch((err) => console.error(err));
+    loadLiveMessages().catch((err) => console.error(err));
     loadDeskSessions();
     void loadChatSessions();
 
     pollRef.current = setInterval(() => {
       const live = liveMessagesRef.current;
       const last = live[live.length - 1]?.timestamp;
-      loadLiveMessages(authToken, last).catch(() => {});
+      loadLiveMessages(last).catch(() => {});
       loadDeskSessions().catch(() => {});
       const openIds = openDeskIdsRef.current;
       for (const id of openIds) {
@@ -715,7 +709,7 @@ export default function PortalChat() {
 
   const handleDeskReply = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (!selectedDesk || !deskReply.trim() || deskSending || !token) return;
+    if (!selectedDesk || !deskReply.trim() || deskSending) return;
     const content = deskReply.trim();
     if (looksLikeCardData(content)) {
       toast({ title: CARD_DATA_REJECTED_TITLE, description: CARD_DATA_REJECTED_MESSAGE, variant: "destructive" });
@@ -749,7 +743,6 @@ export default function PortalChat() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         credentials: "include",
         body: JSON.stringify({ content }),
@@ -822,7 +815,6 @@ export default function PortalChat() {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           credentials: "include",
           body: JSON.stringify({
@@ -855,7 +847,7 @@ export default function PortalChat() {
         setSending(false);
       }
     },
-    [messageText, sending, token, chatAllowed],
+    [messageText, sending, chatAllowed],
   );
 
   const activeSession =
@@ -1120,7 +1112,7 @@ export default function PortalChat() {
                 onClick={() => {
                   void loadDeskSessions();
                   if (isDeskAgent) void loadArchivedSessions();
-                  if (token) void loadLiveMessages(token);
+                  void loadLiveMessages();
                   if (selectedDesk) void refreshDeskThread(selectedDesk);
                 }}
               >

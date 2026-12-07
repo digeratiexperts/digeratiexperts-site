@@ -66,10 +66,8 @@ const OrderConfirmation = () => {
     if (!params.orderId) return;
     setPdfState({ busy: true, error: null });
     try {
-      const token = localStorage.getItem("portalToken");
       const ctQuery = params.confirmationToken ? `?ct=${encodeURIComponent(params.confirmationToken)}` : "";
       const response = await fetch(`/api/store/orders/${encodeURIComponent(params.orderId)}/pdf${ctQuery}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
         credentials: "include",
       });
       if (!response.ok || !(response.headers.get("Content-Type") || "").includes("application/pdf")) {
@@ -108,12 +106,10 @@ const OrderConfirmation = () => {
     queryKey: ["/api/store/orders", params.orderId, params.confirmationToken],
     enabled: !!params.orderId,
     queryFn: async () => {
-      const token = localStorage.getItem("portalToken");
       const ctQuery = params.confirmationToken
         ? `?ct=${encodeURIComponent(params.confirmationToken)}`
         : "";
       const response = await fetch(`/api/store/orders/${params.orderId}${ctQuery}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
         credentials: "include",
       });
       if (!response.ok) {

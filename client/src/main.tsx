@@ -9,6 +9,14 @@ import { installPrerenderSwap } from "./prerenderSwap";
 
 installAnalyticsNavigationBoundary();
 
+// Older builds kept a bearer token in localStorage. The HttpOnly cookie is the
+// only browser session now, so drop any copy left behind.
+try {
+  window.localStorage.removeItem("portalToken");
+} catch {
+  /* storage unavailable */
+}
+
 const HomepageChallengerApp = lazy(() => import("./pages/HomepageChallengerApp"));
 const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
 const isHomepageChallenger = pathname === "/homepage-challenger";

@@ -47,7 +47,6 @@ export function TenantSelector({ currentTenant, onTenantChange }: TenantSelector
       return response.json();
     },
     onSuccess: (data: any) => {
-      localStorage.setItem("portalToken", data.token);
       localStorage.setItem("impersonatingCompany", JSON.stringify(data.company));
       toast({ 
         title: "Switched Tenant", 
@@ -71,19 +70,17 @@ export function TenantSelector({ currentTenant, onTenantChange }: TenantSelector
 
   const stopImpersonationMutation = useMutation({
     mutationFn: async () => {
-      const token = localStorage.getItem("portalToken");
       const response = await fetch("/api/portal/admin/stop-impersonation", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
+        credentials: "include",
       });
       if (!response.ok) throw new Error("Failed to stop impersonation");
       return response.json();
     },
     onSuccess: (data: any) => {
-      localStorage.setItem("portalToken", data.token);
       localStorage.removeItem("impersonatingCompany");
       toast({ 
         title: "Switched to Admin View", 
