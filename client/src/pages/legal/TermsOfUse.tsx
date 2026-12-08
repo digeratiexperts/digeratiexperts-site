@@ -141,7 +141,7 @@ export default function TermsOfUse() {
               <ul className="list-disc pl-6 text-[#3A3448] space-y-2 mb-4">
                 <li><strong className="text-[#1A1228]">Service levels:</strong> {SLA_TARGETS_LINE}</li>
                 <li><strong className="text-[#1A1228]">Help Desk:</strong> Available Monday-Friday 7:00 AM - 6:00 PM MST</li>
-                <li><strong className="text-[#1A1228]">Emergency Support:</strong> 24/7/365 for critical incidents</li>
+                <li><strong className="text-[#1A1228]">Emergency Support:</strong> emergency incident response for active clients, as stated in your signed agreement</li>
                 <li><strong className="text-[#1A1228]">Scheduled Maintenance:</strong> Announced 5 business days in advance when possible</li>
               </ul>
 
