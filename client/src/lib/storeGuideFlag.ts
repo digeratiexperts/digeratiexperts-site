@@ -8,3 +8,12 @@ export function storeGuideEnabled(env: { readonly [key: string]: unknown } | und
   const value = env?.VITE_STORE_GUIDE;
   return value === "1" || value === "true" || value === true;
 }
+
+/**
+ * Online payment for one-time items (VITE_STORE_PAY, off by default). When
+ * off, the guide only sends requests.
+ */
+export function storeGuidePayEnabled(env: { readonly [key: string]: unknown } | undefined): boolean {
+  const value = env?.VITE_STORE_PAY;
+  return value === "1" || value === "true" || value === true;
+}
