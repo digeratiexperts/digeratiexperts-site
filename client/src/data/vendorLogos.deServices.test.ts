@@ -5,7 +5,9 @@ import { getProductVendorName, getProductVendorSlug, listVendorsForProducts } fr
 import {
   deOwnedServiceSkus,
   getVendorForSku,
+  inferVendorFromText,
   internalNetworkingProviderSlugs,
+  vendorLogoCatalog,
   internalSecurityProviderSlugs,
   resolveVendorSlug,
   skuVendorMap,
@@ -103,6 +105,25 @@ describe("DE-owned networking lineup carries no delivery-vendor mark", () => {
     for (const sku of networkingSkus) {
       const slug = skuVendorMap[sku];
       if (slug) expect(internalNetworkingProviderSlugs.has(slug), sku).toBe(false);
+    }
+  });
+});
+
+describe("no Todyl mark anywhere in the Store", () => {
+  it("the network cutover window is a DE-owned service", () => {
+    expect(deOwnedServiceSkus.has("DE-SVC-NET-CUTOVER-OT")).toBe(true);
+    const product = storeProducts.find((p) => p.sku === "DE-SVC-NET-CUTOVER-OT")!;
+    expect(getVendorForSku(product.sku, product.category)).toBeNull();
+    expect(getProductVisual(product).alt).toBe(`${product.name} — Digerati Experts`);
+  });
+
+  it("no SKU, logo catalog entry or text hint resolves to Todyl", () => {
+    expect(Object.values(skuVendorMap)).not.toContain("todyl");
+    expect(Object.keys(vendorLogoCatalog)).not.toContain("todyl");
+    expect(inferVendorFromText("Network cutover delivered on Todyl SASE")).toBeNull();
+    for (const product of storeProducts) {
+      const visual = getProductVisual(product);
+      expect([visual.vendor?.name ?? "", visual.logoUrl ?? ""].join(" "), product.sku).not.toMatch(/todyl/i);
     }
   });
 });

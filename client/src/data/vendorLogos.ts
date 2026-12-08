@@ -56,7 +56,6 @@ export const vendorLogoCatalog: Record<string, string> = {
   "td-synnex": "TD Synnex",
   telivy: "Telivy",
   threatlocker: "ThreatLocker",
-  todyl: "Todyl",
   "uplevel-systems": "Uplevel Systems",
   wazuh: "Wazuh",
   zoho: "Zoho",
@@ -84,7 +83,6 @@ export const skuVendorMap: Record<string, string> = {
   // Network / SASE
   "DE-SVC-NET-ENG-HR": "sonicwall",
   "DE-SVC-NET-ONSITE-HR": "sonicwall",
-  "DE-SVC-NET-CUTOVER-OT": "todyl",
   // UCaaS
   "DE-SVC-UC-SEAT-STD-MO": "cytracom",
   "DE-SVC-UC-SEAT-PRO-MO": "cytracom",
@@ -138,6 +136,7 @@ export const deOwnedServiceSkus: ReadonlySet<string> = new Set([
   "DE-SVC-NET-MANAGED-MSITE-MO",
   "DE-SVC-NET-ZT-CONNECT-MO",
   "DE-SVC-NET-SECURESITE-PRO-MO",
+  "DE-SVC-NET-CUTOVER-OT",
   "DE-SVC-UC-SEAT-STD-MO",
   "DE-SVC-UC-SEAT-PRO-MO",
   "DE-SVC-UC-AUTOATT-MO",
@@ -227,7 +226,6 @@ export function inferVendorFromText(text: string): { slug: string; name: string;
     ["opti9", "opti9"],
     ["axcient", "axcient"],
     ["cove", "cove-data-protection"],
-    ["todyl", "todyl"],
     ["cytracom", "cytracom"],
     ["bvoip", "bvoip"],
     ["nerdio", "nerdio"],
