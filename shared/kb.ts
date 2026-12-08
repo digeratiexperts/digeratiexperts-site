@@ -29,7 +29,7 @@ export const KB_CATEGORIES = [
   "Email & Microsoft 365",
   "Security",
   "Devices",
-  "Network & VPN",
+  "Network & Secure Access",
   "Phones",
   "Remote access",
 ] as const;

@@ -254,6 +254,26 @@ export const syncOutbox = pgTable("sync_outbox", {
   deliveredAt: timestamp("delivered_at"),
 });
 
+// Paid store orders queued for the Intelligence Hub (migrations/0028). The row key is the
+// order id, which is also the Idempotency-Key the Hub sees. See docs/PAID-ORDER-HUB-HANDOFF.md.
+export const paidOrderHubOutbox = pgTable("paid_order_hub_outbox", {
+  orderId: varchar("order_id").primaryKey(),
+  orderNumber: text("order_number").notNull(),
+  status: text("status").notNull().default("pending"),
+  body: text("body"),
+  bodySha256: text("body_sha256"),
+  attemptCount: integer("attempt_count").notNull().default(0),
+  nextAttemptAt: timestamp("next_attempt_at").notNull().defaultNow(),
+  lastError: text("last_error"),
+  lastHttpStatus: integer("last_http_status"),
+  hubOrderId: varchar("hub_order_id"),
+  hubResponse: jsonb("hub_response"),
+  lockedAt: timestamp("locked_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  deliveredAt: timestamp("delivered_at"),
+});
+
 export const syncInbox = pgTable("sync_inbox", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   eventId: varchar("event_id").notNull().unique(),
@@ -1590,7 +1610,7 @@ export const storeProductCategoryEnum = pgEnum("store_product_category", [
   "contract_services",      // A) Contract-only (non-purchasable)
   "comanaged_subscriptions", // B) Co-Managed IT subscriptions
   "comanaged_onboarding",   // B2) Co-Managed onboarding
-  "networking_managed",     // C) Managed Network
+  "networking_managed",     // C) Network Services (DE CoreStack Network and related)
   "networking_projects",    // C2) Network project labor
   "ucaas_subscriptions",    // D) UCaaS subscriptions
   "ucaas_setup",           // D2) UCaaS setup
@@ -2005,3 +2025,38 @@ export const clientVaultAudit = pgTable("client_vault_audit", {
 
 export type ClientVaultItemRow = typeof clientVaultItems.$inferSelect;
 export type ClientVaultAuditRow = typeof clientVaultAudit.$inferSelect;
+
+// Stripe store checkout (migrations/0030). Processor details sit beside the
+// order so store_orders itself is unchanged.
+export const storeOrderPayments = pgTable("store_order_payments", {
+  orderId: varchar("order_id")
+    .primaryKey()
+    .references(() => storeOrders.id, { onDelete: "cascade" }),
+  processor: text("processor").notNull(),
+  sessionId: text("session_id"),
+  paymentId: text("payment_id"),
+  taxCalculationId: text("tax_calculation_id"),
+  shipToAddress: jsonb("ship_to_address"),
+  selection: jsonb("selection").$type<{ path: string | null; kit: string | null } | null>(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const storeOrderAcceptances = pgTable("store_order_acceptances", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orderId: varchar("order_id")
+    .notNull()
+    .references(() => storeOrders.id, { onDelete: "cascade" }),
+  agreementKey: text("agreement_key").notNull(),
+  agreementVersion: text("agreement_version").notNull(),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }).defaultNow().notNull(),
+  userId: varchar("user_id"),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+});
+
+export const stripeWebhookEvents = pgTable("stripe_webhook_events", {
+  eventId: text("event_id").primaryKey(),
+  type: text("type").notNull(),
+  receivedAt: timestamp("received_at", { withTimezone: true }).defaultNow().notNull(),
+});

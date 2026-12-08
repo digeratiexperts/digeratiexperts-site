@@ -5,6 +5,8 @@ import test from "node:test";
 
 const root = new URL("../", import.meta.url);
 const marker = "[DE_PUBLIC_PHONE]";
+const publishedDisplay = "(480) 896-0033";
+const publishedDigits = "4808960033";
 const separator = String.raw`[\s().\[\]\-\u2010-\u2015\u2212\u00ad]*`;
 const retiredParts = [["480", "519", "5892"], ["855", "534", "9832"], ["325", "480", "9870"], ["623", "262", "9913"]];
 const retired = new RegExp(retiredParts.map((parts) => `(?<!\\d)(?:\\+?1${separator})?${parts.join(separator)}(?!\\d)`).join("|"));
@@ -34,7 +36,18 @@ for (const pdf of inspected) {
       assert.ok(!retired.test(decoded), "retired phone in link annotation");
       assert.ok(!/^(?:tel|callto):/i.test(decoded) || !/DE_PUBLIC_PHONE|\[|\]/i.test(decoded), "fake phone link");
     }
-    if (required.includes(pdf.path)) assert.ok(pdf.text.includes(marker), "contact marker missing");
+    if (required.includes(pdf.path)) {
+      const compact = pdf.text.replace(/\D/g, "");
+      const hasPublished = pdf.text.includes(publishedDisplay) || compact.includes(publishedDigits);
+      const hasMarker = pdf.text.includes(marker);
+      if (pdf.path.startsWith("client/public/")) {
+        assert.ok(hasPublished, "published phone missing from public PDF");
+        assert.ok(!hasMarker, "placeholder must not ship in a public PDF");
+      } else {
+        assert.ok(hasPublished || hasMarker, "published phone or contact marker missing");
+        assert.ok(!(hasPublished && hasMarker), "placeholder must not ship beside the published number");
+      }
+    }
   });
 }
 

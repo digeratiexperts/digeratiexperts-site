@@ -44,13 +44,13 @@ const ENTERPRISE_REASONS = [
 ];
 
 const BUSINESS_BOTH_REASONS = [
-  "Deeper security operations + 24/7 managed threat response",
+  "Deeper security operations with business-hours alert triage; 24/7 MDR available as a paid add-on",
   "BCDR + compliance/risk reporting + Security Awareness Training",
   "Technology + security business reviews + Cyber Insurance Readiness",
 ];
 
 const BUSINESS_CONNECTIVITY_REASONS = [
-  "24/7 managed threat response with deeper security operations",
+  "Deeper security operations with business-hours alert triage; 24/7 MDR available as a paid add-on",
   "Advanced identity controls + BCDR / risk reporting depth",
   "Cyber insurance readiness and recurring security reviews",
 ];
@@ -58,13 +58,13 @@ const BUSINESS_CONNECTIVITY_REASONS = [
 const OFFICE_DEVICES_REASONS = [
   "Email + Calendar + Team Chat with MFA + SSO",
   "Endpoint Security (EDR) + Email Protection",
-  "Managed Network + Service Desk + Endpoint Backup",
+  "DE CoreStack Network + Service Desk + Endpoint Backup",
 ];
 
 const OFFICE_BASE_REASONS = [
   "Security-first IT with MFA, SSO, and Password Manager",
   "Endpoint Security (EDR) + Email Protection",
-  "Service Desk + Managed Network + Endpoint Backup",
+  "Service Desk + DE CoreStack Network + Endpoint Backup",
 ];
 
 export const getPlanMatch = (data: QuoteMatchInput): QuoteMatch => {

@@ -64,7 +64,7 @@ const differentiators = [
   {
     icon: Clock,
     title: "15-Minute Critical Response",
-    desc: "When a breach is active or a system is down, our published SLA sets a 15-minute response, with emergency incident response available 24/7/365.",
+    desc: "When a breach is active or a system is down, our published SLA sets a 15-minute response, with emergency incident response for active clients, as stated in your signed agreement.",
   },
 ];
 

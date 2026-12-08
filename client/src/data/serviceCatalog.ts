@@ -126,7 +126,7 @@ export const serviceCatalog: ServiceCategory[] = [
         id: 'security-stack-business',
         name: 'Security Stack & Operations - Business',
         shortName: 'Security Business',
-        description: 'Advanced security with 24/7 MDR included',
+        description: 'Advanced security with automated security alert monitoring, triaged by DE technicians during business hours; 24/7 MDR available as a paid add-on',
         category: 'security',
         pricingType: 'custom',
         basePrice: 0,
@@ -136,7 +136,7 @@ export const serviceCatalog: ServiceCategory[] = [
         tier: 'business',
         features: [
           'Everything in Office tier',
-          '24/7 MDR included',
+          '24/7 MDR available as a paid add-on',
           'SIEM integration',
           'Incident response',
           'Vulnerability scanning'
@@ -242,9 +242,9 @@ export const serviceCatalog: ServiceCategory[] = [
     services: [
       {
         id: 'network-managed',
-        name: 'Managed Network Services',
-        shortName: 'Managed Network',
-        description: 'Complete network management and monitoring',
+        name: 'DE CoreStack Network',
+        shortName: 'CoreStack Network',
+        description: 'DE-managed site networking, including monitoring, configuration management, and support.',
         category: 'infrastructure',
         pricingType: 'per_site',
         basePrice: 500,

@@ -208,10 +208,24 @@ export function StoreProductCard({
               </div>
             ) : (
               <span className="text-lg sm:text-xl font-bold text-[#1A1228]" data-testid={`price-${product.id}`}>
-                {isContract && !isResolvedPrice(product.basePrice) ? "Custom quote" : formatPrice(product)}
+                {isContract && !isResolvedPrice(product.basePrice) ? (product.priceLabel ?? "Custom quote") : formatPrice(product)}
               </span>
             )}
           </div>
+          {product.priceNote && (
+            <p className="mb-2 text-xs leading-snug text-black/50" data-testid={`price-note-${product.id}`}>
+              {product.priceNote}
+            </p>
+          )}
+          {product.priceHref && (
+            <a
+              href={product.priceHref}
+              className="mb-3 inline-block text-xs font-medium text-de-accent hover:underline"
+              data-testid={`price-link-${product.id}`}
+            >
+              {product.priceHrefLabel ?? "Open the official network planner"}
+            </a>
+          )}
 
           <div className="flex gap-2">
             <Link href={`/internal/warehouse/product/${product.sku}`} className="flex-1">

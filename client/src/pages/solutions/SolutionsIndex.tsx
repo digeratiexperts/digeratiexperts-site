@@ -48,7 +48,7 @@ const SolutionsIndex = () => {
     },
     {
       icon: Wifi,
-      title: "Managed Network Security",
+      title: "DE CoreStack Network",
       description: "We review your router/firewall, Wi-Fi, and switches. Identify risks, provide upgrade timelines, and handle ongoing monitoring, updates, and security settings."
     },
     {
@@ -59,7 +59,7 @@ const SolutionsIndex = () => {
     {
       icon: Activity,
       title: "Monitoring & Maintenance",
-      description: "Always-on monitoring and proactive maintenance to reduce downtime. We catch issues before they become problems."
+      description: "Automated monitoring and alerting, plus proactive maintenance, to reduce downtime. We catch issues before they become problems."
     },
     {
       icon: RefreshCw,
@@ -187,7 +187,7 @@ const SolutionsIndex = () => {
             tone="well"
             eyebrow="Operating models"
             title="Four operating models. One matched to your environment"
-            lede="Baseline capabilities are shared. Network, backup, SOC, BCDR, and governance depth increase by fit — not because a higher tier is universally “better.”"
+            lede="Baseline capabilities are shared. Network, backup, SOC, BCDR, and governance depth increase by fit — not because ProActive Office, Business, or Enterprise is universally “better.”"
           />
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">
             {plans.map((plan) => (
@@ -236,7 +236,7 @@ const SolutionsIndex = () => {
             tone="paper"
             eyebrow="Baseline vs depth"
             title="What every model starts from"
-            lede="Service desk, endpoint foundation, identity guidance, and a documented environment are the baseline. Managed network and endpoint backup typically arrive at Office. Security operations, awareness training, and BCDR posture typically arrive at Business. Unified posture reporting and deeper governance typically arrive at Enterprise."
+            lede="Service desk, endpoint foundation, identity guidance, and a documented environment are the baseline. DE CoreStack Network and endpoint backup typically arrive at Office. Security operations, awareness training, and BCDR posture typically arrive at Business. Unified posture reporting and deeper governance typically arrive at Enterprise."
           />
           <FeatureGrid
             tone="paper"

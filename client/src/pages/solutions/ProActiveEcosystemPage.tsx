@@ -61,7 +61,7 @@ export default function ProActiveEcosystemPage() {
       name: "Office",
       text: (
         <>
-          Adds managed endpoint detection (EDR), managed network, stronger identity/email protection, endpoint backup, and an annual technology + cyber review. Starts at {formatUserPrice("office")} ({formatPrice(pricing.office.monthlyMin)}/mo minimum).
+          Adds managed endpoint detection (EDR), DE CoreStack Network, stronger identity/email protection, endpoint backup, and an annual technology + cyber review. Starts at {formatUserPrice("office")} ({formatPrice(pricing.office.monthlyMin)}/mo minimum).
         </>
       ),
     },
@@ -152,7 +152,7 @@ export default function ProActiveEcosystemPage() {
             <FeatureGrid
               tone="paper"
               items={[
-                { icon: Shield, title: "Cybersecurity-first IT", text: "Every ProActive tier includes the DE Security Foundation across identity, endpoint, email, awareness, and managed security monitoring. Higher tiers add deeper response, recovery, compliance, and governance." },
+                { icon: Shield, title: "Cybersecurity-first IT", text: "Every ProActive tier includes the DE Security Foundation across identity, endpoint, email, awareness, and managed security monitoring. ProActive Office, Business, and Enterprise add deeper response, recovery, compliance, and governance." },
                 { icon: Layers, title: "One accountable model", text: "Support, workplace, security operations, and strategy sit in one operating relationship instead of a pile of vendors." },
                 { icon: GitBranch, title: "Fit, not upsell theater", text: "We match users, devices, locations, infrastructure, compliance, and whether you need fully managed or co-managed coverage." },
               ]}

@@ -177,7 +177,7 @@ export default function UCaaS() {
       description: "Full stack: platform licenses plus management",
       features: [
         "Everything in Managed UCaaS",
-        "Cytracom or Teams Phone license",
+        "Business phone or Teams Phone license",
         "Unlimited US/CA calling",
         "Voicemail to email",
         "Mobile & desktop apps",
