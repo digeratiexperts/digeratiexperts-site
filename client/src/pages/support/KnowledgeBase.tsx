@@ -128,7 +128,7 @@ export default function KnowledgeBase() {
               <KbCardGrid cols={3} label="Where full articles live">
                 {[
                   { href: PORTAL_LOGIN, icon: LogIn, title: "Client Portal", desc: "Login for tickets, invoices, and published guides", cta: "Open portal" },
-                  { href: "/support/remote-support", icon: MonitorSmartphone, title: "Remote Support", desc: "Join a Zoho Assist session with a technician", cta: "Start session" },
+                  { href: "/support/remote-support", icon: MonitorSmartphone, title: "Remote Support", desc: "Join a remote support session with a technician", cta: "Start session" },
                   { href: "/support/submit-ticket", icon: Ticket, title: "Submit a Ticket", desc: "If the topic is not published yet, we will help directly", cta: "Open ticket" },
                 ].map((item) => (
                   <KbCard key={item.href} href={item.href} icon={item.icon} title={item.title} text={item.desc} cta={item.cta} />

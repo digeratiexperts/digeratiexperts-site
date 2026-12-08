@@ -126,7 +126,7 @@ export const serviceCatalog: ServiceCategory[] = [
         id: 'security-stack-business',
         name: 'Security Stack & Operations - Business',
         shortName: 'Security Business',
-        description: 'Advanced security with 24/7 MDR included',
+        description: 'Advanced security with automated security alert monitoring, triaged by DE technicians during business hours; 24/7 MDR available as a paid add-on',
         category: 'security',
         pricingType: 'custom',
         basePrice: 0,
@@ -136,7 +136,7 @@ export const serviceCatalog: ServiceCategory[] = [
         tier: 'business',
         features: [
           'Everything in Office tier',
-          '24/7 MDR included',
+          '24/7 MDR available as a paid add-on',
           'SIEM integration',
           'Incident response',
           'Vulnerability scanning'

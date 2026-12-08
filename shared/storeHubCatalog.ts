@@ -14,13 +14,78 @@ import { CANONICAL_CSRA_HUB_SKU, CANONICAL_CSRA_STORE_SKU } from "./canonicalCsr
  * the catalog the same way.
  */
 
-export type HubDeviceClass = "laptop" | "tablet" | "monitor" | "battery" | "other";
+export const HUB_DEVICE_CLASSES = [
+  "laptop",
+  "tablet",
+  "monitor",
+  "smart_display",
+  "phone",
+  "ups",
+  "network",
+  "battery",
+  "other",
+] as const;
+export type HubDeviceClass = (typeof HUB_DEVICE_CLASSES)[number];
+
+export const HUB_BATTERY_DESIGNS = ["embedded", "user_removable", "none"] as const;
+export type HubBatteryDesign = (typeof HUB_BATTERY_DESIGNS)[number];
+
+export const HUB_TAX_CATEGORIES = [
+  "saas",
+  "managed_service",
+  "labor",
+  "labor_remote",
+  "labor_onsite",
+  "hardware",
+  "shipping",
+  "delivery_fee",
+  "telecom",
+  "ewaste_fee",
+  "covered_electronic_device_fee",
+  "battery_fee",
+] as const;
+export type HubTaxCategory = (typeof HUB_TAX_CATEGORIES)[number];
+
+/** Categories the Hub quotes itself. The site must never send these as cart lines to a shipping or tax quote. */
+export const HUB_SUPPLIED_TAX_CATEGORIES: ReadonlySet<HubTaxCategory> = new Set([
+  "shipping",
+  "delivery_fee",
+  "ewaste_fee",
+  "covered_electronic_device_fee",
+  "battery_fee",
+]);
+
+const DEVICE_CLASS_SET = new Set<string>(HUB_DEVICE_CLASSES);
+const BATTERY_DESIGN_SET = new Set<string>(HUB_BATTERY_DESIGNS);
+const TAX_CATEGORY_SET = new Set<string>(HUB_TAX_CATEGORIES);
+const DISPLAY_DEVICE_CLASSES = new Set<HubDeviceClass>(["laptop", "tablet", "monitor", "smart_display"]);
+
+export function isHubDeviceClass(value: unknown): value is HubDeviceClass {
+  return typeof value === "string" && DEVICE_CLASS_SET.has(value);
+}
+export function isHubBatteryDesign(value: unknown): value is HubBatteryDesign {
+  return typeof value === "string" && BATTERY_DESIGN_SET.has(value);
+}
+export function isHubTaxCategory(value: unknown): value is HubTaxCategory {
+  return typeof value === "string" && TAX_CATEGORY_SET.has(value);
+}
 
 export interface SiteHubMapping {
   /** The Hub item code. */
   code: string;
-  /** Present for goods that ship: what the Hub shipping quote needs to price fees. */
-  ship?: { deviceClass: HubDeviceClass; screenInches?: number };
+  /** Present for goods that ship: what the Hub shipping and tax quotes need for fee eligibility. */
+  ship?: { deviceClass: HubDeviceClass; screenInches?: number; batteryDesign?: HubBatteryDesign };
+  /** How the line is taxed. Labor must be `labor_remote` or `labor_onsite` when the location is known. */
+  taxCategory?: HubTaxCategory;
+}
+
+export interface CatalogLineFacts {
+  taxCategory?: HubTaxCategory;
+  deviceClass?: HubDeviceClass;
+  screenInches?: number;
+  batteryDesign?: HubBatteryDesign;
+  /** Fields the site cannot source. Never invent a value to fill these. */
+  gaps: string[];
 }
 
 /**
@@ -40,22 +105,24 @@ export interface SiteHubMapping {
 export const SITE_TO_HUB_ITEMS: Readonly<Record<string, SiteHubMapping>> = {
   // Assessments
   [CANONICAL_CSRA_STORE_SKU]: { code: CANONICAL_CSRA_HUB_SKU },
-  // Labor
-  "DE-SVC-NET-ENG-HR": { code: "LAB-REMOTE-ENGINEER" },
-  "DE-SVC-NET-ONSITE-HR": { code: "LAB-ONSITE" },
+  // Labor. Location comes from the SKU name or Hub code, never guessed.
+  "DE-SVC-NET-ENG-HR": { code: "LAB-REMOTE-ENGINEER", taxCategory: "labor_remote" },
+  "DE-SVC-NET-ONSITE-HR": { code: "LAB-ONSITE", taxCategory: "labor_onsite" },
   "DE-SVC-CONSULT-VCIO-HR": { code: "LAB-VCIO" },
-  "DE-SVC-FIELD-INSTALL-HR": { code: "OT-HARDWARE-INSTALL" },
-  // Hardware (ships)
-  "DE-HW-NET-FW-SMB-OT": { code: "RES-FIREWALL", ship: { deviceClass: "other" } },
-  "DE-HW-NET-SW-24-OT": { code: "RES-NETWORK-GEAR", ship: { deviceClass: "other" } },
-  "DE-HW-NET-AP-BIZ-OT": { code: "RES-NETWORK-GEAR", ship: { deviceClass: "other" } },
-  "DE-HW-INFRA-UPS-1500-OT": { code: "RES-HARDWARE", ship: { deviceClass: "other" } },
-  "DE-HW-ENDPOINT-PC-BASE-OT": { code: "RES-HARDWARE", ship: { deviceClass: "other" } },
+  "DE-SVC-FIELD-INSTALL-HR": { code: "OT-HARDWARE-INSTALL", taxCategory: "labor_onsite" },
+  // Hardware (ships). deviceClass follows the site SKU's product type.
+  // batteryDesign is omitted unless the Hub catalog or a manufacturer notice
+  // provides it — a UPS in particular has no default.
+  "DE-HW-NET-FW-SMB-OT": { code: "RES-FIREWALL", ship: { deviceClass: "network" }, taxCategory: "hardware" },
+  "DE-HW-NET-SW-24-OT": { code: "RES-NETWORK-GEAR", ship: { deviceClass: "network" }, taxCategory: "hardware" },
+  "DE-HW-NET-AP-BIZ-OT": { code: "RES-NETWORK-GEAR", ship: { deviceClass: "network" }, taxCategory: "hardware" },
+  "DE-HW-INFRA-UPS-1500-OT": { code: "RES-HARDWARE", ship: { deviceClass: "ups" }, taxCategory: "hardware" },
+  "DE-HW-ENDPOINT-PC-BASE-OT": { code: "RES-HARDWARE", ship: { deviceClass: "other" }, taxCategory: "hardware" },
   // The laptop's product page lists a 14 inch display.
-  "DE-HW-ENDPOINT-LT-BASE-OT": { code: "RES-HARDWARE", ship: { deviceClass: "laptop", screenInches: 14 } },
-  "DE-HW-UC-PHONE-STD-OT": { code: "RES-HARDWARE", ship: { deviceClass: "other" } },
-  "DE-HW-UC-PHONE-EXEC-OT": { code: "RES-HARDWARE", ship: { deviceClass: "other" } },
-  "DE-HW-UC-HDST-STD-OT": { code: "RES-HARDWARE", ship: { deviceClass: "other" } },
+  "DE-HW-ENDPOINT-LT-BASE-OT": { code: "RES-HARDWARE", ship: { deviceClass: "laptop", screenInches: 14 }, taxCategory: "hardware" },
+  "DE-HW-UC-PHONE-STD-OT": { code: "RES-HARDWARE", ship: { deviceClass: "phone" }, taxCategory: "hardware" },
+  "DE-HW-UC-PHONE-EXEC-OT": { code: "RES-HARDWARE", ship: { deviceClass: "phone" }, taxCategory: "hardware" },
+  "DE-HW-UC-HDST-STD-OT": { code: "RES-HARDWARE", ship: { deviceClass: "other" }, taxCategory: "hardware" },
 };
 
 export function hubCodeForSiteSku(siteSku: string): string | null {
@@ -107,6 +174,11 @@ export interface HubCatalogItem {
   priceListed: boolean;
   taxCode: string | null;
   payableOnline: boolean;
+  /** Present only when the Hub catalog publishes them. The public catalog does not today. */
+  taxCategory?: HubTaxCategory;
+  deviceClass?: HubDeviceClass;
+  screenInches?: number;
+  batteryDesign?: HubBatteryDesign;
 }
 
 export interface HubStoreCatalog {
@@ -167,6 +239,7 @@ export function parseHubStoreCatalog(raw: unknown): HubStoreCatalog | null {
     if (!billing) continue;
     const unit = wholeCents(i.unitPriceCents);
     const taxCode = typeof i.taxCode === "string" && TAX_CODE.test(i.taxCode) ? i.taxCode : null;
+    const screen = typeof i.screenInches === "number" && Number.isFinite(i.screenInches) && i.screenInches > 0 && i.screenInches < 100 ? i.screenInches : undefined;
     items.set(i.code, {
       code: i.code,
       name: typeof i.name === "string" ? i.name : i.code,
@@ -177,6 +250,10 @@ export function parseHubStoreCatalog(raw: unknown): HubStoreCatalog | null {
       taxCode,
       // Payable only when the Hub says so AND the facts the site needs are there.
       payableOnline: i.payableOnline === true && billing === "one_time" && unit !== null && unit > 0 && taxCode !== null,
+      ...(isHubTaxCategory(i.taxCategory) ? { taxCategory: i.taxCategory } : {}),
+      ...(isHubDeviceClass(i.deviceClass) ? { deviceClass: i.deviceClass } : {}),
+      ...(screen !== undefined ? { screenInches: screen } : {}),
+      ...(isHubBatteryDesign(i.batteryDesign) ? { batteryDesign: i.batteryDesign } : {}),
     });
   }
   return {
@@ -196,4 +273,40 @@ export function hubItemForSiteSku(catalog: HubStoreCatalog | null | undefined, s
 export function payableHubItem(catalog: HubStoreCatalog | null | undefined, siteSku: string): HubCatalogItem | null {
   const item = hubItemForSiteSku(catalog, siteSku);
   return item && item.payableOnline ? item : null;
+}
+
+/**
+ * Fields to send on a shipping or tax quote line. Hub catalog values win when
+ * present; otherwise the site map is used. Missing battery design or screen
+ * size is left unset — never guessed.
+ */
+export function lineFactsForSiteSku(siteSku: string, hubItem?: HubCatalogItem | null): CatalogLineFacts {
+  const mapped = SITE_TO_HUB_ITEMS[siteSku];
+  const taxCategory =
+    (hubItem && isHubTaxCategory(hubItem.taxCategory) ? hubItem.taxCategory : undefined) ??
+    mapped?.taxCategory ??
+    (mapped?.ship ? "hardware" : undefined);
+  const deviceClass =
+    (hubItem && isHubDeviceClass(hubItem.deviceClass) ? hubItem.deviceClass : undefined) ?? mapped?.ship?.deviceClass;
+  const screenInches = hubItem?.screenInches ?? mapped?.ship?.screenInches;
+  const batteryDesign =
+    (hubItem && isHubBatteryDesign(hubItem.batteryDesign) ? hubItem.batteryDesign : undefined) ??
+    mapped?.ship?.batteryDesign;
+  const gaps: string[] = [];
+  if (deviceClass && DISPLAY_DEVICE_CLASSES.has(deviceClass) && screenInches === undefined) {
+    gaps.push(`screenInches is not in the Hub catalog or the site map for ${siteSku}`);
+  }
+  if ((deviceClass === "ups" || deviceClass === "other") && batteryDesign === undefined) {
+    gaps.push(`batteryDesign is not in the Hub catalog or the site map for ${siteSku}`);
+  }
+  if (!taxCategory) {
+    gaps.push(`taxCategory is not in the Hub catalog or the site map for ${siteSku}`);
+  }
+  return {
+    ...(taxCategory ? { taxCategory } : {}),
+    ...(deviceClass ? { deviceClass } : {}),
+    ...(screenInches !== undefined ? { screenInches } : {}),
+    ...(batteryDesign ? { batteryDesign } : {}),
+    gaps,
+  };
 }

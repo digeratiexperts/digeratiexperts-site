@@ -72,7 +72,7 @@ export const proactiveOffice: Doc = {
       items: [
         { t: "section", title: "Cadence and scope", body: [{ t: "list", items: [
           "One combined technology and cyber review per year.",
-          `Response targets and 24/7/365 emergency incident response availability are defined in the DE Service Level Agreement (${SLA.label}).`,
+          `Response targets are defined in the DE Service Level Agreement (${SLA.label}). Emergency incident response for active clients is as stated in your signed agreement.`,
           "Final coverage depends on the Cyber Risk Assessment, user count, endpoints, locations and backup scope.",
         ] }] },
         { t: "section", title: "When to move up", body: [{ t: "list", items: [

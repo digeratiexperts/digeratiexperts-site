@@ -80,6 +80,8 @@ const ALLOWED_247 = [
   /Where 24\/7 managed detection and response is included/,
   /24\/7 Managed Detection & Response \(MDR\) available as a paid add-on/i,
   /24\/7 SOC [Mm]onitoring available as add-on/,
+  /24\/7 MDR: included in ProActive Enterprise and Enterprise GCCH; paid add-on for other tiers/,
+  /product: "24\/7 MDR service"/,
   /capability: "24\/7 SOC Monitoring"[\s\S]{0,200}office: "Add-on", business: "Add-on", enterprise: "Included"/,
   /emergency incident/i,
   /emergency response/i,

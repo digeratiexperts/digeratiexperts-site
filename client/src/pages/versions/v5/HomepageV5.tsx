@@ -189,7 +189,7 @@ export default function HomepageV5(): JSX.Element {
   useSEO({
     title: "Managed IT and Cybersecurity for Arizona Businesses",
     description:
-      "Arizona MSP/MSSP. Cybersecurity-first managed IT, 24/7 emergency incident response, and a Cyber Risk Assessment that matches the operating model to your environment.",
+      "Arizona MSP/MSSP. Cybersecurity-first managed IT, emergency incident response for active clients, as stated in your signed agreement, and a Cyber Risk Assessment that matches the operating model to your environment.",
   });
 
   // The site's shell is dark; this page is light to its edges, including the
@@ -285,8 +285,8 @@ export default function HomepageV5(): JSX.Element {
                 <span>Response times are written into our SLA, with service credits if we miss them.</span>
               </li>
               <li className="v5-fact">
-                <strong>24/7/365 emergency response</strong>
-                <span>Emergency incident response availability, around the clock, all year.</span>
+                <strong>Emergency incident response</strong>
+                <span>For active clients, as stated in your signed agreement.</span>
               </li>
             </ul>
           </div>
@@ -425,7 +425,7 @@ export default function HomepageV5(): JSX.Element {
                 </tbody>
               </table>
               <p className="v5-note">
-                24/7/365 emergency incident response availability. <Link href="/legal/sla">Read the SLA</Link>.
+                Emergency incident response for active clients, as stated in your signed agreement. <Link href="/legal/sla">Read the SLA</Link>.
               </p>
             </div>
             <div className="v5-pledges">

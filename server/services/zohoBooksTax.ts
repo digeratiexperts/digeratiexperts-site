@@ -23,9 +23,6 @@ import {
  * The server's Books token (from the Zoho Connect grant) needs, for tax:
  *   ZohoBooks.estimates.CREATE, ZohoBooks.estimates.DELETE,
  *   ZohoBooks.settings.READ, ZohoBooks.contacts.READ
- * and, to record paid orders (server/services/zohoBooksInvoice.ts):
- *   ZohoBooks.contacts.CREATE, ZohoBooks.invoices.CREATE,
- *   ZohoBooks.invoices.READ, ZohoBooks.customerpayments.CREATE
  * Nothing that deletes invoices, payments or customers, or changes settings.
  *
  * Tokens come from the token manager (server/zoho/oauth), from the Zoho

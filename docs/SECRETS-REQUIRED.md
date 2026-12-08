@@ -54,8 +54,7 @@ Optional per feature. Since PR #562 one token manager (`server/zoho/oauth/`) ser
 | `ZOHO_BOOKS_TAX_CONTACT_ID` | config | `server/services/zohoBooksTax.ts`, `server/services/salesTaxReadiness.ts` | Contact used for tax estimates. |
 | `ZOHO_BOOKS_SERVICE_ITEM_ID` | config | `server/services/zohoBooksTax.ts`, `server/services/salesTaxReadiness.ts` | Item used for tax estimates. |
 | `ZOHO_BOOKS_TAX_ITEMS` | config | `server/services/zohoBooksTax.ts`, `shared/storeTaxCodes.ts` | JSON map of tax-code items. |
-| `ZOHO_BOOKS_RECORD_PAID_ORDERS` | config | `server/services/zohoBooksInvoice.ts` | Flag: record paid Store orders in Books. |
-| `ZOHO_BOOKS_DEPOSIT_ACCOUNT_ID` | config | `server/services/zohoBooksInvoice.ts` | Deposit account for recorded payments. |
+| `HUB_PAID_ORDER_HANDOFF` | config | `server/integrations/hubPaidOrderHandoff.ts` | Flag, default off: send paid Store orders to the Hub (docs/PAID-ORDER-HUB-HANDOFF.md). Signed with `WEBSITE_TO_HUB_SECRET`. |
 | `ZOHO_HUB_WEBHOOK_SECRET` | secret | `server/integrations/zohoAgentsReadiness.ts` | Read through `secretEnv` for Zoho agent readiness. |
 | `ZOHO_CONNECT_ENABLED` | config | `server/routes.ts`, `server/zoho/oauth/manager.ts` | Must be `true`. Zoho Connect is the only credential for CRM, Desk, Books and Payments since 2026-11-06 (PR #978); off means those integrations are `not_configured`. |
 | `ZOHO_CONNECT_CLIENT_ID` | config | `server/zoho/oauth/connect.ts`, `server/zoho/oauth/manager.ts` | Zoho Connect's own "Server-based Application" client; never the portal sign-in client. Required. |
@@ -154,7 +153,18 @@ Optional per feature.
 | `ENABLE_OPENAI` | config | `server/production.config.ts` | Kill switch (`false` turns it off). |
 | `ENABLE_OPENAI_INTEGRATION` | config | `server/services/openai-config.ts`, `server/routes.ts` | OpenAI integration on/off for the admin toggle (`server/services/openai-config.ts`). |
 | `MSP_ADVISOR_MODEL` | config | `server/services/msp-advisor/advisor.ts`, `server/services/msp-advisor/portal-assist.ts` | Model id for the MSP advisor. |
-| `STRIPE_SECRET_KEY` | secret | `server/production.config.ts` | Stripe (legacy; Zoho Payments is current). |
+| `STRIPE_SECRET_KEY` | secret | `server/payments/stripeApi.ts` | Stripe secret key for the store checkout. Test keys only (`sk_test_`/`rk_test_`); a live key is refused. Pasted by the owner, never committed. |
+| `STRIPE_WEBHOOK_SECRET` | secret | `server/storeStripeCheckout.ts` | Signing secret (`whsec_`) for `POST /api/webhooks/stripe`. |
+| `STORE_STRIPE_CHECKOUT` | config | `server/storeStripeCheckout.ts` | Flag, default off: open `/store/pay` checkout through Stripe (docs/STORE-STRIPE-CHECKOUT.md). The CA/NY/MA/HI blocklist is always on in code, so this flag alone decides whether checkout is open. |
+| `DE_STORE_STATE_BLOCKLIST_ENABLED` | config | none | Retired. The CA/NY/MA/HI blocklist is always on in code (#1084) and this setting is no longer read. |
+| `DE_STORE_STATE_BLOCKLIST` | config | none | Retired. The blocked states (CA, NY, MA, HI) are fixed in code and this setting is no longer read. |
+| `STRIPE_SHIPPING_TAX_CODE` | config | `shared/stripeTaxCodes.ts` | Stripe tax code (`txcd_` + 8 digits) for the store shipping charge. Proposed, pending: `txcd_92010001`. Unset keeps hardware quote-only when `STORE_TAX_SOURCE` is Stripe Tax (the default). |
+| `STRIPE_FEE_TAX_CODE` | config | `shared/stripeTaxCodes.ts` | Stripe tax code for the state delivery and recycling fee lines the Hub quotes (proposed/pending, not final). Unset keeps hardware quote-only when `STORE_TAX_SOURCE` is Stripe Tax. |
+| `STORE_TAX_SOURCE` | config | `server/integrations/hubTaxQuote.ts` | `stripe` (default) uses Stripe Tax. `hub` uses the Hub tax quote (SST taxability matrix and state DOR guidance). Leave `stripe` until the Hub tax-quote service is on. |
+| `STORE_CATALOG_MAX_AGE_MINUTES` | config | `server/storeHubCatalog.ts` | Oldest saved Hub catalog (minutes) online payment will use when the Hub is unreachable. Default 360. |
+| `STORE_ACH_RECOMMENDED_FROM_CENTS` | config | `server/storeStripeCheckout.ts` | Order total (cents) from which bank payment is recommended. Default 100000. |
+| `STORE_RECEIPT_EMAIL` | config | `server/services/orderFulfillment.ts` | Set to `hub` when the Hub's `SITE_ORDER_EMAILS_ENABLED` goes on; the site then sends none. Default `site`. |
+| `VITE_STORE_PAY` | config (build) | `client/src/lib/storePay.ts` | Shows `/store/pay`. Off by default. |
 | `STRIPE_LIVE_API_KEY` | secret | `server/production.config.ts` | Alias of the above. |
 | `STRIPE_WEBHOOK_SECRET` | secret | `server/production.config.ts` | Stripe webhook signature. |
 | `ENABLE_STRIPE` | config | `server/production.config.ts` | Kill switch. |

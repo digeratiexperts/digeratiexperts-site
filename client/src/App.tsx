@@ -213,6 +213,8 @@ const PublicStoreCheckout = lazy(() => import("@/pages/store/PublicStoreCheckout
 // Question-led store guide. Off unless the build sets VITE_STORE_GUIDE; not linked from /store yet.
 const StoreGuide = lazy(() => import("@/pages/store/StoreGuide"));
 const STORE_GUIDE_ON = storeGuideEnabled(import.meta.env);
+const StorePay = lazy(() => import("@/pages/store/StorePay"));
+const StorePayComplete = lazy(() => import("@/pages/store/StorePayComplete"));
 
 // Internal DE sales pages were removed from the public bundle for security.
 // They now live behind authentication in the Intelligence Hub (techsales).
@@ -443,6 +445,16 @@ function Router() {
           <Redirect to="/store" />
         )
       } />
+      <Route path="/store/pay/complete" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <StorePayComplete />
+        </Suspense>
+      )} />
+      <Route path="/store/pay" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <StorePay />
+        </Suspense>
+      )} />
       <Route path="/store/checkout" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <PublicStoreCheckout />

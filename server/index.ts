@@ -16,6 +16,9 @@ import express, { type Request, Response, NextFunction } from "express";
 import { createServer } from "http";
 import { registerRoutes, authMiddleware, requireRole } from "./routes";
 import { registerSecureZohoStoreCheckout } from "./secureStoreCheckout";
+import { registerStoreStripeCheckout, registerStripeWebhook } from "./storeStripeCheckout";
+import { stripeCheckoutDeps } from "./storeStripeCheckoutDeps";
+import { paymentRateLimiter } from "./middleware/rateLimiter";
 import { isStagingReview, stagingReviewStatus } from "./stagingReviewGuard";
 import { registerStoreSolutionRoutes } from "./storeSolutionRoutes";
 import { referenceLookupRateLimiter, registerPublicSolutionRoutes } from "./publicSolutionRoutes";
@@ -176,6 +179,8 @@ app.all("/api/health", cookieParser(), async (req, res) => {
       solutionSpool: { pending: spoolPendingCount(), writable: spoolWritable(spoolDir()) },
       // Store quote requests waiting on disk for the database (#240).
       quoteSpool: { pending: spoolPendingCount(quoteSpoolDir()), writable: spoolWritable(quoteSpoolDir()) },
+      // Paid store orders queued for the Hub: whether the hand-off is on, and how many are held, pending or failed.
+      paidOrderHandoff: await import("./integrations/hubPaidOrderWorker").then((m) => withDeadline(m.paidOrderHandoffHealth(), HEALTH_ZOHO_DEADLINE_MS, "paid order outbox")).catch(() => null),
       // DE Desk tickets the Desk API did not take (desk-ticket-failover).
       deskTicketSpool: { pending: spoolPendingCount(deskTicketSpoolDir()), writable: spoolWritable(deskTicketSpoolDir()) },
     },
@@ -271,6 +276,9 @@ if (zohoPayments.isConfigured()) {
 } else {
   log("⚠️ Zoho Payments not configured - set ZOHO_PAYMENTS_ACCOUNT_ID, OAuth refresh credentials, and ZOHO_PAYMENTS_SIGNING_KEY");
 }
+
+// Stripe store checkout (test mode, off unless STORE_STRIPE_CHECKOUT is on).
+registerStripeWebhook(app, stripeCheckoutDeps());
 
 app.post(
   "/api/webhooks/zoho-payments",
@@ -457,6 +465,11 @@ app.use((req, res, next) => {
 
 registerWarehouseGates(app);
 registerSecureZohoStoreCheckout(app, authMiddleware as any, requireRole as any);
+registerStoreStripeCheckout(
+  app,
+  { auth: authMiddleware as any, requireBuyer: requireRole("comanaged", "admin") as any, rateLimit: paymentRateLimiter as any },
+  stripeCheckoutDeps(),
+);
 registerStoreSolutionRoutes(app, authMiddleware as any);
 registerPublicSolutionRoutes(app);
 registerWidgetTicketRoute(app);
@@ -800,6 +813,11 @@ function listEndpoints(): Array<{ method: string; path: string }> {
       .then(({ startDeSyncWorker }) => startDeSyncWorker())
       .catch((error) => {
         log(`⚠️ de-sync worker not started: ${error?.message || error}`);
+      });
+    void import("./integrations/hubPaidOrderWorker")
+      .then(({ startPaidOrderWorker }) => startPaidOrderWorker())
+      .catch((error) => {
+        log(`⚠️ paid-order hand-off worker not started: ${error?.message || error}`);
       });
     // Spool files written under releases/ by an earlier build move to shared/ before the deploy prunes releases.
     if (process.env.NODE_ENV === "production") {

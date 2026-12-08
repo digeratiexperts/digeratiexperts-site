@@ -389,8 +389,8 @@ export const LEARNING_LESSONS: LearningLesson[] = [
   },
   {
     id: "cit-mdr-story",
-    title: "How managed detection watches while you sleep",
-    summary: "What ‘24×7 monitoring’ means in practice — alerts, containment authority, and your role during an incident.",
+    title: "How managed detection works",
+    summary: "What security alert monitoring means in practice: alerts, containment authority, and your role during an incident. 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans.",
     whyItMatters:
       "Ransomware detonates at 2 a.m. Tools without responders are alarms nobody hears.",
     minutes: 9,

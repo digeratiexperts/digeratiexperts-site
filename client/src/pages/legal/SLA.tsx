@@ -44,7 +44,7 @@ export default function SLA() {
         <h3 className="mb-3 text-xl font-semibold text-[#1A1228]">SLA Commitments Include:</h3>
         <ul className="list-disc space-y-2 pl-6 text-[#3A3448]">
           <li>{SLA_TARGETS_LINE}</li>
-          <li>24/7/365 emergency incident response availability</li>
+          <li>Emergency incident response for active clients, as stated in your signed agreement</li>
           <li>Monthly SLA performance reports</li>
           <li>Service credits for SLA violations</li>
           <li>Escalation procedures for unresolved issues</li>
