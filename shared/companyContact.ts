@@ -26,19 +26,30 @@ export interface CompanyPhone {
   label: string;
 }
 
+/**
+ * Domain for every public role mailbox (support@, billing@, legal@, ...).
+ * This is the one line to change to move all of them. Static files that cannot
+ * import this module (llms.txt, the /v2 and scrollcraft HTML) are brought in
+ * line with `npm run sync:role-email`, and a test fails if they drift.
+ */
+export const ROLE_EMAIL_DOMAIN = "digeratiexperts.com";
+
+/** Build a role address on ROLE_EMAIL_DOMAIN. */
+export const roleEmail = (localPart: string): string => `${localPart}@${ROLE_EMAIL_DOMAIN}`;
+
 export const COMPANY = {
   legalName: "Digerati Experts",
-  /** Public general inbox. Client-facing addresses use digeratexperts.com, not the hyphenated domain. */
-  email: "admin@digeratiexperts.com",
-  supportEmail: "support@digeratiexperts.com",
-  /** Public sales inbox. Client-facing addresses use digeratiexperts.com; the hyphenated domain is internal only. */
-  salesEmail: "sales@digeratiexperts.com",
+  /** Public general inbox. Same mailbox as support; the admin@ address is internal and never shown. */
+  email: roleEmail("support"),
+  supportEmail: roleEmail("support"),
+  /** Public sales inbox. */
+  salesEmail: roleEmail("sales"),
   /** Invoice questions when card checkout is not connected. Already used by the portal pay route. */
-  billingEmail: "billing@digeratiexperts.com",
-  privacyEmail: "privacy@digeratiexperts.com",
-  legalEmail: "legal@digeratiexperts.com",
-  securityEmail: "security@digeratiexperts.com",
-  accessibilityEmail: "accessibility@digeratiexperts.com",
+  billingEmail: roleEmail("billing"),
+  privacyEmail: roleEmail("privacy"),
+  legalEmail: roleEmail("legal"),
+  securityEmail: roleEmail("security"),
+  accessibilityEmail: roleEmail("accessibility"),
   website: "https://digeratiexperts.com",
   bookingUrl: "https://meet.digerati-experts.com/",
   /** Public NAP is city only (Joe, 2026-10-07): no street or ZIP anywhere on the site. */
@@ -139,7 +150,7 @@ export function hasPublicPhone(): boolean {
 
 /**
  * Sentence fragment for "how to reach us" copy: "call us at 480-555-0100"
- * when a number is set, otherwise "email us at admin@digeratiexperts.com".
+ * when a number is set, otherwise "email us at" the support address.
  */
 export function reachUsPhrase(): string {
   return hasPublicPhone() ? `call us at ${PRIMARY_PHONE.display}` : `email us at ${COMPANY.email}`;

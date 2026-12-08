@@ -3,6 +3,7 @@ import { Database, Mail, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PortalLayout } from "./PortalLayout";
 import { Panel, Token } from "@/components/portal/ui";
+import { COMPANY } from "@/data/companyContact";
 
 /**
  * Data Import (DE admin). Syncs from outside systems are run by DE ops on
@@ -24,7 +25,7 @@ const IN_PORTAL = [
 ];
 
 const REQUEST_MAIL =
-  "mailto:admin@digeratiexperts.com?subject=Data%20import%20request&body=Source%20system%3A%0AObject%20type%3A%0ACompany%20or%20record%20range%3A%0AOne-time%20or%20recurring%3A%0A";
+  `mailto:${COMPANY.supportEmail}?subject=Data%20import%20request&body=Source%20system%3A%0AObject%20type%3A%0ACompany%20or%20record%20range%3A%0AOne-time%20or%20recurring%3A%0A`;
 
 export function AdminImport() {
   return (

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -28,9 +29,46 @@ function walk(target: string, acc: string[] = []): string[] {
 }
 
 describe("public mailbox routing", () => {
-  it("keeps the public general inbox on admin@, not info@", () => {
-    expect(COMPANY.email).toBe("admin@digeratiexperts.com");
+  it("keeps the public general inbox on support@, not info@ or admin@", () => {
+    expect(COMPANY.email).toBe(COMPANY.supportEmail);
     expect(COMPANY.email).not.toContain(INFO_MAILBOX);
+    expect(COMPANY.email.startsWith("admin@")).toBe(false);
+  });
+
+  it("never serves the internal admin@ address", () => {
+    const adminAddress = /\badmin@digerati(?:-)?experts\.com\b/i;
+    const hits: string[] = [];
+    for (const entry of [...SERVED_ROOTS, "scrollcraft/builds"]) {
+      const target = join(ROOT, entry);
+      const files = statSync(target).isDirectory() ? walk(target) : [target];
+      for (const file of files) {
+        const rel = relative(ROOT, file).replace(/\\/g, "/");
+        if (/\.test\.(ts|tsx|js|mjs)$/.test(rel)) continue;
+        if (adminAddress.test(readFileSync(file, "utf8"))) hits.push(rel);
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it("keeps role addresses in static files on ROLE_EMAIL_DOMAIN", () => {
+    // Fails with the file list if a static page drifts; fix with `npm run sync:role-email`.
+    expect(() =>
+      execFileSync(process.execPath, [join(ROOT, "scripts/sync-role-email-domain.mjs"), "--check"], { cwd: ROOT, stdio: "pipe" }),
+    ).not.toThrow();
+  });
+
+  it("keeps role mailboxes out of app source as literals", () => {
+    const literal = /\b(support|billing|legal|privacy|security|sales|accessibility)@digerati(?:-)?experts\.com\b/;
+    const allowed = new Set(["shared/companyContact.ts"]);
+    const hits: string[] = [];
+    for (const entry of ["client/src", "shared"]) {
+      for (const file of walk(join(ROOT, entry))) {
+        const rel = relative(ROOT, file).replace(/\\/g, "/");
+        if (/\.test\.(ts|tsx|js|mjs)$/.test(rel) || allowed.has(rel) || rel.endsWith(".html")) continue;
+        if (literal.test(readFileSync(file, "utf8"))) hits.push(rel);
+      }
+    }
+    expect(hits).toEqual([]);
   });
 
   it("sends AUP abuse reports to security@ and document requests to legal@", () => {

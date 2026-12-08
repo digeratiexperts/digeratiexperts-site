@@ -52,9 +52,25 @@ describe("public agreement pages", () => {
   });
 
   // Merge gate: this fails while a body file is still the shell placeholder.
+  it("has a real publish date, not a bracket token", () => {
+    expect(read("client/src/pages/legal/agreementTerms.ts")).not.toMatch(/AGREEMENT_PUBLISH_DATE\s*=\s*"\[/);
+  });
+
   it("ships real agreement text, not the shell placeholder", () => {
     for (const rel of BODIES) {
       expect(read(rel), rel).not.toMatch(/PLACEHOLDER/);
+    }
+  });
+
+  it("makes no uptime figure promise and keeps 24/7 wording tied to the Enterprise MDR terms", () => {
+    const msa = read(BODIES[0]);
+    for (const m of msa.matchAll(/99\.9/g)) {
+      const around = msa.slice(Math.max(0, m.index - 80), m.index + 40);
+      expect(around, "99.9 appears only inside the no-commitment disclaimer").toMatch(/no uptime or availability commitment|\(no "99\.9%"/);
+    }
+    for (const line of msa.split(/\r?\n/)) {
+      if (!/24\s*\/\s*7|24×7|around the clock/i.test(line)) continue;
+      expect(line, line.slice(0, 120)).toMatch(/MDR|Enterprise|NOC|SOC|Section A\.1A|Coverage Effective Date|Response Commitment|Managed Detection/);
     }
   });
 

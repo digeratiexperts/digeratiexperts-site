@@ -1,7 +1,7 @@
 import { LegalDocumentLayout } from "@/components/LegalDocumentLayout";
 import { Clock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PRIMARY_PHONE, hasPublicPhone } from "@/data/companyContact";
+import { PRIMARY_PHONE, hasPublicPhone, COMPANY } from "@/data/companyContact";
 import { SLA_TARGETS_LINE } from "@shared/publicServiceClaims";
 
 export default function SLA() {
@@ -62,7 +62,7 @@ export default function SLA() {
         <Button
           variant="brand"
           onClick={() => {
-            window.location.href = "mailto:legal@digeratiexperts.com?subject=SLA Request";
+            window.location.href = `mailto:${COMPANY.legalEmail}?subject=SLA Request`;
           }}
           data-testid="button-request-sla"
         >

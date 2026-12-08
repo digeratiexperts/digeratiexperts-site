@@ -3,6 +3,7 @@ import { extname, join, relative } from "node:path";
 import { inflateRawSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import {
+  COMPANY,
   PHONE_REGISTRY,
   PRIMARY_PHONE,
   PUBLIC_PHONE_NUMBER,
@@ -133,7 +134,7 @@ describe("public phone", () => {
       expect(PRIMARY_PHONE.e164).toBe("");
       expect(schemaTelephoneProps()).toEqual({});
       expect(phoneAction("Call")).toBeUndefined();
-      expect(reachUsPhrase()).toBe("email us at admin@digeratiexperts.com");
+      expect(reachUsPhrase()).toBe(`email us at ${COMPANY.email}`);
     } else {
       expect(hasPublicPhone()).toBe(true);
       expect(PRIMARY_PHONE.display).toBe("(480) 896-0033");

@@ -9,6 +9,7 @@
     "predev": "npm run vendor:pdfjs",
     "vendor:pdfjs": "node scripts/vendor-pdfjs.mjs",
     "sitemap": "node scripts/generate-sitemap.mjs",
+    "sync:role-email": "node scripts/sync-role-email-domain.mjs",
     "documents:build": "tsx scripts/de-documents/build.mts",
     "documents:publish": "tsx scripts/de-documents/build.mts --publish",
     "prebuild": "npm run vendor:pdfjs",

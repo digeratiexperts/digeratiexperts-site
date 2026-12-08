@@ -1,7 +1,7 @@
 import { LegalDocumentLayout } from "@/components/LegalDocumentLayout";
 import { Database, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PRIMARY_PHONE, hasPublicPhone } from "@/data/companyContact";
+import { PRIMARY_PHONE, hasPublicPhone, COMPANY } from "@/data/companyContact";
 
 export default function DPA() {
   return (
@@ -61,7 +61,7 @@ export default function DPA() {
         <Button
           variant="brand"
           onClick={() => {
-            window.location.href = "mailto:legal@digeratiexperts.com?subject=DPA Request";
+            window.location.href = `mailto:${COMPANY.legalEmail}?subject=DPA Request`;
           }}
           data-testid="button-request-dpa"
         >

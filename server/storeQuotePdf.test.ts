@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PDFDict, PDFDocument, PDFName } from "pdf-lib";
+import { COMPANY } from "@shared/companyContact";
 import { canonicalizeQuoteItems } from "./storeQuoteCommerce";
 import { buildQuotePdf, buildQuotePdfHtml } from "./storeQuotePdf";
 import { PdfRendererUnavailableError } from "./pdf/renderHtmlToPdf";
@@ -33,7 +34,7 @@ describe("store quote PDF", () => {
     expect(html).toContain("Your account manager");
     expect(html).toContain("Joseph Petro");
     expect(html).toContain("data:image/jpeg;base64,");
-    expect(html).toContain("sales@digeratiexperts.com");
+    expect(html).toContain(COMPANY.salesEmail);
   });
 
   it(

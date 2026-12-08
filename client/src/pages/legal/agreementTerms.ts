@@ -10,7 +10,7 @@
 export const AGREEMENT_VERSION = "v2026.10";
 
 /** Set to the publish date when the full text goes live. */
-export const AGREEMENT_PUBLISH_DATE = "[PUBLISH_DATE]";
+export const AGREEMENT_PUBLISH_DATE = "December 8, 2026";
 
 export const AGREEMENT_PATHS = {
   msa: "/legal/msa",

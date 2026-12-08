@@ -2,7 +2,7 @@ import { Archive, Mail } from "lucide-react";
 import { Link } from "wouter";
 import { LegalDocumentLayout } from "@/components/LegalDocumentLayout";
 import { Button } from "@/components/ui/button";
-import { PRIMARY_PHONE, formatAddressOneLine, hasPublicPhone } from "@/data/companyContact";
+import { COMPANY, PRIMARY_PHONE, formatAddressOneLine, hasPublicPhone } from "@/data/companyContact";
 import { AGREEMENT_PATHS, AGREEMENT_PUBLISH_DATE, AGREEMENT_VERSION } from "./agreementTerms";
 
 const linkClass = "underline underline-offset-4 hover:text-[#A30E52]";
@@ -69,8 +69,18 @@ export default function LegalArchive() {
                 Effective January 1, 2025. Continues to apply to existing clients until 30 days after written notice of the {AGREEMENT_VERSION} terms.
               </td>
             </tr>
-          </tbody>
-        </table>
+            <tr>
+              <td className="border border-[var(--de-paper-hairline)] p-2 align-top">
+                <a href="#terms-of-use-section-7-prior" className={linkClass}>
+                  Terms of Use, Section 7 (Payment Terms), earlier wording
+                </a>
+              </td>
+              <td className="border border-[var(--de-paper-hairline)] p-2 align-top">November 6, 2025</td>
+              <td className="border border-[var(--de-paper-hairline)] p-2 align-top">
+                Continues to apply to existing clients until 30 days after written notice of the revised Section 7.
+              </td>
+            </tr>
+          </tbody>        </table>
       </div>
 
       <h2 id="msa-summary-2025-1" className="mb-4 mt-8 text-xl font-bold text-[#1A1228]">
@@ -98,8 +108,28 @@ export default function LegalArchive() {
         </ul>
       </div>
 
-      <h2 className="mb-4 mt-8 text-xl font-bold text-[#1A1228]">Questions about a version</h2>
-      <p className="mb-6 text-[#3A3448]">
+      <div className="mb-8 rounded-lg border border-[var(--de-paper-hairline)] bg-white p-6" id="terms-of-use-section-7-prior" data-testid="archive-tou-section-7">
+        <h2 className="mb-2 text-xl font-bold text-[#1A1228]">Terms of Use, Section 7 (Payment Terms), earlier wording</h2>
+        <p className="mb-4 text-sm text-[#5B5470]">Last updated November 6, 2025. The current wording is in Section 7 of the <Link href="/legal/terms-of-use" className={linkClass}>Terms of Use</Link>.</p>
+        <h3 className="mb-2 text-base font-semibold text-[#1A1228]">7.1 Fees and Billing</h3>
+        <ul className="mb-4 list-disc space-y-1 pl-6 text-[#3A3448]">
+          <li>Services are billed monthly in advance</li>
+          <li>Pricing based on per-user, per-site, or project-based fees as specified in your agreement</li>
+          <li>Invoices are due within 30 days of invoice date</li>
+          <li>Accepted payment methods: ACH, wire transfer, check, credit card (processing fee may apply)</li>
+          <li>Late payments subject to 1% monthly interest (or maximum allowed by Arizona law)</li>
+        </ul>
+        <h3 className="mb-2 text-base font-semibold text-[#1A1228]">7.2 Price Changes</h3>
+        <p className="mb-4 text-[#3A3448]">
+          We may increase prices with 60 days' written notice. Annual price increases typically do not exceed 3-5% per year.
+        </p>
+        <h3 className="mb-2 text-base font-semibold text-[#1A1228]">7.3 Non-Payment</h3>
+        <p className="text-[#3A3448]">
+          If payment is not received within 45 days of the due date, we reserve the right to suspend services with 5 business days' written notice. Client remains liable for all fees incurred through the end of the contract term.
+        </p>
+      </div>
+
+      <h2 className="mb-4 mt-8 text-xl font-bold text-[#1A1228]">Questions about a version</h2>      <p className="mb-6 text-[#3A3448]">
         If you are not sure which version applies to you, please contact our team.
       </p>
 
@@ -107,7 +137,7 @@ export default function LegalArchive() {
         <Button
           variant="brand"
           onClick={() => {
-            window.location.href = "mailto:legal@digerati-experts.com?subject=Agreement version question";
+            window.location.href = `mailto:${COMPANY.legalEmail}?subject=Agreement version question`;
           }}
           data-testid="button-archive-contact"
         >
@@ -131,7 +161,7 @@ export default function LegalArchive() {
       <div className="mt-12 rounded-lg border border-[var(--de-paper-hairline)] bg-white p-6">
         <h3 className="mb-3 text-xl font-semibold text-[#1A1228]">Contact Legal Department</h3>
         <p className="mb-2 text-[#3A3448]">
-          <strong className="text-[#1A1228]">Email:</strong> legal@digerati-experts.com
+          <strong className="text-[#1A1228]">Email:</strong> {COMPANY.legalEmail}
         </p>
         {hasPublicPhone() && (
           <p className="mb-2 text-[#3A3448]">
