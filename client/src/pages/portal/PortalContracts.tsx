@@ -139,7 +139,7 @@ export function PortalContracts() {
     ) : null;
 
   return (
-    <PortalLayout title={companyName ? `${companyName} contracts` : "Contracts"} description="Your company's agreements with DE, plus the DE documents that go with them.">
+    <PortalLayout title={companyName ? `${companyName} contracts` : "Contracts"} description="Company-specific agreements from TechSales (Zoho Sign and agreement packages), plus the DE document library used on the sales portal.">
       <div className="space-y-4">
         {bridgeMessage && <Callout tone="info">{bridgeMessage}</Callout>}
 

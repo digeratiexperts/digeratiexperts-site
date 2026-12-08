@@ -39,7 +39,7 @@ export interface SecureFieldMeta {
 }
 
 export const SECURE_FIELD_STORED_COPY =
-  "Stored encrypted with your DE ticket. It never appears in this chat, the ticket thread or email, and it expires on its own.";
+  "Stored encrypted with your DE ticket. It never appears in this chat, the ticket thread, email or Zoho Desk, and it expires on its own.";
 export const SECURE_FIELD_REVEAL_COPY =
   "DE staff open secure fields from the ticket in the Hub, where every reveal is audited.";
 
