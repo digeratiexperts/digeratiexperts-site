@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { isKnownSpaPath } from "./spaKnownPaths";
@@ -101,6 +101,26 @@ describe("public agreement pages", () => {
     const archive = read("client/src/pages/legal/LegalArchive.tsx");
     expect(archive).toContain("1% monthly interest");
     expect(archive).toContain("terms-of-use-section-7-prior");
+  });
+
+  it("has no fill-in brackets, template tokens or personal names, and serves download copies", () => {
+    for (const rel of BODIES) {
+      const html = read(rel);
+      expect(html, rel).not.toMatch(/\[[^\]]*\]/);
+      expect(html, rel).not.toMatch(/\{\{/);
+      expect(html, rel).not.toMatch(/Joseph|Petro/);
+    }
+    for (const rel of [
+      "client/public/assets/legal/agreements/digerati-experts-msa-v2026-10.pdf",
+      "client/public/assets/legal/agreements/digerati-experts-msa-v2026-10.docx",
+      "client/public/assets/legal/agreements/digerati-experts-invoice-terms-v2026-10.pdf",
+      "client/public/assets/legal/agreements/digerati-experts-invoice-terms-v2026-10.docx",
+    ]) {
+      expect(existsSync(path.join(root, rel)), rel).toBe(true);
+    }
+    for (const page of ["MSA.tsx", "InvoiceTerms.tsx"]) {
+      expect(read(`client/src/pages/legal/${page}`), page).toContain("<AgreementDownloads");
+    }
   });
 
   it("keeps the street address, VPN, admin@, a bare 'Digerati' and the draft marker out of the public text", () => {
