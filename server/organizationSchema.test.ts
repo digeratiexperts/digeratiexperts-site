@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { COMPANY } from "@shared/companyContact";
 import { buildOrganizationSchema, organizationSchemaScriptTag, ORGANIZATION_ID } from "@shared/organizationSchema";
 import { applyOrganizationSchema } from "./routeMeta";
 
@@ -18,7 +19,7 @@ describe("organization schema", () => {
       {
         "@type": "ContactPoint",
         contactType: "sales",
-        email: "admin@digeratiexperts.com",
+        email: COMPANY.email,
         areaServed: "US",
         availableLanguage: "English",
       },

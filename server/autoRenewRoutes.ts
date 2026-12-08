@@ -1,4 +1,5 @@
 import type { Express, NextFunction, Request, RequestHandler, Response } from "express";
+import { COMPANY } from "@shared/companyContact";
 import {
   AUTO_RENEW_CANCEL_POLICY_TEXT,
   AUTO_RENEW_CHECKBOX_LABEL_TEXT,
@@ -454,7 +455,7 @@ export function registerAutoRenewRoutes(
         const status = cancelled.reason === "refused" ? cancelled.status || 409 : cancelled.reason === "not_configured" ? 503 : 503;
         return res.status(status).json({
           code: cancelled.code || "HUB_CANCEL_FAILED",
-          error: cancelled.error || "The subscription could not be canceled right now. Try again, or email billing@digeratiexperts.com.",
+          error: cancelled.error || `The subscription could not be canceled right now. Try again, or email ${COMPANY.billingEmail}.`,
         });
       }
       return res.json(cancelled.data);

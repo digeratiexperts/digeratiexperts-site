@@ -19,8 +19,10 @@ const LEGAL_DOCS = [
   { label: "Acceptable Use Policy", href: "/legal/aup" },
   { label: "Data Processing Addendum", href: "/legal/dpa" },
   { label: "Master Service Agreement", href: "/legal/msa" },
+  { label: "Invoice Terms", href: "/legal/invoice-terms" },
   { label: "Service Level Agreement", href: "/legal/sla" },
   { label: "Sample Statement of Work", href: "/legal/sample-sow" },
+  { label: "Version archive", href: "/legal/archive" },
 ];
 
 type TocEntry = { id: string; label: string };
@@ -110,7 +112,7 @@ export function LegalDocumentLayout({
             <article
               ref={bodyRef}
               data-testid="legal-document"
-              className={`order-1 lg:order-2 de-prose-light max-w-[68ch] text-[#3A3448] [&_h2]:font-heading [&_h3]:font-heading ${showToc ? "lg:col-span-9" : "lg:col-span-12"}`}
+              className={`order-1 min-w-0 lg:order-2 de-prose-light max-w-[68ch] text-[#3A3448] [&_h2]:font-heading [&_h3]:font-heading ${showToc ? "lg:col-span-9" : "lg:col-span-12"}`}
             >
               {children}
             </article>

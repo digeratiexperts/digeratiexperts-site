@@ -216,6 +216,27 @@
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
   },
+  "/legal/msa": {
+    "title": "Master Services Agreement | Digerati Experts",
+    "description": "The Digerati Experts Master Services Agreement: scope, responsibilities, billing, term and termination, in full.",
+    "canonical": "/legal/msa",
+    "robots": "index, follow",
+    "ogImage": "https://digeratiexperts.com/og-image.png"
+  },
+  "/legal/invoice-terms": {
+    "title": "Invoice Terms & Conditions | Digerati Experts",
+    "description": "The Digerati Experts Invoice Terms and Conditions: payment, late fees, suspension and reinstatement, in full.",
+    "canonical": "/legal/invoice-terms",
+    "robots": "index, follow",
+    "ogImage": "https://digeratiexperts.com/og-image.png"
+  },
+  "/legal/archive": {
+    "title": "Legal Document Archive | Digerati Experts",
+    "description": "Versions and effective dates of Digerati Experts agreement documents, and earlier versions kept for reference.",
+    "canonical": "/legal/archive",
+    "robots": "index, follow",
+    "ogImage": "https://digeratiexperts.com/og-image.png"
+  },
   "/legal/terms-of-use": {
     "title": "Terms of Service | Digerati Experts",
     "description": "Digerati Experts terms of service governing use of managed security and IT services.",

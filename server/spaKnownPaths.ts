@@ -110,6 +110,8 @@ const EXACT = new Set([
   "/legal/privacy-policy",
   "/legal/terms-of-use",
   "/legal/msa",
+  "/legal/invoice-terms",
+  "/legal/archive",
   "/legal/sla",
   "/legal/aup",
   "/legal/dpa",

@@ -1,10 +1,26 @@
 import { LegalDocumentLayout } from "@/components/LegalDocumentLayout";
 import { FileText, Shield, AlertTriangle, Scale, Clock, DollarSign } from "lucide-react";
-import { PRIMARY_PHONE, formatAddressOneLine, hasPublicPhone } from "@/data/companyContact";
+import { PRIMARY_PHONE, formatAddressOneLine, hasPublicPhone, COMPANY } from "@/data/companyContact";
 import { MDR_TIER_LINE, MONITORING_BASE_LINE, SLA_TARGETS_LINE } from "@shared/publicServiceClaims";
+import { AGREEMENT_PATHS, AGREEMENT_PUBLISH_DATE } from "./agreementTerms";
+
+const NON_PAYMENT_STAGES: ReadonlyArray<readonly [string, string]> = [
+  ["Day 5", "Payment reminder."],
+  ["Day 20", "Written notice of suspension."],
+  [
+    "Day 31",
+    "Digerati Experts may suspend client-facing services (help desk and support, projects, on-site work, and new requests). Network and security monitoring (NOC and SOC), backups, and agents keep running.",
+  ],
+  [
+    "Day 45",
+    "Written notice that the NOC and SOC services are at risk of shut-off, giving 7 days to pay (14 days for regulated clients, such as clients with a Business Associate Agreement).",
+  ],
+  ["Day 52 (Day 59 for regulated clients)", "If still unpaid, Digerati Experts may shut off the NOC and SOC services."],
+  ["Day 55 or later", "Digerati Experts may terminate for non-payment under the MSA."],
+];
 
 export default function TermsOfUse() {
-  const lastUpdated = "November 6, 2025";
+  const lastUpdated = AGREEMENT_PUBLISH_DATE;
 
   return (
     <LegalDocumentLayout
@@ -219,29 +235,83 @@ export default function TermsOfUse() {
                 <DollarSign className="h-5 w-5 text-de-magenta-paper-ink" />
                 7. Payment Terms
               </h2>
-              
+
+              <p className="text-[#3A3448] mb-4" data-testid="tou-payment-terms-notice">
+                This Section 7 applies to new clients from {AGREEMENT_PUBLISH_DATE}. For existing clients, the
+                earlier wording applies until 30 days after Digerati Experts gives written notice (Master Services
+                Agreement Section 5.7). If you have signed a Master Services Agreement, Order Form, or Statement of
+                Work, that agreement controls if it differs from these Terms. See the{" "}
+                <a href={AGREEMENT_PATHS.msa} className="underline underline-offset-4">Master Services Agreement</a>,
+                the <a href={AGREEMENT_PATHS.invoiceTerms} className="underline underline-offset-4">Invoice Terms</a>,
+                and the <a href={`${AGREEMENT_PATHS.archive}#terms-of-use-section-7-prior`} className="underline underline-offset-4">earlier wording</a>.
+              </p>
+
               <h3 className="text-xl font-semibold text-[#1A1228] mb-3 mt-6">7.1 Fees and Billing</h3>
               <ul className="list-disc pl-6 text-[#3A3448] space-y-2 mb-4">
-                <li>Services are billed monthly in advance</li>
-                <li>Pricing based on per-user, per-site, or project-based fees as specified in your agreement</li>
-                <li>Invoices are due within 30 days of invoice date</li>
-                <li>Accepted payment methods: ACH, wire transfer, check, credit card (processing fee may apply)</li>
-                <li>Late payments subject to 1% monthly interest (or maximum allowed by Arizona law)</li>
+                <li>Services are billed monthly in advance, unless your Order Form or invoice states otherwise.</li>
+                <li>Pricing is based on per-user, per-site, or project-based fees as stated in your agreement.</li>
+                <li>Invoices are due within 30 days of the invoice date, unless your Order Form states otherwise.</li>
+                <li>Accepted payment methods are ACH, wire transfer, check, and credit card (a processing fee may apply).</li>
+                <li>
+                  Undisputed amounts not paid when due accrue a late charge of 1.5% per month, or the maximum
+                  rate allowed by Arizona law if lower. The late charge is simple interest on the unpaid principal only,
+                  with no compounding. It accrues daily from the due date until paid. Digerati Experts does not charge
+                  a separate flat late fee.
+                </li>
+                <li>Other fees, such as reinstatement fees, are as stated in your Order Form.</li>
               </ul>
 
               <h3 className="text-xl font-semibold text-[#1A1228] mb-3 mt-6">7.2 Price Changes</h3>
-              <p className="text-[#3A3448] mb-4">
-                We may increase prices with 60 days' written notice. Annual price increases typically 
-                do not exceed 3-5% per year.
-              </p>
+              <ul className="list-disc pl-6 text-[#3A3448] space-y-2 mb-4">
+                <li>Renewal rates may increase by up to 5% per year.</li>
+                <li>
+                  Digerati Experts states any renewal rate increase in the written renewal reminder it sends before the
+                  non-renewal deadline in your agreement (MSA Section 6.2). An increase that is not stated in the
+                  renewal reminder does not apply to the next renewal term.
+                </li>
+                <li>
+                  Later versions of the Invoice Terms apply only to future invoices and only after Digerati Experts
+                  gives at least 30 days' written notice (MSA Section 5.7).
+                </li>
+              </ul>
 
               <h3 className="text-xl font-semibold text-[#1A1228] mb-3 mt-6">7.3 Non-Payment</h3>
-              <p className="text-[#3A3448]">
-                If payment is not received within 45 days of the due date, we reserve the right to 
-                suspend services with 5 business days' written notice. Client remains liable for all 
-                fees incurred through the end of the contract term.
+              <p className="text-[#3A3448] mb-4">
+                If an undisputed amount is not paid when due, Digerati Experts may follow the staged process below.
+                Days are counted from the invoice due date.
               </p>
-            </div>
+              <div className="overflow-x-auto mb-4">
+                <table className="w-full min-w-[30rem] border-collapse text-left text-sm text-[#3A3448]" data-testid="tou-nonpayment-stages">
+                  <thead>
+                    <tr>
+                      <th className="border border-[var(--de-paper-hairline)] bg-black/5 p-2 font-semibold">Day</th>
+                      <th className="border border-[var(--de-paper-hairline)] bg-black/5 p-2 font-semibold">Step</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {NON_PAYMENT_STAGES.map(([day, step]) => (
+                      <tr key={day}>
+                        <td className="border border-[var(--de-paper-hairline)] p-2 align-top whitespace-nowrap">{day}</td>
+                        <td className="border border-[var(--de-paper-hairline)] p-2 align-top">{step}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <ul className="list-disc pl-6 text-[#3A3448] space-y-2">
+                <li>Your recurring fees keep accruing during any suspension or after a shut-off, until the agreement ends.</li>
+                <li>
+                  To restore services, you pay the undisputed past-due amounts, accrued late charges, and the
+                  reinstatement fee and, after a NOC/SOC shut-off, the re-verification fee, as stated in your Order Form.
+                </li>
+                <li>You keep your own data and access to your accounts at every stage.</li>
+                <li>Amounts you dispute in good faith, and written payment arrangements, are handled as your agreement states.</li>
+                <li>
+                  You remain liable for fees owed under your agreement, including early-termination amounts where it
+                  provides for them.
+                </li>
+                <li>The details are in MSA Section 5.6 and Table 5-1, which control if they differ from this summary.</li>
+              </ul>            </div>
 
             {/* Term and Termination */}
             <div className="mb-12">
@@ -432,7 +502,7 @@ export default function TermsOfUse() {
               
               <div className="border border-[var(--de-paper-hairline)] bg-white p-4 rounded-lg">
                 <p className="text-[#1A1228] font-semibold mb-2">Digerati Experts - Legal Department</p>
-                <p className="text-[#3A3448]"><strong className="text-[#1A1228]">Email:</strong> legal@digeratiexperts.com</p>
+                <p className="text-[#3A3448]"><strong className="text-[#1A1228]">Email:</strong> {COMPANY.legalEmail}</p>
                 {hasPublicPhone() && <p className="text-[#3A3448]"><strong className="text-[#1A1228]">Phone:</strong> {PRIMARY_PHONE.display}</p>}
                 <p className="text-[#3A3448]"><strong className="text-[#1A1228]">Address:</strong> {formatAddressOneLine()}</p>
               </div>

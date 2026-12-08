@@ -104,6 +104,15 @@ const WATCH =
 
 const files = servedFiles();
 
+/**
+ * The full agreements (`client/src/pages/legal/content/`) are Legal-reviewed
+ * contract text. Their 24/7 and uptime wording is tier-qualified or is a
+ * disclaimer, which these marketing-copy line checks cannot read, so
+ * server/agreementPages.test.ts checks that wording against its own rules.
+ */
+const isAgreementText = (rel: string) => rel.startsWith("client/src/pages/legal/content/");
+const copyFiles = files.filter(({ rel }) => !isAgreementText(rel));
+
 describe("public legal wording", () => {
   it("keeps the approved guarantee, SLA, and monitoring strings intact", () => {
     expect(PUBLIC_GUARANTEE_FULL).toContain("See MSA Section 6.5.");
@@ -121,7 +130,7 @@ describe("public legal wording", () => {
   });
 
   it("does not promise a 99.9% uptime figure in served copy", () => {
-    const hits = files.flatMap(({ rel, text }) =>
+    const hits = copyFiles.flatMap(({ rel, text }) =>
       UPTIME_PROMISE.test(text) ? [`${rel}: ${text.match(UPTIME_PROMISE)?.[0]}`] : [],
     );
     expect(hits).toEqual([]);
@@ -140,7 +149,7 @@ describe("public legal wording", () => {
 
   it("limits 24/7 claims to emergency incident response or Enterprise / GCCH / add-on MDR", () => {
     const hits: string[] = [];
-    for (const { rel, text } of files) {
+    for (const { rel, text } of copyFiles) {
       const lines = text.split(/\r?\n/);
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
