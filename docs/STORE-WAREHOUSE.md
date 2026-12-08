@@ -96,5 +96,6 @@ Decided 2026-10-03 (Joe delegated the choice; PR 407 and its follow-up). Provide
   - Staff see it in two places: the full card under **Vendors → Site integrations**, and one line under Staff Pay Now on the checkout.
 - **Paid orders go to the Hub, not Books** (replaces the 2026-10-05 Books recording). When a payment is confirmed, fulfillment writes the order to the `paid_order_hub_outbox` table once and a worker sends it, signed, to the Hub (`docs/PAID-ORDER-HUB-HANDOFF.md`). No Zoho Desk ticket and no Books invoice are created.
   - `HUB_PAID_ORDER_HANDOFF` is off by default. While it is off the order is kept as `held` and an internal alert is logged; turning it on sends the held orders.
+  - Flag order: deploy this change with the site flag off; turn on the Hub's `SITE_PAID_ORDER_INTAKE_ENABLED` first; then turn on `HUB_PAID_ORDER_HANDOFF`. Do not reverse that order. The money path stays off until the owner approves it. Details are in `docs/PAID-ORDER-HUB-HANDOFF.md`.
   - The order moves to `processing` with a note such as `hubHandoff:held`, `hubHandoff:pending` or `hubHandoff:failed`. It is never marked `completed` by the hand-off.
   - Staff can see the counts of held, pending and failed hand-offs under `services.paidOrderHandoff` on `/api/health`.
