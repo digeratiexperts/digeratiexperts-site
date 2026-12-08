@@ -84,6 +84,8 @@ const Press = lazy(() => import("@/pages/about/Press"));
 const PrivacyPolicy = lazy(() => import("@/pages/legal/PrivacyPolicy"));
 const TermsOfUse = lazy(() => import("@/pages/legal/TermsOfUse"));
 const MSA = lazy(() => import("@/pages/legal/MSA"));
+const InvoiceTerms = lazy(() => import("@/pages/legal/InvoiceTerms"));
+const LegalArchive = lazy(() => import("@/pages/legal/LegalArchive"));
 const SLA = lazy(() => import("@/pages/legal/SLA"));
 const AUP = lazy(() => import("@/pages/legal/AUP"));
 const DPA = lazy(() => import("@/pages/legal/DPA"));
@@ -736,6 +738,17 @@ function Router() {
       <Route path="/legal/msa" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <MSA />
+        </Suspense>
+      )} />
+      {/* Invoice Terms and the version archive. /legal/msa is the full MSA; its earlier summary lives in the archive. */}
+      <Route path="/legal/invoice-terms" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <InvoiceTerms />
+        </Suspense>
+      )} />
+      <Route path="/legal/archive" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <LegalArchive />
         </Suspense>
       )} />
       <Route path="/legal/sla" component={() => (

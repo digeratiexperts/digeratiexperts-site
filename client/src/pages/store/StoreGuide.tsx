@@ -594,6 +594,17 @@ function AgreeStep({
           );
         })}
       </ul>
+      <p className="mt-4 text-sm text-white/65" data-testid="guide-agreement-links">
+        Also see our{" "}
+        <a href="/legal/msa" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-white">
+          Master Service Agreement
+        </a>{" "}
+        and{" "}
+        <a href="/legal/invoice-terms" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-white">
+          Invoice Terms
+        </a>
+        .
+      </p>
       <div className="mt-7 flex flex-col items-end gap-1">
         <button
           type="button"
