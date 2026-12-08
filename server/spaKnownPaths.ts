@@ -59,6 +59,7 @@ const EXACT = new Set([
   "/solutions/system-status",
   "/store",
   "/store/checkout",
+  "/store/guide",
   "/store/solution",
   "/store/pay",
   "/store/pay/complete",

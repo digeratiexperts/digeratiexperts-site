@@ -1,0 +1,10 @@
+/**
+ * The store guide (/store/guide) ships dark. It renders only when the build
+ * sets VITE_STORE_GUIDE to "1" or "true"; otherwise the route sends buyers to
+ * /store. Kept apart from storeGuide.ts so the app shell never loads the
+ * guide's catalog data just to read the flag.
+ */
+export function storeGuideEnabled(env: { readonly [key: string]: unknown } | undefined): boolean {
+  const value = env?.VITE_STORE_GUIDE;
+  return value === "1" || value === "true" || value === true;
+}
