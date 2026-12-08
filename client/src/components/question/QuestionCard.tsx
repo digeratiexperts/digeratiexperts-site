@@ -16,6 +16,8 @@ export type QuestionCardOption = {
   hint?: string;
   /** Inline cost such as "$39 / endpoint / mo" or "Quoted after review". */
   costLabel?: string;
+  /** A quiet tag such as "Suggested". It marks an option; it never picks it. */
+  badge?: string;
 };
 
 export type QuestionCardProps = {
@@ -144,6 +146,7 @@ export function QuestionCard({
                   <span className="block text-base font-medium leading-snug sm:text-lg">
                     {option.label}
                     {option.costLabel ? <span className="ml-2 whitespace-nowrap text-sm font-normal text-white/55">({option.costLabel})</span> : null}
+                    {option.badge ? <span className="ml-2 whitespace-nowrap rounded bg-white/10 px-1.5 py-0.5 align-middle text-[11px] font-normal text-white/70">{option.badge}</span> : null}
                   </span>
                   {option.hint ? <span className="mt-0.5 block text-sm leading-snug text-white/50">{option.hint}</span> : null}
                 </span>
