@@ -4,7 +4,7 @@ How the store guide (`/store/guide`, [PR #1078](https://github.com/digeratiexper
 
 Both store flags stay off until they are turned on. This document does not change legal pages or live environment settings.
 
-> **Warning — CA/NY/MA/HI blocklist is empty and off.** Store Terms of Sale §1.6 excludes California, New York, Massachusetts, and Hawaii (decided 2026-11-14). On the site, `DE_STORE_STATE_BLOCKLIST_ENABLED` is off and `DE_STORE_STATE_BLOCKLIST` is empty. The Hub list is in the same state. Checkout **cannot be enabled** (`STORE_STRIPE_CHECKOUT` has no effect) until that flag is on and those four states are listed. This is a flag-gated guard only; this change does not turn the list on or change any live environment. See `shared/storeStateBlocklist.ts` and `docs/STORE-STRIPE-CHECKOUT.md`.
+> **CA/NY/MA/HI blocklist is on.** Store Terms of Sale §1.6 excludes California, New York, Massachusetts, and Hawaii (decided 2026-11-14). Since #1084 the site refuses those states in code, always on, and the old `DE_STORE_STATE_BLOCKLIST_ENABLED` and `DE_STORE_STATE_BLOCKLIST` settings are no longer read. Online checkout still stays closed until `STORE_STRIPE_CHECKOUT` is turned on. See `shared/storeStateBlocklist.ts` and `docs/STORE-STRIPE-CHECKOUT.md`.
 >
 > Buyer-facing refusal copy, verbatim: "We don't sell or ship to California, New York, Massachusetts, or Hawaii."
 

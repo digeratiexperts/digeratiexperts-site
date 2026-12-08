@@ -64,7 +64,7 @@
   },
   "/contact": {
     "title": "Contact | Digerati Experts",
-    "description": "Contact Digerati Experts in Chandler, Arizona. Send a message for a Cyber Risk Assessment.",
+    "description": "Contact Digerati Experts in Chandler, Arizona. Call (480) 896-0033 or send a message for a Cyber Risk Assessment.",
     "canonical": "/contact",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -673,7 +673,7 @@
   },
   "/solutions/proactive-office-ecosystem": {
     "title": "ProActive Office Ecosystem | Digerati Experts",
-    "description": "Small office operating package from Digerati Experts. Starts at $165/user/mo with a $2,400/mo minimum. Includes the DE Security Foundation with managed endpoint detection (EDR), managed network & connectivity, endpoint backup, and an annual combined technology + cyber review.",
+    "description": "Small office operating package from Digerati Experts. Starts at $165/user/mo with a $2,400/mo minimum. Includes the DE Security Foundation with managed endpoint detection (EDR), DE CoreStack Network, endpoint backup, and an annual combined technology + cyber review.",
     "canonical": "/solutions/proactive-office-ecosystem",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -806,7 +806,7 @@
   },
   "/store/solutions/network-connectivity": {
     "title": "Network & Connectivity | Store | Digerati Experts",
-    "description": "Reliable, secure networks across offices, remote users, internet connections, and cloud access.",
+    "description": "Reliable, secure networks across offices, remote users, internet connections, and cloud access. The lineup is DE ZeroTrust Connect SASE, DE CoreStack Network, and DE SecureSite Pro (both together).",
     "canonical": "/store/solutions/network-connectivity",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"

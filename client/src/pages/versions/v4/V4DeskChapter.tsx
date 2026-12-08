@@ -19,7 +19,7 @@ import { Chapter, T } from "./V4Primitives";
 const CAPABILITIES: Array<[string, string]> = [
   ["Workplace", "devices, identity and the daily working environment"],
   ["Communications", "mail and voice, and their continuity across providers"],
-  ["Network", "Cloud Edge / SASE · Managed Physical Site Network · Hybrid / Multi-Site"],
+  ["Network", "DE ZeroTrust Connect SASE · DE CoreStack Network · DE SecureSite Pro"],
   ["Cloud & data", "where the business's information lives and how it is protected"],
   ["Business systems", "the applications the work actually runs on"],
   ["Automation", "removing the repeated manual steps between systems"],

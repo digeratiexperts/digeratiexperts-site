@@ -17,6 +17,8 @@ import { snapshotSubmitLines } from "@/lib/solutionSnapshotView";
 import { readGuidedSession } from "@/lib/storeGuidedSession";
 import { clearContactHandoff, readContactHandoff, writeContactHandoff } from "@/lib/warehouseContactHandoff";
 import { warehousePath } from "@/lib/warehousePaths";
+import { StoreStateBlocklistNotice, UsStateSelect } from "@/components/store/StoreStateBlocklistNotice";
+import { STORE_STATE_BLOCKLIST_NOTICE, isBlockedUsRegion, normalizeUsRegion } from "@shared/storeStateBlocklist";
 import {
   ArrowLeft,
   FileText,
@@ -31,6 +33,11 @@ const quoteRequestSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
   phone: z.string().optional(),
   company: z.string().optional(),
+  serviceState: z
+    .string()
+    .trim()
+    .refine((value) => !!normalizeUsRegion(value), "Select a US state.")
+    .refine((value) => !isBlockedUsRegion(value), STORE_STATE_BLOCKLIST_NOTICE),
   message: z.string().optional(),
 });
 
@@ -57,6 +64,7 @@ const QuoteRequest = () => {
     register,
     handleSubmit,
     watch,
+    setValue,
     reset,
     formState: { errors },
   } = useForm<QuoteRequestFormData>({
@@ -69,6 +77,7 @@ const QuoteRequest = () => {
         (typeof window !== "undefined" ? window.localStorage.getItem("userEmail") || "" : ""),
       phone: handoff?.phone ?? "",
       company: handoff?.company ?? "",
+      serviceState: "",
       message: handoff?.message ?? "",
     },
   });
@@ -85,7 +94,7 @@ const QuoteRequest = () => {
 
   const startOver = () => {
     clearContactHandoff();
-    reset({ name: "", email: "", phone: "", company: "", message: "" });
+    reset({ name: "", email: "", phone: "", company: "", serviceState: "", message: "" });
   };
 
   const onSubmit = async (data: QuoteRequestFormData) => {
@@ -114,6 +123,7 @@ const QuoteRequest = () => {
           contactPhone: data.phone || null,
           companyName: data.company || null,
           message: data.message || null,
+          serviceState: data.serviceState,
           requestedItems,
         }),
       });
@@ -303,6 +313,16 @@ const QuoteRequest = () => {
                         />
                       </div>
                     </div>
+
+                    <StoreStateBlocklistNotice tone="dark" />
+                    <UsStateSelect
+                      id="quote-service-state"
+                      tone="dark"
+                      value={watch("serviceState") ?? ""}
+                      onChange={(value) => setValue("serviceState", value, { shouldValidate: true, shouldDirty: true })}
+                      testId="select-quote-state"
+                      error={errors.serviceState?.message}
+                    />
 
                     <div>
                       <Label htmlFor="message" className="text-white/80">

@@ -4,7 +4,7 @@ Status: built behind flags, off by default. No live keys. No change to the Strip
 
 The Intelligence Hub is the single source for what can be sold online, at what price, under which tax code, and what shipping and state fees apply. The site prices nothing on its own for this flow.
 
-> **Warning — CA/NY/MA/HI blocklist is empty and off.** Store Terms of Sale §1.6 excludes California, New York, Massachusetts, and Hawaii. `DE_STORE_STATE_BLOCKLIST_ENABLED` is off and `DE_STORE_STATE_BLOCKLIST` is empty (the Hub list is in the same state). **Checkout cannot be enabled while that list is empty or off** — even if `STORE_STRIPE_CHECKOUT` is turned on, the API stays closed (`STORE_STATE_BLOCKLIST_REQUIRED`). Filling the list and turning the flag on is a reviewed change; this document does not do it, and no live environment is changed here.
+> **CA/NY/MA/HI blocklist is on.** Store Terms of Sale §1.6 excludes California, New York, Massachusetts, and Hawaii. Since #1084 the site refuses those states in code, always on, and the old `DE_STORE_STATE_BLOCKLIST_ENABLED` and `DE_STORE_STATE_BLOCKLIST` settings are no longer read. Online checkout still stays closed until `STORE_STRIPE_CHECKOUT` is turned on; this document does not turn it on, and no live environment is changed here.
 
 ## Flow
 
@@ -97,10 +97,10 @@ Starting points from Stripe's published product tax code list, for the adviser t
 
 | Name | Default | Meaning |
 |---|---|---|
-| `STORE_STRIPE_CHECKOUT` | off | Opens the API routes. Has no effect while the state blocklist is empty or off. |
+| `STORE_STRIPE_CHECKOUT` | off | Opens the API routes. The CA/NY/MA/HI blocklist is always on in code. |
 | `VITE_STORE_PAY` | off | Shows `/store/pay` (build time). |
-| `DE_STORE_STATE_BLOCKLIST_ENABLED` | off | Enforce the store state blocklist. Leave off until Joseph turns it on with the list below. |
-| `DE_STORE_STATE_BLOCKLIST` | empty | Must include `CA,NY,MA,HI` before checkout can be enabled. Empty today. |
+| `DE_STORE_STATE_BLOCKLIST_ENABLED` | retired | No longer read. The CA/NY/MA/HI blocklist is always on in code. |
+| `DE_STORE_STATE_BLOCKLIST` | retired | No longer read. The blocked states are fixed in code. |
 | `STRIPE_SECRET_KEY` | unset | `sk_test_`/`rk_test_` only. A live key is refused. |
 | `STRIPE_WEBHOOK_SECRET` | unset | `whsec_` signing secret for the webhook endpoint. |
 | `STRIPE_SHIPPING_TAX_CODE` | unset | Stripe tax code for the shipping charge. Proposed, pending: `txcd_92010001`. Unset keeps hardware quote-only when tax is quoted through Stripe Tax. Do not set this from this change. |

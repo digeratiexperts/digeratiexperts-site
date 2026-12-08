@@ -10,7 +10,7 @@ export type DeskTicketPriority = (typeof DESK_TICKET_PRIORITIES)[number];
 export const DESK_TICKET_CATEGORIES = [
   "Email",
   "Access & Security",
-  "Network & VPN",
+  "Network & Secure Access",
   "Software & Applications",
   "Hardware & Devices",
   "Backup & Recovery",
@@ -72,7 +72,7 @@ export const DESK_TICKET_CHIPS: DeskTicketChip[] = [
     priority: "High",
     subject: "Account or login problem",
     prompt:
-      "What's failing (password, MFA, VPN, portal, or a specific app):\nWho is affected:\nWhen it started:\nWhat you already tried:\n",
+      "What's failing (password, MFA, Connect to office, portal, or a specific app):\nWho is affected:\nWhen it started:\nWhat you already tried:\n",
   },
   {
     id: "email",
@@ -98,11 +98,11 @@ export const DESK_TICKET_CHIPS: DeskTicketChip[] = [
     id: "network",
     label: "Network / Internet problem",
     tone: "blue",
-    category: "Network & VPN",
+    category: "Network & Secure Access",
     priority: "High",
     subject: "Network or Internet problem",
     prompt:
-      "What's failing (no internet, slow, Wi-Fi, VPN, or a specific office):\nWho is affected:\nWhen it started:\nWhat you already tried:\n",
+      "What's failing (no internet, slow, Wi-Fi, Connect to office, or a specific office):\nWho is affected:\nWhen it started:\nWhat you already tried:\n",
   },
   {
     id: "security-concern",

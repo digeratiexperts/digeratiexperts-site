@@ -389,8 +389,8 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
 
   // ── Tools ──
   {
-    href: "/portal/vpn",
-    label: "VPN Access",
+    href: "/portal/connect-to-office",
+    label: "Connect to office",
     icon: Shield,
     key: "other",
     hint: "Remote access profiles",
@@ -402,7 +402,7 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
   },
   {
     href: "/portal/cytracom",
-    label: "Cytracom Phone",
+    label: "DE CoreStack Voice",
     icon: Phone,
     key: "other",
     hint: "Phone system",
@@ -611,7 +611,7 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
     label: "Data Sources",
     icon: Plug,
     key: "other",
-    hint: "VPN, phone, shipping setup",
+    hint: "Connect to office, phone, shipping setup",
     section: "admin",
     rule: { superAdminOnly: true, featureReady: true },
   },

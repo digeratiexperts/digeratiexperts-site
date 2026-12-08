@@ -1610,7 +1610,7 @@ export const storeProductCategoryEnum = pgEnum("store_product_category", [
   "contract_services",      // A) Contract-only (non-purchasable)
   "comanaged_subscriptions", // B) Co-Managed IT subscriptions
   "comanaged_onboarding",   // B2) Co-Managed onboarding
-  "networking_managed",     // C) Managed Network
+  "networking_managed",     // C) Network Services (DE CoreStack Network and related)
   "networking_projects",    // C2) Network project labor
   "ucaas_subscriptions",    // D) UCaaS subscriptions
   "ucaas_setup",           // D2) UCaaS setup

@@ -1,70 +1,164 @@
 /**
- * States Store Terms of Sale §1.6 excludes (California, New York,
- * Massachusetts, Hawaii). The list was decided 2026-11-14. Checkout stays
- * closed until this blocklist is on and those four states are listed; an
- * empty or off list would still let a blocked-state order reach payment.
- *
- * Off by default. Turning the flag on, or filling the list, is a reviewed
- * change — not something this code does on its own.
+ * Sales territory blocklist for the public store, quote flows, and on-site
+ * booking. Always on, and not read from the environment: California, New York,
+ * Massachusetts, and Hawaii are refused for billing, shipping, and service
+ * addresses.
  */
+export const STORE_BLOCKED_STATE_CODES = ["CA", "NY", "MA", "HI"] as const;
 
-export const REQUIRED_EXCLUDED_STORE_STATES = ["CA", "NY", "MA", "HI"] as const;
+export type StoreBlockedStateCode = (typeof STORE_BLOCKED_STATE_CODES)[number];
 
-export type ExcludedStoreState = (typeof REQUIRED_EXCLUDED_STORE_STATES)[number];
+/** Buyer-facing notice. Keep this wording exact. */
+export const STORE_STATE_BLOCKLIST_NOTICE =
+  "We don't sell or ship to California, New York, Massachusetts, or Hawaii.";
 
-const ON = new Set(["1", "true", "on"]);
+export const STATE_NOT_SERVED = "state_not_served" as const;
 
-function flagOn(raw: string | undefined): boolean {
-  return ON.has((raw || "").trim().toLowerCase());
+export const STORE_STATE_OPTIONS: ReadonlyArray<{ code: string; name: string }> = [
+  { code: "AL", name: "Alabama" },
+  { code: "AK", name: "Alaska" },
+  { code: "AZ", name: "Arizona" },
+  { code: "AR", name: "Arkansas" },
+  { code: "CA", name: "California" },
+  { code: "CO", name: "Colorado" },
+  { code: "CT", name: "Connecticut" },
+  { code: "DE", name: "Delaware" },
+  { code: "DC", name: "District of Columbia" },
+  { code: "FL", name: "Florida" },
+  { code: "GA", name: "Georgia" },
+  { code: "HI", name: "Hawaii" },
+  { code: "ID", name: "Idaho" },
+  { code: "IL", name: "Illinois" },
+  { code: "IN", name: "Indiana" },
+  { code: "IA", name: "Iowa" },
+  { code: "KS", name: "Kansas" },
+  { code: "KY", name: "Kentucky" },
+  { code: "LA", name: "Louisiana" },
+  { code: "ME", name: "Maine" },
+  { code: "MD", name: "Maryland" },
+  { code: "MA", name: "Massachusetts" },
+  { code: "MI", name: "Michigan" },
+  { code: "MN", name: "Minnesota" },
+  { code: "MS", name: "Mississippi" },
+  { code: "MO", name: "Missouri" },
+  { code: "MT", name: "Montana" },
+  { code: "NE", name: "Nebraska" },
+  { code: "NV", name: "Nevada" },
+  { code: "NH", name: "New Hampshire" },
+  { code: "NJ", name: "New Jersey" },
+  { code: "NM", name: "New Mexico" },
+  { code: "NY", name: "New York" },
+  { code: "NC", name: "North Carolina" },
+  { code: "ND", name: "North Dakota" },
+  { code: "OH", name: "Ohio" },
+  { code: "OK", name: "Oklahoma" },
+  { code: "OR", name: "Oregon" },
+  { code: "PA", name: "Pennsylvania" },
+  { code: "RI", name: "Rhode Island" },
+  { code: "SC", name: "South Carolina" },
+  { code: "SD", name: "South Dakota" },
+  { code: "TN", name: "Tennessee" },
+  { code: "TX", name: "Texas" },
+  { code: "UT", name: "Utah" },
+  { code: "VT", name: "Vermont" },
+  { code: "VA", name: "Virginia" },
+  { code: "WA", name: "Washington" },
+  { code: "WV", name: "West Virginia" },
+  { code: "WI", name: "Wisconsin" },
+  { code: "WY", name: "Wyoming" },
+];
+
+const NAME_TO_CODE = new Map(
+  STORE_STATE_OPTIONS.map((option) => [option.name.toLowerCase(), option.code]),
+);
+const VALID_CODES = new Set(STORE_STATE_OPTIONS.map((option) => option.code));
+const BLOCKED = new Set<string>(STORE_BLOCKED_STATE_CODES);
+
+/** Two-letter USPS code, or null when the value is not a US state or DC. */
+export function normalizeUsRegion(raw: string | null | undefined): string | null {
+  const trimmed = (raw ?? "").trim();
+  if (!trimmed) return null;
+  const upper = trimmed.toUpperCase();
+  if (VALID_CODES.has(upper)) return upper;
+  return NAME_TO_CODE.get(trimmed.toLowerCase()) ?? null;
 }
 
-/** True when DE_STORE_STATE_BLOCKLIST_ENABLED is on. The list may still be empty. */
-export function isStoreStateBlocklistEnabled(
-  env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
-): boolean {
-  return flagOn(env.DE_STORE_STATE_BLOCKLIST_ENABLED);
+export function isBlockedUsRegion(raw: string | null | undefined): boolean {
+  const code = normalizeUsRegion(raw);
+  return code !== null && BLOCKED.has(code);
 }
 
-/** States listed in DE_STORE_STATE_BLOCKLIST (comma or whitespace separated). */
-export function storeStateBlocklist(
-  env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
-): string[] {
-  const raw = (env.DE_STORE_STATE_BLOCKLIST || "").trim();
-  if (!raw) return [];
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const part of raw.split(/[,\s]+/)) {
-    const state = part.trim().toUpperCase();
-    if (!/^[A-Z]{2}$/.test(state) || seen.has(state)) continue;
-    seen.add(state);
-    out.push(state);
-  }
-  return out;
+export type StoreAddressField = "billTo" | "shipTo" | "serviceAddress";
+
+export interface StoreStateBlockResult {
+  blocked: boolean;
+  code?: typeof STATE_NOT_SERVED;
+  message?: typeof STORE_STATE_BLOCKLIST_NOTICE;
+  fields: StoreAddressField[];
+  regions: string[];
 }
 
 /**
- * Checkout may be enabled only when the flag is on and CA, NY, MA and HI are
- * all listed. Extra states are allowed. An empty or incomplete list is not.
+ * Refuse when any supplied billing, shipping, or service region is on the
+ * blocklist. Missing regions are ignored here; callers that require a state
+ * should ask for one separately.
+ */
+export function evaluateStoreStateBlocklist(
+  addresses: Partial<Record<StoreAddressField, string | null | undefined>>,
+): StoreStateBlockResult {
+  const fields: StoreAddressField[] = [];
+  const regions: string[] = [];
+  for (const field of ["billTo", "shipTo", "serviceAddress"] as const) {
+    const value = addresses[field];
+    if (!isBlockedUsRegion(value)) continue;
+    const code = normalizeUsRegion(value)!;
+    fields.push(field);
+    if (!regions.includes(code)) regions.push(code);
+  }
+  if (!fields.length) {
+    return { blocked: false, fields: [], regions: [] };
+  }
+  return {
+    blocked: true,
+    code: STATE_NOT_SERVED,
+    message: STORE_STATE_BLOCKLIST_NOTICE,
+    fields,
+    regions,
+  };
+}
+
+export function storeStateBlocklistPayload(): {
+  code: typeof STATE_NOT_SERVED;
+  error: typeof STORE_STATE_BLOCKLIST_NOTICE;
+  message: typeof STORE_STATE_BLOCKLIST_NOTICE;
+} {
+  return {
+    code: STATE_NOT_SERVED,
+    error: STORE_STATE_BLOCKLIST_NOTICE,
+    message: STORE_STATE_BLOCKLIST_NOTICE,
+  };
+}
+/** Same approved notice, under the name the store checkout and Hub quote code use. */
+export const STORE_STATE_NOT_SERVED_MESSAGE = STORE_STATE_BLOCKLIST_NOTICE;
+
+/**
+ * The CA/NY/MA/HI blocklist is always on in code, so the checkout readiness
+ * check is always met. Online payment still needs its own STORE_STRIPE_CHECKOUT
+ * flag, which stays off until it is turned on deliberately.
  */
 export function storeStateBlocklistReady(
-  env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
+  _env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
 ): boolean {
-  if (!isStoreStateBlocklistEnabled(env)) return false;
-  const listed = new Set(storeStateBlocklist(env));
-  return REQUIRED_EXCLUDED_STORE_STATES.every((state) => listed.has(state));
+  return true;
 }
 
-/** True when this two-letter region is on the configured blocklist. */
+/** True when the region (code or name) is California, New York, Massachusetts or Hawaii. */
 export function isBlockedStoreState(
   state: string | null | undefined,
-  env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
+  _env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
 ): boolean {
-  const region = (state || "").trim().toUpperCase();
-  if (!/^[A-Z]{2}$/.test(region)) return false;
-  return storeStateBlocklist(env).includes(region);
+  return isBlockedUsRegion(state);
 }
-
-export const STORE_STATE_NOT_SERVED_MESSAGE = "We don't sell or ship to California, New York, Massachusetts, or Hawaii.";
 
 /** Uppercase two-letter codes from a Hub `blockedRegions` list. Non-strings are dropped. */
 export function blockedStoreRegions(raw: unknown): string[] {
@@ -84,8 +178,7 @@ export function blockedStoreRegions(raw: unknown): string[] {
 /**
  * Buyer-facing 409 `state_not_served` copy. CA, NY, MA and HI on the
  * whole-state list always use the approved notice. A narrowed item-type
- * refusal (for example unregistered California hardware, if CA is ever
- * taken off that list) keeps the Hub's wording. The site never adds a reason.
+ * refusal keeps the Hub's wording. The site never adds a reason.
  */
 export function buyerStateNotServedMessage(input: {
   blockedRegions?: string[];
@@ -93,7 +186,7 @@ export function buyerStateNotServedMessage(input: {
   hubError?: string | null;
 }): string {
   const regions = (input.blockedRegions ?? []).map((r) => r.trim().toUpperCase());
-  const listed = regions.filter((r) => (REQUIRED_EXCLUDED_STORE_STATES as readonly string[]).includes(r));
+  const listed = regions.filter((r) => (STORE_BLOCKED_STATE_CODES as readonly string[]).includes(r));
   const itemTypes = Array.isArray(input.blockedItemTypes)
     ? input.blockedItemTypes.filter((t): t is string => typeof t === "string" && t.trim().length > 0)
     : [];
@@ -101,4 +194,3 @@ export function buyerStateNotServedMessage(input: {
   const text = (input.hubError ?? "").trim();
   return text || STORE_STATE_NOT_SERVED_MESSAGE;
 }
-

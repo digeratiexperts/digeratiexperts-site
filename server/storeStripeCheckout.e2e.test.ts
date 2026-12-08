@@ -747,7 +747,7 @@ describe("store checkout tax source and California fees", () => {
     expect(quoted.body.error).toBe("We don't sell or ship to California, New York, Massachusetts, or Hawaii.");
   });
 
-  it("stays off when the checkout flag is on but the CA/NY/MA/HI blocklist is empty or off", async () => {
+  it("uses the always-on CA/NY/MA/HI blocklist, so old blocklist settings cannot switch it off", async () => {
     const off = express();
     off.use(express.json());
     registerStoreStripeCheckout(
@@ -760,14 +760,7 @@ describe("store checkout tax source and California fees", () => {
     });
     const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
     const config = await fetch(`${url}/api/store/checkout/stripe/config`).then((r) => r.json());
-    expect(config.enabled).toBe(false);
-    const quote = await fetch(`${url}/api/store/checkout/stripe/quote`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lineItems: [{ productId: service.id, sku: service.sku, quantity: 1 }], billing }),
-    });
-    expect(quote.status).toBe(404);
-    expect((await quote.json()).code).toBe("STORE_STATE_BLOCKLIST_REQUIRED");
+    expect(config.enabled).toBe(true);
     await new Promise<void>((resolve) => srv.close(() => resolve()));
   });
 

@@ -75,8 +75,8 @@ export type ProviderRequirement = {
 };
 
 export const AREA_LABELS: Record<IntegrationArea, string> = {
-  vpn: "VPN Access",
-  phone: "Cytracom Phone",
+  vpn: "Connect to office",
+  phone: "DE CoreStack Voice",
   shipping: "Ship Center",
 };
 
@@ -180,7 +180,7 @@ export const PROVIDER_REQUIREMENTS: Record<IntegrationArea, Record<string, Provi
       status: "built",
       needsClientMap: false,
       groups: [],
-      note: "Nothing to set. View as the company and add devices on its VPN Access page, or import many at once with POST /api/portal/admin/manual-records/import (kind vpn_device).",
+      note: "Nothing to set. View as the company and add devices on its Connect to office page, or import many at once with POST /api/portal/admin/manual-records/import (kind vpn_device).",
     },
     timus: {
       label: "Timus",

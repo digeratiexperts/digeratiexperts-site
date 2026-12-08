@@ -61,7 +61,7 @@ export default function ProActiveEcosystemPage() {
       name: "Office",
       text: (
         <>
-          Adds managed endpoint detection (EDR), managed network, stronger identity/email protection, endpoint backup, and an annual technology + cyber review. Starts at {formatUserPrice("office")} ({formatPrice(pricing.office.monthlyMin)}/mo minimum).
+          Adds managed endpoint detection (EDR), DE CoreStack Network, stronger identity/email protection, endpoint backup, and an annual technology + cyber review. Starts at {formatUserPrice("office")} ({formatPrice(pricing.office.monthlyMin)}/mo minimum).
         </>
       ),
     },
