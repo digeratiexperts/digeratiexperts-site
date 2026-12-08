@@ -254,6 +254,26 @@ export const syncOutbox = pgTable("sync_outbox", {
   deliveredAt: timestamp("delivered_at"),
 });
 
+// Paid store orders queued for the Intelligence Hub (migrations/0028). The row key is the
+// order id, which is also the Idempotency-Key the Hub sees. See docs/PAID-ORDER-HUB-HANDOFF.md.
+export const paidOrderHubOutbox = pgTable("paid_order_hub_outbox", {
+  orderId: varchar("order_id").primaryKey(),
+  orderNumber: text("order_number").notNull(),
+  status: text("status").notNull().default("pending"),
+  body: text("body"),
+  bodySha256: text("body_sha256"),
+  attemptCount: integer("attempt_count").notNull().default(0),
+  nextAttemptAt: timestamp("next_attempt_at").notNull().defaultNow(),
+  lastError: text("last_error"),
+  lastHttpStatus: integer("last_http_status"),
+  hubOrderId: varchar("hub_order_id"),
+  hubResponse: jsonb("hub_response"),
+  lockedAt: timestamp("locked_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  deliveredAt: timestamp("delivered_at"),
+});
+
 export const syncInbox = pgTable("sync_inbox", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   eventId: varchar("event_id").notNull().unique(),

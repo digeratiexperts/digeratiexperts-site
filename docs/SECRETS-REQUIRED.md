@@ -54,8 +54,7 @@ Optional per feature. Since PR #562 one token manager (`server/zoho/oauth/`) ser
 | `ZOHO_BOOKS_TAX_CONTACT_ID` | config | `server/services/zohoBooksTax.ts`, `server/services/salesTaxReadiness.ts` | Contact used for tax estimates. |
 | `ZOHO_BOOKS_SERVICE_ITEM_ID` | config | `server/services/zohoBooksTax.ts`, `server/services/salesTaxReadiness.ts` | Item used for tax estimates. |
 | `ZOHO_BOOKS_TAX_ITEMS` | config | `server/services/zohoBooksTax.ts`, `shared/storeTaxCodes.ts` | JSON map of tax-code items. |
-| `ZOHO_BOOKS_RECORD_PAID_ORDERS` | config | `server/services/zohoBooksInvoice.ts` | Flag: record paid Store orders in Books. |
-| `ZOHO_BOOKS_DEPOSIT_ACCOUNT_ID` | config | `server/services/zohoBooksInvoice.ts` | Deposit account for recorded payments. |
+| `HUB_PAID_ORDER_HANDOFF` | config | `server/integrations/hubPaidOrderHandoff.ts` | Flag, default off: send paid Store orders to the Hub (docs/PAID-ORDER-HUB-HANDOFF.md). Signed with `WEBSITE_TO_HUB_SECRET`. |
 | `ZOHO_HUB_WEBHOOK_SECRET` | secret | `server/integrations/zohoAgentsReadiness.ts` | Read through `secretEnv` for Zoho agent readiness. |
 | `ZOHO_CONNECT_ENABLED` | config | `server/routes.ts`, `server/zoho/oauth/manager.ts` | Must be `true`. Zoho Connect is the only credential for CRM, Desk, Books and Payments since 2026-11-06 (PR #978); off means those integrations are `not_configured`. |
 | `ZOHO_CONNECT_CLIENT_ID` | config | `server/zoho/oauth/connect.ts`, `server/zoho/oauth/manager.ts` | Zoho Connect's own "Server-based Application" client; never the portal sign-in client. Required. |
