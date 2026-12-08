@@ -50,6 +50,9 @@ export function classifyLegacyStorePath(pathname: string): LegacyStoreClassifica
     path === "/store/build" ||
     path === "/store/checkout" ||
     path === "/store/solution" ||
+    path === "/store/guide" ||
+    path === "/store/pay" ||
+    path === "/store/pay/complete" ||
     path.startsWith("/store/solutions/") ||
     path.startsWith("/store/solution/submitted/")
   ) {
