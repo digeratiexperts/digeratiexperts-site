@@ -170,7 +170,7 @@ const COMPLIANCE = ["HIPAA-aligned security and compliance", "SOC 2 readiness an
 const CTA_ITEMS = ["Audit readiness support", "Microsoft-aligned stack", "HIPAA-minded controls", "Documented standards"];
 
 /** Office hours as published on the live contact section (DigeratiContactSection). */
-const HOURS = { weekdays: "Monday to Friday, 7:00 AM to 6:00 PM MST", weekend: "Saturday and Sunday: emergency support only. 24/7/365 emergency incident response." };
+const HOURS = { weekdays: "Monday to Friday, 7:00 AM to 6:00 PM MST", weekend: "Saturday and Sunday: emergency support only. Emergency incident response for active clients, as stated in your signed agreement." };
 
 const FOOTER = [
   {
@@ -744,7 +744,7 @@ export default function HomepageV6(): JSX.Element {
                 </tbody>
               </table>
               <p className="v6-muted" style={{ marginTop: 12 }}>
-                From the published <Link href="/legal/sla">Service Level Agreement</Link>. 24/7/365 emergency incident response; service credits
+                From the published <Link href="/legal/sla">Service Level Agreement</Link>. Emergency incident response for active clients, as stated in your signed agreement; service credits
                 when we miss a target.
               </p>
             </div>

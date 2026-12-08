@@ -76,7 +76,7 @@ export const proactiveIt: Doc = {
           { cap: "Documented environment", st: "in", detail: "Users, devices and access recorded as the operating baseline." },
           { cap: "Endpoint backup", st: "out", detail: "No default backup program at this level. Backup can be added by scope; endpoint backup is included in ProActive Office." },
           { cap: "24/7 managed detection and response", st: "add", detail: "24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans." },
-          { cap: "Compliance reporting", st: "out", detail: "Audit-grade documentation sits in higher levels or standalone engagements." },
+          { cap: "Compliance reporting", st: "out", detail: "Audit-grade documentation is included in ProActive Enterprise and Enterprise GCCH, or available through standalone engagements." },
         ],
       }],
     },

@@ -294,7 +294,7 @@ export const servicePageData = {
       { title: "Integrated Endpoint-Cloud-Email Security", description: "DE unified threat detection across all surfaces aligned to policy" },
       { title: "Security Awareness Tied to Risk", description: "Training + phishing simulations linked to actual threat trends and risk scores" },
       { title: "Backup/BCDR Linked to IR", description: "Recovery procedures integrated with incident response playbooks" },
-      { title: "Drift Detection & Correction", description: "Continuous monitoring for configuration drift with automated correction" },
+      { title: "Drift Detection & Correction", description: "Automated monitoring and alerting for configuration drift, with automated correction" },
       { title: "Central Unified Reporting", description: "Single dashboard showing control health, human risk, incidents, and recovery readiness" }
     ],
     benefits: [
