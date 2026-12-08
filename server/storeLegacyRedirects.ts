@@ -47,6 +47,7 @@ export function classifyLegacyStorePath(pathname: string): LegacyStoreClassifica
   }
   if (
     path === "/store" ||
+    path === "/store/build" ||
     path === "/store/checkout" ||
     path === "/store/solution" ||
     path.startsWith("/store/solutions/") ||

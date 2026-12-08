@@ -5,13 +5,17 @@ import { applyHubCatalog, resetHubCatalog } from "@/lib/guideCatalog";
 import { storeBuildoutEnabled } from "@/lib/storeGuideFlag";
 import {
   BUILD_NONE,
+  BUILD_NOT_SURE,
+  CHECKOUT_EMPTY_REASON,
   COVERAGE_NOTE,
   ESTIMATE_NOTE,
   KITS,
   MDR_ADDON_LABEL,
   NOT_SURE_NOTE,
   QUOTED_AFTER_REVIEW,
+  REQUIRED_LINE_NOTE,
   SWAPS,
+  addedQuestionReason,
   answerBuild,
   answerIntro,
   applyBuildEdits,
@@ -26,7 +30,9 @@ import {
   fineTuneOrder,
   getBuildQuestion,
   introProblem,
+  isRequiredLine,
   nextCoreStep,
+  notSureHint,
   parseBuildState,
   questionsLeft,
   questionsLeftLabel,
@@ -259,7 +265,7 @@ describe("coverage in your build", () => {
 
 describe("copy rules", () => {
   const everything = () => {
-    const out: string[] = [ESTIMATE_NOTE, NOT_SURE_NOTE, COVERAGE_NOTE];
+    const out: string[] = [ESTIMATE_NOTE, NOT_SURE_NOTE, COVERAGE_NOTE, CHECKOUT_EMPTY_REASON, REQUIRED_LINE_NOTE];
     const samples: BuildAnswers[] = [
       {},
       { path: "managed", firstName: "Sam", company: "Acme" },
@@ -321,5 +327,63 @@ describe("saved progress", () => {
     expect(notes).toContain("Optional extras added: mdr");
     expect(notes.length).toBeLessThanOrEqual(2000);
     expect(notes).not.toMatch(/@/);
+  });
+});
+
+describe("design-spec pass", () => {
+  it("never mentions the Snapshot until the Hub has a SKU for it", () => {
+    expect(NOT_SURE_NOTE).not.toMatch(/snapshot/i);
+    const ids: BuildQuestionId[] = ["path", "itToday", "people", "industry", "governmentSkus", "remote", "goals", "tools", "coverage", "equipment", "situationGroup"];
+    for (const id of ids) expect(notSureHint(id, { path: "managed" })).not.toMatch(/snapshot/i);
+  });
+
+  it("says the Not sure default aloud", () => {
+    expect(notSureHint("people", { path: "managed" })).toMatch(/^We'll assume: about 10 people\./);
+  });
+
+  it("skipping applies the Not sure default and is recorded as skipped", () => {
+    const skipped = answerBuild({ path: "managed" }, "people", [], { skipped: true });
+    const notSure = answerBuild({ path: "managed" }, "people", [], { notSure: true });
+    expect(skipped.people).toBe(notSure.people);
+    expect(skipped.skipped).toEqual(["people"]);
+    expect(skipped.assumed).toEqual(["people"]);
+    expect(notSure.skipped).toBeUndefined();
+    // Answering for real clears both.
+    const answered = answerBuild(skipped, "people", ["11-30"]);
+    expect(answered.skipped).toBeUndefined();
+    expect(answered.assumed).toBeUndefined();
+  });
+
+  it("ignores the lettered Not sure value as a real pick", () => {
+    const answers = answerBuild({ path: "managed" }, "goals", [BUILD_NOT_SURE]);
+    expect(answers.goals).toEqual([]);
+  });
+
+  it("says why the count went up, and only when a question was added", () => {
+    const before: BuildAnswers = { introDone: true, path: "managed", people: "1-10" };
+    expect(addedQuestionReason(before, { ...before, industry: "defense" })).toMatch(/defense/);
+    expect(addedQuestionReason(before, { ...before, industry: "healthcare" })).toBeNull();
+    expect(addedQuestionReason({ introDone: true, path: "managed" }, { introDone: true, path: "managed", people: "11-30" })).toMatch(/11 to 30/);
+    expect(addedQuestionReason({}, { path: "managed" })).toBeNull();
+  });
+
+  it("keeps the required assessment in a managed build, even if a remove edit says otherwise", () => {
+    const cart = buildCart({ path: "managed", people: "11-30", industry: "other", remote: "yes", goals: [] }, []);
+    const csra = cart.lines.find((line) => isRequiredLine(line, cart))!;
+    expect(csra).toBeTruthy();
+    const lines = applyBuildEdits(cart, { removed: [csra.id] });
+    expect(lines.some((line) => line.id === csra.id)).toBe(true);
+  });
+
+  it("labels the empty-build checkout reason as visible text", () => {
+    expect(CHECKOUT_EMPTY_REASON).toBe("Skip to checkout (add something first)");
+  });
+
+  it("restores a saved build with skipped answers", () => {
+    const saved = parseBuildState({ ...emptyBuildState(), answers: { path: "managed", people: "1-10", skipped: ["people"], assumed: ["people"] }, step: "industry" });
+    expect(saved?.answers.skipped).toEqual(["people"]);
+    const handoff = buildHandoffNotes(saved!, buildCart(saved!.answers, []), applyBuildEdits(buildCart(saved!.answers, []), {}));
+    expect(handoff).toContain("Skipped (default assumed): people");
+    expect(handoff).not.toContain('Answered "Not sure": people');
   });
 });
