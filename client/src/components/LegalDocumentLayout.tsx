@@ -112,7 +112,7 @@ export function LegalDocumentLayout({
             <article
               ref={bodyRef}
               data-testid="legal-document"
-              className={`order-1 lg:order-2 de-prose-light max-w-[68ch] text-[#3A3448] [&_h2]:font-heading [&_h3]:font-heading ${showToc ? "lg:col-span-9" : "lg:col-span-12"}`}
+              className={`order-1 min-w-0 lg:order-2 de-prose-light max-w-[68ch] text-[#3A3448] [&_h2]:font-heading [&_h3]:font-heading ${showToc ? "lg:col-span-9" : "lg:col-span-12"}`}
             >
               {children}
             </article>

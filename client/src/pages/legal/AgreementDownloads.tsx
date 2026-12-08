@@ -14,7 +14,7 @@ const FILES = {
 /** Download links for the PDF and Word copies of one agreement. */
 export function AgreementDownloads({ doc, label }: { doc: keyof typeof FILES; label: string }): JSX.Element {
   const files = FILES[doc];
-  const link = "inline-flex items-center gap-1.5 underline underline-offset-4 hover:text-[#A30E52]";
+  const link = "inline-flex max-w-full items-center gap-1.5 underline underline-offset-4 hover:text-[#A30E52]";
   return (
     <p className="mb-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#3A3448]" data-testid={`${doc}-downloads`}>
       <a href={files.pdf} className={link} download>

@@ -29,3 +29,6 @@
 .legal-agreement .pubref p + p { margin-top: 0.35rem; }
 
 .legal-agreement section.exhibit { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--de-paper-hairline, #d9d4e0); }
+/* Keep wide tables scrollable inside the column instead of widening the page on phones. */
+.legal-agreement { min-width: 0; max-width: 100%; }
+.legal-agreement table { max-width: 100%; }
