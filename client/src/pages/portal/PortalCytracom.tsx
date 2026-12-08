@@ -12,6 +12,7 @@ import { usePortalIntegrations, type IntegrationStatus } from "@/lib/portalInteg
 import { IntegrationHiddenNotice, IntegrationNeedsCompanyNotice } from "@/components/portal/IntegrationNotices";
 import type { PhoneHistory } from "../../../../server/integrations/phone/types";
 import { formatDeskTimestamp } from "@/lib/deskTimestamp";
+import { DE_CORESTACK_VOICE } from "@shared/corestackVoice";
 
 /**
  * PORTAL_PHONE_PROVIDER (server/portalIntegrations.ts) picks what this page shows:
@@ -74,7 +75,7 @@ const LIVE_DESCRIPTION = "Your softphone downloads and your company's phone exte
 
 function PhoneLayout({ children, description = SAMPLE_DESCRIPTION }: { children: ReactNode; description?: string }) {
   return (
-    <PortalLayout title="Cytracom Phone" description={description}>
+    <PortalLayout title={DE_CORESTACK_VOICE} description={description}>
       <div className="space-y-4">{children}</div>
     </PortalLayout>
   );
@@ -82,7 +83,7 @@ function PhoneLayout({ children, description = SAMPLE_DESCRIPTION }: { children:
 
 function SoftphonePanel() {
   return (
-    <Panel id="softphone" title="Download Cytracom softphone" description="Install the Cytracom app for desktop and mobile calling">
+    <Panel id="softphone" title={`Download the ${DE_CORESTACK_VOICE} app`} description="Install the app for desktop and mobile calling">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {SOFTPHONES.map((s) => {
           const Icon = s.icon;
@@ -104,7 +105,7 @@ function SoftphonePanel() {
 
 function PhoneSupportCallout() {
   return (
-    <Callout tone="info" title="Cytracom phone support">
+    <Callout tone="info" title={`${DE_CORESTACK_VOICE} support`}>
       For phone system issues, check our <Link href="/portal/kb">Knowledge Base</Link> or contact support at{" "}
       <strong className="text-foreground">support@digeratiexperts.com</strong>.
       {hasPublicPhone() && (
@@ -274,7 +275,7 @@ function LivePhoneData({ data }: { data: PhoneData }) {
           rowKey={(row) => row.extension}
           rowTestId={(row) => `extension-${row.extension}`}
           caption="Company extensions"
-          empty={<EmptyState compact icon={Phone} title="No extensions found" description="Cytracom returned no extensions for your account." />}
+          empty={<EmptyState compact icon={Phone} title="No extensions found" description="No extensions were found for your account." />}
         />
       </Panel>
 
@@ -282,7 +283,7 @@ function LivePhoneData({ data }: { data: PhoneData }) {
 
       {data.unavailable.length > 0 && (
         <Callout tone="info" title="Not shown here yet" testId="callout-phone-gaps">
-          Phone status and voicemail counts aren't connected. {data.unavailable.includes("recentCalls") && "Call history is also unavailable. "}Use the Cytracom app for those.
+          Phone status and voicemail counts aren't connected. {data.unavailable.includes("recentCalls") && "Call history is also unavailable. "}Use the {DE_CORESTACK_VOICE} app for those.
         </Callout>
       )}
     </>
@@ -297,7 +298,7 @@ function PhoneHistoryPanel({ history }: { history: PhoneHistory }) {
   );
   return (
     <Panel id="phone-history" title="Your recent calls" description="Last 7 days. Only calls involving your assigned extension; outside numbers are masked." flush>
-      {history.truncated && <p className="px-4 py-3 text-sm text-muted-foreground">This is a limited set of calls. Use Cytracom for the full history.</p>}
+      {history.truncated && <p className="px-4 py-3 text-sm text-muted-foreground">This is a limited set of calls. Use the DE CoreStack Voice app for the full history.</p>}
       <DataTable columns={[
         { key: "date", header: "When", primary: true, cell: row => formatDeskTimestamp(row.startedAt) },
         { key: "direction", header: "Direction", primary: true, cell: row => row.direction === "internal" ? "Internal" : row.direction === "inbound" ? "Inbound" : "Outbound" },
@@ -326,7 +327,7 @@ export default function PortalCytracom() {
   if (mode === "hidden") {
     return (
       <PhoneLayout description={LIVE_DESCRIPTION}>
-        <IntegrationHiddenNotice what="Cytracom Phone" />
+        <IntegrationHiddenNotice what={DE_CORESTACK_VOICE} />
         <SoftphonePanel />
         <PhoneSupportCallout />
       </PhoneLayout>
@@ -353,7 +354,7 @@ export default function PortalCytracom() {
           </Button>
         }
       >
-        We couldn't read your phone system from Cytracom. If this keeps happening, contact support.
+        We couldn't read your phone system. If this keeps happening, contact support.
       </Callout>
     );
   } else if (phone.data.needsCompany) {
@@ -364,7 +365,7 @@ export default function PortalCytracom() {
         <EmptyState
           icon={Link2Off}
           title="Your phone system isn't linked yet"
-          description="Your company's Cytracom account hasn't been connected to the portal. Ask your DE account team if you expected to see your extensions here."
+          description="Your company's DE CoreStack Voice account hasn't been connected to the portal. Ask your DE account team if you expected to see your extensions here."
         />
       </Panel>
     );

@@ -366,6 +366,22 @@ const ProductDetail = () => {
                     )}
                   </div>
                 )}
+                {product.priceNote && (
+                  <p className="mt-2 text-sm text-white/55" data-testid="product-price-note">
+                    {product.priceNote}
+                  </p>
+                )}
+                {product.priceHref && (
+                  <p className="mt-2">
+                    <a
+                      href={product.priceHref}
+                      className="text-sm font-medium text-de-accent-ink hover:underline"
+                      data-testid="product-price-planner-link"
+                    >
+                      {product.priceHrefLabel ?? "Open the official network planner"}
+                    </a>
+                  </p>
+                )}
                 {previewLine && (
                   <p className="mt-3 text-sm text-white/55" data-testid="product-line-total">
                     Line total · {formatSnapshotMoney(previewLine.lineTotal)}
@@ -393,12 +409,26 @@ const ProductDetail = () => {
               {product.isContractOnly ? (
                 <div className="space-y-4">
                   <p className="text-sm text-white/60">
-                    This is a contract-based service. Schedule a consultation to discuss your needs
-                    and receive a custom quote.
+                    This is a contract-based service. Listed figures are estimates, not quotes.
+                    Final price is confirmed after review. Schedule a consultation to discuss your needs.
                   </p>
-                  <Button asChild
+                  {product.priceHref && (
+                    <Button asChild
                       className="w-full bg-de-accent py-6 text-lg text-white hover:bg-[#1d6ff2]"
+                      data-testid="button-open-planner"
+                    >
+                      <a href={product.priceHref}>
+                        {product.priceHrefLabel ?? "Open the official network planner"}
+                        <ExternalLink className="ml-2 h-4 w-4" />
+                      </a>
+                    </Button>
+                  )}
+                  <Button asChild
+                      className={product.priceHref
+                        ? "w-full border border-white/15 bg-transparent py-6 text-lg text-white hover:bg-white/5"
+                        : "w-full bg-de-accent py-6 text-lg text-white hover:bg-[#1d6ff2]"}
                       data-testid="button-schedule-consultant"
+                      variant={product.priceHref ? "outline" : "default"}
                     >
                   <a href="/book" target="_blank" rel="noopener noreferrer">
                     <Calendar className="mr-2 h-5 w-5" />

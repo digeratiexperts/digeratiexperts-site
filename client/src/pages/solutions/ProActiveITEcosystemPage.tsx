@@ -58,7 +58,7 @@ const config: TierPageConfig = {
     },
     {
       label: "Step up to ProActive Office or Business",
-      desc: "Office adds managed endpoint detection (EDR) plus managed network and endpoint backup; Business adds deeper security operations, BCDR, compliance/risk reporting, and semi-annual reviews. 24/7 MDR is a paid add-on, and is included in ProActive Enterprise and Enterprise GCCH.",
+      desc: "Office adds managed endpoint detection (EDR) plus DE CoreStack Network and endpoint backup; Business adds deeper security operations, BCDR, compliance/risk reporting, and semi-annual reviews. 24/7 MDR is a paid add-on, and is included in ProActive Enterprise and Enterprise GCCH.",
     },
   ],
   reviewCadence:

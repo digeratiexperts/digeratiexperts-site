@@ -58,13 +58,13 @@ const BUSINESS_CONNECTIVITY_REASONS = [
 const OFFICE_DEVICES_REASONS = [
   "Email + Calendar + Team Chat with MFA + SSO",
   "Endpoint Security (EDR) + Email Protection",
-  "Managed Network + Service Desk + Endpoint Backup",
+  "DE CoreStack Network + Service Desk + Endpoint Backup",
 ];
 
 const OFFICE_BASE_REASONS = [
   "Security-first IT with MFA, SSO, and Password Manager",
   "Endpoint Security (EDR) + Email Protection",
-  "Service Desk + Managed Network + Endpoint Backup",
+  "Service Desk + DE CoreStack Network + Endpoint Backup",
 ];
 
 export const getPlanMatch = (data: QuoteMatchInput): QuoteMatch => {

@@ -92,12 +92,23 @@ const ManagedStore = () => {
 
       <div className="mb-3">
         {product.basePrice === 0 ? (
-          <span className="text-lg font-bold text-violet-400">Custom Quote</span>
+          <span className="text-lg font-bold text-violet-400">{product.priceLabel ?? "Custom Quote"}</span>
         ) : (
           <>
             <span className="text-xl font-black text-white">${product.basePrice}</span>
             <span className="text-white/50 text-xs ml-1.5">/ {product.pricingUnit || 'user'} / month</span>
           </>
+        )}
+        {product.priceNote && (
+          <p className="mt-1 text-xs leading-snug text-white/55">{product.priceNote}</p>
+        )}
+        {product.priceHref && (
+          <a
+            href={product.priceHref}
+            className="mt-1 inline-block text-xs font-medium text-violet-300 hover:underline"
+          >
+            {product.priceHrefLabel ?? "Open the official network planner"}
+          </a>
         )}
       </div>
 

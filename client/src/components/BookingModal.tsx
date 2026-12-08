@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from "react";
 import { X, ExternalLink, Clock, Shield, CheckCircle, Calendar } from "lucide-react";
 import { useBooking } from "@/contexts/BookingContext";
 import { ZohoBookingWidget } from "@/components/ZohoBookingWidget";
+import { BookingStateGate } from "@/components/store/StoreStateBlocklistNotice";
 import { COMPANY } from "@/data/companyContact";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { DE_LOGO_REVERSE } from '@/lib/brandAssets';
@@ -176,7 +177,9 @@ export function BookingModal() {
                 </aside>
 
                 <div className="min-h-[22rem] bg-[#050312] p-4 pb-8 md:p-6">
-                  <ZohoBookingWidget instanceId="modal" className="h-full min-h-[22rem]" height="520px" />
+                  <BookingStateGate tone="dark">
+                    <ZohoBookingWidget instanceId="modal" className="h-full min-h-[22rem]" height="520px" />
+                  </BookingStateGate>
                 </div>
               </div>
 

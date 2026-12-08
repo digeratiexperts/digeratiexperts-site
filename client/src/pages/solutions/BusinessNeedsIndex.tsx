@@ -913,7 +913,7 @@ export default function BusinessNeedsIndex() {
               <a href="#situations" className="d2-flag-pill">
                 Start from a situation
               </a>
-              <PhoneLink className="d2-flag-more" aria-label={`Talk to DE: call ${PRIMARY_PHONE.display} (${PRIMARY_PHONE.label})`}>
+              <PhoneLink className="d2-flag-more">
                 Talk to DE · {PRIMARY_PHONE.display}
               </PhoneLink>
             </div>
