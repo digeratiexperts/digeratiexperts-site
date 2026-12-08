@@ -46,4 +46,11 @@ describe("legacy /store destage", () => {
       "/internal/warehouse/product/DE-SVC-MGD-IT-MO",
     );
   });
+
+  it("serves the store build-out", () => {
+    expect(classifyLegacyStorePath("/store/build")).toEqual({ kind: "public_store" });
+    expect(classifyLegacyStorePath("/store/build/")).toEqual({ kind: "public_store" });
+    expect(classifyLegacyStorePath("/store/build?step=path")).toEqual({ kind: "public_store" });
+    expect(classifyLegacyStorePath("/store/build/extra")).toEqual({ kind: "generic_deny" });
+  });
 });
