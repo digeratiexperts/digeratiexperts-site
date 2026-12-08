@@ -109,7 +109,6 @@ const CANVAS_BOTTOM_CLEARANCE = "var(--de-unified-bar-h) - var(--de-sticky-cta-h
 const PAY_ENABLED = storeGuidePayEnabled(import.meta.env);
 const HUB_CATALOG = hubCatalogWanted(import.meta.env);
 const STORE_PAY_PATH = "/store/pay";
-const EXIT_PATH = "/store";
 const CADENCE_LABEL = { monthly: "/ mo", yearly: "/ yr", one_time: "one-time" } as const;
 const REVEAL_STEPS = ["Matching your answers to DE services", "Checking your compliance needs", "Estimating the monthly cost"];
 const REVEAL_STEP_MS = 650;
@@ -141,13 +140,18 @@ function linePrice(line: GuideLine): ReactNode {
   return `${formatMoney(lineTotal(line))} ${CADENCE_LABEL[line.cadence]}`;
 }
 
-export default function StoreBuildout() {
+/**
+ * `atStoreRoot`: rendered at /store (the build-out is the store). Indexed there,
+ * and Exit goes home instead of back to the store it already is.
+ */
+export default function StoreBuildout({ atStoreRoot = false }: { atStoreRoot?: boolean } = {}) {
   useSEO({
-    title: "Build your IT plan | Digerati Experts",
+    title: atStoreRoot ? "Store: build your DE solution | Digerati Experts" : "Build your IT plan | Digerati Experts",
     description: "Answer a few short questions and watch your DE build take shape, with estimates you can change. Nothing is charged here.",
-    canonical: "/store/build",
-    noIndex: true,
+    canonical: atStoreRoot ? "/store" : "/store/build",
+    noIndex: !atStoreRoot,
   });
+  const exitPath = atStoreRoot ? "/" : "/store";
 
   const [, navigate] = useLocation();
   const { announce } = useAnnouncer();
@@ -377,7 +381,7 @@ export default function StoreBuildout() {
       />
     );
   } else {
-    body = <DoneScreen headingRef={headingRef} answers={state.answers} reduceMotion={Boolean(reduceMotion)} onSend={sendToDe} />;
+    body = <DoneScreen headingRef={headingRef} answers={state.answers} reduceMotion={Boolean(reduceMotion)} onSend={sendToDe} exitPath={exitPath} />;
   }
 
   const variants = {
@@ -420,7 +424,7 @@ export default function StoreBuildout() {
               <Phone className="h-4 w-4" aria-hidden="true" />
               <span className="hidden tabular-nums sm:inline">{PRIMARY_PHONE.display}</span>
             </PhoneLink>
-            <a href={EXIT_PATH} className={textLink} data-testid="buildout-exit">
+            <a href={exitPath} className={textLink} data-testid="buildout-exit">
               <X className="h-4 w-4" aria-hidden="true" />
               Exit
             </a>
@@ -538,7 +542,7 @@ function ActionBar({
   const count = questionsLeft(answers);
   const left = isBuildQuestion(step)
     ? !answers.path
-      ? "A few short questions"
+      ? "A few questions"
       : count <= 0
         ? "Ready to review"
         : `${count} left`
@@ -1537,11 +1541,13 @@ function DoneScreen({
   answers,
   reduceMotion,
   onSend,
+  exitPath,
 }: {
   headingRef: Ref<HTMLHeadingElement>;
   answers: BuildAnswers;
   reduceMotion: boolean;
   onSend: () => void;
+  exitPath: string;
 }) {
   const managed = ["managed", "co_managed"].includes(buildPath(answers) ?? "");
   const steps = [
@@ -1585,8 +1591,8 @@ function DoneScreen({
       </ol>
       <div className="mt-9 flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
         <span className="flex flex-col items-start gap-0">
-          <a href={EXIT_PATH} className={textLink} data-testid="buildout-back-to-store">
-            Back to the store
+          <a href={exitPath} className={textLink} data-testid="buildout-back-to-store">
+            {exitPath === "/" ? "Back to the home page" : "Back to the store"}
           </a>
           <PhoneLink className={textLink} aria-label={`Talk to a DE expert, ${PRIMARY_PHONE.display}`}>
             Talk to a DE expert, {PRIMARY_PHONE.display}

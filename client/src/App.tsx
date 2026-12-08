@@ -448,7 +448,10 @@ function Router() {
         )
       } />
       <Route path="/store/guide" component={() =>
-        STORE_GUIDE_ON ? (
+        // One guided flow: with the build-out on, the older guide hands over to it.
+        STORE_BUILDOUT_ON ? (
+          <Redirect to="/store" />
+        ) : STORE_GUIDE_ON ? (
           <Suspense fallback={<PageLoadingSkeleton />}>
             <StoreGuide />
           </Suspense>
@@ -473,7 +476,8 @@ function Router() {
       )} />
       <Route path="/store" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
-          <BusinessNeedsIndex />
+          {/* With VITE_STORE_BUILDOUT on, the store is the build-out conversation. */}
+          {STORE_BUILDOUT_ON ? <StoreBuildout atStoreRoot /> : <BusinessNeedsIndex />}
         </Suspense>
       )} />
       <Route path="/solutions/request" component={() => (
