@@ -1179,9 +1179,9 @@ function BuildScreen({
                 <li key={id} className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 px-4 py-2 text-sm">
                   <span className="text-white/75">
                     <Check className="mr-1.5 inline h-4 w-4 text-[rgb(110_190_150)]" aria-hidden="true" />
-                    Added {id === "mdr" ? "24/7 MDR (quoted)" : id.slice(4).replace(/_/g, " ") + " kit"}
+                    Added {id === "mdr" ? "MDR add-on (quoted)" : id.slice(4).replace(/_/g, " ") + " kit"}
                   </span>
-                  <button type="button" className={textLink} onClick={() => onRemoveAdded(id, id === "mdr" ? "24/7 MDR" : "the kit")}>
+                  <button type="button" className={textLink} onClick={() => onRemoveAdded(id, id === "mdr" ? "the MDR add-on" : "the kit")}>
                     Remove
                   </button>
                 </li>

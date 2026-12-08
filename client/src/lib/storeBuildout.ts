@@ -748,7 +748,7 @@ export function suggestionsFor(answers: BuildAnswers, cart: GuideCart, added: re
   if ((path === "managed" || path === "co_managed") && answers.mdr !== "yes" && !(cart.tier && mdrIncluded(cart.tier))) {
     out.push({
       id: "mdr",
-      title: "24/7 managed detection and response (MDR)",
+      title: "Managed detection and response (MDR) add-on",
       costLabel: MDR_ADDON_LABEL,
       why: goals.includes("threats")
         ? `You said stopping threats matters most. ${MDR_TIER_LINE}`
@@ -1012,7 +1012,7 @@ export function coverageFor(lines: GuideLine[], tier: GuideTier | null): Record<
       areas = TIER_COVERAGE[commercialBase(tier)];
     } else if (line.id === "mdr") {
       areas = ["watch", "respond"];
-      label = "24/7 MDR";
+      label = "MDR add-on";
     } else if (line.sku === GUIDE_CSRA.sku) {
       areas = ["know"];
     } else if (line.sku) {
