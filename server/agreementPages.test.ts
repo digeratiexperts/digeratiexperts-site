@@ -74,6 +74,35 @@ describe("public agreement pages", () => {
     }
   });
 
+  it("leaves no unresolved template token in either body", () => {
+    for (const rel of BODIES) {
+      expect(read(rel), rel).not.toMatch(/\{\{|\}\}/);
+      expect(read(rel), rel).not.toMatch(/class="sigblock"/);
+    }
+  });
+
+  it("only uses role mailboxes that the site resolves from the one domain constant", () => {
+    for (const rel of BODIES) {
+      const addresses = read(rel).match(/[A-Za-z0-9._-]+@[A-Za-z0-9.-]+/g) ?? [];
+      for (const raw of addresses) {
+        const a = raw.replace(/\.$/, "");
+        expect(a, rel).toMatch(/^(legal|billing|support)@digerati(-)?experts\.com$/);
+      }
+    }
+  });
+
+  it("states the revised Terms of Use payment terms and keeps the earlier wording in the archive", () => {
+    const tou = read("client/src/pages/legal/TermsOfUse.tsx");
+    expect(tou).toContain("1.5% per month");
+    expect(tou).toContain("simple interest on the unpaid principal only");
+    expect(tou).toContain("MSA Section 5.6 and Table 5-1");
+    expect(tou).toContain("tou-payment-terms-notice");
+    expect(tou).not.toMatch(/1% monthly interest|suspend services with 5 business days/);
+    const archive = read("client/src/pages/legal/LegalArchive.tsx");
+    expect(archive).toContain("1% monthly interest");
+    expect(archive).toContain("terms-of-use-section-7-prior");
+  });
+
   it("keeps the street address, VPN, admin@, a bare 'Digerati' and the draft marker out of the public text", () => {
     for (const rel of BODIES) {
       const html = read(rel);

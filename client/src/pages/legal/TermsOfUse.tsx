@@ -253,9 +253,10 @@ export default function TermsOfUse() {
                 <li>Invoices are due within 30 days of the invoice date, unless your Order Form states otherwise.</li>
                 <li>Accepted payment methods are ACH, wire transfer, check, and credit card (a processing fee may apply).</li>
                 <li>
-                  Undisputed amounts not paid when due accrue a late charge of 1.5% per month on the unpaid balance, or
-                  the maximum rate allowed by Arizona law if lower. The late charge accrues daily from the due date
-                  until paid. Digerati Experts does not charge a separate flat late fee.
+                  Undisputed amounts not paid when due accrue a late charge of 1.5% per month, or the maximum
+                  rate allowed by Arizona law if lower. The late charge is simple interest on the unpaid principal only,
+                  with no compounding. It accrues daily from the due date until paid. Digerati Experts does not charge
+                  a separate flat late fee.
                 </li>
                 <li>Other fees, such as reinstatement fees, are as stated in your Order Form.</li>
               </ul>
