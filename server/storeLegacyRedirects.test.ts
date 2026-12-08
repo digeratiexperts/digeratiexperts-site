@@ -40,6 +40,45 @@ describe("legacy /store destage", () => {
     });
   });
 
+  it("serves the store guide and the payment pages", () => {
+    expect(classifyLegacyStorePath("/store/guide")).toEqual({ kind: "public_store" });
+    expect(classifyLegacyStorePath("/store/pay")).toEqual({ kind: "public_store" });
+    expect(classifyLegacyStorePath("/store/pay/complete")).toEqual({ kind: "public_store" });
+    expect(classifyLegacyStorePath("/store/guide/")).toEqual({ kind: "public_store" });
+    expect(classifyLegacyStorePath("/store/pay/")).toEqual({ kind: "public_store" });
+    expect(classifyLegacyStorePath("/store/pay/complete/")).toEqual({ kind: "public_store" });
+    expect(classifyLegacyStorePath("/store/pay?cancelled=1")).toEqual({ kind: "public_store" });
+  });
+
+  it("still redirects or denies other legacy /store paths", () => {
+    expect(classifyLegacyStorePath("/store/quote-request")).toEqual({
+      kind: "public_redirect",
+      to: "/solutions/request",
+    });
+    expect(classifyLegacyStorePath("/store/order-confirmation")).toEqual({
+      kind: "public_redirect",
+      to: "/store",
+    });
+    expect(classifyLegacyStorePath("/store/quote-confirmation/abc123")).toEqual({
+      kind: "public_redirect",
+      to: "/solutions/request",
+    });
+    expect(classifyLegacyStorePath("/store/product/DE-SVC-MGD-BUSINESS-MO")).toEqual({
+      kind: "public_redirect",
+      to: "/solutions/proactive-business-ecosystem",
+    });
+    for (const path of [
+      "/store/guide/extra",
+      "/store/guides",
+      "/store/pay/extra",
+      "/store/payment",
+      "/store/cart",
+      "/store/unknown",
+    ]) {
+      expect(classifyLegacyStorePath(path), path).toEqual({ kind: "generic_deny" });
+    }
+  });
+
   it("maps authorized bookmarks into the warehouse", () => {
     expect(toWarehousePath("/store")).toBe("/internal/warehouse");
     expect(toWarehousePath("/store/product/DE-SVC-MGD-IT-MO")).toBe(
