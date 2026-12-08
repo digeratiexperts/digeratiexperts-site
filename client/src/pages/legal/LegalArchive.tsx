@@ -16,7 +16,7 @@ export default function LegalArchive() {
   return (
     <LegalDocumentLayout
       title="Legal Document Archive"
-      description="Versions and effective dates of DE's agreement documents, and earlier versions kept for reference."
+      description="Versions and effective dates of Digerati Experts agreement documents, and earlier versions kept for reference."
       canonical={AGREEMENT_PATHS.archive}
       icon={<Archive className="h-5 w-5" />}
     >
