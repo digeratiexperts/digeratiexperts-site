@@ -56,7 +56,7 @@ export async function loadManualVpnData(clientId: string): Promise<VpnData> {
   const records = await listManualRecords(clientId, "vpn_device");
   return {
     provider: "manual",
-    providerName: "DE-managed VPN",
+    providerName: "DE-managed Connect to office",
     service: { status: "staff_managed", checkedAt: new Date().toISOString() },
     reportsLiveStatus: false,
     devices: records.filter((r) => r.clientId === clientId).map(mapManualVpnRecord),

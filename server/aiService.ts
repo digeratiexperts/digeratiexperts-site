@@ -92,7 +92,7 @@ export const aiService = {
     if (content.includes("vpn") || content.includes("cannot connect")) {
       suggestions.push({
         type: "info",
-        content: "VPN connectivity issues often resolve after clearing cache. See KB: VPN Troubleshooting",
+        content: "Connect to office issues often resolve after clearing cache. See KB: Connect to office troubleshooting",
         confidence: 0.8,
         source: "knowledge_base",
       });

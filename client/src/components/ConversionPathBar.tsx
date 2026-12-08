@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowRight, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CTA } from "@/lib/ctaCopy";
-import { PRIMARY_PHONE } from "@/data/companyContact";
+import { PRIMARY_PHONE, hasPublicPhone } from "@/data/companyContact";
 import { PhoneLink } from "@/components/PhoneLink";
 
 type ConversionPathBarProps = {
@@ -61,7 +61,7 @@ export function ConversionPathBar({
             <ArrowRight className="ml-1 h-5 w-5" aria-hidden="true" />
           </a>
         </Button>
-        {showPhone ? (
+        {showPhone && hasPublicPhone() ? (
           <Button
             asChild
             size="lg"

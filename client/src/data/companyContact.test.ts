@@ -16,7 +16,8 @@ describe("companyContact", () => {
     } else {
       const digits = PRIMARY_PHONE.e164.slice(2);
       expect(PRIMARY_PHONE.telHref).toBe(`tel:+1${digits}`);
-      expect(PRIMARY_PHONE.schemaTelephone).toBe(`+1-${PRIMARY_PHONE.display}`);
+      expect(PRIMARY_PHONE.display).toBe(`(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`);
+      expect(PRIMARY_PHONE.schemaTelephone).toBe(`+1-${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`);
     }
   });
 

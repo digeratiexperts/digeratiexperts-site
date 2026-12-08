@@ -3,11 +3,33 @@ import { buildOrganizationSchema, organizationSchemaScriptTag, ORGANIZATION_ID }
 import { applyOrganizationSchema } from "./routeMeta";
 
 describe("organization schema", () => {
-  it("is one entity with a stable @id and no unapproved public phone", () => {
+  it("is one entity with a stable @id, the published number, and no street address", () => {
     const org = buildOrganizationSchema();
     expect(org["@id"]).toBe(ORGANIZATION_ID);
-    expect(org).not.toHaveProperty("telephone");
-    expect(org.contactPoint).not.toHaveProperty("telephone");
+    expect(org.telephone).toBe("+1-480-896-0033");
+    expect(org.address).toEqual({
+      "@type": "PostalAddress",
+      addressLocality: "Chandler",
+      addressRegion: "AZ",
+      addressCountry: "US",
+    });
+    expect(org.address).not.toHaveProperty("streetAddress");
+    expect(org.contactPoint).toEqual([
+      {
+        "@type": "ContactPoint",
+        contactType: "sales",
+        email: "admin@digeratiexperts.com",
+        areaServed: "US",
+        availableLanguage: "English",
+      },
+      {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        telephone: "+1-480-896-0033",
+        areaServed: "US",
+        availableLanguage: "English",
+      },
+    ]);
   });
 
   it("lists only live social profiles in sameAs", () => {

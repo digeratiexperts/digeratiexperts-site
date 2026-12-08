@@ -985,7 +985,8 @@ function Router() {
           <PortalInfrastructure />
         </Suspense>
       )} />
-      <Route path="/portal/vpn" component={() => (
+      <Route path="/portal/vpn">{() => <Redirect to="/portal/connect-to-office" replace />}</Route>
+      <Route path="/portal/connect-to-office" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <PortalVPN />
         </Suspense>

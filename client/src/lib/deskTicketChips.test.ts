@@ -42,7 +42,7 @@ describe("DE Desk ticket chips", () => {
     const fromEmail = applyDeskTicketChip(email, { message: "" });
     const switched = applyDeskTicketChip(signIn, { message: fromEmail.message });
     expect(switched.subject).toBe("Account or login problem");
-    expect(switched.message).toContain("password, MFA, VPN");
+    expect(switched.message).toContain("password, MFA, Connect to office");
 
     const custom = applyDeskTicketChip(signIn, {
       message: "Outlook will not open on Jane's laptop since 9am.",

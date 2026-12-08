@@ -151,7 +151,7 @@ export const CAMPAIGNS: CampaignPage[] = [
     ],
     includes: [
       `${pricing.it.label}: ${formatUserPrice("it")}, ${formatPrice(pricing.it.monthlyMinimum)}/mo minimum — service desk, endpoint foundation, identity guidance, documented baseline`,
-      `${pricing.office.label}: ${formatUserPrice("office")}, ${formatPrice(pricing.office.monthlyMinimum)}/mo minimum — adds managed network, stronger identity, email anti-phishing, endpoint backup, annual review`,
+      `${pricing.office.label}: ${formatUserPrice("office")}, ${formatPrice(pricing.office.monthlyMinimum)}/mo minimum — adds DE CoreStack Network, stronger identity, email anti-phishing, endpoint backup, annual review`,
       `${pricing.business.label}: ${formatUserPrice("business")}, ${formatPrice(pricing.business.monthlyMinimum)}/mo minimum — adds threat detection, awareness training, BCDR posture, compliance reporting support`,
       `${pricing.enterprise.label}: ${formatUserPrice("enterprise")}, ${formatPrice(pricing.enterprise.monthlyMinimum)}/mo minimum — adds unified posture reporting, advanced compliance reporting, custom BCDR support, quarterly reviews`,
     ],
