@@ -138,3 +138,59 @@ export function storeStateBlocklistPayload(): {
     message: STORE_STATE_BLOCKLIST_NOTICE,
   };
 }
+/** Same approved notice, under the name the store checkout and Hub quote code use. */
+export const STORE_STATE_NOT_SERVED_MESSAGE = STORE_STATE_BLOCKLIST_NOTICE;
+
+/**
+ * The CA/NY/MA/HI blocklist is always on in code, so the checkout readiness
+ * check is always met. Online payment still needs its own STORE_STRIPE_CHECKOUT
+ * flag, which stays off until it is turned on deliberately.
+ */
+export function storeStateBlocklistReady(
+  _env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
+): boolean {
+  return true;
+}
+
+/** True when the region (code or name) is California, New York, Massachusetts or Hawaii. */
+export function isBlockedStoreState(
+  state: string | null | undefined,
+  _env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
+): boolean {
+  return isBlockedUsRegion(state);
+}
+
+/** Uppercase two-letter codes from a Hub `blockedRegions` list. Non-strings are dropped. */
+export function blockedStoreRegions(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const part of raw) {
+    if (typeof part !== "string") continue;
+    const state = part.trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(state) || seen.has(state)) continue;
+    seen.add(state);
+    out.push(state);
+  }
+  return out;
+}
+
+/**
+ * Buyer-facing 409 `state_not_served` copy. CA, NY, MA and HI on the
+ * whole-state list always use the approved notice. A narrowed item-type
+ * refusal keeps the Hub's wording. The site never adds a reason.
+ */
+export function buyerStateNotServedMessage(input: {
+  blockedRegions?: string[];
+  blockedItemTypes?: unknown;
+  hubError?: string | null;
+}): string {
+  const regions = (input.blockedRegions ?? []).map((r) => r.trim().toUpperCase());
+  const listed = regions.filter((r) => (STORE_BLOCKED_STATE_CODES as readonly string[]).includes(r));
+  const itemTypes = Array.isArray(input.blockedItemTypes)
+    ? input.blockedItemTypes.filter((t): t is string => typeof t === "string" && t.trim().length > 0)
+    : [];
+  if (listed.length > 0 && itemTypes.length === 0) return STORE_STATE_NOT_SERVED_MESSAGE;
+  const text = (input.hubError ?? "").trim();
+  return text || STORE_STATE_NOT_SERVED_MESSAGE;
+}

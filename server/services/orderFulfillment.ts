@@ -75,7 +75,16 @@ function formatItemsForEmail(items: LineItem[]) {
   }));
 }
 
+/** "hub": the Hub sends the receipt when it accepts the paid order; the site sends none. */
+export function storeReceiptChannel(env: NodeJS.ProcessEnv = process.env): "site" | "hub" {
+  return (env.STORE_RECEIPT_EMAIL || "").trim().toLowerCase() === "hub" ? "hub" : "site";
+}
+
 async function sendConfirmation(order: StoreOrder, items: LineItem[]): Promise<void> {
+  if (storeReceiptChannel() === "hub") {
+    logSecurity("ORDER_CONFIRMATION_EMAIL", { orderId: order.id, orderNumber: order.orderNumber, sent: false, channel: "hub" });
+    return;
+  }
   if (!order.billingEmail) {
     console.warn("[ORDER FULFILLMENT] No billing email — skipping confirmation", {
       orderId: order.id,

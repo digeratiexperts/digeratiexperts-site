@@ -4,6 +4,7 @@ import { portalAgreementSignatures, type StoreOrder } from "@shared/schema";
 import { db } from "../db";
 import { logger } from "../logger";
 import { raisePaidOrderAlert } from "./hubPaidOrderAlerts";
+import { STORE_ORDER_AGREEMENTS } from "@shared/storeOrderAgreements";
 import { buildPaidOrderPayload, type PaidOrderAcknowledgement, type PaidOrderSource } from "./hubPaidOrderPayload";
 import { paidOrderOutboxRepo, type PaidOrderOutboxRepo, type PaidOrderOutboxStatus } from "./hubPaidOrderOutbox";
 
@@ -25,11 +26,44 @@ export function isHubPaidOrderHandoffEnabled(env: NodeJS.ProcessEnv = process.en
 export interface PaidOrderContext {
   acknowledgements: PaidOrderAcknowledgement[];
   hubAccountId: string | null;
+  /** What the buyer accepted at checkout for this order (store_order_acceptances). */
+  orderAcceptances?: PaidOrderAcknowledgement[];
+  paymentReference?: string | null;
+  shipTo?: unknown;
+  selection?: { path: string | null; kit: string | null } | null;
+}
+
+/** Checkout acceptances as acknowledgements with scope "order". */
+export function orderAcceptancesAsAcknowledgements(
+  rows: Array<{ id: string; agreementKey: string; agreementVersion: string; acceptedAt: Date | string }>,
+): PaidOrderAcknowledgement[] {
+  return rows.map((row) => ({
+    id: row.id,
+    agreementKey: row.agreementKey,
+    agreementVersion: row.agreementVersion,
+    scope: "order",
+    signedAt: row.acceptedAt,
+    documentSha256: null,
+  }));
+}
+
+async function loadOrderLevel(order: PaidOrderSource): Promise<Pick<PaidOrderContext, "orderAcceptances" | "paymentReference" | "shipTo" | "selection">> {
+  if (!db) return {};
+  const { createDbStripeCheckoutRepo } = await import("../storeStripeRepo");
+  const repo = createDbStripeCheckoutRepo(db);
+  const [payment, acceptances] = await Promise.all([repo.getPayment(order.id), repo.listAcceptances(order.id)]);
+  return {
+    orderAcceptances: orderAcceptancesAsAcknowledgements(acceptances),
+    paymentReference: payment?.paymentId ?? null,
+    shipTo: payment?.shipToAddress ?? null,
+    selection: payment?.selection ?? null,
+  };
 }
 
 async function loadContext(order: PaidOrderSource): Promise<PaidOrderContext> {
+  const orderLevel = await loadOrderLevel(order);
   const clientId = order.clientId;
-  if (!clientId) return { acknowledgements: [], hubAccountId: null };
+  if (!clientId) return { acknowledgements: [], hubAccountId: null, ...orderLevel };
 
   const acknowledgements =
     db
@@ -48,7 +82,41 @@ async function loadContext(order: PaidOrderSource): Promise<PaidOrderContext> {
       : [];
 
   const { getClient } = await import("../portalAuthStore");
-  return { acknowledgements, hubAccountId: getClient(clientId)?.hubAccountId || null };
+  return { acknowledgements, hubAccountId: getClient(clientId)?.hubAccountId || null, ...orderLevel };
+}
+
+const PAYMENT_INTENT = /^pi_[A-Za-z0-9_]+$/;
+
+/**
+ * What the Hub needs from a Stripe store order, checked before it is sent so a
+ * gap is a failed hand-off with an alert here, not a review flag there: the
+ * PaymentIntent id (a refund finds its order by it), an order-scope
+ * acknowledgement for every store document the order needs (the warranty and
+ * preinstalled-software documents too when anything ships), and a ship-to
+ * address when anything ships.
+ */
+export function assertStripeOrderReady(
+  order: Pick<StoreOrder, "lineItems">,
+  context: Pick<PaidOrderContext, "orderAcceptances" | "paymentReference" | "shipTo">,
+): void {
+  if (!PAYMENT_INTENT.test(context.paymentReference ?? "")) {
+    throw new Error("payment_reference_invalid: the Stripe PaymentIntent id (pi_...) is not recorded for this order");
+  }
+  const accepted = new Set((context.orderAcceptances ?? []).filter((a) => a.scope === "order").map((a) => a.agreementKey));
+  if (accepted.size === 0) {
+    throw new Error("acknowledgements_missing: no checkout acceptances are recorded for this order");
+  }
+  const lines = Array.isArray(order.lineItems) ? (order.lineItems as Array<{ fulfillment?: unknown }>) : [];
+  const ships = lines.some((l) => l?.fulfillment === "ship" || l?.fulfillment === "drop_ship");
+  const missing = STORE_ORDER_AGREEMENTS.filter((a) => a.appliesTo === "every_order" || (a.appliesTo === "hardware" && ships))
+    .map((a) => a.key)
+    .filter((key) => !accepted.has(key));
+  if (missing.length > 0) {
+    throw new Error(`acknowledgements_missing: no acceptance is recorded for ${missing.join(", ")}`);
+  }
+  if (ships && !context.shipTo) {
+    throw new Error("ship_to_missing: this order ships and has no delivery address");
+  }
 }
 
 export interface HandoffDeps {
@@ -83,10 +151,15 @@ export async function handOffPaidOrder(order: StoreOrder, deps: HandoffDeps = {}
   let body: string | null = null;
   let buildError: string | null = null;
   try {
+    // A store checkout order is released only with the buyer's acceptances on record.
+    if (order.paymentMethod === "stripe") assertStripeOrderReady(order, context);
     const payload = buildPaidOrderPayload({
       order,
       hubAccountId: context.hubAccountId,
-      acknowledgements: context.acknowledgements,
+      acknowledgements: [...(context.orderAcceptances ?? []), ...context.acknowledgements],
+      paymentReference: context.paymentReference ?? null,
+      shipTo: context.shipTo,
+      selection: context.selection ?? null,
       now,
     });
     body = JSON.stringify(payload);

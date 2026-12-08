@@ -117,6 +117,8 @@ export function buildPaidOrderPayload(input: {
   acknowledgements?: PaidOrderAcknowledgement[];
   selection?: PaidOrderSelection | null;
   shipTo?: unknown;
+  /** The processor's payment id when it is not stored on the order row (Stripe). */
+  paymentReference?: string | null;
   now?: Date;
 }): HubPaidOrder {
   const { order } = input;
@@ -158,7 +160,7 @@ export function buildPaidOrderPayload(input: {
       currency: "USD",
       payment: {
         processor: processorSlug(order.paymentMethod),
-        reference: text(order.zohoPaymentId),
+        reference: text(input.paymentReference) ?? text(order.zohoPaymentId),
       },
     },
     lineItems,
