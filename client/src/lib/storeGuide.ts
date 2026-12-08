@@ -3,6 +3,7 @@ import {
   GUIDE_CSRA,
   GUIDE_TIER_KEYS,
   guideCatalogItem,
+  guideGcchTier,
   guideTier,
   isGuidePriced,
   type GuideCatalogItem,
@@ -31,7 +32,10 @@ import type { DeliveryPreference, DeviceOwnership, InternalItStatus } from "@/li
  *   checkout-enabled or has no resolved price reads "Quoted after review".
  * - MDR is included only in ProActive Enterprise and Enterprise GCCH. On any
  *   other plan it is a paid add-on that DE quotes; no price is shown.
- * - Enterprise GCCH has no published price, so it is always quoted.
+ * - GCC High plans stay hidden until the buyer says they need Microsoft
+ *   government (GCC High) licensing. The recommendation then switches to the
+ *   GCC High equivalent. Their prices come from the Hub catalog only; if the
+ *   Hub has not published a price, the plan is quoted after review.
  * - The Cybersecurity Risk Assessment is the canonical one-time price and is
  *   not credited toward a later agreement.
  */
@@ -55,7 +59,10 @@ export type PeopleBand = "1-10" | "11-30" | "31-100" | "100+";
 export type Remote = "yes" | "no" | "not-sure";
 export type Framework = "hipaa" | "ftc" | "pci" | "cmmc";
 export type MdrAnswer = "yes" | "later" | "none";
-export type GuideTier = ProActiveTierKey | "enterprise_gcch";
+export type GovernmentSkusAnswer = "yes" | "no";
+export type GcchTierKey = `${ProActiveTierKey}_gcch`;
+export type GuideTier = ProActiveTierKey | GcchTierKey;
+export const GCCH_TIER_KEYS: readonly GcchTierKey[] = ["it_gcch", "office_gcch", "business_gcch", "enterprise_gcch"];
 
 export type GuideCounts = { users: number; computers: number; mobile: number; sites: number };
 
@@ -69,6 +76,8 @@ export type GuideAnswers = {
   ownership?: Exclude<DeviceOwnership, "">;
   remote?: Remote;
   frameworks?: Framework[];
+  /** Set when the buyer answers the Microsoft GCC High licensing question. */
+  governmentSkus?: GovernmentSkusAnswer;
   mdr?: MdrAnswer;
   coverage?: string[];
   equipment?: string[];
@@ -88,6 +97,7 @@ export type QuestionId =
   | "ownership"
   | "remote"
   | "frameworks"
+  | "governmentSkus"
   | "mdr"
   | "coverage"
   | "equipment";
@@ -169,18 +179,37 @@ export function itemCostLabel(product: GuideCatalogItem): string {
   return unit ? `${price} / ${unit} / ${suffix}` : `${price} / ${suffix}`;
 }
 
-export function tierCostLabel(tier: ProActiveTierKey): string {
+export function isGcchTier(tier: GuideTier): tier is GcchTierKey {
+  return (GCCH_TIER_KEYS as readonly string[]).includes(tier);
+}
+
+export function commercialBase(tier: GuideTier): ProActiveTierKey {
+  return isGcchTier(tier) ? (tier.slice(0, -5) as ProActiveTierKey) : tier;
+}
+
+export function gcchEquivalent(base: ProActiveTierKey): GcchTierKey {
+  return `${base}_gcch`;
+}
+
+export function needsGovernmentSkus(answers: GuideAnswers): boolean {
+  return answers.governmentSkus === "yes";
+}
+
+export function tierCostLabel(tier: GuideTier): string {
+  if (isGcchTier(tier)) {
+    const t = guideGcchTier(commercialBase(tier));
+    if (t.perUser === null) return QUOTED_AFTER_REVIEW;
+    const minimum = t.monthlyMinimum !== null ? `, ${money(t.monthlyMinimum)} / mo minimum` : "";
+    return `${money(t.perUser)} / user / mo${minimum}`;
+  }
   const t = guideTier(tier);
   return `${money(t.perUser)} / user / mo, ${money(t.monthlyMinimum)} / mo minimum`;
 }
 
-export const TIER_LABELS: Record<GuideTier, string> = {
-  it: guideTier("it").label,
-  office: guideTier("office").label,
-  business: guideTier("business").label,
-  enterprise: guideTier("enterprise").label,
-  enterprise_gcch: "ProActive Enterprise GCCH",
-};
+/** Public name for a plan. GCC High labels come from the Hub when it sent one. */
+export function tierLabel(tier: GuideTier): string {
+  return isGcchTier(tier) ? guideGcchTier(commercialBase(tier)).label : guideTier(tier).label;
+}
 
 /* ------------------------------------------------------------------------ */
 /* Option lists                                                              */
@@ -335,12 +364,29 @@ export function questionOrder(answers: GuideAnswers): QuestionId[] {
       return ["path", ...PROFILE, "coverage", "mdr"];
     case "managed":
     case "unsure":
-      return ["path", ...PROFILE, "remote", "frameworks", "mdr"];
+      return ["path", ...PROFILE, "remote", "frameworks", "governmentSkus", "mdr"];
   }
 }
 
 export function mdrIncluded(tier: GuideTier): boolean {
   return tier === "enterprise" || tier === "enterprise_gcch";
+}
+
+/** The commercial plan the answers point to, or its GCC High equivalent when requested. */
+export function recommendedGuideTier(answers: GuideAnswers): GuideTier {
+  const base = recommendedTier(answers);
+  return needsGovernmentSkus(answers) ? gcchEquivalent(base) : base;
+}
+
+/** Plans the cart may switch among for these answers. GCC High stays hidden unless requested. */
+export function visibleGuideTiers(answers: GuideAnswers): GuideTier[] {
+  return needsGovernmentSkus(answers) ? [...GUIDE_TIER_KEYS, ...GCCH_TIER_KEYS] : [...GUIDE_TIER_KEYS];
+}
+
+/** A stored plan pick is kept only when that plan is still offered. */
+export function allowedTierOverride(answers: GuideAnswers, override: GuideTier | undefined): GuideTier | undefined {
+  if (!override) return undefined;
+  return visibleGuideTiers(answers).includes(override) ? override : undefined;
 }
 
 export function getQuestion(id: QuestionId, answers: GuideAnswers): GuideQuestion {
@@ -393,8 +439,19 @@ export function getQuestion(id: QuestionId, answers: GuideAnswers): GuideQuestio
         options: FRAMEWORK_OPTIONS,
         noneLabel: "None for now",
       };
+    case "governmentSkus":
+      return {
+        id,
+        kind: "single",
+        title: "Do you need Microsoft government (GCC High) licensing?",
+        subline: "Choose yes if your work has to run in Microsoft GCC High.",
+        options: [
+          { value: "yes", label: "Yes, we need GCC High" },
+          { value: "no", label: "No, not for this order" },
+        ],
+      };
     case "mdr": {
-      const tier = recommendedTier(answers);
+      const tier = recommendedGuideTier(answers);
       const included = effectivePath(answers) === "managed" && mdrIncluded(tier);
       return {
         id,
@@ -402,7 +459,7 @@ export function getQuestion(id: QuestionId, answers: GuideAnswers): GuideQuestio
         title: "Do you want managed detection and response (MDR)?",
         subline: MDR_TIER_LINE,
         options: [
-          { value: "yes", label: "Yes, include MDR", costLabel: included ? `Included in ${TIER_LABELS[tier]}` : MDR_ADDON_LABEL },
+          { value: "yes", label: "Yes, include MDR", costLabel: included ? `Included in ${tierLabel(tier)}` : MDR_ADDON_LABEL },
           { value: "later", label: "Not sure, ask me later" },
         ],
         noneLabel: "None for now",
@@ -597,17 +654,20 @@ function csraLine(): GuideLine {
 }
 
 function planLine(tier: GuideTier, users: number): GuideLine {
-  if (tier === "enterprise_gcch") {
+  if (isGcchTier(tier)) {
+    const t = guideGcchTier(commercialBase(tier));
+    const priced = t.perUser !== null;
     return {
       id: "plan",
       sku: null,
-      label: TIER_LABELS.enterprise_gcch,
-      detail: "Government cloud for CMMC and DFARS work.",
+      label: t.label,
+      detail: "Microsoft GCC High plan.",
       cadence: "monthly",
-      unitPrice: null,
+      unitPrice: priced ? t.perUser : null,
       qty: users,
       unit: "user",
-      costLabel: QUOTED_AFTER_REVIEW,
+      minimum: t.monthlyMinimum ?? undefined,
+      costLabel: tierCostLabel(tier),
       qtyEditable: true,
       removable: false,
       familyIds: MANAGED_FAMILIES,
@@ -642,7 +702,7 @@ function mdrLine(tier: GuideTier | null): GuideLine {
     unitPrice: included ? 0 : null,
     qty: 1,
     unit: "",
-    costLabel: included ? `Included in ${TIER_LABELS[tier as GuideTier]}` : MDR_ADDON_LABEL,
+    costLabel: included ? `Included in ${tierLabel(tier as GuideTier)}` : MDR_ADDON_LABEL,
     qtyEditable: false,
     removable: !included,
     familyIds: ["cybersecurity_operations"],
@@ -686,12 +746,12 @@ export function buildStoreGuideCart(answers: GuideAnswers, tierOverride?: GuideT
   let tier: GuideTier | null = null;
 
   if (path === "managed") {
-    tier = tierOverride ?? recommendedTier(answers);
+    tier = allowedTierOverride(answers, tierOverride) ?? recommendedGuideTier(answers);
     lines.push(planLine(tier, counts.users));
     if (mdrIncluded(tier) || answers.mdr === "yes") lines.push(mdrLine(tier));
     lines.push(csraLine());
-    if ((answers.frameworks ?? []).includes("cmmc") && tier !== "enterprise_gcch") {
-      notes.push(`CMMC or DFARS work may call for ${TIER_LABELS.enterprise_gcch}, which is ${QUOTED_AFTER_REVIEW.toLowerCase()}.`);
+    if ((answers.frameworks ?? []).includes("cmmc") && !needsGovernmentSkus(answers)) {
+      notes.push("CMMC or DFARS work may call for Microsoft GCC High licensing. You can choose that on the government licensing question.");
     }
     if ((answers.frameworks ?? []).length) {
       const family = lines.find((line) => line.id === "plan");
@@ -942,7 +1002,7 @@ function lineSummary(line: GuideLine): string {
 export function handoffNotes(state: GuideState, cart: GuideCart, lines: GuideLine[]): string {
   const totals = cartTotals(lines);
   const parts: string[] = ["Built with the store guide."];
-  if (cart.tier) parts.push(`Plan: ${TIER_LABELS[cart.tier]}`);
+  if (cart.tier) parts.push(`Plan: ${tierLabel(cart.tier)}`);
   parts.push("Recommended cart:", ...lines.map(lineSummary));
   const sums: string[] = [];
   if (totals.monthly) sums.push(`${money(totals.monthly)} / mo`);
@@ -951,6 +1011,7 @@ export function handoffNotes(state: GuideState, cart: GuideCart, lines: GuideLin
   if (totals.quoted) sums.push(`${totals.quoted} quoted after review`);
   if (sums.length) parts.push(`Estimate: ${sums.join(", ")}`);
   if (state.answers.frameworks?.length) parts.push(`Rules: ${state.answers.frameworks.join(", ").toUpperCase()}`);
+  if (state.answers.governmentSkus === "yes") parts.push("Government licensing: Microsoft GCC High");
   if (state.answers.remote) parts.push(`Remote work: ${state.answers.remote}`);
   if (state.acknowledgements) {
     parts.push(

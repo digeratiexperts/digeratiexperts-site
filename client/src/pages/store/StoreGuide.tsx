@@ -9,6 +9,9 @@ import { DE_LOGO_REVERSE } from "@/lib/brandAssets";
 import { PRIMARY_PHONE } from "@/data/companyContact";
 import { PRICING_SCOPE_NOTE } from "@/data/pricing";
 import { SOLUTION_REQUEST_PATH } from "@/lib/businessNeeds";
+import { hubCatalogWanted, loadHubCatalog, payableGuideLines } from "@/lib/guideCatalog";
+import { storeGuidePayEnabled } from "@/lib/storeGuideFlag";
+import { writeStoreCart } from "@/lib/storeCart";
 import {
   FAMILY_IDS,
   readSolutionDraft,
@@ -18,8 +21,6 @@ import {
 } from "@/lib/solutionDraft";
 import {
   ACKNOWLEDGEMENTS_VERSION,
-  TIER_LABELS,
-  QUOTED_AFTER_REVIEW,
   acknowledgementsFor,
   answerQuestion,
   applyCartEdits,
@@ -39,9 +40,11 @@ import {
   lineTotal,
   questionOrder,
   readGuideState,
-  recommendedTier,
+  recommendedGuideTier,
   selectedValues,
   tierCostLabel,
+  tierLabel,
+  visibleGuideTiers,
   writeGuideHandoff,
   writeGuideState,
   type AcknowledgementId,
@@ -68,7 +71,9 @@ const chromeLink =
 const ghostButton =
   "inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-white/70 hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899]";
 const PROFILE_STEPS: QuestionId[] = ["itToday", "people", "counts", "ownership"];
-const TIERS: GuideTier[] = ["it", "office", "business", "enterprise", "enterprise_gcch"];
+const STORE_PAY_PATH = "/store/pay";
+const PAY_ENABLED = storeGuidePayEnabled(import.meta.env);
+const HUB_CATALOG = hubCatalogWanted(import.meta.env);
 
 function isQuestionStep(step: GuideStep): step is QuestionId {
   return step !== "cart" && step !== "agree";
@@ -88,6 +93,19 @@ export default function StoreGuide() {
   const [state, setState] = useState<GuideState>(() => saved ?? emptyGuideState());
   const [resumeOffered, setResumeOffered] = useState(() => Boolean(saved && (saved.history.length > 0 || saved.step !== "path")));
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // Bumped when the Hub catalog loads so prices re-read from it.
+  const [catalogRevision, setCatalogRevision] = useState(0);
+
+  useEffect(() => {
+    if (!HUB_CATALOG) return;
+    let live = true;
+    void loadHubCatalog().then((applied) => {
+      if (live && applied) setCatalogRevision((n) => n + 1);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   // Paint the site canvas to match, like the quote wizard room does with paper.
   useEffect(() => {
@@ -138,9 +156,18 @@ export default function StoreGuide() {
   };
 
   /* ----------------------------- cart state ----------------------------- */
-  const cart = useMemo(() => buildStoreGuideCart(state.answers, state.edits.tier), [state.answers, state.edits.tier]);
+  // catalogRevision: re-price when the Hub catalog arrives.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const cart = useMemo(() => buildStoreGuideCart(state.answers, state.edits.tier), [state.answers, state.edits.tier, catalogRevision]);
   const lines = useMemo(() => applyCartEdits(cart, state.edits), [cart, state.edits]);
   const totals = cartTotals(lines);
+  const payable = PAY_ENABLED ? payableGuideLines(lines) : null;
+
+  const payOnline = () => {
+    if (!payable) return;
+    writeStoreCart(payable, { path: cart.path ?? null, kit: null });
+    navigate(STORE_PAY_PATH);
+  };
 
   let body: ReactNode;
   if (isQuestionStep(state.step)) {
@@ -170,6 +197,7 @@ export default function StoreGuide() {
         onEdits={(edits) => save({ ...state, edits })}
         onAnswerMissing={(id) => go(id)}
         onContinue={() => go("agree")}
+        onPayOnline={payable ? payOnline : undefined}
       />
     );
   } else {
@@ -369,6 +397,7 @@ function CartStep({
   onEdits,
   onAnswerMissing,
   onContinue,
+  onPayOnline,
 }: {
   state: GuideState;
   lines: GuideLine[];
@@ -381,11 +410,14 @@ function CartStep({
   onEdits: (edits: GuideState["edits"]) => void;
   onAnswerMissing: (id: QuestionId) => void;
   onContinue: () => void;
+  /** Set when every line is a priced one-time item the store takes payment for online. */
+  onPayOnline?: () => void;
 }) {
   const edits = state.edits;
   const removed = cartLines.filter((line) => line.removable && (edits.removed ?? []).includes(line.id));
   const missing = PROFILE_STEPS.find((id) => !isAnswered(id, state.answers));
-  const suggestedTier = path === "managed" ? recommendedTier(state.answers) : null;
+  const suggestedTier = path === "managed" ? recommendedGuideTier(state.answers) : null;
+  const tiers = visibleGuideTiers(state.answers);
 
   const setQty = (line: GuideLine, qty: number) => onEdits({ ...edits, qty: { ...(edits.qty ?? {}), [line.id]: clampQty(qty) } });
   const remove = (line: GuideLine) => onEdits({ ...edits, removed: [...(edits.removed ?? []), line.id] });
@@ -402,7 +434,7 @@ function CartStep({
         <fieldset className="mt-6">
           <legend className="text-sm font-semibold text-white/80">Plan</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            {TIERS.map((key) => {
+            {tiers.map((key) => {
               const active = tier === key;
               return (
                 <button
@@ -415,10 +447,10 @@ function CartStep({
                   }`}
                 >
                   <span className="font-medium">
-                    {TIER_LABELS[key]}
+                    {tierLabel(key)}
                     {key === suggestedTier ? <span className="ml-2 rounded bg-white/10 px-1.5 py-0.5 text-[11px] text-white/70">Suggested</span> : null}
                   </span>
-                  <span className="text-xs text-white/55">{key === "enterprise_gcch" ? QUOTED_AFTER_REVIEW : tierCostLabel(key)}</span>
+                  <span className="text-xs text-white/55">{tierCostLabel(key)}</span>
                 </button>
               );
             })}
@@ -508,7 +540,27 @@ function CartStep({
         </div>
       ) : null}
 
-      <div className="mt-7 flex justify-end">
+      {onPayOnline ? (
+        <p className="mt-6 text-sm text-white/60" data-testid="guide-pay-note">
+          These items can be paid for online now. Prices shown are before tax. Sales tax is calculated at checkout from your address, before you pay. Already a Digerati Experts client? You can go straight to payment.
+        </p>
+      ) : lines.length > 0 ? (
+        <p className="mt-6 text-sm text-white/60" data-testid="guide-quote-note">
+          This recommendation is sold by quote, or it includes a plan we confirm before billing. Request a quote and Digerati Experts will confirm the price, tax and any shipping before anything is charged.
+        </p>
+      ) : null}
+
+      <div className="mt-7 flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-end">
+        {onPayOnline ? (
+          <button
+            type="button"
+            onClick={onPayOnline}
+            data-testid="guide-pay-online"
+            className="min-h-[48px] rounded-xl border border-white/25 px-6 text-base font-semibold text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ec4899]"
+          >
+            Pay online instead
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={onContinue}

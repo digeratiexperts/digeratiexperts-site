@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { monthlyForSeats, pricing } from "@/data/pricing";
 import { storeProducts } from "@/data/storeProducts";
 import { solutionScenarios } from "@/data/solutionScenarios";
@@ -29,17 +29,22 @@ import {
   parseGuideState,
   questionOrder,
   readGuideHandoffNotes,
+  recommendedGuideTier,
   recommendedTier,
   selectedValues,
   storeGuideEnabled,
+  visibleGuideTiers,
   type GuideAnswers,
 } from "@/lib/storeGuide";
+import { applyHubCatalog, resetHubCatalog } from "@/lib/guideCatalog";
 
 const counts = (users: number, sites = 1) => ({ users, computers: users, mobile: 0, sites });
 
 function managed(users: number, extra: GuideAnswers = {}): GuideAnswers {
   return { path: "managed", counts: counts(users), countsConfirmed: true, remote: "no", frameworks: [], mdr: "none", ...extra };
 }
+
+afterEach(() => resetHubCatalog());
 
 describe("store guide flag", () => {
   it("is off unless the build turns it on", () => {
@@ -94,7 +99,7 @@ describe("store guide catalog references", () => {
 describe("store guide question tree", () => {
   it("asks one question at a time and branches on the first answer", () => {
     expect(questionOrder({})).toEqual(["path"]);
-    expect(questionOrder({ path: "managed" })).toEqual(["path", "itToday", "people", "counts", "ownership", "remote", "frameworks", "mdr"]);
+    expect(questionOrder({ path: "managed" })).toEqual(["path", "itToday", "people", "counts", "ownership", "remote", "frameworks", "governmentSkus", "mdr"]);
     expect(questionOrder({ path: "co_managed" })).toEqual(["path", "itToday", "people", "counts", "ownership", "coverage", "mdr"]);
     expect(questionOrder({ path: "ready" })).toEqual(["path", "itToday", "people", "counts", "ownership", "equipment"]);
     expect(questionOrder({ path: "standalone" })).toEqual(["path", "situationGroup", "situation", "services", "itToday", "people", "counts", "ownership"]);
@@ -147,6 +152,10 @@ describe("store guide question tree", () => {
     expect(small.options[0].costLabel).toBe(MDR_ADDON_LABEL);
     const large = getQuestion("mdr", managed(40));
     expect(large.options[0].costLabel).toBe("Included in ProActive Enterprise");
+    const gcch = getQuestion("mdr", managed(40, { governmentSkus: "yes" }));
+    expect(gcch.options[0].costLabel).toBe("Included in ProActive Enterprise GCCH");
+    const businessGcch = getQuestion("mdr", managed(20, { remote: "yes", governmentSkus: "yes" }));
+    expect(businessGcch.options[0].costLabel).toBe(MDR_ADDON_LABEL);
     const coManaged = getQuestion("mdr", { path: "co_managed", counts: counts(40) });
     expect(coManaged.options[0].costLabel).toBe(MDR_ADDON_LABEL);
   });
@@ -202,8 +211,40 @@ describe("buildStoreGuideCart", () => {
     expect(buildStoreGuideCart(managed(20, { mdr: "none" })).lines.some((line) => line.id === "mdr")).toBe(false);
   });
 
-  it("quotes Enterprise GCCH after review and never prices it", () => {
-    const cart = buildStoreGuideCart(managed(40, { frameworks: ["cmmc"] }), "enterprise_gcch");
+  it("hides GCC High plans until the buyer asks for government licensing", () => {
+    expect(visibleGuideTiers(managed(40))).toEqual(["it", "office", "business", "enterprise"]);
+    expect(recommendedGuideTier(managed(40, { frameworks: ["cmmc"] }))).toBe("enterprise");
+    const hidden = buildStoreGuideCart(managed(40, { frameworks: ["cmmc"] }));
+    expect(hidden.tier).toBe("enterprise");
+    expect(hidden.notes.join(" ")).toContain("Microsoft GCC High licensing");
+    expect(hidden.notes.join(" ")).not.toMatch(/\$[0-9]/);
+  });
+
+  it("switches the recommendation to the GCC High equivalent when government licensing is needed", () => {
+    expect(recommendedTier(managed(20, { remote: "yes", governmentSkus: "yes" }))).toBe("business");
+    expect(recommendedGuideTier(managed(20, { remote: "yes", governmentSkus: "yes" }))).toBe("business_gcch");
+    expect(recommendedGuideTier(managed(40, { governmentSkus: "yes" }))).toBe("enterprise_gcch");
+    expect(visibleGuideTiers(managed(8, { governmentSkus: "yes" }))).toEqual([
+      "it",
+      "office",
+      "business",
+      "enterprise",
+      "it_gcch",
+      "office_gcch",
+      "business_gcch",
+      "enterprise_gcch",
+    ]);
+
+    const question = getQuestion("governmentSkus", managed(8));
+    expect(question.title).toBe("Do you need Microsoft government (GCC High) licensing?");
+
+    // A leftover GCC High pick is ignored once the buyer says they do not need it.
+    const dropped = buildStoreGuideCart(managed(40, { governmentSkus: "no" }), "enterprise_gcch");
+    expect(dropped.tier).toBe("enterprise");
+  });
+
+  it("quotes a GCC High plan after review when the Hub has no price, and uses the Hub price when it does", () => {
+    const cart = buildStoreGuideCart(managed(40, { governmentSkus: "yes" }));
     const plan = cart.lines.find((line) => line.id === "plan")!;
     expect(plan.label).toBe("ProActive Enterprise GCCH");
     expect(plan.unitPrice).toBeNull();
@@ -211,8 +252,27 @@ describe("buildStoreGuideCart", () => {
     expect(cart.lines.find((line) => line.id === "mdr")!.costLabel).toBe("Included in ProActive Enterprise GCCH");
     expect(cartTotals(applyCartEdits(cart, {})).monthly).toBe(0);
 
-    const suggested = buildStoreGuideCart(managed(40, { frameworks: ["cmmc"] }));
-    expect(suggested.notes.join(" ")).toContain("Enterprise GCCH");
+    applyHubCatalog({
+      source: "hub",
+      tiers: [
+        { key: "ENT-GCCH", id: "enterprise-gcch", label: "ProActive Enterprise GCCH", aliases: ["Enterprise GCCH"], perUserMonthly: 410, monthlyMinimum: 5000, gcch: true },
+        { key: "Business-GCCH", perUserMonthly: 280, gcch: true },
+      ],
+    });
+    const priced = buildStoreGuideCart(managed(40, { governmentSkus: "yes" }));
+    const pricedPlan = priced.lines.find((line) => line.id === "plan")!;
+    expect(pricedPlan.unitPrice).toBe(410);
+    expect(pricedPlan.minimum).toBe(5000);
+    expect(pricedPlan.costLabel).toBe("$410 / user / mo, $5,000 / mo minimum");
+    expect(cartTotals(applyCartEdits(priced, {})).monthly).toBe(40 * 410);
+
+    const business = buildStoreGuideCart(managed(20, { remote: "yes", governmentSkus: "yes", mdr: "yes" }));
+    const businessPlan = business.lines.find((line) => line.id === "plan")!;
+    expect(businessPlan.label).toBe("Business-GCCH");
+    expect(businessPlan.unitPrice).toBe(280);
+    expect(businessPlan.minimum).toBeUndefined();
+    expect(business.lines.find((line) => line.id === "mdr")!.costLabel).toBe(MDR_ADDON_LABEL);
+    resetHubCatalog();
   });
 
   it("prices co-managed areas per endpoint, user and site from the numbers card", () => {
@@ -310,12 +370,13 @@ describe("acknowledgements and handoff", () => {
   });
 
   it("summarizes the cart and the acceptance for the request notes within 2,000 characters", () => {
-    const answers = managed(20, { remote: "yes", mdr: "yes", frameworks: ["hipaa"] });
+    const answers = managed(20, { remote: "yes", mdr: "yes", frameworks: ["hipaa"], governmentSkus: "yes" });
     const cart = buildStoreGuideCart(answers);
     const lines = applyCartEdits(cart, {});
     const state = { ...emptyGuideState(), answers, acknowledgements: { version: ACKNOWLEDGEMENTS_VERSION, accepted: ["request" as const, "terms" as const], acceptedAt: "2026-12-03T17:00:00.000Z" } };
     const notes = handoffNotes(state, cart, lines);
-    expect(notes).toContain("ProActive Business");
+    expect(notes).toContain("ProActive Business GCCH");
+    expect(notes).toContain("Government licensing: Microsoft GCC High");
     expect(notes).toContain(MDR_ADDON_LABEL);
     expect(notes).toContain(`Acknowledged (${ACKNOWLEDGEMENTS_VERSION})`);
     expect(notes.length).toBeLessThanOrEqual(2000);
