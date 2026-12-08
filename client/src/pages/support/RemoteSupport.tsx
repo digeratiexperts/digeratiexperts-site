@@ -47,7 +47,7 @@ export default function RemoteSupport() {
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
           <HeroActions
-            primary={{ label: "Start remote support", href: "https://assist.zoho.com/", testId: "button-zoho-assist-hero" }}
+            primary={{ label: "Start remote support (opens Zoho)", href: "https://assist.zoho.com/", testId: "button-zoho-assist-hero" }}
             secondary={{ label: "Submit Support Request", href: "/support/submit-ticket" }}
           />
         </div>
@@ -107,7 +107,7 @@ export default function RemoteSupport() {
         title="Need Immediate Help?"
         lede="Join a secure remote support session with our MSP technicians, or open a ticket if you need us to reach out."
         showPhone={false}
-        primary={{ label: "Start remote support", href: "https://assist.zoho.com/", testId: "button-zoho-assist-remote" }}
+        primary={{ label: "Start remote support (opens Zoho)", href: "https://assist.zoho.com/", testId: "button-zoho-assist-remote" }}
         secondary={{ label: "Submit Support Request", href: "/support/submit-ticket", testId: "button-submit-ticket-remote" }}
       />
       <Chapter tone="well" compact seam={false}>
