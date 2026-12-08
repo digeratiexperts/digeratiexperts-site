@@ -1,5 +1,5 @@
 import { Switch, Route, Redirect, useLocation } from "wouter";
-import { storeGuideEnabled } from "@/lib/storeGuideFlag";
+import { storeBuildoutEnabled, storeGuideEnabled } from "@/lib/storeGuideFlag";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -215,6 +215,8 @@ const PublicStoreCheckout = lazy(() => import("@/pages/store/PublicStoreCheckout
 // Question-led store guide. Off unless the build sets VITE_STORE_GUIDE; not linked from /store yet.
 const StoreGuide = lazy(() => import("@/pages/store/StoreGuide"));
 const STORE_GUIDE_ON = storeGuideEnabled(import.meta.env);
+const StoreBuildout = lazy(() => import("@/pages/store/StoreBuildout"));
+const STORE_BUILDOUT_ON = storeBuildoutEnabled(import.meta.env);
 const StorePay = lazy(() => import("@/pages/store/StorePay"));
 const StorePayComplete = lazy(() => import("@/pages/store/StorePayComplete"));
 
@@ -438,6 +440,15 @@ function Router() {
           <PublicStoreCheckout />
         </Suspense>
       )} />
+      <Route path="/store/build" component={() =>
+        STORE_BUILDOUT_ON ? (
+          <Suspense fallback={<PageLoadingSkeleton />}>
+            <StoreBuildout />
+          </Suspense>
+        ) : (
+          <Redirect to="/store" />
+        )
+      } />
       <Route path="/store/guide" component={() =>
         STORE_GUIDE_ON ? (
           <Suspense fallback={<PageLoadingSkeleton />}>
