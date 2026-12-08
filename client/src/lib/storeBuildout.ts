@@ -72,7 +72,9 @@ export const STORE_BUILDOUT_PATH = "/store/build";
 export const STORE_BUILDOUT_STORAGE_KEY = "de-store-buildout-v1";
 /** sessionStorage: the "assembling" reveal plays once per browser session. */
 export const STORE_BUILDOUT_REVEAL_KEY = "de-store-buildout-reveal-seen";
-export const NOT_SURE_NOTE = "We'll confirm this during your Snapshot.";
+export const NOT_SURE_NOTE = "We'll confirm this with you before anything is final.";
+/** Shown on "Skip to checkout" while the build has nothing in it. */
+export const CHECKOUT_EMPTY_REASON = "Skip to checkout (add something first)";
 export const ESTIMATE_NOTE = "Estimate so far. It refines as you answer, and DE confirms the final price before anything is billed.";
 
 /* ------------------------------------------------------------------------ */
@@ -108,8 +110,10 @@ export type BuildAnswers = {
   /** Set on fine-tune; otherwise frameworks follow the industry. */
   frameworks?: Framework[];
   mdr?: "yes" | "none";
-  /** Questions answered with "Not sure", so the build can say what DE assumed. */
+  /** Questions answered with "Not sure" or skipped, so the build can say what DE assumed. */
   assumed?: BuildQuestionId[];
+  /** Questions passed with "Skip this question" (a subset of assumed). */
+  skipped?: BuildQuestionId[];
 };
 
 export type BuildQuestionId =
@@ -302,6 +306,25 @@ export function questionsLeftLabel(answers: BuildAnswers): string {
   const left = questionsLeft(answers);
   if (left <= 0) return "Your recommendation is ready";
   return `${left} ${left === 1 ? "question" : "questions"} left for your recommendation`;
+}
+
+/** Why the count of questions went up, when an answer added one. Null when it didn't. */
+export function addedQuestionReason(before: BuildAnswers, after: BuildAnswers): string | null {
+  if (!before.path || !after.path) return null;
+  const had = new Set(coreOrder(before));
+  const added = coreOrder(after).filter((id) => !had.has(id));
+  if (added.includes("governmentSkus")) return "One more, because you picked defense or government contracting.";
+  if (added.includes("remote")) return "One more, because you have 11 to 30 people.";
+  if (added.includes("itToday")) return "One more, because you weren't sure what kind of help fits.";
+  if (added.includes("people") && after.path === "standalone") return "One more, because that service is priced per person or device.";
+  if (added.length) return added.length === 1 ? "One more, because of your last answer." : `${added.length} more, because of your last answer.`;
+  return null;
+}
+
+/** The hint on the lettered "Not sure" row: the default, said plainly. */
+export function notSureHint(id: BuildQuestionId, answers: BuildAnswers): string {
+  const label = getBuildQuestion(id, answers).assumedLabel;
+  return label ? `We'll assume: ${label.charAt(0).toLowerCase()}${label.slice(1)}. ${NOT_SURE_NOTE}` : NOT_SURE_NOTE;
 }
 
 /** "See my build" shows from the third screen on (two answers in). */
@@ -590,6 +613,8 @@ export function getBuildQuestion(id: BuildQuestionId, answers: BuildAnswers): Bu
 
 /** Current picks for a question card. Multi answers that are empty show as "None". */
 export const BUILD_NONE = "__none";
+/** The lettered "Not sure" row on a question card. */
+export const BUILD_NOT_SURE = "__not_sure";
 
 export function buildSelected(id: BuildQuestionId, answers: BuildAnswers): string[] {
   const value = id === "frameworks" ? frameworksFor(answers) : answers[id as keyof BuildAnswers];
@@ -604,11 +629,29 @@ function dropAssumed(answers: BuildAnswers, id: BuildQuestionId): BuildQuestionI
   return next.length ? next : undefined;
 }
 
+function dropSkipped(answers: BuildAnswers, id: BuildQuestionId): BuildQuestionId[] | undefined {
+  const next = (answers.skipped ?? []).filter((entry) => entry !== id);
+  return next.length ? next : undefined;
+}
+
 /** Store a card's answer, clearing answers that depended on the old one. */
-export function answerBuild(answers: BuildAnswers, id: BuildQuestionId, picked: string[], opts: { notSure?: boolean } = {}): BuildAnswers {
+export function answerBuild(
+  answers: BuildAnswers,
+  id: BuildQuestionId,
+  picked: string[],
+  opts: { notSure?: boolean; skipped?: boolean } = {},
+): BuildAnswers {
   const question = getBuildQuestion(id, answers);
-  const values = (opts.notSure ? question.notSure : picked).filter((value) => value !== BUILD_NONE);
-  const next: BuildAnswers = { ...answers, assumed: opts.notSure ? [...(dropAssumed(answers, id) ?? []), id] : dropAssumed(answers, id) };
+  // Skipping applies the same default as "Not sure", and is recorded as skipped.
+  const defaulted = opts.notSure || opts.skipped;
+  const values = (defaulted ? question.notSure : picked).filter((value) => value !== BUILD_NONE && value !== BUILD_NOT_SURE);
+  const next: BuildAnswers = {
+    ...answers,
+    assumed: defaulted ? [...(dropAssumed(answers, id) ?? []), id] : dropAssumed(answers, id),
+    skipped: opts.skipped ? [...(dropSkipped(answers, id) ?? []), id] : dropSkipped(answers, id),
+  };
+  if (!next.assumed) delete next.assumed;
+  if (!next.skipped) delete next.skipped;
   if (question.kind === "multi") {
     (next as Record<string, unknown>)[id] = values;
   } else {
@@ -866,8 +909,19 @@ export function buildCart(answers: BuildAnswers, added: readonly string[], tierO
   return { ...cart, lines };
 }
 
+/** The assessment that starts every fully managed or co-managed plan can't be removed. */
+export function isRequiredLine(line: GuideLine, cart: GuideCart): boolean {
+  return line.sku === GUIDE_CSRA.sku && (cart.path === "managed" || cart.path === "co_managed");
+}
+
+export const REQUIRED_LINE_NOTE = "Required. Fully managed and co-managed plans start with this assessment.";
+
 /** Apply quantity, remove and swap edits. Swapped lines keep their place and quantity. */
 export function applyBuildEdits(cart: GuideCart, edits: BuildEdits | undefined): GuideLine[] {
+  if (edits?.removed?.length) {
+    const required = new Set(cart.lines.filter((line) => isRequiredLine(line, cart)).map((line) => line.id));
+    edits = { ...edits, removed: edits.removed.filter((id) => !required.has(id)) };
+  }
   const swaps = edits?.swaps ?? {};
   const swapped: GuideCart = {
     ...cart,
@@ -1168,7 +1222,10 @@ export function buildHandoffNotes(state: BuildState, cart: GuideCart, lines: Gui
   if (a.industry) head.push(`Industry: ${INDUSTRY_WORDS[a.industry]}`);
   if (a.goals?.length) head.push(`Goals: ${a.goals.map((g) => GOAL_OPTIONS.find((o) => o.value === g)?.label ?? g).join("; ")}`);
   if (a.tools?.length) head.push(`Already has: ${a.tools.map((t) => TOOL_OPTIONS.find((o) => o.value === t)?.label ?? t).join("; ")}`);
-  if (a.assumed?.length) head.push(`Answered "Not sure": ${a.assumed.join(", ")}`);
+  const skipped = new Set(a.skipped ?? []);
+  const notSure = (a.assumed ?? []).filter((id) => !skipped.has(id));
+  if (notSure.length) head.push(`Answered "Not sure": ${notSure.join(", ")}`);
+  if (skipped.size) head.push(`Skipped (default assumed): ${[...skipped].join(", ")}`);
   if (state.added.length) head.push(`Optional extras added: ${state.added.join(", ")}`);
   const guideState: GuideState = {
     version: 1,

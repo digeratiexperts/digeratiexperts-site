@@ -37,8 +37,12 @@ export type QuestionCardProps = {
   children?: ReactNode;
   /** Done is enabled even with no pick (used when children hold the answer). */
   allowEmpty?: boolean;
-  /** "R G B" for the picked fill. Defaults to orange. */
+  /** "R G B" for the picked fill. Defaults to the store's electric blue. */
   accentRgb?: string;
+  /** A quiet text action beside Done, such as "Skip this question". */
+  secondaryAction?: { label: string; onClick: () => void; testId?: string };
+  /** Keep Done (and the secondary action) in a sticky bottom area on phones. */
+  stickyActions?: boolean;
   headingRef?: Ref<HTMLHeadingElement>;
   /** Turn the document-level letter keys off (e.g. when two cards share a page). */
   keyboard?: boolean;
@@ -46,7 +50,8 @@ export type QuestionCardProps = {
   testId?: string;
 };
 
-const DEFAULT_ACCENT = "249 115 22";
+// Store color lock: electric for selection, one magenta primary.
+const DEFAULT_ACCENT = "29 111 242";
 
 export function QuestionCard({
   title,
@@ -62,6 +67,8 @@ export function QuestionCard({
   children,
   allowEmpty = false,
   accentRgb = DEFAULT_ACCENT,
+  secondaryAction,
+  stickyActions = false,
   headingRef,
   keyboard = true,
   className = "",
@@ -108,11 +115,11 @@ export function QuestionCard({
       aria-labelledby={headingId}
       data-testid={testId}
     >
-      <h2 id={headingId} ref={headingRef} tabIndex={-1} className="text-2xl font-semibold leading-tight tracking-tight outline-none sm:text-[1.75rem]">
+      <h2 id={headingId} ref={headingRef} tabIndex={-1} className="text-2xl font-semibold leading-[1.15] tracking-[-0.02em] outline-none sm:text-[2rem]">
         {title}
       </h2>
       {subline ? (
-        <p id={sublineId} className="mt-2 text-sm text-white/60 sm:text-base">
+        <p id={sublineId} className="mt-2 text-base leading-normal text-white/[0.72] sm:text-[17px]">
           {subline}
         </p>
       ) : null}
@@ -131,25 +138,30 @@ export function QuestionCard({
                 data-testid={`question-option-${letter.toLowerCase()}`}
                 className={`group flex min-h-[60px] w-full items-center gap-4 rounded-2xl border px-4 py-3 text-left motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ec4899] ${
                   picked
-                    ? "border-[rgb(var(--qc-pick))] bg-[rgb(var(--qc-pick)/0.12)]"
+                    ? "border-[rgb(var(--qc-pick))] bg-[rgb(var(--qc-pick)/0.10)]"
                     : "border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.07]"
                 }`}
               >
                 <span
                   className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border text-sm font-bold motion-safe:transition-colors ${
-                    picked ? "border-transparent bg-[rgb(var(--qc-pick))] text-[#141218]" : "border-white/25 text-white/75"
+                    picked ? "border-transparent bg-[rgb(var(--qc-pick))] text-white" : "border-white/25 text-white/75"
                   }`}
                 >
                   {letter}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-base font-medium leading-snug sm:text-lg">
+                  <span className="block text-[17px] font-medium leading-snug sm:text-lg">
                     {option.label}
-                    {option.costLabel ? <span className="ml-2 whitespace-nowrap text-sm font-normal text-white/55">({option.costLabel})</span> : null}
-                    {option.badge ? <span className="ml-2 whitespace-nowrap rounded bg-white/10 px-1.5 py-0.5 align-middle text-[11px] font-normal text-white/70">{option.badge}</span> : null}
+                    {option.costLabel ? <span className="ml-2 whitespace-nowrap text-[15px] font-normal tabular-nums text-white/[0.62]">({option.costLabel})</span> : null}
+                    {option.badge ? <span className="ml-2 whitespace-nowrap rounded-lg bg-white/10 px-1.5 py-0.5 align-middle text-xs font-normal text-white/75">{option.badge}</span> : null}
                   </span>
-                  {option.hint ? <span className="mt-0.5 block text-sm leading-snug text-white/50">{option.hint}</span> : null}
+                  {option.hint ? <span className="mt-0.5 block text-[15px] leading-snug text-white/[0.62]">{option.hint}</span> : null}
                 </span>
+                {picked ? (
+                  <svg viewBox="0 0 20 20" className="h-5 w-5 shrink-0 text-[rgb(111_179_255)]" aria-hidden="true">
+                    <path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                ) : null}
               </button>
             );
           })}
@@ -158,21 +170,41 @@ export function QuestionCard({
 
       {children ? <div className="mt-6">{children}</div> : null}
 
-      <div className="mt-7 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="hidden text-xs text-white/60 sm:block" aria-hidden="true">
+      <div
+        className={`mt-7 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between ${
+          stickyActions
+            ? "max-sm:sticky max-sm:z-10 max-sm:-mx-5 max-sm:-mb-5 max-sm:border-t max-sm:border-white/10 max-sm:bg-[#141218] max-sm:px-5 max-sm:pt-3 max-sm:pb-[calc(12px+env(safe-area-inset-bottom))]"
+            : ""
+        }`}
+        style={stickyActions ? { bottom: "var(--de-cookie-h, 0px)" } : undefined}
+        data-testid="question-actions"
+      >
+        <p className="hidden text-xs text-white/[0.62] sm:block [@media(pointer:coarse)]:!hidden" aria-hidden="true">
           {all.length ? `Press ${letterFor(0)}–${letterFor(all.length - 1)} to pick, Enter for ${doneLabel}` : `Press Enter for ${doneLabel}`}
         </p>
         <div className="flex flex-col items-stretch gap-1 sm:items-end">
-          <button
-            type="button"
-            onClick={onDone}
-            disabled={!canFinish}
-            data-testid="question-done"
-            className="min-h-[48px] rounded-xl bg-white px-8 text-base font-semibold text-[#141218] motion-safe:transition-opacity hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ec4899]"
-          >
-            {doneLabel}
-          </button>
-          {!canFinish ? <span className="text-xs text-white/45">{doneHint}</span> : null}
+          <div className="flex items-center gap-2 max-sm:flex-row-reverse">
+            <button
+              type="button"
+              onClick={onDone}
+              disabled={!canFinish}
+              data-testid="question-done"
+              className="min-h-[48px] rounded-xl bg-[#D3126A] px-8 text-base font-semibold text-white motion-safe:transition-colors motion-safe:duration-150 hover:bg-[#e01874] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ec4899] max-sm:flex-1"
+            >
+              {doneLabel}
+            </button>
+            {secondaryAction ? (
+              <button
+                type="button"
+                onClick={secondaryAction.onClick}
+                data-testid={secondaryAction.testId ?? "question-secondary"}
+                className="inline-flex min-h-[48px] items-center rounded-xl px-3 text-base font-medium text-white/[0.72] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ec4899] sm:order-first"
+              >
+                {secondaryAction.label}
+              </button>
+            ) : null}
+          </div>
+          {!canFinish ? <span className="text-xs text-white/[0.62]">{doneHint}</span> : null}
         </div>
       </div>
     </section>

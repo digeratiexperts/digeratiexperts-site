@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { useLocation } from "wouter";
+import { isQuizRoomPath } from "@/lib/quizRoom";
 import {
   HomepageDockActions,
   HomepageDockMenu,
@@ -513,7 +514,8 @@ export function SiteBottomBar({ autohide = false }: { autohide?: boolean } = {})
   const actionsRef = useRef<HTMLDivElement>(null);
   const [trackW, setTrackW] = useState(0);
   const [compactW, setCompactW] = useState(0);
-  const isPortal = location.startsWith("/portal");
+  // The portal and the quiz rooms (one question per screen) keep the dock off.
+  const isPortal = location.startsWith("/portal") || isQuizRoomPath(location);
 
   const syncFarDown = useCallback(() => {
     setFarDown(window.scrollY > 500);
