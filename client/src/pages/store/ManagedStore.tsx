@@ -270,7 +270,7 @@ const ManagedStore = () => {
             <div className="grid md:grid-cols-3 gap-6">
               {[
                 { icon: Clock, value: "15 min", label: "Critical response", description: "Published SLA, with service credits" },
-                { icon: Phone, value: "24/7", label: "Emergency response", description: "For critical incidents, 365 days" },
+                { icon: Phone, value: "SLA", label: "Emergency incident response", description: "For active clients, as stated in your signed agreement" },
                 { icon: Award, value: "30 days", label: PUBLIC_GUARANTEE_BADGE, description: PUBLIC_GUARANTEE_FOOTNOTE }
               ].map((stat, index) => (
                 <div key={index} className="text-center p-4">
