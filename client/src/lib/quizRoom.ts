@@ -4,7 +4,7 @@
  * sticky assessment bar, the exit-intent popup) stay off these routes so
  * nothing competes with the question being answered.
  */
-export const QUIZ_ROOM_PATHS = ["/quote-wizard", "/store/guide"] as const;
+export const QUIZ_ROOM_PATHS = ["/quote-wizard", "/store/guide", "/store/build"] as const;
 
 export function isQuizRoomPath(path: string): boolean {
   const pathname = (path.split(/[?#]/)[0] ?? path).replace(/\/+$/, "") || "/";
