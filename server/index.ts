@@ -25,6 +25,7 @@ import { referenceLookupRateLimiter, registerPublicSolutionRoutes } from "./publ
 import { getPublicSolutionRequestByReferenceDurable } from "./publicSolutionRequestStore";
 import { registerWidgetTicketRoute } from "./widgetTicketRoute";
 import { registerWarehouseGates } from "./warehouseRoutes";
+import { registerHubAvailabilityRoutes } from "./storeHubAvailabilityRoutes";
 import { registerPortalMarketplaceRoutes } from "./portalMarketplaceRoutes";
 import { registerPublicSupportChat } from "./publicSupportChat";
 import { isKnownSpaPath } from "./spaKnownPaths";
@@ -464,6 +465,7 @@ app.use((req, res, next) => {
 });
 
 registerWarehouseGates(app);
+registerHubAvailabilityRoutes(app);
 registerSecureZohoStoreCheckout(app, authMiddleware as any, requireRole as any);
 registerStoreStripeCheckout(
   app,

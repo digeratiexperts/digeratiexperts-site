@@ -639,6 +639,68 @@ export async function fetchPax8ConnectorHealth(): Promise<HubConnectorHealth | n
   }
 }
 
+/**
+ * Signed website-to-Hub GET, same HMAC as public-catalog (WEBSITE_TO_HUB_SECRET).
+ * The staff availability and fulfillment routes refuse an unsigned bearer call,
+ * so these always send the HMAC headers and never a staff bearer token.
+ * A 404 (Hub feed flag off, or an unknown fulfillment order) is reported as
+ * unavailable so the site can fall back to quote_only, not an error page.
+ */
+export type HubSignedGetResult =
+  | { ok: true; body: Record<string, unknown> }
+  | { ok: false; unavailable: boolean };
+
+async function signedWebsiteAvailabilityGet(
+  path: string,
+  eventId: string,
+  label: string,
+): Promise<HubSignedGetResult> {
+  const origin = hubOrigin();
+  const secret = origin ? outboundSecret("website_to_hub", path) : "";
+  if (!origin || !secret) return { ok: false, unavailable: false };
+  const headers = buildSignedHeaders({
+    method: "GET",
+    path,
+    eventId,
+    source: "website",
+    body: "{}",
+    secret,
+  });
+  try {
+    const res = await fetch(`${origin}${path}`, { method: "GET", headers: { ...headers, Accept: "application/json" } });
+    if (res.status === 404) return { ok: false, unavailable: true };
+    if (!res.ok) return { ok: false, unavailable: false };
+    return { ok: true, body: (await res.json()) as Record<string, unknown> };
+  } catch (error) {
+    logger.warn(`${label} fetch failed`, { message: error instanceof Error ? error.message : String(error) });
+    return { ok: false, unavailable: false };
+  }
+}
+
+export async function fetchPublicAvailability(): Promise<HubSignedGetResult> {
+  return signedWebsiteAvailabilityGet(
+    "/api/integrations/v1/public-availability",
+    "00000000-0000-4000-8000-000000000010",
+    "public availability",
+  );
+}
+
+export async function fetchStaffAvailability(): Promise<HubSignedGetResult> {
+  return signedWebsiteAvailabilityGet(
+    "/api/integrations/v1/staff-availability",
+    "00000000-0000-4000-8000-000000000011",
+    "staff availability",
+  );
+}
+
+/** Fulfillment for a store order id. 404 means the Hub has no record. */
+export async function fetchOrderFulfillment(orderId: string): Promise<HubSignedGetResult> {
+  const id = orderId.trim();
+  if (!id) return { ok: false, unavailable: false };
+  const path = `/api/integrations/v1/orders/${encodeURIComponent(id)}/fulfillment`;
+  return signedWebsiteAvailabilityGet(path, "00000000-0000-4000-8000-000000000012", "order fulfillment");
+}
+
 export async function pingHub(): Promise<{ ok: boolean; latencyMs: number; status?: number }> {
   const origin = hubOrigin();
   if (!origin) return { ok: false, latencyMs: 0 };

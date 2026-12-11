@@ -83,6 +83,7 @@ Optional; DE Sync is off without them.
 | `HUB_TICKETS_TIMEOUT_MS` | config | `server/integrations/hubTicketClient.ts` | Per-call timeout for the Hub ticket API (default 8000). |
 | `TICKET_RECONCILIATION_SPOOL_DIR` | config | `server/publicSolutionSpool.ts` | Where tickets that missed the Hub are noted (default `<site>/shared/spool/ticket-reconciliation`). |
 | `LICENSE_BOARD_SOURCE` | config | `server/licenseBoardHubSource.ts` | Where the licence board reads company seats: `portal` (default, unset), `shadow` (portal page, Hub differences logged), `hub` (Hub seats, portal fallback per company). Needs `portal_clients.hub_account_id`. |
+| `STORE_HUB_AVAILABILITY` | config | `server/storeHubAvailability.ts` | Flag, default off: read the Hub availability, cost and fulfillment feed (`docs/STORE-HUB-AVAILABILITY.md`). |
 
 ## Portal integrations
 
@@ -240,6 +241,7 @@ Safe defaults; set only to override.
 
 | Name | Kind | Where used | Notes |
 |---|---|---|---|
+| `VITE_STORE_HUB_AVAILABILITY` | config (build) | `client/src/lib/storeHubAvailability.ts` | Shows Hub stock, lead-time and fulfillment copy. Off by default. |
 | `VITE_TURNSTILE_SITE_KEY` | config | `client/src/components/TurnstileWidget.tsx` | Turnstile widget site key (public by design). |
 | `VITE_CLARITY_ID` | config | `client/src/lib/analytics.ts` | Microsoft Clarity. |
 | `VITE_META_PIXEL_ID` | config | `client/src/lib/analytics.ts` | Meta pixel. |
