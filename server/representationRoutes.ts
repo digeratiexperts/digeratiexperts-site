@@ -30,8 +30,8 @@ export type RepresentationRouteDeps = {
   getClient: (id: string) => { id?: string; companyName?: string; hubAccountId?: string | null } | undefined;
   findUser: (id: string) => { id: string; email: string; fullName: string; isActive?: boolean | null } | undefined;
   fetchProjection: (hubAccountId: string, portalClientId: string) => Promise<RepresentationProjection | null>;
-  /** Optional Zoho Desk ticket; returns its id or null. Must not throw. */
-  createDeskTicket?: (input: { subject: string; description: string; email: string }) => Promise<string | null>;
+  /** Optional Hub ticket; returns its link (`hub:<id>`) or null. Must not throw. */
+  createHubTicket?: (input: { subject: string; description: string; email: string; clientId?: string | null; reference?: string | null }) => Promise<string | null>;
   now?: () => Date;
 };
 
@@ -152,9 +152,9 @@ export function registerRepresentationRoutes(app: Express, deps: RepresentationR
       now(),
     );
     const live = deps.findUser(ctx.user.id);
-    if (deps.createDeskTicket && live) {
+    if (deps.createHubTicket && live) {
       const kindLabel = GROUP_REQUEST_KINDS.find((k) => k.key === parsed.data.kind)!.label;
-      const ticketId = await deps.createDeskTicket({
+      const ticketId = await deps.createHubTicket({
         subject: `[${group.name}] ${kindLabel}: ${parsed.data.subject}`,
         description: [
           parsed.data.description,
@@ -164,6 +164,8 @@ export function registerRepresentationRoutes(app: Express, deps: RepresentationR
           "Representation is coordination only; it is not approval authority.",
         ].join("\n"),
         email: live.email,
+        clientId: ctx.clientId,
+        reference: created.number,
       });
       if (ticketId) {
         await setGroupRequestDeskTicket(created.id, ticketId);

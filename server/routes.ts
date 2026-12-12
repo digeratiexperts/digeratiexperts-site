@@ -32,7 +32,7 @@ import rateLimit from "express-rate-limit";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { registerObjectStorageRoutes, ObjectStorageService } from "./replit_integrations/object_storage";
-import { zohoClient, zohoDeskService, zohoCRMService, zohoBillingService } from "./zoho";
+import { zohoClient, zohoCRMService, zohoBillingService } from "./zoho";
 import { websiteLeadTaxonomy } from "./zoho/leadTaxonomy";
 import { zohoProductHealth } from "./zoho/zohoHealth";
 import { createZohoConnectHandlers, requireZohoConnectEnabled } from "./zohoConnectRoutes";
@@ -168,22 +168,11 @@ import { registerPortalShippingRoutes } from "./integrations/shipping/routes";
 import { registerPortalDeskAgentRoutes } from "./portalDeskAgentRoutes";
 import { registerPortalUserInviteRoute } from "./portalUserInvite";
 import { canAccessPortalTicket } from "./portalTicketAccess";
-import {
-  canSeeDeskTicket,
-  createDeskTicketSync,
-  deskConversationsToComments,
-  deskHtmlToText,
-  deskTicketToListed,
-  mapDeskPriority,
-  mapDeskStatus,
-  mergePortalAndDeskTickets,
-  parseDeskPortalTicketId,
-  startDeskTicketSyncWorker,
-  ticketInScope,
-} from "./portalDeskTickets";
+import { parseDeskPortalTicketId } from "./portalDeskTickets";
 import { createHubTicketClient } from "./integrations/hubTicketClient";
 import { SECURE_FIELDS_UNAVAILABLE, registerPortalSecureFieldRoutes } from "./portalSecureFields";
-import { hubPriorityFromPortal, type HubTicket } from "./integrations/hubTicketsContract";
+import type { HubTicket } from "./integrations/hubTicketsContract";
+import { sendTicketToHub, type HubTicketOutboxDeps } from "./hubTicketOutbox";
 import {
   canSeeHubTicket,
   hubAssignedTo,
@@ -194,7 +183,6 @@ import {
   parseHubAssignedTo,
   parseHubPortalTicketId,
   recordTicketReconciliation,
-  ticketsSource,
 } from "./ticketsSource";
 import { RESEND_COOLDOWN_MS } from "./portalVerificationThrottle";
 import {
@@ -864,30 +852,10 @@ export async function registerRoutes(app: Express) {
     values: () => portalAuthListClients(),
   };
 
-  // Live Zoho Desk tickets per company (server/portalDeskTickets.ts). Page loads
-  // read a 60s cache; the worker re-reads recently viewed companies every 5 min.
-  const deskTicketSync = createDeskTicketSync({
-    api: zohoDeskService,
-    isConfigured: () => zohoClient.isConfigured(),
-    log: (message, meta) => console.log(`[DESK-SYNC] ${message}`, meta ?? ""),
-  });
-  /** What the Desk sync needs to find a company's tickets: its name and its own emails. */
-  const deskSnapshot = (client: { id: string; companyName: string; contactEmail?: string | null }) => ({
-    id: client.id,
-    companyName: client.companyName,
-    contactEmail: client.contactEmail,
-    memberEmails: Array.from(portalUsers.values())
-      .filter((u: any) => u?.clientId === client.id && u?.email)
-      .map((u: any) => String(u.email)),
-  });
-  // TICKETS_SOURCE=hub (server/ticketsSource.ts): the portal and widget write
-  // tickets through the Hub ticket API; default desk keeps the paths below.
+  // Tickets live in the Hub (de.hub.portal-tickets/v1). Every DE-owned path
+  // creates them through server/hubTicketOutbox.ts; there is no Desk path.
   const hubTickets = createHubTicketClient();
-  startDeskTicketSyncWorker(
-    deskTicketSync,
-    Number(process.env.PORTAL_DESK_TICKET_SYNC_MS ?? 5 * 60_000),
-    (message, meta) => console.log(`[DESK-SYNC] ${message}`, meta ?? ""),
-  );
+  const hubOutboxDeps: Partial<HubTicketOutboxDeps> = { hub: () => hubTickets };
   
   // Legacy generic data APIs (workspaces, projects, boards, tasks, labels,
   // comments) and /api/chat are retired (#232): nothing calls them. Mounted
@@ -1347,32 +1315,28 @@ export async function registerRoutes(app: Express) {
       approvalNeeded: (input) => notificationService.sendServiceRequestApprovalNeeded(input),
       leaderCopy: (input) => notificationService.sendServiceRequestLeaderCopy(input),
     },
-    // Linked Zoho Desk ticket, as for portal tickets: skipped when Zoho is not
-    // configured, and a Desk failure never fails the request (no ticket id is stored).
-    createDeskTicket: async ({ subject, description, email }) => {
-      try {
-        const { zohoClient } = await import("./zoho/zohoClient");
-        if (!zohoClient.isConfigured()) return null;
-        const { zohoDeskService } = await import("./zoho/zohoDesk");
-        let contactId: string | undefined;
-        try {
-          contactId = email ? (await zohoDeskService.getContactByEmail(email))?.id : undefined;
-        } catch {
-          contactId = undefined;
-        }
-        const ticket = await zohoDeskService.createTicket({
-          source: "client-portal",
+    // The linked Hub ticket (server/hubTicketOutbox.ts). A Hub miss is queued
+    // and sent again with the same key; it never fails the request.
+    createHubTicket: async ({ subject, description, email, clientId, reference }) => {
+      if (!email) return null;
+      const client = clientId ? portalClients.get(clientId) : undefined;
+      const outcome = await sendTicketToHub(
+        {
+          origin: "service-request",
+          channel: "client_portal",
+          tenant: client?.hubAccountId
+            ? { accountId: String(client.hubAccountId), portalClientId: client.id }
+            : { accountId: null, portalClientId: clientId ?? null },
           subject,
           description,
-          contactId,
-          email: contactId ? undefined : email || undefined,
-          priority: "Medium",
-        });
-        return ticket?.id ? String(ticket.id) : null;
-      } catch (error: any) {
-        console.warn("[service-requests] Zoho Desk ticket not created:", error?.message || error);
-        return null;
-      }
+          priority: "medium",
+          requesterEmail: email,
+          reference: reference ?? null,
+        },
+        {},
+        hubOutboxDeps,
+      );
+      return outcome.ok ? hubAssignedTo(outcome.ticket.id) : null;
     },
   };
   registerServiceRequestRoutes(app, serviceRequestDeps);
@@ -1389,7 +1353,7 @@ export async function registerRoutes(app: Express) {
       return u ? { id: u.id, email: u.email, fullName: u.fullName, isActive: u.isActive } : undefined;
     },
     fetchProjection: (hubAccountId, portalClientId) => fetchHubRepresentation(hubAccountId, portalClientId),
-    createDeskTicket: serviceRequestDeps.createDeskTicket,
+    createHubTicket: serviceRequestDeps.createHubTicket,
   });
   // DE endpoint agent release: verified de-release envelope (server/agentReleaseRoutes.ts).
   registerAgentReleaseRoutes(app, {
@@ -1674,21 +1638,34 @@ export async function registerRoutes(app: Express) {
     });
     await attachFulfillmentTicket(requestId, ticket.id);
 
-    try {
-      const { zohoDeskService } = await import("./zoho/zohoDesk");
-      const { zohoClient } = await import("./zoho/zohoClient");
-      if (zohoClient.isConfigured()) {
-        const requester = findUserById(bundle.request.requesterUserId);
-        await zohoDeskService.createTicket({
-          source: "internal-request",
+    const requester: any = findUserById(bundle.request.requesterUserId);
+    if (requester?.email) {
+      const owner = bundle.request.clientId ? portalClients.get(bundle.request.clientId) : undefined;
+      const outcome = await sendTicketToHub(
+        {
+          origin: "approval",
+          channel: "client_portal",
+          tenant: owner?.hubAccountId
+            ? { accountId: String(owner.hubAccountId), portalClientId: owner.id }
+            : { accountId: null, portalClientId: bundle.request.clientId ?? null },
           subject: `[Approved] ${bundle.request.title}`,
-          description: bundle.request.description,
-          email: requester?.email,
-          priority: bundle.request.priority === "critical" || bundle.request.priority === "high" ? "High" : "Medium",
-        });
+          description: `${bundle.request.description}\n\n---\nApproved via portal workflow ${bundle.request.requestNumber}.`,
+          priority: bundle.request.priority,
+          requesterEmail: requester.email,
+          requesterName: requester.fullName ?? null,
+          reference: ticketNumber,
+          portalTicketId: ticket.id,
+        },
+        {},
+        hubOutboxDeps,
+      );
+      if (outcome.ok) {
+        try {
+          await storage.updatePortalTicket(ticket.id, { assignedTo: hubAssignedTo(outcome.ticket.id) });
+        } catch {}
       }
-    } catch (e: any) {
-      console.warn("[approvals] Zoho sync failed:", e?.message);
+    } else {
+      console.warn("[approvals] approved request has no requester email; Hub ticket not sent", { requestId });
     }
     return ticket.id;
   }
@@ -1902,9 +1879,9 @@ export async function registerRoutes(app: Express) {
   });
 
   // ===== PORTAL TICKET ROUTES =====
-  // A company's tickets: its portal tickets plus the live ones in its Zoho Desk
-  // account. Clients see their company (subject to canAccessPortalTicket /
-  // canSeeDeskTicket); an admin viewing as a company sees that company; an
+  // A company's tickets: its portal tickets plus its Hub account's tickets.
+  // Clients see their company (subject to canAccessPortalTicket /
+  // canSeeHubTicket); an admin viewing as a company sees that company; an
   // admin not viewing as anyone sees every local ticket.
   app.get("/api/portal/tickets", [authMiddleware], async (req: AuthenticatedRequest, res: Response) => {
     try {
@@ -1958,78 +1935,34 @@ export async function registerRoutes(app: Express) {
       const client = portalClients.get(scopedClientId);
       const listCtx = { clientId: scopedClientId, companyName: client?.companyName || scope.companyName || null };
 
-      // TICKETS_SOURCE=hub: the account's tickets come from the Hub. A Hub
-      // that cannot answer falls through to the Desk list, so the page still
-      // shows the company's tickets.
-      if (ticketsSource() === "hub" && client?.hubAccountId) {
-        const fromHub = await hubTickets.list({ accountId: String(client.hubAccountId), portalClientId: client.id });
-        if (fromHub.ok) {
-          const visibleHub = isAdmin
-            ? fromHub.data.tickets
-            : fromHub.data.tickets.filter((t) => canSeeHubTicket(req.user, t));
-          return res.json({
-            tickets: mergePortalAndHubTickets(local, visibleHub, listCtx),
-            desk: { scope: "company", source: "hub", linked: true, syncedAt: fromHub.data.generatedAt, error: null },
-          });
-        }
+      // The account's tickets come from the Hub. When the Hub cannot answer,
+      // the page still lists the portal's own rows and says so.
+      const localOnly = () => local.map(({ zohoTicketId: _z, hubTicketId: _h, ...t }) => ({ ...t, source: "portal" as const }));
+      if (!client?.hubAccountId) {
+        return res.json({
+          tickets: localOnly(),
+          desk: { scope: "company", source: "hub", linked: false, syncedAt: null, error: null },
+        });
       }
-
-      const desk = client
-        ? await deskTicketSync.getTicketsForClient(deskSnapshot(client))
-        : null;
-      const deskTickets = desk?.tickets ?? [];
-      const visibleDesk = isAdmin
-        ? deskTickets
-        : deskTickets.filter((t) => canSeeDeskTicket(req.user, t, desk?.scope));
-
+      const fromHub = await hubTickets.list({ accountId: String(client.hubAccountId), portalClientId: client.id });
+      if (!fromHub.ok) {
+        return res.json({
+          tickets: localOnly(),
+          desk: { scope: "company", source: "hub", linked: true, syncedAt: null, error: "hub_unavailable" },
+        });
+      }
+      const visibleHub = isAdmin
+        ? fromHub.data.tickets
+        : fromHub.data.tickets.filter((t) => canSeeHubTicket(req.user, t));
       res.json({
-        tickets: mergePortalAndDeskTickets(local.map(({ hubTicketId: _h, ...t }) => t), visibleDesk, listCtx),
-        desk: {
-          scope: "company",
-          linked: !!desk?.linked,
-          syncedAt: desk?.syncedAt ? new Date(desk.syncedAt).toISOString() : null,
-          error: desk?.error ?? null,
-        },
+        tickets: mergePortalAndHubTickets(local, visibleHub, listCtx),
+        desk: { scope: "company", source: "hub", linked: true, syncedAt: fromHub.data.generatedAt, error: null },
       });
     } catch (error: any) {
       if (sendStorageUnavailable(res, error)) return;
       res.status(500).json({ error: error.message });
     }
   });
-
-  /**
-   * Load a Desk-only ticket (`desk-<id>`) for the caller, or answer the request.
-   * Allowed when the ticket is in the Desk scope (account or contacts) of the
-   * company the caller is scoped to and canSeeDeskTicket passes; an unscoped
-   * admin may read any.
-   */
-  async function loadScopedDeskTicket(req: AuthenticatedRequest, res: Response, deskTicketId: string) {
-    if (!zohoClient.isConfigured()) {
-      res.status(404).json({ error: "Ticket not found" });
-      return null;
-    }
-    const isAdmin = req.user?.role === "admin";
-    const scope = portalCompanyContext(req);
-    const scopedClientId = isAdmin ? scope.impersonatingCompanyId : scope.companyId;
-    const ticket = await zohoDeskService.getTicketById(deskTicketId);
-    if (!ticket) {
-      res.status(404).json({ error: "Ticket not found" });
-      return null;
-    }
-    const client = scopedClientId ? portalClients.get(scopedClientId) : undefined;
-    if (!(isAdmin && !scopedClientId)) {
-      const deskScope = client ? await deskTicketSync.scopeFor(deskSnapshot(client)) : null;
-      if (!deskScope || !ticketInScope(ticket, deskScope)) {
-        res.status(404).json({ error: "Ticket not found" });
-        return null;
-      }
-      if (!isAdmin && !canSeeDeskTicket(req.user, ticket, deskScope)) {
-        res.status(403).json({ error: "Access denied" });
-        return null;
-      }
-    }
-    return { ticket, clientId: client?.id || null, companyName: client?.companyName || null };
-  }
 
   /**
    * Load a Hub-only ticket (`hub-<id>`) for the caller, or answer the request.
@@ -2144,14 +2077,6 @@ export async function registerRoutes(app: Express) {
       // Generate ticket number
       const ticketNumber = `TKT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 5).toUpperCase()}`;
 
-      // Map priority to Zoho-compatible values
-      const priorityMap: Record<string, string> = {
-        low: "Low",
-        medium: "Medium",
-        high: "High",
-        critical: "High",
-      };
-
       // Create ticket in local database
       const ticket = await storage.createPortalTicket({
         clientId: resolvedClientId,
@@ -2164,118 +2089,32 @@ export async function registerRoutes(app: Express) {
         category: category || "general",
       });
 
-      // TICKETS_SOURCE=hub: the Hub takes the ticket first (Desk gets it
-      // through the Hub sync). Otherwise, or when the Hub cannot take it, the
-      // Desk path below runs as before and a reconciliation note records the miss.
-      let hubTicketId: number | null = null;
-      let hubMiss: ReturnType<typeof hubFailureFields> | null = null;
-      const ticketHubAccountId = resolvedClientId ? portalClients.get(resolvedClientId)?.hubAccountId ?? null : null;
-      if (ticketsSource() === "hub") {
-        if (!ticketHubAccountId) {
-          hubMiss = hubFailureFields({ reason: "no_account" });
-        } else {
-          const created = await hubTickets.create(
-            { accountId: String(ticketHubAccountId), portalClientId: resolvedClientId },
-            {
-              idempotencyKey: hubIdempotencyKey("portal", ticketNumber),
-              channel: "client_portal",
-              subject: String(subject).slice(0, 200),
-              description: String(description).slice(0, 8000),
-              priority: hubPriorityFromPortal(priority),
-              requesterEmail: String(userEmail).trim().toLowerCase(),
-              requesterName: req.user?.fullName ? String(req.user.fullName).slice(0, 120) : null,
-              portalReference: ticketNumber,
-            },
-          );
-          if (created.ok) {
-            hubTicketId = created.data.ticket.id;
-            try {
-              await storage.updatePortalTicket(ticket.id, { assignedTo: hubAssignedTo(hubTicketId) });
-            } catch {}
-          } else {
-            hubMiss = hubFailureFields(created);
-          }
-        }
-      }
-
-      // Sync to Zoho Desk (non-blocking — local ticket succeeds regardless)
-      let zohoTicketId: string | null = null;
-      if (hubTicketId == null) try {
-        const { zohoDeskService } = await import("./zoho/zohoDesk");
-        const { zohoClient } = await import("./zoho/zohoClient");
-        
-        if (zohoClient.isConfigured()) {
-          // Look up or reference the contact in Zoho Desk by email
-          let contactId: string | undefined;
-          try {
-            const contact = await zohoDeskService.getContactByEmail(userEmail);
-            if (contact) {
-              contactId = contact.id;
-            }
-          } catch (contactErr) {
-            console.warn("Could not look up Zoho Desk contact:", contactErr);
-          }
-
-          const hubAccountId = resolvedClientId
-            ? portalClients.get(resolvedClientId)?.hubAccountId
-            : null;
-          const zohoTicket = await zohoDeskService.createTicket({
-            source: "client-portal",
-            subject,
-            description: hubAccountId
-              ? `${description}\n\ncanonicalAccountId: ${hubAccountId}`
-              : description,
-            contactId,
-            email: contactId ? undefined : userEmail,
-            priority: priorityMap[priority] || "Medium",
-          });
-          zohoTicketId = zohoTicket.id;
-          console.log(`✅ Ticket ${ticketNumber} synced to Zoho Desk: ${zohoTicket.id}`);
-
-          // Store the Zoho ticket ID on the local ticket for reference
-          try {
-            await storage.updatePortalTicket(ticket.id, { assignedTo: `zoho:${zohoTicket.id}` });
-          } catch {}
-        }
-      } catch (zohoError: any) {
-        console.warn("Could not sync ticket to Zoho Desk:", zohoError?.message || zohoError);
-      }
-      if (hubTicketId == null && !zohoTicketId) {
-        // desk-ticket-failover: the portal keeps its own row, and the Desk gets
-        // the ticket by email now and by API when the token works again.
-        try {
-          const { fallbackTicket, saveTicketOutsideDesk } = await import("./deskTicketFallback");
-          await saveTicketOutsideDesk(
-            fallbackTicket({
-              source: "client-portal",
-              email: userEmail,
-              subject,
-              description: `${description}\n\n---\nPortal ticket ${ticketNumber} (client ${resolvedClientId}).`,
-              priority: priorityMap[priority] || "Medium",
-              reason: "desk_sync_failed",
-              reference: ticketNumber,
-            }),
-            { acknowledge: false },
-          );
-        } catch (fallbackError: any) {
-          console.error("Desk fallback for portal ticket failed:", fallbackError?.message || fallbackError);
-        }
-      }
-
-      if (hubMiss) {
-        recordTicketReconciliation({
-          kind: "create",
+      // The Hub takes the ticket (server/hubTicketOutbox.ts). A miss is queued
+      // and sent again with the same key; the portal row is linked when it lands.
+      const ticketClient = resolvedClientId ? portalClients.get(resolvedClientId) : undefined;
+      const outcome = await sendTicketToHub(
+        {
+          origin: "client-portal",
           channel: "client_portal",
-          ...hubMiss,
-          handedTo: "desk",
-          reference: ticketNumber,
-          portalClientId: resolvedClientId,
-          hubAccountId: ticketHubAccountId ? String(ticketHubAccountId) : null,
-          deskTicketId: zohoTicketId,
+          tenant: ticketClient?.hubAccountId
+            ? { accountId: String(ticketClient.hubAccountId), portalClientId: ticketClient.id }
+            : { accountId: null, portalClientId: resolvedClientId ?? null },
+          subject: String(subject),
+          description: String(description),
+          priority,
           requesterEmail: userEmail,
-          subject: String(subject).slice(0, 200),
-          hubTicketId: null,
-        });
+          requesterName: req.user?.fullName ? String(req.user.fullName) : null,
+          reference: ticketNumber,
+          portalTicketId: ticket.id,
+        },
+        {},
+        hubOutboxDeps,
+      );
+      const hubTicketId = outcome.ok ? outcome.ticket.id : null;
+      if (hubTicketId != null) {
+        try {
+          await storage.updatePortalTicket(ticket.id, { assignedTo: hubAssignedTo(hubTicketId) });
+        } catch {}
       }
 
       res.status(201).json({
@@ -2285,13 +2124,11 @@ export async function registerRoutes(app: Express) {
           companyName: target.companyName,
           isInternal: target.isInternal,
         },
-        zohoTicketId,
-        ...(hubTicketId != null ? { hubTicketId } : {}),
+        ...(hubTicketId != null ? { hubTicketId } : { queued: true }),
       });
       logSecurityEvent("TICKET_CREATED", req, {
         ticketId: ticket.id,
         ticketNumber,
-        zohoTicketId,
         hubTicketId,
         clientId: resolvedClientId,
         isInternal: target.isInternal,
@@ -2303,8 +2140,9 @@ export async function registerRoutes(app: Express) {
     }
   });
 
-  // Attach a file after ticket create. Zoho Desk create-ticket is JSON-only;
-  // attachments go to POST /tickets/{id}/attachments (multipart) once the ticket exists.
+  // Attach a file after ticket create. The Hub ticket API has no attachment
+  // endpoint yet, so the file is checked and then refused with a way forward;
+  // it is never sent anywhere else.
   app.post(
     "/api/portal/tickets/:id/attachments",
     authMiddleware,
@@ -2340,26 +2178,15 @@ export async function registerRoutes(app: Express) {
           declaredMime: req.headers["content-type"],
         });
 
-        const zohoTicketId = parseZohoTicketId(ticket.assignedTo);
-        if (!zohoTicketId || !zohoClient.isConfigured()) {
-          return res.status(503).json({
-            error:
-              "Ticket was created, but file upload needs Zoho Desk sync. Email support with your ticket ID and attach the file there.",
-          });
-        }
-
-        await zohoDeskService.uploadTicketAttachment(zohoTicketId, {
-          filename: validated.filename,
-          contentType: validated.contentType,
-          buffer,
-        });
-
-        logSecurityEvent("TICKET_ATTACHMENT_UPLOADED", req, {
+        logSecurityEvent("TICKET_ATTACHMENT_DEFERRED", req, {
           ticketId: ticket.id,
           filename: validated.filename,
           bytes: buffer.length,
         });
-        res.json({ success: true, filename: validated.filename });
+        return res.status(503).json({
+          code: "attachments_unavailable",
+          error: "Your ticket was created, but files can't be attached here yet. Reply on the ticket and DE will send you a secure upload link.",
+        });
       } catch (error: any) {
         if (sendStorageUnavailable(res, error)) return;
         if (error instanceof PortalTicketUploadError) {
@@ -2392,27 +2219,9 @@ export async function registerRoutes(app: Express) {
           },
         });
       }
-      const deskTicketId = parseDeskPortalTicketId(id);
-      if (deskTicketId) {
-        const loaded = await loadScopedDeskTicket(req, res, deskTicketId);
-        if (!loaded) return;
-        const isAdmin = req.user?.role === "admin";
-        let conversations: Awaited<ReturnType<typeof zohoDeskService.getTicketConversations>> = [];
-        try {
-          conversations = await zohoDeskService.getTicketConversations(deskTicketId);
-        } catch (convError: any) {
-          console.warn("Could not read Desk conversations:", convError?.message || convError);
-        }
-        const listed = deskTicketToListed(loaded.ticket, { clientId: loaded.clientId, companyName: loaded.companyName });
-        return res.json({
-          ticket: {
-            ...listed,
-            description: deskHtmlToText(loaded.ticket.description),
-            status: mapDeskStatus(loaded.ticket.status, loaded.ticket.statusType),
-            priority: mapDeskPriority(loaded.ticket.priority),
-            comments: deskConversationsToComments(conversations, { isAdmin, viewerEmail: req.user?.email }),
-          },
-        });
+      // Desk-only ids (`desk-<id>`) are no longer served; the Hub holds those tickets.
+      if (parseDeskPortalTicketId(id)) {
+        return res.status(404).json({ error: "Ticket not found" });
       }
       const ticket = await storage.getPortalTicket(id);
       if (!ticket) {
@@ -2474,33 +2283,6 @@ export async function registerRoutes(app: Express) {
           body: String(content).slice(0, 8000),
         });
         if (!sent.ok) {
-          // The Hub took the read a moment ago; when its Desk copy is known,
-          // the reply still reaches DE through Desk and the miss is noted.
-          const deskCopy = loaded.ticket.deskTicketId;
-          if (deskCopy && sent.reason !== "refused") {
-            try {
-              const author = req.user?.fullName || req.user?.email || "Client";
-              await zohoDeskService.addPublicTicketComment(deskCopy, `${author}:\n${String(content).slice(0, 8000)}`);
-              recordTicketReconciliation({
-                kind: "reply",
-                channel: "client_portal",
-                ...hubFailureFields(sent),
-                handedTo: "desk",
-                reference: loaded.ticket.number,
-                portalClientId: loaded.client.id,
-                hubAccountId: loaded.tenant.accountId,
-                deskTicketId: deskCopy,
-                requesterEmail: String(req.user?.email || ""),
-                subject: null,
-                hubTicketId: hubOnlyId,
-              });
-              res.json({ success: true });
-              logSecurityEvent("TICKET_COMMENT_ADDED", req, { ticketId: id, zohoTicketId: deskCopy, hubMissed: true });
-              return;
-            } catch (deskError: any) {
-              console.warn("Could not post reply to Zoho Desk after the Hub missed it:", deskError?.message || deskError);
-            }
-          }
           return res.status(502).json({ error: "We couldn't send that reply just now. Please try again in a moment." });
         }
         res.json({ success: true });
@@ -2508,20 +2290,8 @@ export async function registerRoutes(app: Express) {
         return;
       }
 
-      const deskTicketId = parseDeskPortalTicketId(id);
-      if (deskTicketId) {
-        const loaded = await loadScopedDeskTicket(req, res, deskTicketId);
-        if (!loaded) return;
-        const author = req.user?.fullName || req.user?.email || "Client";
-        try {
-          await zohoDeskService.addPublicTicketComment(deskTicketId, `${author}:\n${String(content).slice(0, 8000)}`);
-        } catch (deskError: any) {
-          console.warn("Could not post reply to Zoho Desk:", deskError?.response?.data || deskError?.message);
-          return res.status(502).json({ error: "We couldn't send that reply just now. Please try again in a moment." });
-        }
-        res.json({ success: true });
-        logSecurityEvent("TICKET_COMMENT_ADDED", req, { ticketId: id, zohoTicketId: deskTicketId });
-        return;
+      if (parseDeskPortalTicketId(id)) {
+        return res.status(404).json({ error: "Ticket not found" });
       }
 
       const ticket = await storage.getPortalTicket(id);
@@ -2542,15 +2312,6 @@ export async function registerRoutes(app: Express) {
         isInternal: false,
         createdAt: new Date(),
       });
-
-      const zohoTicketId = parseZohoTicketId(ticket.assignedTo);
-      if (zohoTicketId && zohoClient.isConfigured()) {
-        const author = req.user?.fullName || req.user?.email || "Client";
-        void zohoDeskService.addTicketComment(
-          zohoTicketId,
-          `${author}:\n${String(content).slice(0, 8000)}`,
-        );
-      }
 
       // A portal ticket created through the Hub (`hub:<id>`): the reply goes
       // to the Hub too. The comment is already stored here, so a Hub miss
@@ -2578,7 +2339,6 @@ export async function registerRoutes(app: Express) {
               reference: ticket.ticketNumber || null,
               portalClientId: ticket.clientId || null,
               hubAccountId: accountId,
-              deskTicketId: null,
               requesterEmail: String(req.user?.email || ""),
               subject: null,
               hubTicketId: linkedHubId,
@@ -3970,16 +3730,22 @@ export async function registerRoutes(app: Express) {
     }
   });
 
-  // Portal Dashboard Stats - Enhanced with Zoho data (scoped to user)
+  // Portal Dashboard Stats: tickets from the Hub, billing figures (scoped to user)
   // W1 / journey 10: exact totals or null, never a zero for an unread source.
   {
-    const { zohoDeskService } = await import("./zoho/zohoDesk");
     const { zohoBillingService } = await import("./zoho/zohoBilling");
     const { zohoClient } = await import("./zoho/zohoClient");
     registerPortalDashboardRoute(app, authMiddleware, {
       zohoConfigured: () => zohoClient.isConfigured(),
-      desk: zohoDeskService,
       billing: zohoBillingService,
+      hubTickets: async (user) => {
+        const live: any = user.email ? portalUsers.get(user.email) : undefined;
+        const client = live?.clientId ? portalClients.get(live.clientId) : undefined;
+        if (!client?.hubAccountId) return { status: "not_linked" as const };
+        const read = await hubTickets.list({ accountId: String(client.hubAccountId), portalClientId: client.id });
+        if (!read.ok) return { status: "unavailable" as const };
+        return { status: "ok" as const, tickets: read.data.tickets.filter((t) => canSeeHubTicket(live, t)) };
+      },
       localTickets: (userId) => storage.getPortalTickets(userId),
     });
   }
@@ -5390,38 +5156,22 @@ export async function registerRoutes(app: Express) {
         const summary = buildLeadSummary(session.profile, session.messages);
         const deskSubject = `Advisor chat message from ${email}`;
         const deskDescription = `${visitorMessage}\n\n---\n${summary}`;
-        let deskTicketId: string | undefined;
-        try {
-          if (zohoDeskService?.createTicket) {
-            const created = await zohoDeskService.createTicket({
-              source: "advisor-chat",
-              subject: deskSubject,
-              description: deskDescription,
-              email,
-              priority: "Medium",
-            } as any);
-            if (typeof created?.id === "string" && created.id) deskTicketId = created.id;
-          }
-        } catch (e: any) {
-          console.error("[msp-advisor] desk ticket failed (non-blocking):", e?.message);
-        }
-        if (!deskTicketId) {
-          // The visitor is told "Message received": when the Desk API did not
-          // take it (refused token, outage), it goes through the same failover
-          // as Get Support (spool, Desk's own address, replay). Never throws.
-          const { fallbackTicket, saveTicketOutsideDesk } = await import("./deskTicketFallback");
-          await saveTicketOutsideDesk(
-            fallbackTicket({
-              source: "website-widget",
-              email,
-              ...(name ? { name } : {}),
-              subject: deskSubject,
-              description: deskDescription,
-              priority: "Medium",
-              reason: "advisor_chat_desk_failed",
-            }),
-          );
-        }
+        // Straight to the Hub as an unlinked website ticket; a miss is queued
+        // and the visitor is sent a reference (server/hubTicketOutbox.ts).
+        await sendTicketToHub(
+          {
+            origin: "advisor-chat",
+            channel: "website_widget",
+            tenant: null,
+            subject: deskSubject,
+            description: deskDescription,
+            priority: "medium",
+            requesterEmail: email,
+            requesterName: name || null,
+          },
+          { acknowledge: true },
+          hubOutboxDeps,
+        );
         await notificationService.sendNewLeadNotification({
           name: name || email,
           email,
@@ -6281,100 +6031,8 @@ export async function registerRoutes(app: Express) {
   app.get("/api/zoho/connection", [authMiddleware, requireAdmin], zohoConnect.connection);
   app.post("/api/zoho/disconnect", [requireZohoConnectEnabled, authMiddleware, requireAdmin], zohoConnect.disconnect);
 
-  // ========== ZOHO DESK ROUTES ==========
-
-  // Get all tickets (admin)
-  app.get("/api/zoho/desk/tickets", [authMiddleware, requireAdmin], async (req: AuthenticatedRequest, res: Response) => {
-    try {
-      const { status, limit, from } = req.query;
-      const result = await zohoDeskService.getTickets({
-        status: status as string,
-        limit: limit ? parseInt(limit as string) : undefined,
-        from: from ? parseInt(from as string) : undefined,
-      });
-      
-      res.json(result);
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
-    }
-  });
-
-  // Get ticket by ID
-  app.get("/api/zoho/desk/tickets/:id", [authMiddleware], async (req: AuthenticatedRequest, res: Response) => {
-    try {
-      const ticket = await zohoDeskService.getTicketById(req.params.id);
-      if (!ticket) {
-        return res.status(404).json({ error: "Ticket not found" });
-      }
-      if (req.user?.role !== "admin") {
-        const contact = await zohoDeskService.getContactByEmail(req.user?.email || "");
-        if (!contact || !ticket.contactId || ticket.contactId !== contact.id) {
-          return res.status(403).json({ error: "Access denied" });
-        }
-      }
-      res.json(ticket);
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
-    }
-  });
-
-  // Create ticket
-  app.post("/api/zoho/desk/tickets", [authMiddleware], async (req: AuthenticatedRequest, res: Response) => {
-    try {
-      const { subject, description, priority } = req.body;
-      
-      if (!subject || !description) {
-        return res.status(400).json({ error: "Subject and description required" });
-      }
-      if (sendCardDataRejected(res, subject, description)) return;
-
-      // Check for existing contact or create one if needed
-      let contactId: string | undefined;
-      const contact = await zohoDeskService.getContactByEmail(req.user?.email);
-      if (contact) {
-        contactId = contact.id;
-      }
-      
-      const ticket = await zohoDeskService.createTicket({
-        source: "client-portal",
-        subject,
-        description,
-        contactId, // Use contactId if we found one
-        email: req.user?.email,
-        priority: priority || "Medium",
-      });
-      
-      res.json(ticket);
-    } catch (error: any) {
-      console.error("[ZOHO TICKET ERROR]", error.response?.data || error.message);
-      res.status(500).json({ error: error.message });
-    }
-  });
-
-  // Get my tickets (for logged in user)
-  app.get("/api/zoho/desk/my-tickets", [authMiddleware], async (req: AuthenticatedRequest, res: Response) => {
-    try {
-      const contact = await zohoDeskService.getContactByEmail(req.user?.email);
-      if (!contact) {
-        return res.json({ tickets: [], count: 0 });
-      }
-      
-      const tickets = await zohoDeskService.getTicketsByContact(contact.id);
-      res.json({ tickets, count: tickets.length });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
-    }
-  });
-
-  // Get Desk departments
-  app.get("/api/zoho/desk/departments", [authMiddleware], async (req: AuthenticatedRequest, res: Response) => {
-    try {
-      const departments = await zohoDeskService.getDepartments();
-      res.json({ departments });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
-    }
-  });
+  // The raw Zoho Desk ticket routes are retired: tickets live in the Hub
+  // (server/hubTicketOutbox.ts). /api/zoho/desk/status stays as a health probe.
 
   // ========== ZOHO CRM ROUTES ==========
 

@@ -101,7 +101,7 @@ beforeAll(async () => {
       fetched.push(accountId);
       return hubDown ? null : PROJECTIONS[accountId] ?? null;
     },
-    createDeskTicket: async (input) => {
+    createHubTicket: async (input) => {
       deskCalls.push(input);
       return "desk-77";
     },
