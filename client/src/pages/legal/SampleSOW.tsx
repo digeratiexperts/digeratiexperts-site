@@ -1,7 +1,7 @@
 import { LegalDocumentLayout } from "@/components/LegalDocumentLayout";
 import { FileText, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PRIMARY_PHONE, hasPublicPhone } from "@/data/companyContact";
+import { PRIMARY_PHONE, hasPublicPhone, COMPANY } from "@/data/companyContact";
 
 export default function SampleSOW() {
   return (
@@ -83,7 +83,7 @@ export default function SampleSOW() {
         <Button
           variant="brand"
           onClick={() => {
-            window.location.href = "mailto:legal@digeratiexperts.com?subject=SOW Request";
+            window.location.href = `mailto:${COMPANY.legalEmail}?subject=SOW Request`;
           }}
           data-testid="button-request-sow"
         >

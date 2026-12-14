@@ -83,7 +83,7 @@ export default function PortalServices() {
             <EmptyState
               icon={Package}
               title="No active services on file"
-              description="When your Zoho Billing subscriptions are linked, they will appear here. Contact your DE account team if something is missing."
+              description="Your services appear here once they are linked to your DE billing account. Contact your DE account team if something is missing."
               action={
                 <Button asChild variant="outline" size="sm" className="border-border bg-card hover:bg-accent">
                   <Link href="/portal/tickets/create">Contact your account team</Link>

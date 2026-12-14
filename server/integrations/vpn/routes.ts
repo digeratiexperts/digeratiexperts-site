@@ -16,7 +16,7 @@ import { loadVpnData } from "./index";
  * Sample and hidden pages need no data.
  */
 export const VPN_PATH = "/api/portal/vpn";
-export const VPN_UNAVAILABLE_MESSAGE = "VPN data isn't available right now.";
+export const VPN_UNAVAILABLE_MESSAGE = "Connect to office data isn't available right now.";
 
 export function registerPortalVpnRoutes(
   app: Express,

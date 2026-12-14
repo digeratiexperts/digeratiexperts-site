@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, Panel } from "@/components/portal/ui";
 
 /**
- * Shared states for the VPN, phone and shipping pages
+ * Shared states for the Connect to office, phone and shipping pages
  * (client/src/lib/portalIntegrations.ts). Each page renders these inside its
  * own PortalLayout.
  */

@@ -1,8 +1,8 @@
 import { Mail } from "lucide-react";
+import { ROLE_EMAIL_DOMAIN } from "@/data/companyContact";
 
 const HEADING = "How Digerati Experts' email domains work";
-const BODY_BEFORE =
-  "Digerati Experts (DE) owns two domains: digeratiexperts.com and digerati-experts.com. Our website and all client email, including billing@ and admin@, use digeratiexperts.com. We use digerati-experts.com for internal systems, and messages sent there still reach us. DE will never email you from any other domain or ask you to pay through an unexpected link. If something looks off, ";
+const BODY_BEFORE = `Digerati Experts (DE) owns two domains: digeratiexperts.com, our website, and digerati-experts.com. Client email, including billing@ and support@, uses ${ROLE_EMAIL_DOMAIN}. DE will never email you from any other domain or ask you to pay through an unexpected link. If something looks off, `;
 const BODY_AFTER = " before you click or pay.";
 
 /**
