@@ -13,6 +13,7 @@ import { SOLUTION_REQUEST_PATH } from "@/lib/businessNeeds";
 import { hubCatalogWanted, loadHubCatalog, payableGuideLines } from "@/lib/guideCatalog";
 import { storeGuidePayEnabled } from "@/lib/storeGuideFlag";
 import { writeStoreCart } from "@/lib/storeCart";
+import { STANDARD_KITS, STANDARD_KITS_NOTE, STANDARD_KIT_PRICE_LABEL } from "@/lib/storeStandardKits";
 import { FAMILY_IDS, readSolutionDraft, upsertNeed, writeSolutionDraft, type SolutionDraftNeed } from "@/lib/solutionDraft";
 import {
   ACKNOWLEDGEMENTS_VERSION,
@@ -1360,6 +1361,35 @@ function BuildScreen({
           </ul>
         </div>
       ) : null}
+
+      <div className="mt-8" data-testid="buildout-standard-kits">
+        <h3 className={groupLabel}>Standard kits, shipped ready</h3>
+        <p className="mt-1 text-sm leading-snug text-white/[0.62]">{STANDARD_KITS_NOTE}</p>
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+          {STANDARD_KITS.map((kit) => (
+            <li key={kit.code} className="rounded-2xl border border-white/10 p-4" data-testid={`buildout-standard-kit-${kit.code}`}>
+              <p className="font-medium">
+                {kit.name}{" "}
+                <span className="ml-1 whitespace-nowrap rounded-lg bg-white/[0.08] px-1.5 py-0.5 text-xs font-normal text-white/[0.72]">
+                  {STANDARD_KIT_PRICE_LABEL}
+                </span>
+              </p>
+              <p className="mt-1 text-sm leading-snug text-white/[0.62]">{kit.blurb}</p>
+              <ul className="mt-2 list-disc space-y-0.5 pl-5 text-sm leading-snug text-white/[0.62]">
+                {kit.includes.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-sm text-white/[0.72]">
+          Want one?{" "}
+          <PhoneLink className={textLink} aria-label={`Ask DE about a standard kit, ${PRIMARY_PHONE.display}`}>
+            Ask DE about a kit
+          </PhoneLink>
+        </p>
+      </div>
 
       {lines.length ? <Totals totals={totals} label="Estimate" /> : null}
       <ul className="mt-3 space-y-1 text-sm leading-relaxed text-white/[0.62]">
