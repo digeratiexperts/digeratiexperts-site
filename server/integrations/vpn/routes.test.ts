@@ -127,7 +127,7 @@ describe("GET /api/portal/vpn", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const r = await get("acmeUser");
     expect(r.status).toBe(502);
-    expect(r.body).toEqual({ success: false, status: { mode: "live", provider: "tailscale" }, error: "VPN data isn't available right now." });
+    expect(r.body).toEqual({ success: false, status: { mode: "live", provider: "tailscale" }, error: "Connect to office data isn't available right now." });
     expect(JSON.stringify(r.body)).not.toContain("internal vendor detail");
     expect(String(warn.mock.calls[0][0])).toContain("[portal-vpn] tailscale failed for client acme");
     warn.mockRestore();
@@ -169,7 +169,7 @@ describe("GET /api/portal/vpn", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const r = await get("acmeUser");
     expect(r.status).toBe(502);
-    expect(r.body.error).toBe("VPN data isn't available right now.");
+    expect(r.body.error).toBe("Connect to office data isn't available right now.");
     expect(String(warn.mock.calls[0][0])).toMatch(/perimeter81.*no devices endpoint/);
     expect(fetchImpl).not.toHaveBeenCalled();
     warn.mockRestore();
@@ -187,7 +187,7 @@ describe("GET /api/portal/vpn", () => {
     for (const caller of ["acmeUser", "initechUser", "adminAsAcme"] as const) {
       const r = await get(caller);
       expect(r.status).toBe(502);
-      expect(r.body).toEqual({ success: false, status: { mode: "live", provider: "timus" }, error: "VPN data isn't available right now." });
+      expect(r.body).toEqual({ success: false, status: { mode: "live", provider: "timus" }, error: "Connect to office data isn't available right now." });
       const text = JSON.stringify(r.body);
       expect(text).not.toContain("timus-secret-key");
       expect(text).not.toContain("timus-tenant-acme");

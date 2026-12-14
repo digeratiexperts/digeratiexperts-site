@@ -101,14 +101,14 @@ export function buildProvisioningSummary(input: {
   const steps: ProvisioningStep[] = [
     {
       key: "jumpcloud",
-      label: offboard ? "Sign-in account removed" : "Sign-in account",
+      label: offboard ? "DE sign-in removed" : "DE sign-in",
       state: jcState,
       detail: integrationDetail(run?.jumpcloud, jcState),
       at,
     },
     {
       key: "blackpoint",
-      label: offboard ? "Security monitoring removed" : "Security monitoring",
+      label: offboard ? "DE security protection removed" : "DE security protection",
       state: bpState,
       detail: integrationDetail(run?.blackpoint, bpState),
       at,

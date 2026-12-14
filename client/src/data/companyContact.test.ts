@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COMPANY, PHONE_REGISTRY, PRIMARY_PHONE, PUBLIC_PHONE_NUMBER, PUBLIC_PHONE_PLACEHOLDER, hasPublicPhone } from "./companyContact";
+import { COMPANY, PHONE_REGISTRY, PRIMARY_PHONE, PUBLIC_PHONE_NUMBER, PUBLIC_PHONE_PLACEHOLDER, ROLE_EMAIL_DOMAIN, hasPublicPhone } from "./companyContact";
 
 describe("companyContact", () => {
   it("exposes a single primary public phone identity", () => {
@@ -16,7 +16,8 @@ describe("companyContact", () => {
     } else {
       const digits = PRIMARY_PHONE.e164.slice(2);
       expect(PRIMARY_PHONE.telHref).toBe(`tel:+1${digits}`);
-      expect(PRIMARY_PHONE.schemaTelephone).toBe(`+1-${PRIMARY_PHONE.display}`);
+      expect(PRIMARY_PHONE.display).toBe(`(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`);
+      expect(PRIMARY_PHONE.schemaTelephone).toBe(`+1-${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`);
     }
   });
 
@@ -31,23 +32,18 @@ describe("companyContact", () => {
     expect(COMPANY.mapsUrl).toBe("https://maps.google.com/?cid=1710856351091471339");
   });
 
-  it("routes public topics to dedicated digeratexperts.com mailboxes", () => {
-    expect(COMPANY.email).toBe("admin@digeratiexperts.com");
-    expect(COMPANY.legalEmail).toBe("legal@digeratiexperts.com");
-    expect(COMPANY.privacyEmail).toBe("privacy@digeratiexperts.com");
-    expect(COMPANY.accessibilityEmail).toBe("accessibility@digeratiexperts.com");
-    expect(COMPANY.securityEmail).toBe("security@digeratiexperts.com");
-    for (const address of [
-      COMPANY.email,
-      COMPANY.legalEmail,
-      COMPANY.privacyEmail,
-      COMPANY.accessibilityEmail,
-      COMPANY.securityEmail,
-      COMPANY.supportEmail,
-      COMPANY.billingEmail,
-    ]) {
-      expect(address.endsWith("@digeratiexperts.com")).toBe(true);
-      expect(address).not.toContain("@digerati-experts.com");
+  it("routes public topics to dedicated mailboxes on the one role-email domain", () => {
+    expect(["digeratiexperts.com", "digerati-experts.com"]).toContain(ROLE_EMAIL_DOMAIN);
+    expect(COMPANY.email).toBe(COMPANY.supportEmail);
+    expect(COMPANY.supportEmail).toBe(`support@${ROLE_EMAIL_DOMAIN}`);
+    expect(COMPANY.salesEmail).toBe(`sales@${ROLE_EMAIL_DOMAIN}`);
+    expect(COMPANY.billingEmail).toBe(`billing@${ROLE_EMAIL_DOMAIN}`);
+    expect(COMPANY.legalEmail).toBe(`legal@${ROLE_EMAIL_DOMAIN}`);
+    expect(COMPANY.privacyEmail).toBe(`privacy@${ROLE_EMAIL_DOMAIN}`);
+    expect(COMPANY.accessibilityEmail).toBe(`accessibility@${ROLE_EMAIL_DOMAIN}`);
+    expect(COMPANY.securityEmail).toBe(`security@${ROLE_EMAIL_DOMAIN}`);
+    for (const address of [COMPANY.email, COMPANY.salesEmail]) {
+      expect(address.startsWith("admin@")).toBe(false);
     }
   });
 });

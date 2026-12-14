@@ -18,7 +18,7 @@ const TIERS = [
     price: "$165",
     minimum: "$2,400 monthly minimum",
     summary: "A broader managed workplace — more users, devices, and a professionally operated network.",
-    features: ["Everything in IT", "Managed network", "Endpoint backup"],
+    features: ["Everything in IT", "DE CoreStack Network", "Endpoint backup"],
     cta: "ProActive Office",
     ctaClass: "btn btn-line",
   },

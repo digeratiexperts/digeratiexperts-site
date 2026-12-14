@@ -65,7 +65,7 @@ interface FormTemplate {
  */
 const ACCESS_RESOURCE_TYPES = [
   "Microsoft 365 / Entra ID (user, group, mailbox, SharePoint/Teams, admin role)",
-  "VPN / remote access",
+  "Connect to office / secure remote access",
   "Line-of-business application",
   "Shared mailbox / distribution list",
   "File share / cloud storage (SharePoint, OneDrive, managed storage)",
@@ -140,7 +140,7 @@ const formTemplates: FormTemplate[] = [
         label: "Resource name or URL",
         type: "text",
         required: true,
-        placeholder: "e.g. Finance SharePoint site, VPN profile name, app.vendor.com",
+        placeholder: "e.g. Finance SharePoint site, Connect to office profile name, app.vendor.com",
         helperText: "Name the mailbox, site, app, group, console, or network resource as specifically as you can.",
       },
       {

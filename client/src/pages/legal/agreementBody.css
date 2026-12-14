@@ -1,0 +1,34 @@
+/* Agreement bodies (upcoming MSA and Invoice Terms drafts).
+ * Scoped to .legal-agreement. Imported by the lazy legal chunks only. */
+.legal-agreement h2 { margin-top: 2.25rem; margin-bottom: 0.75rem; font-size: 1.35rem; font-weight: 700; color: #1a1228; }
+.legal-agreement h3 { margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 1.05rem; font-weight: 600; color: #1a1228; }
+.legal-agreement p { margin-bottom: 0.9rem; line-height: 1.65; }
+.legal-agreement a { text-decoration: underline; text-underline-offset: 3px; }
+
+.legal-agreement ol { margin: 0 0 1rem 1.5rem; padding: 0; list-style: decimal; }
+.legal-agreement ol.alpha { list-style: lower-alpha; }
+.legal-agreement ol.roman { list-style: lower-roman; }
+.legal-agreement li { margin-bottom: 0.6rem; line-height: 1.6; }
+
+.legal-agreement dl.defs > div { margin-bottom: 0.75rem; }
+.legal-agreement dt { font-weight: 600; color: #1a1228; }
+.legal-agreement dd { margin: 0; line-height: 1.6; }
+
+.legal-agreement table { width: 100%; margin: 1rem 0 1.5rem; border-collapse: collapse; font-size: 0.9rem; display: block; overflow-x: auto; }
+.legal-agreement caption { caption-side: top; margin-bottom: 0.5rem; text-align: left; font-weight: 600; color: #1a1228; }
+.legal-agreement th,
+.legal-agreement td { padding: 0.5rem 0.65rem; border: 1px solid var(--de-paper-hairline, #d9d4e0); text-align: left; vertical-align: top; }
+.legal-agreement th { background: rgba(26, 18, 40, 0.05); font-weight: 600; }
+.legal-agreement td.k { font-weight: 600; color: #1a1228; }
+
+/* Signature and acknowledgement blocks are not part of the public reading copy. */
+.legal-agreement .sigblock { display: none; }
+/* Legal's "reference copy" box at the top of each agreement. */
+.legal-agreement .pubref { margin: 0 0 1.5rem; padding: 0.75rem 1rem; border: 1px solid var(--de-paper-hairline, #d9d4e0); border-radius: 0.5rem; background: #fff; }
+.legal-agreement .pubref p { margin: 0; }
+.legal-agreement .pubref p + p { margin-top: 0.35rem; }
+
+.legal-agreement section.exhibit { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--de-paper-hairline, #d9d4e0); }
+/* Keep wide tables scrollable inside the column instead of widening the page on phones. */
+.legal-agreement { min-width: 0; max-width: 100%; }
+.legal-agreement table { max-width: 100%; }

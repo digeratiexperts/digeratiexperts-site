@@ -180,7 +180,7 @@ export const EXECUTIVE_BRIEFS: ExecutiveBrief[] = [
         kind: "ul",
         items: [
           "IT — entry managed IT and baseline security when the environment is smaller and less complex.",
-          "Office — small-office operating package: managed network, stronger identity, email anti-phishing, endpoint backup, annual review.",
+          "Office — small-office operating package: DE CoreStack Network, stronger identity, email anti-phishing, endpoint backup, annual review.",
           "Business — the common fit when Office would need heavy modification: security operations, awareness, BCDR posture, reporting support, semi-annual reviews.",
           "Enterprise — greatest operating depth for complex, regulated, or security-sensitive environments, including quarterly executive reviews.",
         ],

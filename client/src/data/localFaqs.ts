@@ -24,7 +24,7 @@ export function cityFaqs(city: string, localNote?: string): LocalFaq[] {
     {
       question: `How fast do you respond to ${city} businesses?`,
       answer:
-        "The same published SLA applies everywhere we serve: a 15-minute response for critical incidents, and emergency incident response 24/7/365.",
+        "The same published SLA applies everywhere we serve: a 15-minute response for critical incidents, and emergency incident response for active clients, as stated in your signed agreement.",
     },
     {
       question: "What does managed IT cost?",
@@ -127,7 +127,7 @@ export const REAL_ESTATE_FAQS: LocalFaq[] = [
   {
     question: "Who do we call when a wire looks wrong?",
     answer:
-      "Our Arizona team. Emergency incident response runs 24/7/365, and critical incidents get a 15-minute response under our published SLA.",
+      "Our Arizona team. Emergency incident response for active clients is as stated in your signed agreement, and critical incidents get a 15-minute response under our published SLA.",
   },
   {
     question: "What does it cost?",

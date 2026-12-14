@@ -3,6 +3,7 @@ import { Database, Mail, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PortalLayout } from "./PortalLayout";
 import { Panel, Token } from "@/components/portal/ui";
+import { COMPANY } from "@/data/companyContact";
 
 /**
  * Data Import (DE admin). Syncs from outside systems are run by DE ops on
@@ -19,12 +20,12 @@ const SOURCES = [
 ];
 
 const IN_PORTAL = [
-  { label: "VPN devices", href: "/portal/vpn", text: "CSV import on the VPN Access page, while viewing as the company." },
+  { label: "Connect to office devices", href: "/portal/connect-to-office", text: "CSV import on the Connect to office page, while viewing as the company." },
   { label: "Shipments", href: "/portal/ship-center", text: "CSV import on the Ship Center page, while viewing as the company." },
 ];
 
 const REQUEST_MAIL =
-  "mailto:admin@digeratiexperts.com?subject=Data%20import%20request&body=Source%20system%3A%0AObject%20type%3A%0ACompany%20or%20record%20range%3A%0AOne-time%20or%20recurring%3A%0A";
+  `mailto:${COMPANY.supportEmail}?subject=Data%20import%20request&body=Source%20system%3A%0AObject%20type%3A%0ACompany%20or%20record%20range%3A%0AOne-time%20or%20recurring%3A%0A`;
 
 export function AdminImport() {
   return (
