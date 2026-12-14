@@ -321,10 +321,20 @@ export function addedQuestionReason(before: BuildAnswers, after: BuildAnswers): 
   return null;
 }
 
+/**
+ * Lower-case the first letter when a phrase is joined into a sentence, unless the first
+ * word is a name or acronym (DE, CMMC, ProActive), which keeps its capitals.
+ */
+export function lowerFirst(text: string): string {
+  const firstWord = text.split(/\s/, 1)[0] ?? "";
+  if (/[A-Z]/.test(firstWord.slice(1))) return text;
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
 /** The hint on the lettered "Not sure" row: the default, said plainly. */
 export function notSureHint(id: BuildQuestionId, answers: BuildAnswers): string {
   const label = getBuildQuestion(id, answers).assumedLabel;
-  return label ? `We'll assume: ${label.charAt(0).toLowerCase()}${label.slice(1)}. ${NOT_SURE_NOTE}` : NOT_SURE_NOTE;
+  return label ? `We'll assume: ${lowerFirst(label)}. ${NOT_SURE_NOTE}` : NOT_SURE_NOTE;
 }
 
 /** "See my build" shows from the third screen on (two answers in). */
@@ -375,7 +385,7 @@ function who(answers: BuildAnswers): string {
 
 function hello(answers: BuildAnswers, rest: string): string {
   const name = answers.firstName?.trim();
-  return name ? `${name}, ${rest.charAt(0).toLowerCase()}${rest.slice(1)}` : rest;
+  return name ? `${name}, ${lowerFirst(rest)}` : rest;
 }
 
 const INDUSTRY_OPTIONS: BuildOption[] = [
@@ -982,7 +992,7 @@ export function whyFor(line: GuideLine, answers: BuildAnswers, cart: GuideCart):
   if (line.sku && (EQUIPMENT_SKUS as readonly string[]).includes(line.sku)) return line.qty > 1 ? "One per person to start. Change the number anytime." : "One to start. Change the number anytime.";
   if (line.sku && (answers.services ?? []).includes(line.sku)) {
     const scenario = solutionScenarios.find((entry) => entry.id === answers.situation);
-    return scenario ? `Fits what you told us: ${scenario.title.charAt(0).toLowerCase()}${scenario.title.slice(1)}.` : "You picked it.";
+    return scenario ? `Fits what you told us: ${lowerFirst(scenario.title)}.` : "You picked it.";
   }
   return "You added it.";
 }
