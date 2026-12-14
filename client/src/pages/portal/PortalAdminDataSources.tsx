@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { Callout, DataTable, EmptyState, Panel, StatTile, Token, type DataColumn } from "@/components/portal/ui";
 
 /**
- * DE admin only: what the VPN, phone and shipping pages read from, which
+ * DE admin only: what the Connect to office, phone and shipping pages read from, which
  * environment variables each provider needs (set or missing, never a value),
  * which companies are linked, and a per-company live check.
  * Server: server/portalDataSources.ts.
@@ -450,7 +450,7 @@ export function PortalAdminDataSources() {
   return (
     <PortalLayout
       title="Data Sources"
-      description="What the VPN, phone and shipping pages read from, which variables each provider needs, and which companies are linked."
+      description="What the Connect to office, phone and shipping pages read from, which variables each provider needs, and which companies are linked."
       width="wide"
       titleTestId="data-sources-title"
       actions={

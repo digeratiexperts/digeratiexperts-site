@@ -1,7 +1,7 @@
 import { PageTemplate } from "@/components/PageTemplate";
 import { Eye, Mail, Phone, MapPin, Monitor, Ear, Hand, Brain } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
-import { PRIMARY_PHONE, formatAddressOneLine, hasPublicPhone } from "@/data/companyContact";
+import { PRIMARY_PHONE, formatAddressOneLine, hasPublicPhone, COMPANY } from "@/data/companyContact";
 import {
   Chapter,
   Container,
@@ -62,7 +62,7 @@ export default function Accessibility() {
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
           <HeroActions
-            primary={{ label: "Report Accessibility Issue", href: "mailto:accessibility@digeratiexperts.com?subject=Accessibility Feedback" }}
+            primary={{ label: "Report Accessibility Issue", href: `mailto:${COMPANY.accessibilityEmail}?subject=Accessibility Feedback` }}
             secondary={{ label: "Known limitations", href: "#known-limitations" }}
           />
         </div>
@@ -76,8 +76,8 @@ export default function Accessibility() {
             {
               label: "Feedback",
               value: (
-                <a href="mailto:accessibility@digeratiexperts.com" className="underline-offset-4 hover:underline">
-                  accessibility@digeratiexperts.com
+                <a href={`mailto:${COMPANY.accessibilityEmail}`} className="underline-offset-4 hover:underline">
+                  {COMPANY.accessibilityEmail}
                 </a>
               ),
             },
@@ -169,8 +169,8 @@ export default function Accessibility() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className={contactCard}>
                   <Mail className="mt-3 h-5 w-5 shrink-0 text-de-magenta-paper-ink" aria-hidden="true" />
-                  <a href="mailto:accessibility@digeratiexperts.com" className={`${contactLink} break-all`}>
-                    accessibility@digeratiexperts.com
+                  <a href={`mailto:${COMPANY.accessibilityEmail}`} className={`${contactLink} break-all`}>
+                    {COMPANY.accessibilityEmail}
                   </a>
                 </div>
                 {hasPublicPhone() && (
@@ -206,7 +206,7 @@ export default function Accessibility() {
         }
         primary={{
           label: "Report Accessibility Issue",
-          href: "mailto:accessibility@digeratiexperts.com?subject=Accessibility Feedback",
+          href: `mailto:${COMPANY.accessibilityEmail}?subject=Accessibility Feedback`,
           testId: "button-report-accessibility",
         }}
       />

@@ -6,11 +6,11 @@ const mocks = vi.hoisted(() => ({
     select: vi.fn(),
   },
   sendOrderConfirmation: vi.fn(),
-  isDeskConfigured: vi.fn(),
   eventEmit: vi.fn(),
-  createTicket: vi.fn(),
-  getContactByEmail: vi.fn(),
-  recordPaidOrderInBooks: vi.fn(),
+  handOffPaidOrder: vi.fn(),
+  raiseAlert: vi.fn(),
+  deskCreateTicket: vi.fn(),
+  deskContactLookup: vi.fn(),
 }));
 
 vi.mock("../db", () => ({ db: mocks.db }));
@@ -19,19 +19,21 @@ vi.mock("./notificationService", () => ({
     sendOrderConfirmation: mocks.sendOrderConfirmation,
   },
 }));
+// The paid path must never reach Zoho Desk or Books: these would record a call if it did.
 vi.mock("../zoho/zohoClient", () => ({
-  zohoClient: {
-    isDeskConfigured: mocks.isDeskConfigured,
-  },
+  zohoClient: { isDeskConfigured: () => true },
 }));
 vi.mock("../zoho/zohoDesk", () => ({
   zohoDeskService: {
-    createTicket: mocks.createTicket,
-    getContactByEmail: mocks.getContactByEmail,
+    createTicket: mocks.deskCreateTicket,
+    getContactByEmail: mocks.deskContactLookup,
   },
 }));
-vi.mock("./zohoBooksInvoice", () => ({
-  recordPaidOrderInBooks: mocks.recordPaidOrderInBooks,
+vi.mock("../integrations/hubPaidOrderHandoff", () => ({
+  handOffPaidOrder: mocks.handOffPaidOrder,
+}));
+vi.mock("../integrations/hubPaidOrderAlerts", () => ({
+  raisePaidOrderAlert: mocks.raiseAlert,
 }));
 vi.mock("../eventBus", () => ({
   eventBus: { emit: mocks.eventEmit },
@@ -87,11 +89,11 @@ beforeEach(() => {
   updateSets = [];
 
   mocks.sendOrderConfirmation.mockReset().mockResolvedValue(true);
-  mocks.isDeskConfigured.mockReset().mockReturnValue(false);
   mocks.eventEmit.mockReset().mockResolvedValue(undefined);
-  mocks.createTicket.mockReset();
-  mocks.getContactByEmail.mockReset();
-  mocks.recordPaidOrderInBooks.mockReset().mockResolvedValue(null);
+  mocks.handOffPaidOrder.mockReset().mockResolvedValue({ state: "pending", duplicate: false });
+  mocks.raiseAlert.mockReset();
+  mocks.deskCreateTicket.mockReset();
+  mocks.deskContactLookup.mockReset();
 
   mocks.db.update.mockReset().mockImplementation(() => ({
     set: (values: Record<string, unknown>) => {
@@ -114,24 +116,70 @@ beforeEach(() => {
 });
 
 describe("paid-order fulfillment behavior", () => {
-  it("records the paid order in Zoho Books and keeps the outcome on the order notes", async () => {
-    mocks.recordPaidOrderInBooks.mockResolvedValueOnce("booksInvoice:INV-000123 paid");
+  it("hands the paid order to the Hub outbox and leaves it processing, not completed", async () => {
     updateResults.push([{ ...paidOrder }], [{ id: paidOrder.id }]);
 
     await expect(fulfillPaidOrder(paidOrder.id)).resolves.toBe(true);
-    expect(mocks.recordPaidOrderInBooks).toHaveBeenCalledWith(expect.objectContaining({ orderNumber: "ORD-TEST-1" }));
-    expect(updateSets[1]).toMatchObject({ status: "completed" });
-    expect(String(updateSets[1].notes)).toMatch(/deskTicket:skipped \| booksInvoice:INV-000123 paid$/);
+
+    expect(mocks.handOffPaidOrder).toHaveBeenCalledTimes(1);
+    expect(mocks.handOffPaidOrder).toHaveBeenCalledWith(expect.objectContaining({ orderNumber: "ORD-TEST-1" }));
+    expect(updateSets.map((set) => set.status)).toEqual(["provisioning", "processing"]);
+    expect(String(updateSets[1].notes)).toMatch(/\[HANDED_OFF\] at .* \| hubHandoff:pending$/);
+    expect(String(updateSets[1].notes)).not.toMatch(/FULFILLED|deskTicket|booksInvoice/);
   });
 
-  it("finishes fulfillment even when the Books step throws", async () => {
-    mocks.recordPaidOrderInBooks.mockRejectedValueOnce(new Error("books down"));
+  it("never opens a Zoho Desk ticket or touches Zoho Books on the paid path", async () => {
     updateResults.push([{ ...paidOrder }], [{ id: paidOrder.id }]);
 
-    await expect(fulfillPaidOrder(paidOrder.id)).resolves.toBe(true);
-    expect(String(updateSets[1].notes)).toMatch(/booksInvoice:failed \(unexpected error\)$/);
+    await fulfillPaidOrder(paidOrder.id);
+
+    expect(mocks.deskCreateTicket).not.toHaveBeenCalled();
+    expect(mocks.deskContactLookup).not.toHaveBeenCalled();
   });
 
+  it("keeps a held order out of completed, says so on the order, and reports it as not fulfilled", async () => {
+    mocks.handOffPaidOrder.mockResolvedValueOnce({ state: "held", duplicate: false });
+    updateResults.push([{ ...paidOrder }], [{ id: paidOrder.id }]);
+
+    await expect(fulfillPaidOrder(paidOrder.id)).resolves.toBe(false);
+
+    expect(updateSets[1]).toMatchObject({ status: "processing" });
+    expect(String(updateSets[1].notes)).toMatch(/hubHandoff:held$/);
+    expect(updateSets.map((set) => set.status)).not.toContain("completed");
+  });
+
+  it("keeps a failed hand-off out of completed and visible on the order", async () => {
+    mocks.handOffPaidOrder.mockResolvedValueOnce({ state: "failed", duplicate: false });
+    updateResults.push([{ ...paidOrder }], [{ id: paidOrder.id }]);
+
+    await expect(fulfillPaidOrder(paidOrder.id)).resolves.toBe(false);
+
+    expect(updateSets[1]).toMatchObject({ status: "processing" });
+    expect(String(updateSets[1].notes)).toMatch(/hubHandoff:failed$/);
+    expect(updateSets.map((set) => set.status)).not.toContain("completed");
+  });
+
+  it("returns the order to paid and raises an alert when the outbox cannot be written", async () => {
+    mocks.handOffPaidOrder.mockRejectedValueOnce(new Error("outbox write failed"));
+    updateResults.push([{ ...paidOrder }], [{ id: paidOrder.id, orderNumber: paidOrder.orderNumber }]);
+
+    await expect(fulfillPaidOrder(paidOrder.id)).resolves.toBe(false);
+
+    expect(updateSets.map((set) => set.status)).toEqual(["provisioning", "paid"]);
+    expect(mocks.raiseAlert).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "fulfillment_error", orderId: paidOrder.id, detail: "outbox write failed" }),
+    );
+  });
+
+  it("does not skip a failing hand-off silently when a confirmation email also fails", async () => {
+    mocks.sendOrderConfirmation.mockRejectedValueOnce(new Error("mail down"));
+    mocks.handOffPaidOrder.mockRejectedValueOnce(new Error("outbox write failed"));
+    updateResults.push([{ ...paidOrder }], [{ id: paidOrder.id, orderNumber: paidOrder.orderNumber }]);
+
+    await expect(fulfillPaidOrder(paidOrder.id)).resolves.toBe(false);
+    expect(updateSets.map((set) => set.status)).not.toContain("completed");
+    expect(mocks.raiseAlert).toHaveBeenCalledTimes(1);
+  });
   it("allows only one concurrent caller to own the paid -> provisioning claim", async () => {
     let releaseConfirmation!: () => void;
     const confirmationGate = new Promise<boolean>((resolve) => {
@@ -160,11 +208,11 @@ describe("paid-order fulfillment behavior", () => {
     expect(updateSets.map((set) => set.status)).toEqual([
       "provisioning",
       "provisioning",
-      "completed",
+      "processing",
     ]);
   });
 
-  it("returns a claimed order to paid when completion fails fatally", async () => {
+  it("returns a claimed order to paid when recording the hand-off fails fatally", async () => {
     updateResults.push(
       [{ ...paidOrder }],
       new Error("completion write failed"),
@@ -175,7 +223,7 @@ describe("paid-order fulfillment behavior", () => {
 
     expect(updateSets.map((set) => set.status)).toEqual([
       "provisioning",
-      "completed",
+      "processing",
       "paid",
     ]);
   });
@@ -214,7 +262,7 @@ describe("paid-order fulfillment behavior", () => {
     expect(updateSets.map((set) => set.status)).toEqual([
       "paid",
       "provisioning",
-      "completed",
+      "processing",
     ]);
     expect(mocks.sendOrderConfirmation).toHaveBeenCalledTimes(1);
   });

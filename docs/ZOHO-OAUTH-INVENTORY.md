@@ -99,13 +99,13 @@ Uses the token manager: product `payments`.
 Uses the token manager: product `books`. The public signatures are unchanged; thread T7 builds on them.
 
 - **Credential:** the Connect grant only. `ZOHO_BOOKS_REFRESH_TOKEN` and `ZOHO_BOOKS_CLIENT_ID` / `_SECRET` are retired and not read. Without a grant that covers Books, the Warehouse Books card lists "Zoho Connect grant with the Books scopes (/api/zoho/connect)" as the missing setting.
-- **Also required:** `ZOHO_BOOKS_ORGANIZATION_ID`, `ZOHO_BOOKS_TAX_CONTACT_ID`, `ZOHO_BOOKS_SERVICE_ITEM_ID`. Optional: `ZOHO_BOOKS_TAX_ITEMS`, `ZOHO_BOOKS_RECORD_PAID_ORDERS`.
+- **Also required:** `ZOHO_BOOKS_ORGANIZATION_ID`, `ZOHO_BOOKS_TAX_CONTACT_ID`, `ZOHO_BOOKS_SERVICE_ITEM_ID`. Optional: `ZOHO_BOOKS_TAX_ITEMS`. Paid orders are no longer recorded in Books (they go to the Hub, docs/PAID-ORDER-HUB-HANDOFF.md), so the invoice and customer-payment scopes below are no longer used.
 - **Scopes:** `ZohoBooks.estimates.CREATE`, `ZohoBooks.estimates.DELETE`, `ZohoBooks.settings.READ`, `ZohoBooks.contacts.READ`, `ZohoBooks.contacts.CREATE`, `ZohoBooks.invoices.CREATE`, `ZohoBooks.invoices.READ`, `ZohoBooks.customerpayments.CREATE`.
 - **Host:** `api_domain`, otherwise `www.zohoapis.<dc>/books/v3`.
 - **Call sites:**
   - `server/services/salesTax.ts`.
   - `server/services/salesTaxReadiness.ts`, which serves `server/warehouseRoutes.ts` and the Warehouse Books card.
-  - `server/services/zohoBooksInvoice.ts` (paid-order invoices), `server/secureStoreCheckout.ts`, `server/services/orderFulfillment.ts`.
+  - `server/secureStoreCheckout.ts`.
 
 Not a Zoho API token: the CSP in `server/middleware/security.ts` lists `payments.zoho.com` and `*.zoho.com` for the browser-side hosted checkout and widgets. It is left as is.
 

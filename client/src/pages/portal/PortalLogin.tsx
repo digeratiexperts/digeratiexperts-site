@@ -13,6 +13,7 @@ import { PasswordVisibilityToggle } from "@/components/portal/PasswordRequiremen
 import { portalReturnLabel } from "@/lib/portalUrls";
 import { marketplaceReturnTo } from "@shared/portalReturnTo";
 import { getPasskey, passkeyErrorMessage, passkeysSupported } from "@/lib/webauthn";
+import { COMPANY } from "@/data/companyContact";
 
 type LoginStep = "credentials" | "mfa";
 
@@ -436,7 +437,7 @@ export default function PortalLogin() {
                     </a>
                   </p>
                   <p className="text-center text-xs text-muted-foreground">
-                    Need help? Contact support@digeratiexperts.com
+                    Need help? Contact {COMPANY.supportEmail}
                   </p>
                 </div>
               </CardContent>
