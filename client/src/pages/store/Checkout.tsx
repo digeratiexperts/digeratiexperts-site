@@ -793,7 +793,7 @@ const Checkout = () => {
                       <p className="mt-2 text-center text-xs text-white/55" data-testid="checkout-agreement-links">
                         Also see our{" "}
                         <Link href="/legal/msa" className="text-de-accent-ink underline decoration-de-accent-ink/50 underline-offset-4 hover:decoration-de-accent-ink">
-                          Master Service Agreement
+                          Master Services Agreement
                         </Link>{" "}
                         and{" "}
                         <Link href="/legal/invoice-terms" className="text-de-accent-ink underline decoration-de-accent-ink/50 underline-offset-4 hover:decoration-de-accent-ink">

@@ -229,7 +229,7 @@ export default function PrivacyPolicy() {
                 We retain your information only as long as necessary to provide services and comply with legal obligations:
               </p>
               <ul className="list-disc pl-6 text-[#3A3448] space-y-2 mb-4">
-                <li><strong className="text-[#1A1228]">Client Data</strong>: Retained per your Master Service Agreement, typically through contract term + 7 years</li>
+                <li><strong className="text-[#1A1228]">Client Data</strong>: Retained per your Master Services Agreement, typically through contract term + 7 years</li>
                 <li><strong className="text-[#1A1228]">Security Logs</strong>: Retained for 1 year minimum (compliance requirements may extend this)</li>
                 <li><strong className="text-[#1A1228]">Backups</strong>: Retained per backup retention policy (typically 30-90 days)</li>
                 <li><strong className="text-[#1A1228]">Marketing Data</strong>: Until you opt out or request deletion</li>

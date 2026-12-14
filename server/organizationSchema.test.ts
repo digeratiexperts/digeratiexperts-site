@@ -33,6 +33,10 @@ describe("organization schema", () => {
     ]);
   });
 
+  it("names the founder as published on the site", () => {
+    expect(buildOrganizationSchema().founder).toEqual({ "@type": "Person", name: "Joseph Petro" });
+  });
+
   it("lists only live social profiles in sameAs", () => {
     const sameAs = buildOrganizationSchema().sameAs as string[];
     expect(sameAs).toContain("https://x.com/DigeratiExperts");

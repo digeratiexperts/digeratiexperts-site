@@ -18,7 +18,7 @@ const LEGAL_DOCS = [
   { label: "Terms of Service", href: "/legal/terms-of-use" },
   { label: "Acceptable Use Policy", href: "/legal/aup" },
   { label: "Data Processing Addendum", href: "/legal/dpa" },
-  { label: "Master Service Agreement", href: "/legal/msa" },
+  { label: "Master Services Agreement", href: "/legal/msa" },
   { label: "Invoice Terms", href: "/legal/invoice-terms" },
   { label: "Service Level Agreement", href: "/legal/sla" },
   { label: "Sample Statement of Work", href: "/legal/sample-sow" },

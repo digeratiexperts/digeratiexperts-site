@@ -3,7 +3,7 @@ import os from "os";
 import path from "path";
 import { afterAll, describe, expect, it } from "vitest";
 import { applyPrerender, prerenderFor } from "./prerender";
-import { prerenderRoutes, snapshotFileName } from "../scripts/prerender/routes.mjs";
+import { keepsDocumentIds, prerenderRoutes, snapshotFileName } from "../scripts/prerender/routes.mjs";
 import { isPaymentPagePath } from "@shared/paymentPage";
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "de-prerender-"));
@@ -69,6 +69,21 @@ describe("prerender routes", () => {
     expect(shell).toContain("preparePaymentPageHtml(html, nonce)");
     expect(shell).toContain("applyPrerender(html, prerenderFor(prerenderDir, req.path))");
     expect(shell.indexOf("isPaymentPagePath(req.path)")).toBeLessThan(shell.indexOf("applyPrerender("));
+  });
+
+  it("keeps section anchor ids on legal pages, including the archive", () => {
+    // Snapshots stripped every id, so #article-5-... on /legal/msa and
+    // #msa-summary-2025-1 on /legal/archive went nowhere until the app loaded.
+    for (const route of ["/legal/msa", "/legal/invoice-terms", "/legal/archive", "/legal/privacy-policy", "/legal/terms-of-use"]) {
+      expect(keepsDocumentIds(route), route).toBe(true);
+    }
+    for (const route of ["/", "/pricing", "/legalese", "/about/team"]) {
+      expect(keepsDocumentIds(route), route).toBe(false);
+    }
+    const src = fs.readFileSync(path.resolve(__dirname, "../scripts/prerender/prerender.mjs"), "utf8");
+    expect(src).toContain("keepsDocumentIds(route)");
+    expect(src).toContain('[data-testid="legal-document"] [id]');
+    expect(src).toContain('if (!keep.has(el)) el.removeAttribute("id")');
   });
 
   it("maps routes to flat, safe file names", () => {

@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { createServer } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { prerenderRoutes, snapshotFileName } from "./routes.mjs";
+import { keepsDocumentIds, prerenderRoutes, snapshotFileName } from "./routes.mjs";
 
 /**
  * Build-time prerender of the public marketing pages (raw HTML for crawlers).
@@ -156,23 +156,25 @@ async function capture(route) {
     // Let data-driven sections settle (pricing tables, reviews, insights).
     await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
     await page.waitForTimeout(300);
-    const snap = await page.evaluate(() => {
+    const snap = await page.evaluate((keepDocIds) => {
       const r = document.getElementById("root").cloneNode(true);
       // Interactive-only or transient UI, and anything that must stay unique per document.
       r.querySelectorAll(
         "script, noscript, iframe, template, [data-page-loading], [data-prerender-skip], [role='dialog'], [aria-label='Cookie consent']",
       ).forEach((el) => el.remove());
       // The live app renders the same tree next to this one for a moment: ids and test ids
-      // would be duplicated, so the snapshot carries neither.
+      // would be duplicated, so the snapshot carries neither. Legal pages keep the ids
+      // inside the document body so their section anchors resolve (routes.mjs).
+      const keep = new Set(keepDocIds ? r.querySelectorAll('[data-testid="legal-document"] [id]') : []);
       r.querySelectorAll("[id], [data-testid]").forEach((el) => {
-        el.removeAttribute("id");
+        if (!keep.has(el)) el.removeAttribute("id");
         el.removeAttribute("data-testid");
       });
       const styles = [...document.querySelectorAll('link[rel="stylesheet"][href^="/assets/"]')].map((l) =>
         l.getAttribute("href"),
       );
       return { html: r.innerHTML, styles, h1: r.querySelector("h1")?.textContent?.trim() || "" };
-    });
+    }, keepsDocumentIds(route));
     if (!snap.h1 || snap.html.length < 500) throw new Error("rendered page has no H1 or almost no content");
     const file = snapshotFileName(route);
     writeFileSync(path.join(OUT, file), snap.html);

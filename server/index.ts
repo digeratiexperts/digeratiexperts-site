@@ -27,7 +27,7 @@ import { registerWidgetTicketRoute } from "./widgetTicketRoute";
 import { registerWarehouseGates } from "./warehouseRoutes";
 import { registerPortalMarketplaceRoutes } from "./portalMarketplaceRoutes";
 import { registerPublicSupportChat } from "./publicSupportChat";
-import { isKnownSpaPath } from "./spaKnownPaths";
+import { isKnownSpaPath, isMissingStaticFilePath } from "./spaKnownPaths";
 import { applyOrganizationSchema, applyRouteMeta, readIndexShell, routeMetaFor } from "./routeMeta";
 import { marketingRedirectFor } from "./marketingRedirects";
 import { applyPrerender, prerenderFor } from "./prerender";
@@ -724,6 +724,12 @@ function listEndpoints(): Array<{ method: string; path: string }> {
         return next();
       }
       
+      // express.static above already served every file that exists.
+      if (isMissingStaticFilePath(req.path)) {
+        res.setHeader("Cache-Control", "no-store");
+        return res.status(404).type("text/plain").send("Not found");
+      }
+
       if (fs.existsSync(indexPath)) {
         // Known SPA routes → 200; unknown paths still get the shell but HTTP 404.
         sendShell(req, res, isKnownSpaPath(req.path));
