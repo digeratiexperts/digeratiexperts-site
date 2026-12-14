@@ -1247,6 +1247,8 @@
   font-weight:500;
   color:var(--ink-2);
   letter-spacing:0;
+  /* Keep "/user/mo, estimate" together instead of leaving "estimate" alone on the next line. */
+  white-space:nowrap;
 }
 .hv2 .card.deep .price small {
   color:var(--on-band-2);
