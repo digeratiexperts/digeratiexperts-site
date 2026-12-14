@@ -67,12 +67,18 @@ export function GoalPickerModal({ onClose, onPick, reducedMotion }: Props) {
               today
             </h2>
 
-            <p
-              id={descId}
-              className="mt-5 max-w-md text-center text-[15px] leading-snug text-white/80 sm:text-base"
-            >
-              {GOAL_PICKER_INCENTIVE.line}
-            </p>
+            {GOAL_PICKER_INCENTIVE.line ? (
+              <p
+                id={descId}
+                className="mt-5 max-w-md text-center text-[15px] leading-snug text-white/80 sm:text-base"
+              >
+                {GOAL_PICKER_INCENTIVE.line}
+              </p>
+            ) : (
+              <p id={descId} className="sr-only">
+                Choose a goal and DE Desk will start from there.
+              </p>
+            )}
 
             <div className="mt-8 flex w-full max-w-[26rem] flex-col gap-3 sm:mt-10 sm:gap-3.5">
               {GOAL_PICKS.map((goal) => (
@@ -104,9 +110,11 @@ export function GoalPickerModal({ onClose, onPick, reducedMotion }: Props) {
               No thanks
             </button>
 
-            <p className="mt-6 max-w-sm whitespace-pre-line text-center text-[11px] leading-relaxed text-white/55">
-              {GOAL_PICKER_INCENTIVE.finePrint}
-            </p>
+            {GOAL_PICKER_INCENTIVE.finePrint ? (
+              <p className="mt-6 max-w-sm whitespace-pre-line text-center text-[11px] leading-relaxed text-white/55">
+                {GOAL_PICKER_INCENTIVE.finePrint}
+              </p>
+            ) : null}
           </div>
         </div>
       </motion.div>

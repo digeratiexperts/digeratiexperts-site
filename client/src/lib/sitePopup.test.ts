@@ -11,6 +11,7 @@ import {
   readSitePopup,
   scratchOfferConsumed,
   sitePopupCookieString,
+  canShowExitIntentPopup,
 } from "./sitePopup";
 
 function memory(initial: Record<string, string> = {}) {
@@ -130,5 +131,38 @@ describe("shared popup slot", () => {
     expect(claimSitePopup("scratch", storage, 11)).toBe(false);
     expect(readSitePopup(storage)?.id).toBe("goal");
     expect(claimSitePopup("goal", storage, 12)).toBe(true);
+  });
+});
+
+describe("exit-intent popup under the one-popup rule", () => {
+  const noOverlay = { querySelector: () => null };
+
+  it("shows when no promotional popup has claimed the visitor", () => {
+    expect(canShowExitIntentPopup({ storage: memory(), cookieHeader: "", document: noOverlay })).toBe(true);
+  });
+
+  it("stays away after the goal picker showed, including on later visits", () => {
+    const storage = memory();
+    expect(claimSitePopup("goal", storage, 10)).toBe(true);
+    expect(canShowExitIntentPopup({ storage, cookieHeader: "", document: noOverlay })).toBe(false);
+    expect(canShowExitIntentPopup({ storage: memory(), cookieHeader: SITE_POPUP_COOKIE + "=goal", document: noOverlay })).toBe(false);
+  });
+
+  it("stays away after the scratch card ran", () => {
+    const storage = memory({ [SCRATCH_OFFER_STORAGE_KEY]: JSON.stringify({ dismissedAt: 1 }) });
+    expect(canShowExitIntentPopup({ storage, cookieHeader: "", document: noOverlay })).toBe(false);
+  });
+
+  it("stays away while the goal picker is on screen", () => {
+    const doc = { querySelector: (sel: string) => (sel === '[data-testid="goal-picker"]' ? {} : null) };
+    expect(canShowExitIntentPopup({ storage: memory(), cookieHeader: "", document: doc as never })).toBe(false);
+  });
+
+  it("records the exit popup so the goal picker does not follow it", () => {
+    const storage = memory();
+    expect(claimSitePopup("exit", storage, 20)).toBe(true);
+    expect(readSitePopup(storage)?.id).toBe("exit");
+    expect(canAutoShowGoalPicker({ storage, session: memory() })).toBe(false);
+    expect(claimSitePopup("goal", storage, 21)).toBe(false);
   });
 });

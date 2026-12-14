@@ -26,10 +26,15 @@ export function isGoalPickerPath(pathname: string, hostname = "digeratiexperts.c
   return isPromoPopupPath(pathname, hostname);
 }
 
+/**
+ * Offer line under the headline. The offer is not decided yet, so it stays
+ * empty and nothing renders. When one is approved, put it here; if it names
+ * the Security Snapshot, use only its $249 price, never a "$249 value" claim.
+ */
 export const GOAL_PICKER_INCENTIVE = {
   status: "pending" as const,
-  line: "Pick one and we'll start with a free Security Snapshot for qualified businesses.",
-  finePrint: "Fee waiver confirmed in writing by DE after review.\nNot available in CA, NY, MA or HI.",
+  line: "",
+  finePrint: "",
 };
 
 export const GOAL_PICKS = [

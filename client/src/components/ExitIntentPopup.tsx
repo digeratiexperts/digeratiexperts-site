@@ -12,6 +12,11 @@ import { isDoor2Path } from "@/lib/isDoor2Path";
 import { isWarehousePath } from "@/lib/warehousePaths";
 import { isQuizRoomPath } from "@/lib/quizRoom";
 import { PhoneLink } from "@/components/PhoneLink";
+import { canShowExitIntentPopup, recordExitIntentShown } from "@/lib/sitePopup";
+import { goalPickerEnabled } from "@/lib/goalPicker";
+
+// While the goal picker is on, a visitor sees one promotional popup in total.
+const ONE_POPUP_RULE = goalPickerEnabled(import.meta.env as unknown as Record<string, unknown>);
 
 const PUBLIC_EMAIL_DOMAINS = [
   "gmail.com",
@@ -163,6 +168,7 @@ export function ExitIntentPopup({ delay = 30000 }: ExitIntentPopupProps) {
     // Never interrupt someone mid-answer in the quiz room (issue 419).
     if (isQuizRoomPath(window.location.pathname)) return;
     if (document.documentElement.hasAttribute("data-de-desk-open")) return;
+    if (!force && ONE_POPUP_RULE && !canShowExitIntentPopup()) return;
     if (!force) {
       try {
         if (sessionStorage.getItem("exitPopupDismissed")) return;
@@ -172,6 +178,7 @@ export function ExitIntentPopup({ delay = 30000 }: ExitIntentPopupProps) {
     }
 
     shownRef.current = true;
+    if (ONE_POPUP_RULE) recordExitIntentShown();
     try {
       analytics.exitIntentShown(variant);
     } catch {

@@ -95,12 +95,12 @@ describe("scroll trigger", () => {
 });
 
 describe("incentive copy", () => {
-  it("stays pending and avoids price claims until the wording is approved", () => {
+  it("stays pending and shows no offer until one is approved", () => {
     expect(GOAL_PICKER_INCENTIVE.status).toBe("pending");
-    const copy = `${GOAL_PICKER_INCENTIVE.line} ${GOAL_PICKER_INCENTIVE.finePrint}`;
-    expect(copy).not.toMatch(/\$\d/);
-    expect(copy).not.toMatch(/\d+\s*%/);
-    expect(copy).toMatch(/in writing/i);
-    expect(copy).toMatch(/CA, NY, MA or HI/);
+    const copy = [GOAL_PICKER_INCENTIVE.line, GOAL_PICKER_INCENTIVE.finePrint].join(" ");
+    expect(copy).not.toMatch(/[$][0-9]/);
+    expect(copy).not.toMatch(/[0-9]+[ ]*%/);
+    expect(copy).not.toMatch(/free|waive/i);
+    expect(copy.trim()).toBe("");
   });
 });

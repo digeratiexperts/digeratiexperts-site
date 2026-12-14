@@ -9,7 +9,7 @@ export const SITE_POPUP_COOKIE = "de_site_popup_v1";
 export const SCRATCH_OFFER_STORAGE_KEY = "de_scratch_offer_v1";
 export const EXIT_POPUP_DISMISSED_KEY = "exitPopupDismissed";
 
-export type SitePopupId = "goal" | "scratch";
+export type SitePopupId = "goal" | "scratch" | "exit";
 
 export type SitePopupRecord = { id: SitePopupId; at: number };
 
@@ -24,7 +24,7 @@ export function isPromoPopupPath(pathname: string, hostname = "digeratiexperts.c
 }
 
 function isPopupId(value: unknown): value is SitePopupId {
-  return value === "goal" || value === "scratch";
+  return value === "goal" || value === "scratch" || value === "exit";
 }
 
 export function parseSitePopup(raw: string | null): SitePopupRecord | null {
@@ -103,6 +103,64 @@ export function scratchOfferConsumed(storage: Pick<Storage, "getItem"> | undefin
   } catch {
     return false;
   }
+}
+
+function localStore(): Storage | undefined {
+  try {
+    return typeof window === "undefined" ? undefined : window.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+function cookieHeader(): string {
+  try {
+    return typeof document === "undefined" ? "" : document.cookie;
+  } catch {
+    return "";
+  }
+}
+
+function setDocumentCookie(value: string): void {
+  try {
+    document.cookie = value;
+  } catch {
+    /* cookie blocked */
+  }
+}
+
+/** Another promotional popup is on screen: the goal picker, the scratch card or the exit-intent popup. */
+export function promoPopupOnScreen(doc: Pick<Document, "querySelector"> | undefined): boolean {
+  if (!doc) return false;
+  return (
+    !!doc.querySelector('[data-testid="goal-picker"]') ||
+    !!doc.querySelector('[data-testid="overlay-exit-intent"]') ||
+    !!doc.querySelector('[data-testid="scratch-offer"]')
+  );
+}
+
+/**
+ * Whether the exit-intent popup may show. It stays away once any promotional
+ * popup has claimed the visitor (the goal picker, the scratch card, or an
+ * earlier exit-intent popup), and while another popup is on screen.
+ */
+export function canShowExitIntentPopup(input: {
+  storage?: Pick<Storage, "getItem">;
+  cookieHeader?: string;
+  document?: Pick<Document, "querySelector">;
+} = {}): boolean {
+  const storage = "storage" in input ? input.storage : localStore();
+  const cookie = input.cookieHeader ?? cookieHeader();
+  if (readSitePopup(storage, cookie)) return false;
+  if (scratchOfferConsumed(storage)) return false;
+  const doc = "document" in input ? input.document : typeof document === "undefined" ? undefined : document;
+  if (promoPopupOnScreen(doc)) return false;
+  return true;
+}
+
+/** Record that the exit-intent popup showed, so no other promotional popup follows it. */
+export function recordExitIntentShown(): void {
+  claimSitePopup("exit", localStore(), Date.now(), cookieHeader(), setDocumentCookie);
 }
 
 export function exitIntentShownThisSession(session: Pick<Storage, "getItem"> | undefined): boolean {
