@@ -148,6 +148,7 @@ describe("public solution Door 2 API", () => {
         contactName: "Jordan Buyer",
         contactEmail: "jordan@example.com",
         contactPhone: "480-555-0100",
+        serviceState: "AZ",
         organizationName: "Example Medical",
         environment: {
           firstName: "Jordan",
@@ -193,6 +194,7 @@ describe("public solution Door 2 API", () => {
         contactName: "Jordan Buyer",
         contactEmail: "jordan@example.com",
         contactPhone: "480-555-0100",
+        serviceState: "AZ",
         organizationName: "Example Medical",
         environment: { firstName: "Jordan", lastName: "Buyer", accountType: "individual", userCount: "9", workstationCount: "9", mobileDeviceCount: "4", siteCount: "1", deviceOwnership: "company", internalIt: "unsure" },
       }),
@@ -227,6 +229,7 @@ describe("public solution Door 2 API", () => {
       contactName: "Jordan Buyer",
       contactEmail: "jordan@example.com",
       contactPhone: "480-555-0100",
+      serviceState: "AZ",
       organizationName: "Example Medical",
       environment: { firstName: "Jordan", lastName: "Buyer", accountType: "individual", userCount: "9", workstationCount: "9", mobileDeviceCount: "4", siteCount: "1", deviceOwnership: "company", internalIt: "unsure" },
       idempotencyKey: "door2-test-key",
@@ -261,11 +264,27 @@ describe("public solution Door 2 API", () => {
         contactName: "Riley Owner",
         contactEmail: "riley@example.com",
         contactPhone: "480-555-0199",
+        serviceState: "AZ",
         organizationName: "Riley Accounting",
         environment: { firstName: "Jordan", lastName: "Buyer", accountType: "individual", userCount: "12", workstationCount: "14", mobileDeviceCount: "6", siteCount: "1", deviceOwnership: "company", internalIt: "no" },
         ...extra,
       }),
     });
+
+
+  it("refuses a California, New York, Massachusetts, or Hawaii service state", async () => {
+    const notice = "We don't sell or ship to California, New York, Massachusetts, or Hawaii.";
+    for (const serviceState of ["CA", "NY", "MA", "HI", "California"]) {
+      const response = await fourFieldSubmit({ serviceState, idempotencyKey: `blocked-${serviceState}` });
+      expect(response.status, serviceState).toBe(409);
+      const body = await response.json();
+      expect(body.code).toBe("state_not_served");
+      expect(body.error).toBe(notice);
+      expect(body.message).toBe(notice);
+    }
+    const allowed = await fourFieldSubmit({ serviceState: "AZ", idempotencyKey: "allowed-az" });
+    expect(allowed.status).toBe(200);
+  });
 
   it("emits a lead the admin notification and Hub outbox can actually read", async () => {
     const emitted: Array<[string, any]> = [];

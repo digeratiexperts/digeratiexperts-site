@@ -27,7 +27,7 @@ const DESK_TICKET_DRAFT_KEY = "de-portal-desk-ticket-draft";
 const CATEGORIES = [
   "Email",
   "Access & Security",
-  "Network & VPN",
+  "Network & Secure Access",
   "Software & Applications",
   "Hardware & Devices",
   "Backup & Recovery",
@@ -211,7 +211,7 @@ export default function PortalCreateTicket() {
             <Field label="Subject" htmlFor="ticket-subject" required hint="One line that says what's wrong">
               <Input
                 id="ticket-subject"
-                placeholder="e.g. VPN drops every 20 minutes from home"
+                placeholder="e.g. Connect to office drops every 20 minutes from home"
                 value={formData.subject}
                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                 required

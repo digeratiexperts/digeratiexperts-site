@@ -71,7 +71,7 @@ function apologyPrefix(input: HeuristicInput): string {
 
 const IT_VARIANTS = [
   "What's actually broken — email, a device, the network, or signing in? If it's urgent, open Get Support in this window and we'll take a ticket.",
-  "I can take this as a support request. Is it email, a computer, Wi-Fi or VPN, or an account you can't get into?",
+  "I can take this as a support request. Is it email, a computer, Wi-Fi or Connect to office, or an account you can't get into?",
   "Describe the symptom in one line and I'll route it to Get Support here — no sales pitch.",
 ];
 

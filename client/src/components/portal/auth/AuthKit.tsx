@@ -5,6 +5,7 @@ import { Button, type ButtonProps } from "@/components/ui/button";
 import { DE_LOGO_PRIMARY, DE_LOGO_REVERSE } from "@/lib/brandAssets";
 import { usePortalAppearance } from "@/components/portal/shell/portalTheme";
 import { cn } from "@/lib/utils";
+import { COMPANY } from "@/data/companyContact";
 import "@/styles/portal.css";
 
 /**
@@ -81,7 +82,7 @@ export function AuthLegal() {
 export function AuthSupportLine() {
   return (
     <p className="pt-auth-help">
-      Need help? <a href="mailto:support@digeratiexperts.com">support@digeratiexperts.com</a>
+      Need help? <a href={`mailto:${COMPANY.supportEmail}`}>{COMPANY.supportEmail}</a>
     </p>
   );
 }
