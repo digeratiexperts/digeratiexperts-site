@@ -26,7 +26,7 @@ export function FitSection(): JSX.Element {
           <a href="#contact" className="btn btn-cta">{HOME_CTA.primary}</a>
         </div>
         <div className="photo">
-          <img src={deskImage} alt="Principal-led cyber risk assessment work for an Arizona business" />
+          <img loading="lazy" decoding="async" src={deskImage} alt="Principal-led cyber risk assessment work for an Arizona business" />
           <div className="findings">
             <h4>Cyber Risk Assessment findings <span className="chip" style={{ marginLeft: 6 }}>Example format</span></h4>
             <ul>

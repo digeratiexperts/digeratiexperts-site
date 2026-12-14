@@ -13,7 +13,7 @@ export function PillarsStrip(): JSX.Element {
       <div className="wrap grid g4">
         {PILLARS.map((pillar) => (
           <div className="item" key={pillar.title}>
-            <img src={objectIcon(pillar.icon)} alt="" />
+            <img loading="lazy" decoding="async" src={objectIcon(pillar.icon)} alt="" />
             <div>
               <h3>{pillar.title}</h3>
               <p>{pillar.text}</p>

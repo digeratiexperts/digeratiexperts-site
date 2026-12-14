@@ -20,6 +20,10 @@ export const QUESTIONS = [
     answer: "Yes, through Ready-to-Work IT. For businesses under 30 users, we buy the devices, set them up, test them, and ship them ready to use, and we provide per-user licenses like Microsoft 365. It's built for business owners and IT departments, in Arizona and beyond.",
   },
   {
+    question: "Can I get an estimate without a call?",
+    answer: "Yes. The DE store asks a few questions about your team and builds an estimate as you answer. Store prices are estimates, because company size, compliance needs, and difficulty change the final price. Your Cyber Risk Assessment confirms final scope.",
+  },
+  {
     question: "Is my data secure?",
     answer: "Yes. We use enterprise-grade controls and documented security protocols, with monitoring matched to your plan — 24/7 MDR on Enterprise or as a paid add-on. We help Arizona businesses prepare for HIPAA, PCI DSS, SOC 2, and cyber-insurance reviews, with clear ownership of credentials, policies, and evidence.",
   },

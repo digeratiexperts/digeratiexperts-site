@@ -421,6 +421,18 @@
   margin-bottom:38px;
   font-size:20px;
 }
+.hv2 .hero .hero-pricing-link {
+  color:var(--accent-on-band);
+  padding:10px 4px;
+  min-height:44px;
+  display:inline-flex;
+  align-items:center;
+}
+.hv2 .hero .hero-store-note {
+  margin-top:14px;
+  max-width:46ch;
+  color:var(--on-band-2);
+}
 .hv2 .facts {
   display:flex;
   flex-wrap:wrap;

@@ -40,6 +40,27 @@ describe("Homepage v2 content rules", () => {
   });
 });
 
+describe("Homepage v2 public wording", () => {
+  it("never uses the brand name alone, and never says VPN or round-the-clock", () => {
+    expect(everySource).not.toMatch(/\bDigerati\b(?!\s+(Experts|Journal))/);
+    expect(everySource).not.toMatch(/\bVPN\b/i);
+    expect(everySource).not.toMatch(/around the clock|round-the-clock|24\s*[×x]\s*7 priority/i);
+  });
+
+  it("labels every plan price as an estimate", () => {
+    const pricing = sectionSources.find((s) => s.file === "PricingSection.tsx")?.text ?? "";
+    expect(pricing).toMatch(/\/user\/mo, estimate/);
+    expect(pricing).toMatch(/Estimates are not quotes/);
+  });
+
+  it("sends the hero and the Ready-to-Work lane to the store", () => {
+    const hero = sectionSources.find((s) => s.file === "HeroSection.tsx")?.text ?? "";
+    const services = sectionSources.find((s) => s.file === "ServicesSection.tsx")?.text ?? "";
+    expect(hero).toContain('href="/store"');
+    expect(services).toContain('href="/store"');
+  });
+});
+
 describe("Homepage v2 stylesheet", () => {
   const css = readFileSync(path.join(here, "homepage-v2.css"), "utf8");
   const selectors = css

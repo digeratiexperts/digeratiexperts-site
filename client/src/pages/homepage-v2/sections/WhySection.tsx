@@ -22,7 +22,7 @@ export function WhySection(): JSX.Element {
         <div className="why-list">
           {REASONS.map((reason) => (
             <div className="card" key={reason.title}>
-              <img className="obj" src={objectIcon(reason.icon)} alt="" />
+              <img loading="lazy" decoding="async" className="obj" src={objectIcon(reason.icon)} alt="" />
               <div>
                 <h3>{reason.title}</h3>
                 <p className="muted">{reason.text}</p>

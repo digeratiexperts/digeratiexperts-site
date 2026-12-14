@@ -26,7 +26,7 @@ export function ProofSection(): JSX.Element {
         <div className="grid g3">
           {OUTCOMES.map((outcome) => (
             <div className="card" key={outcome.title}>
-              <img className="obj" src={objectIcon(outcome.icon)} alt="" />
+              <img loading="lazy" decoding="async" className="obj" src={objectIcon(outcome.icon)} alt="" />
               <h3>{outcome.title}</h3>
               <p className="muted">{outcome.text}</p>
             </div>
@@ -34,7 +34,7 @@ export function ProofSection(): JSX.Element {
         </div>
         <div className="trust">
           <a href="/about/client-bill-of-rights" className="card">
-            <img className="obj" src={objectIcon("lock")} alt="" />
+            <img loading="lazy" decoding="async" className="obj" src={objectIcon("lock")} alt="" />
             <div>
               <h3>Client Bill of Rights</h3>
               <p className="muted" style={{ marginBottom: 12 }}>Your credentials, tenants, and licenses stay yours — with access transparency and a clear exit path.</p>
@@ -42,7 +42,7 @@ export function ProofSection(): JSX.Element {
             </div>
           </a>
           <a href="/trust/trust-center" className="card">
-            <img className="obj" src={objectIcon("shield")} alt="" />
+            <img loading="lazy" decoding="async" className="obj" src={objectIcon("shield")} alt="" />
             <div>
               <h3>Trust Center</h3>
               <p className="muted" style={{ marginBottom: 12 }}>Security documentation and operating expectations for diligence and cyber-insurance conversations.</p>
@@ -51,7 +51,7 @@ export function ProofSection(): JSX.Element {
           </a>
         </div>
         <div className="card qr" style={{ marginTop: 20 }}>
-          <img src={GOOGLE_REVIEW_QR_SRC} alt="QR code to leave Digerati Experts a Google review" />
+          <img loading="lazy" decoding="async" src={GOOGLE_REVIEW_QR_SRC} alt="QR code to leave Digerati Experts a Google review" />
           <div>
             <h3>Worked with us?</h3>
             <p className="muted" style={{ marginBottom: 10 }}>Scan with your phone, or use the link, to leave a Google review.</p>
