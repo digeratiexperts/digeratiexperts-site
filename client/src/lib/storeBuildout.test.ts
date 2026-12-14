@@ -28,6 +28,7 @@ import {
   coverageFor,
   emptyBuildState,
   fineTuneOrder,
+  lowerFirst,
   getBuildQuestion,
   introProblem,
   isRequiredLine,
@@ -385,5 +386,18 @@ describe("design-spec pass", () => {
     const handoff = buildHandoffNotes(saved!, buildCart(saved!.answers, []), applyBuildEdits(buildCart(saved!.answers, []), {}));
     expect(handoff).toContain("Skipped (default assumed): people");
     expect(handoff).not.toContain('Answered "Not sure": people');
+  });
+});
+
+describe("joining a phrase into a sentence", () => {
+  it("lower-cases an ordinary first word and keeps names and acronyms", () => {
+    expect(lowerFirst("About 10 people")).toBe("about 10 people");
+    expect(lowerFirst("DE suggests the kind of help")).toBe("DE suggests the kind of help");
+    expect(lowerFirst("ProActive Business")).toBe("ProActive Business");
+    expect(lowerFirst("")).toBe("");
+  });
+
+  it("does not turn DE into dE in the first question's Not sure hint", () => {
+    expect(notSureHint("path", {})).toMatch(/^We'll assume: DE suggests the kind of help/);
   });
 });
