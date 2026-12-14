@@ -1,4 +1,5 @@
 import { Switch, Route, Redirect, useLocation } from "wouter";
+import { storeBuildoutEnabled, storeGuideEnabled } from "@/lib/storeGuideFlag";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -83,6 +84,8 @@ const Press = lazy(() => import("@/pages/about/Press"));
 const PrivacyPolicy = lazy(() => import("@/pages/legal/PrivacyPolicy"));
 const TermsOfUse = lazy(() => import("@/pages/legal/TermsOfUse"));
 const MSA = lazy(() => import("@/pages/legal/MSA"));
+const InvoiceTerms = lazy(() => import("@/pages/legal/InvoiceTerms"));
+const LegalArchive = lazy(() => import("@/pages/legal/LegalArchive"));
 const SLA = lazy(() => import("@/pages/legal/SLA"));
 const AUP = lazy(() => import("@/pages/legal/AUP"));
 const DPA = lazy(() => import("@/pages/legal/DPA"));
@@ -189,6 +192,7 @@ const DigeratiHomepage = lazy(() => import("@/pages/DigeratiHomepage").then((m) 
 
 // Homepage versions: a frozen, reachable copy of every homepage the site has
 // had or is considering (client/src/pages/versions/README.md). Reference only.
+const DesignSystem = lazy(() => import("@/pages/DesignSystem"));
 const VersionsIndex = lazy(() => import("@/pages/versions/VersionsIndex"));
 const VersionTwoForward = lazy(() => import("@/pages/versions/VersionTwoForward"));
 const HomepageV1 = lazy(() => import("@/pages/versions/v1/DigeratiHomepage").then((m) => ({ default: m.DigeratiHomepage })));
@@ -208,6 +212,13 @@ const MascotsConcept = lazy(() => import("@/pages/concepts/MascotsConcept").then
 
 const WarehouseGate = lazy(() => import("@/pages/store/WarehouseGate"));
 const PublicStoreCheckout = lazy(() => import("@/pages/store/PublicStoreCheckout"));
+// Question-led store guide. Off unless the build sets VITE_STORE_GUIDE; not linked from /store yet.
+const StoreGuide = lazy(() => import("@/pages/store/StoreGuide"));
+const STORE_GUIDE_ON = storeGuideEnabled(import.meta.env);
+const StoreBuildout = lazy(() => import("@/pages/store/StoreBuildout"));
+const STORE_BUILDOUT_ON = storeBuildoutEnabled(import.meta.env);
+const StorePay = lazy(() => import("@/pages/store/StorePay"));
+const StorePayComplete = lazy(() => import("@/pages/store/StorePayComplete"));
 
 // Internal DE sales pages were removed from the public bundle for security.
 // They now live behind authentication in the Intelligence Hub (techsales).
@@ -257,6 +268,13 @@ function Router() {
       <Route path="/experience" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <ExperienceInSite />
+        </Suspense>
+      )} />
+
+      {/* Living styleguide: generated from code, reference only, noindex, not in navigation */}
+      <Route path="/design-system" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <DesignSystem />
         </Suspense>
       )} />
 
@@ -422,6 +440,37 @@ function Router() {
           <PublicStoreCheckout />
         </Suspense>
       )} />
+      <Route path="/store/build" component={() =>
+        STORE_BUILDOUT_ON ? (
+          <Suspense fallback={<PageLoadingSkeleton />}>
+            <StoreBuildout />
+          </Suspense>
+        ) : (
+          <Redirect to="/store" />
+        )
+      } />
+      <Route path="/store/guide" component={() =>
+        // One guided flow: with the build-out on, the older guide hands over to it.
+        STORE_BUILDOUT_ON ? (
+          <Redirect to="/store" />
+        ) : STORE_GUIDE_ON ? (
+          <Suspense fallback={<PageLoadingSkeleton />}>
+            <StoreGuide />
+          </Suspense>
+        ) : (
+          <Redirect to="/store" />
+        )
+      } />
+      <Route path="/store/pay/complete" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <StorePayComplete />
+        </Suspense>
+      )} />
+      <Route path="/store/pay" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <StorePay />
+        </Suspense>
+      )} />
       <Route path="/store/checkout" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <PublicStoreCheckout />
@@ -429,7 +478,8 @@ function Router() {
       )} />
       <Route path="/store" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
-          <BusinessNeedsIndex />
+          {/* With VITE_STORE_BUILDOUT on, the store is the build-out conversation. */}
+          {STORE_BUILDOUT_ON ? <StoreBuildout atStoreRoot /> : <BusinessNeedsIndex />}
         </Suspense>
       )} />
       <Route path="/solutions/request" component={() => (
@@ -705,6 +755,17 @@ function Router() {
           <MSA />
         </Suspense>
       )} />
+      {/* Invoice Terms and the version archive. /legal/msa is the full MSA; its earlier summary lives in the archive. */}
+      <Route path="/legal/invoice-terms" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <InvoiceTerms />
+        </Suspense>
+      )} />
+      <Route path="/legal/archive" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <LegalArchive />
+        </Suspense>
+      )} />
       <Route path="/legal/sla" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <SLA />
@@ -977,7 +1038,8 @@ function Router() {
           <PortalInfrastructure />
         </Suspense>
       )} />
-      <Route path="/portal/vpn" component={() => (
+      <Route path="/portal/vpn">{() => <Redirect to="/portal/connect-to-office" replace />}</Route>
+      <Route path="/portal/connect-to-office" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <PortalVPN />
         </Suspense>

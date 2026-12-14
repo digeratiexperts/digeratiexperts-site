@@ -201,13 +201,13 @@ export function LocationServicePage(props: LocationPageProps) {
   const stats = [
     { icon: Shield, value: "Security-first", label: "Operating model" },
     { icon: Zap, value: "15 min", label: "Critical response (SLA)" },
-    // 24/7 MDR is ProActive Business and Enterprise only; the SLA line applies to every client.
-    { icon: Clock, value: "24/7/365", label: "Emergency incident response (SLA)" },
+    // 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans; the emergency incident-response SLA line applies to every client.
+    { icon: Clock, value: "SLA", label: "Emergency incident response for active clients, as stated in your signed agreement" },
   ];
 
   const features = [
     { icon: FileCheck, text: "Insurance & Compliance-Ready" },
-    { icon: Shield, text: "24/7/365 Emergency Incident Response" },
+    { icon: Shield, text: "Emergency incident response for active clients, as stated in your signed agreement" },
     { icon: Building, text: `Built for ${props.city} Businesses` },
     { icon: CheckCircle, text: "Easy-to-Read Risk Reports" },
   ];

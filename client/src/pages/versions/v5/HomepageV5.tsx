@@ -43,9 +43,9 @@ const SERVICES = [
     body: "A help desk that owns your issue until it is fixed, keeps devices patched, and documents how your environment is built.",
   },
   {
-    title: "Cybersecurity, watched around the clock",
+    title: "Cybersecurity, monitored to your plan",
     href: "/solutions/threat-detection",
-    body: "24/7 managed detection and response across your devices, accounts and email, plus phishing training so your staff become a defence rather than a risk.",
+    body: "Security alert monitoring across your devices, accounts and email, with 24/7 MDR on Enterprise or as a paid add-on, plus phishing training so your staff become a defence rather than a risk.",
   },
   {
     title: "Backup and disaster recovery",
@@ -55,7 +55,7 @@ const SERVICES = [
   {
     title: "Network and workplace",
     href: "/solutions/managed-workplace",
-    body: "Managed network and connectivity, and the day-to-day tools your team works in, kept running and kept current.",
+    body: "DE CoreStack Network, and the day-to-day tools your team works in, kept running and kept current.",
   },
   {
     title: "Co-managed IT",
@@ -119,8 +119,8 @@ const SLA_ROWS = [
 
 const PLEDGES = [
   {
-    title: "30-day money-back guarantee",
-    body: "No questions asked, on managed IT and cybersecurity services.",
+    title: "30-day money-back guarantee on managed-service fees*",
+    body: "30-day money-back guarantee on managed services. If you're not satisfied, cancel within 30 days after your first managed-services Order Form starts and we'll refund 100% of the managed-services fees and DE onboarding/setup fees for those 30 days, within 14 days. Covers managed-service fees only. Hardware, kits, store purchases, non-refundable third-party licenses, assessments, completed project or incident-response work, telecom usage, taxes and fees are excluded, and any incumbent buyout credit DE advanced must be repaid. One per client and affiliates. See MSA Section 6.5.",
     href: "/about/guarantee",
     link: "Read the guarantee",
   },
@@ -154,7 +154,7 @@ const FAQ = [
   },
   {
     q: "Is my data secure?",
-    a: "Yes. We use enterprise-grade controls, 24/7 monitoring, and documented security protocols. We help Arizona businesses prepare for HIPAA, PCI DSS, SOC 2, and cyber-insurance reviews — with clear ownership of credentials, policies, and evidence.",
+    a: "Yes. We use enterprise-grade controls, security alert monitoring, and documented security protocols (24/7 MDR on Enterprise or as a paid add-on). We help Arizona businesses prepare for HIPAA, PCI DSS, SOC 2, and cyber-insurance reviews — with clear ownership of credentials, policies, and evidence.",
   },
 ];
 
@@ -189,7 +189,7 @@ export default function HomepageV5(): JSX.Element {
   useSEO({
     title: "Managed IT and Cybersecurity for Arizona Businesses",
     description:
-      "Arizona MSP/MSSP. Cybersecurity-first managed IT, 24/7 emergency incident response, and a Cyber Risk Assessment that matches the operating model to your environment.",
+      "Arizona MSP/MSSP. Cybersecurity-first managed IT, emergency incident response for active clients, as stated in your signed agreement, and a Cyber Risk Assessment that matches the operating model to your environment.",
   });
 
   // The site's shell is dark; this page is light to its edges, including the
@@ -285,8 +285,8 @@ export default function HomepageV5(): JSX.Element {
                 <span>Response times are written into our SLA, with service credits if we miss them.</span>
               </li>
               <li className="v5-fact">
-                <strong>24/7/365 emergency response</strong>
-                <span>Emergency incident response availability, around the clock, all year.</span>
+                <strong>Emergency incident response</strong>
+                <span>For active clients, as stated in your signed agreement.</span>
               </li>
             </ul>
           </div>
@@ -425,7 +425,7 @@ export default function HomepageV5(): JSX.Element {
                 </tbody>
               </table>
               <p className="v5-note">
-                24/7/365 emergency incident response availability. <Link href="/legal/sla">Read the SLA</Link>.
+                Emergency incident response for active clients, as stated in your signed agreement. <Link href="/legal/sla">Read the SLA</Link>.
               </p>
             </div>
             <div className="v5-pledges">

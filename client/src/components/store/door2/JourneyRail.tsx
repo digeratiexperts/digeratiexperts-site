@@ -28,7 +28,7 @@ export function JourneyRail({
               <button
                 type="button"
                 className="d2-journey__node d2-journey__node--button"
-                aria-label={`Go to ${step.label}`}
+                aria-label={`Go to ${step.n} ${step.label}`}
                 onClick={() => onSelect?.(step.id)}
               >
                 {state === "complete" ? <Check className="d2-journey__check" aria-hidden="true" /> : step.n}

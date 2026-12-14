@@ -51,7 +51,7 @@ const serviceCategories: ServiceCategory[] = [
       { capability: "Baseline Threat Protection", essentials: true, office: true, business: true, enterprise: true },
       { capability: "Data Safeguards & Identity Controls", essentials: true, office: true, business: true, enterprise: true },
       { capability: "Email Security & MFA", essentials: "Managed baseline", office: "Advanced protection", business: "Enhanced", enterprise: "Advanced + SSO" },
-      { capability: "Endpoint Detection & Response", essentials: "Managed baseline", office: "EDR + 24/7 MDR", business: "Enhanced EDR + 24/7 MDR", enterprise: "Advanced EDR + MDR" },
+      { capability: "Endpoint Detection & Response", essentials: "Managed baseline", office: "EDR + automated alert monitoring, triaged by DE technicians during business hours", business: "Enhanced EDR, business-hours triage; 24/7 MDR available as an add-on", enterprise: "Advanced EDR + 24/7 MDR included" },
       { capability: "Security Awareness & Phishing", essentials: "Included baseline", office: "Training + simulations", business: "Enhanced + simulations", enterprise: "Role-based + simulations" },
       { capability: "SaaS App Security Monitoring", essentials: false, office: "Optional", business: true, enterprise: true },
       { capability: "Dark Web Monitoring", essentials: false, office: true, business: true, enterprise: true },
@@ -109,7 +109,7 @@ const serviceCategories: ServiceCategory[] = [
       { capability: "Compliance Modules (HIPAA, SOC 2)", essentials: "Add-on", office: "Add-on", business: "Add-on", enterprise: "Included" },
       { capability: "Extended Retention & Archiving", essentials: "Add-on", office: "Add-on", business: "Add-on", enterprise: "Add-on" },
       { capability: "Penetration Testing", essentials: "Add-on", office: "Add-on", business: "Add-on", enterprise: "Annual included" },
-      { capability: "24/7 SOC Monitoring", essentials: "Add-on", office: true, business: true, enterprise: true },
+      { capability: "24/7 SOC Monitoring", essentials: "Add-on", office: "Add-on", business: "Add-on", enterprise: "Included" },
     ]
   }
 ];

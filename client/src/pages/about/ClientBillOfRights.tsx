@@ -158,7 +158,7 @@ export default function ClientBillOfRights() {
         tone="surface"
         eyebrow="See also"
         title="See also our money-back guarantee"
-        primary={{ label: "100% Money-Back Guarantee", href: "/about/guarantee", testId: "link-guarantee" }}
+        primary={{ label: "30-Day Money-Back Guarantee", href: "/about/guarantee", testId: "link-guarantee" }}
         showPhone={false}
       />
     </PageTemplate>

@@ -155,7 +155,7 @@ function NoticeForm({ editing, clients, onDone }: { editing: AdminNotice | null;
         <Field label="Details" htmlFor="notice-body" error={errors.body} hint="What's affected and what clients should do." className="md:col-span-2">
           <Textarea id="notice-body" rows={3} value={draft.body} maxLength={4000} onChange={(e) => set("body", e.target.value)} />
         </Field>
-        <Field label="Affected services" htmlFor="notice-services" error={errors.affectedServices} hint="Comma-separated, e.g. Email, VPN" className="md:col-span-2">
+        <Field label="Affected services" htmlFor="notice-services" error={errors.affectedServices} hint="Comma-separated, e.g. Email, Connect to office" className="md:col-span-2">
           <Input id="notice-services" value={draft.services} onChange={(e) => set("services", e.target.value)} />
         </Field>
         <Field label="Starts" htmlFor="notice-starts" required error={errors.startsAt}>

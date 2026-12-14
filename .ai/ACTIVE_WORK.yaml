@@ -5301,3 +5301,68 @@ claims:
       - docs/work-ledger/2026-11-15-desk-crisis-browser-privacy.md
     status: handed-off
     started: 2026-11-15
+  - id: design-system-layers-20261118
+    owner: claude
+    subsystem: design-system-docs
+    branch: ccr-f4c7e77e-6ypnqa
+    base_sha: 3e67f5d
+    started: 2026-11-18
+    status: merged
+    files:
+      - client/src/design-system/**
+      - client/src/pages/DesignSystem.tsx
+      - scripts/design-system/build.mts
+      - design/design-system.json
+      - design/DESIGN-SYSTEM-LAYERS.md
+      - "App.tsx route /design-system, server/spaKnownPaths.ts, server/versionPreviewRobots.ts, VersionsIndex link"
+    note: Additive styleguide, manifest, changelog and adoption layers. No tokens, components or pages restyled.
+  - id: design-system-followup-20261120
+    owner: claude
+    subsystem: design-system-docs
+    branch: ccr-f4c7e77e-6ypnqa
+    base_sha: f6060c2
+    started: 2026-11-20
+    status: merged
+    files:
+      - client/src/pages/DesignSystem.tsx
+      - .ai/ACTIVE_WORK.yaml
+    note: Follow-up to PR 1047 (merged f6060c2). Bottom padding so the styleguide end is not trapped behind the fixed launcher, and describes adoption counts as a snapshot. The mid-scroll launcher overlap is site-wide chrome and is not changed here.
+  - id: design-system-cookie-padding-20261120
+    owner: claude
+    subsystem: design-system-docs
+    branch: ccr-f4c7e77e-6ypnqa
+    base_sha: 602ae29
+    started: 2026-11-20
+    status: merged
+    files:
+      - client/src/pages/DesignSystem.tsx
+      - .ai/ACTIVE_WORK.yaml
+    note: Follow-up to PR 1048 (merged 602ae29), Codex P2. The styleguide bottom padding now includes the consent banner height (--de-cookie-h).
+  - id: launcher-hides-while-scrolling-20261120
+    owner: claude
+    subsystem: site-chrome
+    branch: ccr-f4c7e77e-6ypnqa
+    base_sha: 010f527
+    started: 2026-11-20
+    status: merged
+    files:
+      - client/src/components/SiteBottomBar.tsx
+      - client/src/index.css
+      - client/src/lib/launcherScrollHide.ts
+      - client/src/lib/launcherScrollHide.test.ts
+      - design/approved/launcher-hides-while-scrolling-2026-11-20.md
+      - client/src/design-system/registry.ts
+    note: Site-wide. The bottom launcher (Ask DE, back-to-top, chapter menu) steps aside while the page scrolls, requested in chat. Held while hovered, focused or Desk open. Draft PR, not merged without the user's word.
+  - id: launcher-slow-scroll-20261120
+    owner: claude
+    subsystem: site-chrome
+    branch: ccr-f4c7e77e-6ypnqa
+    base_sha: 16de787
+    started: 2026-11-20
+    status: active
+    files:
+      - client/src/components/SiteBottomBar.tsx
+      - client/src/lib/launcherScrollHide.ts
+      - client/src/lib/launcherScrollHide.test.ts
+      - .ai/ACTIVE_WORK.yaml
+    note: Follow-up to PR 1050 (merged 16de787), Codex P2. Slow scrolls under 6px per frame now count by measuring from an anchor instead of frame to frame.

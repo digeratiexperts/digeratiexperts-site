@@ -67,7 +67,7 @@ const PATHS = [
 
 /** The live services section's six capabilities, with their pages. */
 const CAPABILITIES = [
-  { title: "SOC / MDR monitoring", body: "24/7 detection and response.", href: "/solutions/security-operations" },
+  { title: "SOC / MDR monitoring", body: "Security alert monitoring (24/7 MDR on Enterprise or as a paid add-on).", href: "/solutions/security-operations" },
   { title: "Endpoint security (EDR)", body: "Protect devices across the environment.", href: "/solutions/threat-detection" },
   { title: "SMART Identity (MFA + SSO)", body: "Stronger access without user chaos.", href: "/solutions/unified-security" },
   { title: "Privileged access controls", body: "Admin controls and audit visibility.", href: "/solutions/unified-security" },
@@ -92,7 +92,7 @@ const OUTCOMES = [
 
 const PROOF = [
   { title: "Client Bill of Rights", body: "What you can expect from us, in writing.", href: "/about/client-bill-of-rights", link: "Read the Bill of Rights" },
-  { title: "30-day guarantee", body: "100% money back. No risk, no small print, no questions asked.", href: "/about/guarantee", link: "Our guarantee" },
+  { title: "30-day money-back guarantee on managed-service fees*", body: "30-day money-back guarantee on managed services. If you're not satisfied, cancel within 30 days after your first managed-services Order Form starts and we'll refund 100% of the managed-services fees and DE onboarding/setup fees for those 30 days, within 14 days. Covers managed-service fees only. Hardware, kits, store purchases, non-refundable third-party licenses, assessments, completed project or incident-response work, telecom usage, taxes and fees are excluded, and any incumbent buyout credit DE advanced must be repaid. One per client and affiliates. See MSA Section 6.5.", href: "/about/guarantee", link: "Our guarantee" },
   { title: "Trust Center", body: "Security documentation and operating expectations in one place for diligence and cyber-insurance conversations.", href: "/trust/trust-center", link: "Open the Trust Center" },
   { title: "Case studies", body: "Real engagements with challenge, approach and outcome, published with client permission.", href: "/resources/case-studies", link: "View case studies" },
 ];
@@ -159,7 +159,7 @@ const FAQ = [
   },
   {
     q: "Is my data secure?",
-    a: "Yes. We use enterprise-grade controls, 24/7 monitoring and documented security protocols. We help Arizona businesses prepare for HIPAA, PCI DSS, SOC 2 and cyber-insurance reviews, with clear ownership of credentials, policies and evidence.",
+    a: "Yes. We use enterprise-grade controls, security alert monitoring and documented security protocols (24/7 MDR on Enterprise or as a paid add-on). We help Arizona businesses prepare for HIPAA, PCI DSS, SOC 2 and cyber-insurance reviews, with clear ownership of credentials, policies and evidence.",
   },
 ];
 
@@ -170,7 +170,7 @@ const COMPLIANCE = ["HIPAA-aligned security and compliance", "SOC 2 readiness an
 const CTA_ITEMS = ["Audit readiness support", "Microsoft-aligned stack", "HIPAA-minded controls", "Documented standards"];
 
 /** Office hours as published on the live contact section (DigeratiContactSection). */
-const HOURS = { weekdays: "Monday to Friday, 7:00 AM to 6:00 PM MST", weekend: "Saturday and Sunday: emergency support only. 24/7/365 emergency incident response." };
+const HOURS = { weekdays: "Monday to Friday, 7:00 AM to 6:00 PM MST", weekend: "Saturday and Sunday: emergency support only. Emergency incident response for active clients, as stated in your signed agreement." };
 
 const FOOTER = [
   {
@@ -744,7 +744,7 @@ export default function HomepageV6(): JSX.Element {
                 </tbody>
               </table>
               <p className="v6-muted" style={{ marginTop: 12 }}>
-                From the published <Link href="/legal/sla">Service Level Agreement</Link>. 24/7/365 emergency incident response; service credits
+                From the published <Link href="/legal/sla">Service Level Agreement</Link>. Emergency incident response for active clients, as stated in your signed agreement; service credits
                 when we miss a target.
               </p>
             </div>

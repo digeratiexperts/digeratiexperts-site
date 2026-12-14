@@ -46,7 +46,7 @@ export const ProActiveEcosystemDiagram: React.FC = () => {
     {
       id: "manage",
       num: "04",
-      title: "Continuous 24/7 Management",
+      title: "Continuous management",
       detail:
         "Human SOC monitoring, regular restore drills, patch automation, and quarterly strategic reviews (vCIO).",
       output: "Verified Posture & Active Defense",

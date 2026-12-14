@@ -5,6 +5,8 @@
  * Disabled by default behind AUTORENEW_CONTRACT_ENABLED.
  */
 
+import { COMPANY } from "./companyContact";
+
 export const AUTORENEW_CONTRACT_ENV = "AUTORENEW_CONTRACT_ENABLED";
 
 /** Terms copy version stored on the consent snapshot. Bump when the text changes. */
@@ -89,7 +91,7 @@ export function buildAutoRenewTermsText(input: {
     "",
     `Cancellation: ${cancel}`,
     "",
-    "Questions: email billing@digeratiexperts.com. Digerati Experts is based in Chandler, Arizona.",
+    `Questions: email ${COMPANY.billingEmail}. Digerati Experts is based in Chandler, Arizona.`,
   ].join("\n");
 }
 

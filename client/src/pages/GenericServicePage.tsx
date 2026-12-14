@@ -94,7 +94,7 @@ const eyebrowFromCanonical = (canonical?: string) =>
 
 /** Facts the site already states elsewhere (SOC, local team, managed protection, SLA). */
 const serviceFacts = [
-  { icon: Shield, title: "24/7 human-led SOC", text: "On ProActive Business and Enterprise" },
+  { icon: Shield, title: "Security alert monitoring", text: "24/7 MDR on Enterprise or as a paid add-on" },
   { icon: Users, title: "Arizona engineering team", text: "Chandler / East Valley operator" },
   { icon: Award, title: "8 blocks of managed protection", text: "One program, not point tools" },
   { icon: Clock, title: "Defined response times", text: "SLA-backed support" },

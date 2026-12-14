@@ -45,7 +45,7 @@ export const serviceCatalog: ServiceCategory[] = [
         documentKey: 'de-core-it-infrastructure-and-support-2026',
         tier: 'office',
         features: [
-          '24/7 monitoring & alerting',
+          'Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it',
           'Help desk support',
           'Patch management',
           'Asset inventory',
@@ -126,7 +126,7 @@ export const serviceCatalog: ServiceCategory[] = [
         id: 'security-stack-business',
         name: 'Security Stack & Operations - Business',
         shortName: 'Security Business',
-        description: 'Advanced security with 24/7 SOC',
+        description: 'Advanced security with automated security alert monitoring, triaged by DE technicians during business hours; 24/7 MDR available as a paid add-on',
         category: 'security',
         pricingType: 'custom',
         basePrice: 0,
@@ -136,7 +136,7 @@ export const serviceCatalog: ServiceCategory[] = [
         tier: 'business',
         features: [
           'Everything in Office tier',
-          '24/7 SOC monitoring',
+          '24/7 MDR available as a paid add-on',
           'SIEM integration',
           'Incident response',
           'Vulnerability scanning'
@@ -242,9 +242,9 @@ export const serviceCatalog: ServiceCategory[] = [
     services: [
       {
         id: 'network-managed',
-        name: 'Managed Network Services',
-        shortName: 'Managed Network',
-        description: 'Complete network management and monitoring',
+        name: 'DE CoreStack Network',
+        shortName: 'CoreStack Network',
+        description: 'DE-managed site networking, including monitoring, configuration management, and support.',
         category: 'infrastructure',
         pricingType: 'per_site',
         basePrice: 500,
@@ -252,7 +252,7 @@ export const serviceCatalog: ServiceCategory[] = [
         minQuantity: 1,
         documentKey: 'de-network-integration-and-advanced-networking-2026',
         features: [
-          'Network monitoring 24/7',
+          'Network monitoring, with alerts triaged during business hours',
           'Configuration management',
           'Performance optimization',
           'Security policies',

@@ -373,7 +373,7 @@ export default function PortalDashboard() {
                       <div className="flex shrink-0 items-center gap-2">
                         <GenericStatus status={text(service.status, "active")} />
                         {typeof service.zohoLink === "string" && service.zohoLink.startsWith("https://billing.zoho.com/") && (
-                          <a href={service.zohoLink} target="_blank" rel="noopener noreferrer" className="rounded p-1 text-muted-foreground hover:text-foreground" title="View in Zoho" aria-label={`View ${text(service.serviceName, "subscription")} in Zoho`} data-testid={`link-zoho-${service.id}`}>
+                          <a href={service.zohoLink} target="_blank" rel="noopener noreferrer" className="rounded p-1 text-muted-foreground hover:text-foreground" title="View DE billing (opens Zoho)" aria-label={`View ${text(service.serviceName, "subscription")} in DE billing (opens Zoho)`} data-testid={`link-zoho-${service.id}`}>
                             <ExternalLink className="h-4 w-4" aria-hidden="true" />
                           </a>
                         )}
@@ -392,7 +392,7 @@ export default function PortalDashboard() {
                   { href: "/portal/infrastructure", icon: AlertTriangle, label: "Report an outage", hint: "Phone first if it's urgent" },
                   { href: "/portal/forms", icon: KeyRound, label: "Request access or a device", hint: "Routed for approval" },
                   { href: "/portal/kb", icon: BookOpen, label: "Browse the knowledge base", hint: "Fix it yourself in minutes", testId: "button-view-kb" },
-                  { href: "/portal/invoices", icon: FileText, label: "View or pay an invoice", hint: "Zoho Payments", testId: "button-view-invoices" },
+                  { href: "/portal/invoices", icon: FileText, label: "View or pay an invoice", hint: "DE billing", testId: "button-view-invoices" },
                 ].filter((a) => mayOpen(a.href)).map((a) => {
                   const Icon = a.icon;
                   return (

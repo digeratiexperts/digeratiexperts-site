@@ -145,8 +145,8 @@ export default function ThankYouSuccess() {
               >
                 <ShieldCheck className="h-5 w-5 text-white" aria-hidden="true" />
                 <span>
-                  <span className="block text-xs font-semibold text-white">30-day guarantee</span>
-                  <span className="block text-xs text-white/65 underline">Money back, no questions asked</span>
+                  <span className="block text-xs font-semibold text-white">30-day money-back guarantee on managed-service fees*</span>
+                  <span className="block text-xs text-white/65 underline">Managed-service fees only. See MSA Section 6.5.</span>
                 </span>
               </a>
             </li>

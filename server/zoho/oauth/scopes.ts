@@ -34,8 +34,9 @@ export const ZOHO_PRODUCT_SCOPES: Record<ZohoProduct, readonly string[]> = {
     "Desk.settings.READ",
     "Desk.basic.READ",
   ],
-  // Pay Now tax checks and paid-order records (server/services/zohoBooksTax.ts,
-  // zohoBooksInvoice.ts). Nothing that deletes invoices, payments or customers.
+  // Pay Now tax checks (server/services/zohoBooksTax.ts). The invoice and payment scopes were for
+  // recording paid orders in Books, which the paid-order path no longer does; they stay until the
+  // grant is retired. Nothing that deletes invoices, payments or customers.
   books: [
     "ZohoBooks.estimates.CREATE",
     "ZohoBooks.estimates.DELETE",
