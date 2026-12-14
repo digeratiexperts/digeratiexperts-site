@@ -3,8 +3,8 @@
  * Import from here instead of hardcoding phone/email literals.
  *
  * The public phone number is set in one place: PUBLIC_PHONE_NUMBER below.
- * Until DE has a dedicated public line it holds PUBLIC_PHONE_PLACEHOLDER, and
- * every call link, phone button and schema telephone stays hidden.
+ * When it holds PUBLIC_PHONE_PLACEHOLDER, every call link, phone button and
+ * schema telephone stays hidden and the placeholder is never shown to visitors.
  * Additional numbers must be labeled by function (Sales / Client Support / Emergency).
  * Do not invent alternate numbers; confirm with Joseph Petro before changing.
  * Never publish a personal/cell number as the public NAP.
@@ -26,19 +26,30 @@ export interface CompanyPhone {
   label: string;
 }
 
+/**
+ * Domain for every public role mailbox (support@, billing@, legal@, ...).
+ * This is the one line to change to move all of them. Static files that cannot
+ * import this module (llms.txt, the /v2 and scrollcraft HTML) are brought in
+ * line with `npm run sync:role-email`, and a test fails if they drift.
+ */
+export const ROLE_EMAIL_DOMAIN = "digeratiexperts.com";
+
+/** Build a role address on ROLE_EMAIL_DOMAIN. */
+export const roleEmail = (localPart: string): string => `${localPart}@${ROLE_EMAIL_DOMAIN}`;
+
 export const COMPANY = {
   legalName: "Digerati Experts",
-  /** Public general inbox. Client-facing addresses use digeratexperts.com, not the hyphenated domain. */
-  email: "admin@digeratiexperts.com",
-  supportEmail: "support@digeratiexperts.com",
-  /** Public sales inbox. Client-facing addresses use digeratiexperts.com; the hyphenated domain is internal only. */
-  salesEmail: "sales@digeratiexperts.com",
+  /** Public general inbox. Same mailbox as support; the admin@ address is internal and never shown. */
+  email: roleEmail("support"),
+  supportEmail: roleEmail("support"),
+  /** Public sales inbox. */
+  salesEmail: roleEmail("sales"),
   /** Invoice questions when card checkout is not connected. Already used by the portal pay route. */
-  billingEmail: "billing@digeratiexperts.com",
-  privacyEmail: "privacy@digeratiexperts.com",
-  legalEmail: "legal@digeratiexperts.com",
-  securityEmail: "security@digeratiexperts.com",
-  accessibilityEmail: "accessibility@digeratiexperts.com",
+  billingEmail: roleEmail("billing"),
+  privacyEmail: roleEmail("privacy"),
+  legalEmail: roleEmail("legal"),
+  securityEmail: roleEmail("security"),
+  accessibilityEmail: roleEmail("accessibility"),
   website: "https://digeratiexperts.com",
   bookingUrl: "https://meet.digerati-experts.com/",
   /** Public NAP is city only (Joe, 2026-10-07): no street or ZIP anywhere on the site. */
@@ -98,10 +109,12 @@ export const PUBLIC_SOCIAL_LINKS = [
 export const PUBLIC_PHONE_PLACEHOLDER = "[DE_PUBLIC_PHONE]";
 
 /**
- * The public business number. Set this to the real line in 480-555-0100 form
- * to turn phone links, buttons and schema telephone back on everywhere.
+ * The public business number, in 480-555-0100 form. The display, tel:, E.164
+ * and schema forms are all derived from it. Set it back to
+ * PUBLIC_PHONE_PLACEHOLDER to hide every call link, phone button and schema
+ * telephone; the placeholder itself is never shown to visitors.
  */
-export const PUBLIC_PHONE_NUMBER: string = PUBLIC_PHONE_PLACEHOLDER;
+export const PUBLIC_PHONE_NUMBER: string = "480-896-0033";
 
 function nanpDigits(value: string): string | null {
   const digits = value.replace(/\D/g, "");
@@ -115,13 +128,14 @@ function buildPrimaryPhone(value: string): CompanyPhone {
   if (!digits) {
     return { role: "primary", display: PUBLIC_PHONE_PLACEHOLDER, telHref: "", e164: "", label: "Sales & Business" };
   }
-  const display = `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+  const dashed = `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+  const display = `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
   return {
     role: "primary",
     display,
     telHref: `tel:+1${digits}`,
     e164: `+1${digits}`,
-    schemaTelephone: `+1-${display}`,
+    schemaTelephone: `+1-${dashed}`,
     label: "Sales & Business",
   };
 }
@@ -136,7 +150,7 @@ export function hasPublicPhone(): boolean {
 
 /**
  * Sentence fragment for "how to reach us" copy: "call us at 480-555-0100"
- * when a number is set, otherwise "email us at admin@digeratiexperts.com".
+ * when a number is set, otherwise "email us at" the support address.
  */
 export function reachUsPhrase(): string {
   return hasPublicPhone() ? `call us at ${PRIMARY_PHONE.display}` : `email us at ${COMPANY.email}`;

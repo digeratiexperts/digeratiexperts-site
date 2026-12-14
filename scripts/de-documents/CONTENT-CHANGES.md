@@ -1,5 +1,7 @@
 # Content-change register — 13 public resource PDFs (VIS-015)
 
+**Correction, 2026-12-07.** 24/7 MDR is included only in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for every other tier, matching the MSA and `shared/publicServiceClaims.ts`. Earlier rows in this register that treated 24/7 MDR as included from ProActive Office or Business are superseded. Datasheet sources were updated to that rule.
+
 A draft 2026.12 redesign of client reports is recorded in `REPORT-REDESIGN.md`. It is not part of the 2026-10-03 approval below.
 
 **Approved by Joe on 2026-10-03** ("approved", in reply to the review package at `9be76c4`). This approval covers every item in this register, including C-05–C-08, A-03, A-12 and A-14.

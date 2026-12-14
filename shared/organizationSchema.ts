@@ -1,4 +1,4 @@
-import { COMPANY, PUBLIC_SOCIAL_LINKS } from "./companyContact";
+import { COMPANY, PUBLIC_SOCIAL_LINKS, hasPublicPhone, schemaTelephoneProps } from "./companyContact";
 
 /**
  * The one schema.org entity for Digerati Experts.
@@ -17,7 +17,26 @@ export const ORGANIZATION_REF = { "@id": ORGANIZATION_ID } as const;
 const CITIES = ["Phoenix", "Scottsdale", "Chandler", "Mesa", "Tempe", "Gilbert"] as const;
 
 export function buildOrganizationSchema(): Record<string, unknown> {
-  // Public phone publication is paused until an approved business line is configured.
+  const salesContact = {
+    "@type": "ContactPoint",
+    contactType: "sales",
+    email: COMPANY.email,
+    areaServed: "US",
+    availableLanguage: "English",
+  };
+  const contactPoint = hasPublicPhone()
+    ? [
+        salesContact,
+        {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          ...schemaTelephoneProps(),
+          areaServed: "US",
+          availableLanguage: "English",
+        },
+      ]
+    : salesContact;
+
   return {
     "@context": "https://schema.org",
     "@type": ["ITService", "ProfessionalService"],
@@ -62,13 +81,8 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     },
     founder: { "@type": "Person", name: "Joseph R. Petro" },
     sameAs: PUBLIC_SOCIAL_LINKS.map((s) => s.href),
-    contactPoint: {
-      "@type": "ContactPoint",
-      contactType: "sales",
-      email: COMPANY.email,
-      areaServed: "US",
-      availableLanguage: "English",
-    },
+    contactPoint,
+    ...schemaTelephoneProps(),
   };
 }
 

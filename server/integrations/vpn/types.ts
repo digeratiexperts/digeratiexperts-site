@@ -1,5 +1,5 @@
 /**
- * Normalized VPN data the portal's VPN Access page renders in live mode
+ * Normalized VPN data the portal's Connect to office page renders in live mode
  * (GET /api/portal/vpn). Vendor field names stay inside each adapter.
  */
 

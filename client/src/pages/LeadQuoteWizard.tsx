@@ -33,6 +33,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useSEO } from '@/hooks/useSEO';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { isValidCorporateEmail } from '@/lib/emailValidator';
+import { StoreStateBlocklistNotice, UsStateSelect } from '@/components/store/StoreStateBlocklistNotice';
+import { STORE_STATE_BLOCKLIST_NOTICE, isBlockedUsRegion, normalizeUsRegion } from '@shared/storeStateBlocklist';
 import { cn } from '@/lib/utils';
 import { describeMatchBasis, getPlanMatch, type TriState } from '@/lib/quoteMatch';
 import { buttonPrimary, buttonSecondary, textLinkClass } from '@/components/site/chapters';
@@ -74,6 +76,11 @@ const contactSchema = z.object({
       'Enter a phone number with area code',
     ),
   consent: z.boolean().refine(val => val === true, 'You must agree to be contacted'),
+  serviceState: z
+    .string()
+    .trim()
+    .refine((value) => !!normalizeUsRegion(value), 'Select a US state.')
+    .refine((value) => !isBlockedUsRegion(value), STORE_STATE_BLOCKLIST_NOTICE),
 });
 type ContactData = z.infer<typeof contactSchema>;
 
@@ -305,7 +312,7 @@ export default function LeadQuoteWizard() {
 
   const form = useForm<ContactData>({
     resolver: zodResolver(contactSchema),
-    defaultValues: { firstName: '', lastName: '', company: '', email: '', phone: '', consent: false },
+    defaultValues: { firstName: '', lastName: '', company: '', email: '', phone: '', consent: false, serviceState: '' },
   });
 
   const handleSubmit = async (data: ContactData) => {
@@ -338,6 +345,7 @@ export default function LeadQuoteWizard() {
         email: data.email,
         phone: data.phone,
         consent: data.consent,
+        serviceState: data.serviceState,
         source: 'header-instant-quote',
         pageUrl: window.location.href,
         timestamp: new Date().toISOString(),
@@ -350,7 +358,14 @@ export default function LeadQuoteWizard() {
         body: JSON.stringify(payload),
       });
 
-      if (!response.ok) throw new Error('Failed to submit form');
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({} as { error?: string }));
+        const message =
+          response.status === 409 && typeof body.error === 'string'
+            ? body.error
+            : 'Failed to submit form';
+        throw new Error(message);
+      }
 
       analytics.quoteWizardCompleted({ users: answers.seats });
 
@@ -367,7 +382,7 @@ export default function LeadQuoteWizard() {
     } catch (error) {
       toast({
         title: 'Error',
-        description: 'Failed to process your request. Please try again.',
+        description: error instanceof Error ? error.message : 'Failed to process your request. Please try again.',
         variant: 'destructive',
       });
     } finally {
@@ -692,6 +707,22 @@ export default function LeadQuoteWizard() {
               className="mt-8 space-y-5 rounded-2xl border border-[var(--de-paper-hairline)] bg-white p-5 md:mt-10 md:p-8"
               data-testid="quiz-contact-form"
             >
+              <StoreStateBlocklistNotice />
+              <FormField
+                control={form.control}
+                name="serviceState"
+                render={({ field }) => (
+                  <FormItem required>
+                    <UsStateSelect
+                      id="quiz-service-state"
+                      value={field.value}
+                      onChange={field.onChange}
+                      error={form.formState.errors.serviceState?.message}
+                      testId="select-quiz-state"
+                    />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="email"

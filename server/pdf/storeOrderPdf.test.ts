@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildOrderPdfHtml, orderPdfFileBase, usd } from "./storeOrderPdf";
 import { brandFontFaceCss } from "./dePdfBrand";
 import { accountTeamFor } from "@shared/accountManagers";
+import { COMPANY } from "@shared/companyContact";
 
 const order = {
   orderNumber: "ORD-9K2F-2208",
@@ -88,7 +89,7 @@ describe("account team", () => {
     expect(html).toContain("Joseph Petro");
     expect(html).toContain("Founder &amp; Account Manager");
     expect(html).toContain("Sales department");
-    expect(html).toContain("sales@digeratiexperts.com");
+    expect(html).toContain(COMPANY.salesEmail);
   });
 
   it("falls back to the default team when none is passed", () => {
