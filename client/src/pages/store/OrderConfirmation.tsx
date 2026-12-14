@@ -230,7 +230,7 @@ const OrderConfirmation = () => {
                 </span>
               </div>
             </div>
-            <HubOrderFulfillmentStatus orderId={order?.id || params.orderId} confirmationToken={params.confirmationToken} />
+            <HubOrderFulfillmentStatus orderId={order?.id || params.orderId || undefined} confirmationToken={params.confirmationToken} />
 
             <div className="grid md:grid-cols-2 gap-6 mb-6">
               <div>
