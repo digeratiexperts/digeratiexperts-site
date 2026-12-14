@@ -68,7 +68,7 @@ const matrixData: Section[] = [
       { name: "Baseline Threat Protection", tiers: { essentials: true, office: true, business: true, enterprise: true } },
       { name: "Data Safeguards & Identity", tiers: { essentials: true, office: true, business: true, enterprise: true } },
       { name: "Email Security & MFA", tiers: { essentials: "Managed baseline", office: "Advanced protection", business: "Enhanced", enterprise: "Advanced + SSO" } },
-      { name: "Endpoint Detection & Response (EDR)", tiers: { essentials: "Managed baseline", office: "EDR + 24/7 MDR", business: "Enhanced EDR + 24/7 MDR", enterprise: "Advanced EDR + MDR" } },
+      { name: "Endpoint Detection & Response (EDR)", tiers: { essentials: "Managed baseline", office: "EDR + automated alert monitoring, triaged by DE technicians during business hours", business: "Enhanced EDR, business-hours triage; 24/7 MDR available as an add-on", enterprise: "Advanced EDR + 24/7 MDR included" } },
       { name: "Security Awareness & Phishing", tiers: { essentials: "Included baseline", office: "Training + simulations", business: "Enhanced + simulations", enterprise: "Role-based + simulations" } },
       { name: "SaaS App Security Monitoring", tiers: { essentials: false, office: "Optional", business: true, enterprise: true } },
       { name: "Dark Web Monitoring", tiers: { essentials: false, office: true, business: true, enterprise: true } },

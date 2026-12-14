@@ -354,7 +354,7 @@ export default function PortalBilling() {
                   <Button asChild variant="outline" className="border-border bg-card hover:bg-accent">
                     <a href={subscription.zohoLink} target="_blank" rel="noopener noreferrer" data-testid="button-manage-subscription">
                       <ExternalLink aria-hidden="true" />
-                      Manage in Zoho
+                      Manage DE billing (opens Zoho)
                     </a>
                   </Button>
                 )}

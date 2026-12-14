@@ -34,7 +34,9 @@ describe("Homepage v2 content rules", () => {
   });
 
   it("uses the Assessment-first wording and no unqualified 24/7 monitoring claim", () => {
-    expect(everySource).not.toMatch(/24\/7 monitoring(?! on Business)/i);
+    expect(everySource).not.toMatch(/24\/7 (SOC\/)?MDR on Business/i);
+    expect(everySource).not.toMatch(/24\/7 monitoring(?! matched to your plan)/i);
+    expect(everySource).toMatch(/24\/7 MDR on Enterprise or as a paid add-on/i);
   });
 });
 

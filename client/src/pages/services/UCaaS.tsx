@@ -65,7 +65,7 @@ function IconCards({
 export default function UCaaS() {
   useSEO({
     title: "Business Phone Systems | UCaaS Voice & Meetings",
-    description: "We design, secure, and run your business phone system and meeting stack so it actually supports the business. E911 compliance, call routing, retention policies, and 24/7 support.",
+    description: "We design, secure, and run your business phone system and meeting stack so it actually supports the business. E911 compliance, call routing, retention policies, and emergency support for the phone system.",
     canonical: "/services/ucaas",
   });
 
@@ -161,7 +161,7 @@ export default function UCaaS() {
       price: "$12/user/mo",
       description: "Ongoing management for your voice and meetings stack",
       features: [
-        "24/7 phone system support",
+        "Emergency phone system support",
         "User adds/changes/deletes",
         "E911 quarterly audits",
         "Call recording management",
@@ -177,7 +177,7 @@ export default function UCaaS() {
       description: "Full stack: platform licenses plus management",
       features: [
         "Everything in Managed UCaaS",
-        "Cytracom or Teams Phone license",
+        "Business phone or Teams Phone license",
         "Unlimited US/CA calling",
         "Voicemail to email",
         "Mobile & desktop apps",

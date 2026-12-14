@@ -200,12 +200,12 @@ export const resourceLandingMeta: Record<string, ResourceLandingMeta> = {
       "Everything in ProActive IT, plus full Managed Workplace",
       "Stronger endpoint security, email protection, and identity controls",
       "Security awareness training, phishing simulation, and managed endpoint detection (EDR)",
-      "Managed network and connectivity",
+      "DE CoreStack Network",
       "Endpoint backup included; BCDR available as add-on",
       "1× combined technology + cybersecurity review per year",
     ],
     positioning:
-      "The right starting point for offices that need managed endpoint security but not yet the 24/7 MDR, deeper BCDR, compliance, and governance scope of ProActive Business.",
+      "The right starting point for offices that need managed endpoint security but not yet the deeper BCDR, compliance, and governance scope of ProActive Business. 24/7 MDR is a paid add-on, and is included in ProActive Enterprise and Enterprise GCCH.",
   },
   "proactive-business-ecosystem-datasheet": {
     tagline:
@@ -231,7 +231,7 @@ export const resourceLandingMeta: Record<string, ResourceLandingMeta> = {
     inside: [
       "Everything in ProActive Business, scaled to advanced/custom controls",
       "Identity governance and full Unified Security Posture",
-      "Advanced threat detection, multi-site managed network, and advanced backup/BCDR",
+      "Advanced threat detection, multi-site DE CoreStack Network, and advanced backup/BCDR",
       "Evidence-supporting Compliance & Risk Reports",
       "Quarterly technology and security business reviews",
     ],

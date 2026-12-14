@@ -10,7 +10,7 @@ export const KB_CATEGORY_META: Record<string, { icon: LucideIcon; blurb: string 
   "Email & Microsoft 365": { icon: Mail, blurb: "Outlook, Teams and Microsoft 365 setup." },
   Security: { icon: ShieldCheck, blurb: "Phishing, MFA and keeping accounts safe." },
   Devices: { icon: Laptop, blurb: "Computers, phones and device enrollment." },
-  "Network & VPN": { icon: Network, blurb: "Remote access to the office network." },
+  "Network & Secure Access": { icon: Network, blurb: "Secure remote access to the office network." },
   Phones: { icon: Phone, blurb: "Business phone and softphone setup." },
   "Remote access": { icon: MonitorSmartphone, blurb: "Connecting to work computers from elsewhere." },
 };

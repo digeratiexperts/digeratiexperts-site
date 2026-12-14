@@ -93,7 +93,7 @@ const capabilityPreview: {
     icon: Eye,
     title: "SOC / MDR Monitoring",
     link: "/solutions/security-operations",
-    desc: "24/7 detection and response.",
+    desc: "Security alert monitoring (24/7 MDR on Enterprise or as a paid add-on).",
   },
   {
     icon: ShieldCheck,

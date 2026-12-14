@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def inspect(path):
-    text = subprocess.check_output(["pdftotext", str(path), "-"], text=True)
+    text = subprocess.check_output(["pdftotext", str(path), "-"], text=True, encoding="utf-8")
     with pikepdf.open(path) as pdf:
         uris = []
         for page in pdf.pages:
@@ -17,7 +17,7 @@ def inspect(path):
                 action = annotation.get("/A", {})
                 if "/URI" in action:
                     uris.append(str(action["/URI"]))
-        return {"path": str(path.relative_to(ROOT)), "text": text, "uris": uris, "pages": len(pdf.pages)}
+        return {"path": str(path.relative_to(ROOT)).replace("\\", "/"), "text": text, "uris": uris, "pages": len(pdf.pages)}
 
 
 if __name__ == "__main__":

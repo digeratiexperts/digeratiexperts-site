@@ -51,7 +51,7 @@ const checklistData: ChecklistCategory[] = [
       { id: "ns1", title: "Next-Gen Firewall", description: "Deploy enterprise-grade firewall with intrusion prevention", priority: "critical" },
       { id: "ns2", title: "Network Segmentation", description: "Separate critical systems from general network traffic", priority: "high" },
       { id: "ns3", title: "Secure Wi-Fi", description: "Use WPA3 encryption with separate guest networks", priority: "high" },
-      { id: "ns4", title: "VPN for Remote Access", description: "Require VPN for all remote connections", priority: "critical" },
+      { id: "ns4", title: "Secure remote access (SASE)", description: "Require DE ZeroTrust Connect SASE or another approved SASE path for remote connections", priority: "critical" },
       { id: "ns5", title: "DNS Filtering", description: "Block malicious domains at the DNS level", priority: "high" },
     ],
   },

@@ -42,15 +42,15 @@ export const locationPageData = {
     localArea: 'Phoenix, Arizona',
     serviceRadius: 'Serving Downtown, North, East and West Phoenix from our Chandler office',
     title: "Managed IT Services & Cybersecurity in Phoenix, AZ",
-    metaDescription: "Managed IT services, IT support and cybersecurity for Phoenix businesses from a Chandler-based team, with a published SLA and 24/7/365 incident response.",
+    metaDescription: "Managed IT services, IT support and cybersecurity for Phoenix businesses from a Chandler-based team, with a published SLA and emergency incident response for active clients, as stated in your signed agreement.",
     subtitle: "Managed IT and cybersecurity for Phoenix businesses, from a Chandler-based team",
-    description: "Digerati Experts serves Phoenix organizations from our office in Chandler, in the Southeast Valley. Downtown, North, East or West Phoenix, you get the same published SLA, emergency incident response 24/7/365, and compliance support built for Arizona businesses.",
+    description: "Digerati Experts serves Phoenix organizations from our office in Chandler, in the Southeast Valley. Downtown, North, East or West Phoenix, you get the same published SLA, emergency incident response for active clients, as stated in your signed agreement, and compliance support built for Arizona businesses.",
     heroImage: "🌆",
     keywordPhrase: "IT Support Phoenix",
     localNote: "Phoenix is the largest city we serve. Offices spread across the metro get one operating model and one published SLA, whether a site is Downtown, in North Phoenix or on the West side.",
     whyChooseUs: [
       "One published SLA across the Valley: 15-minute response for critical incidents",
-      "Emergency incident response 24/7/365",
+      "Emergency incident response for active clients, as stated in your signed agreement",
       "HIPAA-aligned support, including Business Associate Agreements for healthcare",
       "Planning reviews at the cadence your tier sets",
       "A Chandler-based team serving the whole Phoenix metro"
