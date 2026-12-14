@@ -6,6 +6,7 @@ import {
   isAccountManagerId,
   resolveAccountManager,
 } from "./accountManagers";
+import { COMPANY } from "./companyContact";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -33,7 +34,7 @@ describe("account managers", () => {
 
   it("pairs the manager with the sales department", () => {
     const team = accountTeamFor(undefined);
-    expect(team.sales.email).toBe("sales@digeratiexperts.com");
+    expect(team.sales.email).toBe(COMPANY.salesEmail);
     expect(team.manager.name).toBe("Joseph Petro");
   });
 });

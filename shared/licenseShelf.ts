@@ -48,11 +48,11 @@ const STARTER: ShelfEntry[] = [
   // Security and identity: the vendors DE already deploys (desktop agents, lifecycle).
   { key: "starter:jumpcloud-platform", kind: "license", vendor: "JumpCloud", product: "JumpCloud Platform", category: "Identity & devices", source: "starter" },
   { key: "starter:coro", kind: "license", vendor: "Coro", product: "Coro Cybersecurity", category: "Security", source: "starter" },
-  { key: "starter:blackpoint-mdr", kind: "license", vendor: "Blackpoint", product: "Blackpoint MDR", category: "Security", source: "starter" },
+  { key: "starter:blackpoint-mdr", kind: "license", vendor: "DE", product: "24/7 MDR service", category: "Security", source: "starter" },
   { key: "starter:defender-business", kind: "license", vendor: "Microsoft", product: "Microsoft Defender for Business", category: "Security", source: "starter" },
   { key: "starter:entra-p1", kind: "license", vendor: "Microsoft", product: "Microsoft Entra ID P1", category: "Identity & devices", source: "starter" },
   { key: "starter:intune-p1", kind: "license", vendor: "Microsoft", product: "Microsoft Intune Plan 1", category: "Identity & devices", source: "starter" },
-  { key: "starter:cytracom-seat", kind: "license", vendor: "Cytracom", product: "Cytracom phone seat", category: "Voice", source: "starter" },
+  { key: "starter:cytracom-seat", kind: "license", vendor: "DE", product: "DE CoreStack Voice seat", category: "Voice", source: "starter" },
   { key: "starter:adobe-acrobat-pro", kind: "license", vendor: "Adobe", product: "Adobe Acrobat Pro", category: "Productivity", source: "starter" },
 
   // Baseline apps: Chocolatey community package ids.
@@ -70,7 +70,7 @@ const STARTER: ShelfEntry[] = [
   { key: "starter:agent-jumpcloud", kind: "app", vendor: "JumpCloud", product: "JumpCloud Agent", category: "Agents", source: "starter" },
   { key: "starter:agent-de", kind: "app", vendor: "Digerati Experts", product: "DE Desktop Agent", category: "Agents", source: "starter" },
   { key: "starter:agent-coro", kind: "app", vendor: "Coro", product: "Coro Agent", category: "Agents", source: "starter" },
-  { key: "starter:agent-blackpoint", kind: "app", vendor: "Blackpoint", product: "Blackpoint Agent", category: "Agents", source: "starter" },
+  { key: "starter:agent-blackpoint", kind: "app", vendor: "DE", product: "MDR agent", category: "Agents", source: "starter" },
 ];
 
 /** The licensing catalog as shelf entries (all Productivity). */

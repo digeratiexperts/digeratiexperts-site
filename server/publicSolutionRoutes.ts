@@ -38,6 +38,7 @@ import {
 
 const SESSION_COOKIE = "de_solution_request";
 import { EMAIL_RE, isValidName } from "../shared/publicContact";
+import { rejectMissingOrBlockedStoreState, readStateField } from "./storeStateBlocklistGuard";
 
 const SESSION_COOKIE_OPTIONS = {
   httpOnly: true,
@@ -231,6 +232,8 @@ export function registerPublicSolutionRoutes(app: Express): void {
     ) {
       return res.status(400).json({ code: "CONTACT_REQUIRED", error: "Company, name, email, and phone are required." });
     }
+    const serviceState = readStateField(req.body, ["serviceState", "state", "region"]);
+    if (rejectMissingOrBlockedStoreState(res, serviceState)) return;
 
     // Needs, profile and relationship are checked before any contact detail is persisted.
     const problem = submissionProblem({

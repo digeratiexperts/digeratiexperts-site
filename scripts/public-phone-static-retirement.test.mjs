@@ -17,13 +17,20 @@ const paths = [
   "public/scrollcraft/situation-gallery/index.html",
   "zoho/help-center/footer.html"
 ];
+const publishedDisplay = "(480) 896-0033";
+const publishedTel = "tel:+14808960033";
 const retired = /(?:\+?1[\s().-]*)?(?:480[\s().-]*519[\s().-]*5892|855[\s().-]*534[\s().-]*9832|325[\s().-]*480[\s().-]*9870|623[\s().-]*262[\s().-]*9913)/;
 for (const path of paths) {
-  test(path + ": retired public phone stays non-dialable", () => {
+  test(path + ": published public phone is present and retired numbers stay out", () => {
     const content = readFileSync(new URL("../" + path, import.meta.url), "utf8");
     assert.ok(!retired.test(content), "retired phone remains");
-    assert.ok(content.includes("[DE_PUBLIC_PHONE]"), "pending phone marker missing");
+    assert.ok(!content.includes("[DE_PUBLIC_PHONE]"), "pending phone marker must not ship");
+    assert.ok(content.includes(publishedDisplay), "published phone missing");
     assert.ok(!/href=["']tel:[^"']*DE_PUBLIC_PHONE/i.test(content), "placeholder must not be dialable");
     assert.ok(!/"telephone"\s*:\s*"[^"]*DE_PUBLIC_PHONE/i.test(content), "placeholder must not be schema telephone");
+    const tels = content.match(/href=["']tel:[^"']+/gi) || [];
+    for (const tel of tels) {
+      assert.ok(tel.includes(publishedTel), "unexpected tel: link " + tel);
+    }
   });
 }
