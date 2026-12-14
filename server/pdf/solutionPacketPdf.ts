@@ -13,7 +13,6 @@ import {
   section,
   specStrip,
 } from "./dePdfBrand";
-import { nextPathHtml, STORE_SOLUTION_PATH } from "@shared/deReportVisuals";
 import { renderHtmlToPdf } from "./renderHtmlToPdf";
 
 export type SolutionPacketLine = {
@@ -94,7 +93,6 @@ export function buildSolutionPacketHtml(input: SolutionPacketInput): string {
     ["Source", DE_PDF.website],
   ])}
   <main class="wrap">
-    <div class="panel" style="margin-top:8pt"><span class="lbl">What happens next</span>${nextPathHtml(STORE_SOLUTION_PATH, { layout: "table", current: 1 })}</div>
     ${section(1, "Solution summary", facts)}
     ${section(2, "Packages", packageBlocks || `<p class="empty">No package is in this solution yet.</p>`)}
     ${closeBlock({

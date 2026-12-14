@@ -79,7 +79,9 @@ const PAID_STATES = new Set(["paid", "processing", "provisioning", "completed"])
 
 const PAYMENT_LABELS: Record<string, string> = {
   stripe: "Credit card",
-  zoho: "Zoho Payments",
+  // The record names the processor, not the instrument (the checkout
+  // accepts card or bank debit), so the client sees a neutral label.
+  zoho: "Online payment",
   invoice: "Invoice",
   quote_request: "Quote request",
 };
@@ -177,7 +179,7 @@ export function buildOrderPdfHtml(order: OrderPdfInput, opts: OrderPdfOptions = 
 
   const path = closed
     ? ""
-    : nextPathHtml(STORE_ORDER_PATH, { layout: "table", current: paid ? 2 : 1 });
+    : nextPathHtml(STORE_ORDER_PATH, { layout: "table", current: paid ? 2 : 1, compact: true });
   const panels = `<table class="two" role="presentation"><tr>
       <td><div class="panel"><span class="lbl">Billed to</span>${billing.length ? billing.join("<br/>") : "—"}</div></td>
       <td><div class="panel"><span class="lbl">What happens next</span>${nextStep}${path}</div></td>
@@ -202,7 +204,9 @@ export function buildOrderPdfHtml(order: OrderPdfInput, opts: OrderPdfOptions = 
     ${panels}
     ${closeBlock({
       heading: paid ? "Track it in your portal" : closed ? "Questions about this order" : "We confirm the next step",
-      text: "Track provisioning, invoices and support in your portal. Questions go to the support desk below.",
+      text: closed
+        ? "Contact the support desk below with any questions about this order."
+        : "Track provisioning, invoices and support in your portal. Questions go to the support desk below.",
       email: COMPANY.supportEmail,
       portal: true,
       team: opts.accountTeam ?? accountTeamFor(null),

@@ -311,7 +311,7 @@ export function roadmapHtml(
  */
 export function nextPathHtml(
   steps: ReportPathStep[],
-  opts?: { layout?: "table" | "flow"; label?: string; current?: number },
+  opts?: { layout?: "table" | "flow"; label?: string; current?: number; compact?: boolean },
 ): string {
   const layout = opts?.layout ?? "table";
   const label = opts?.label ?? "What happens next";
@@ -319,22 +319,22 @@ export function nextPathHtml(
     return `<ol class="flow path-flow" style="grid-template-columns:repeat(${steps.length},1fr)" aria-label="${esc(label)}">${steps
       .map((s, i) => {
         const cur = opts?.current === i + 1 ? " path-current" : "";
-        return `<li class="${cur.trim()}"><span class="n">STEP ${String(i + 1).padStart(2, "0")}</span><b>${esc(s.step)}</b><span>${esc(s.detail)}</span></li>`;
+        return `<li class="${cur.trim()}"><span class="n">STEP ${String(i + 1).padStart(2, "0")}</span><b>${esc(s.step)}</b>${opts?.compact ? "" : `<span>${esc(s.detail)}</span>`}</li>`;
       })
       .join("")}</ol>`;
   }
   const cols = steps
     .map((s, i) => {
       const cur = opts?.current === i + 1 ? " path-current" : "";
-      return `<td class="path-step${cur}"><span class="n">STEP ${String(i + 1).padStart(2, "0")}</span><b>${esc(s.step)}</b><span>${esc(s.detail)}</span></td>`;
+      return `<td class="path-step${cur}"><span class="n">STEP ${String(i + 1).padStart(2, "0")}</span><b>${esc(s.step)}</b>${opts?.compact ? "" : `<span>${esc(s.detail)}</span>`}</td>`;
     })
     .join("");
   return `<table class="path" role="presentation" aria-label="${esc(label)}"><tr>${cols}</tr></table>`;
 }
 
 export const STORE_ORDER_PATH: ReportPathStep[] = [
-  { step: "Ordered", detail: "We have your request." },
-  { step: "Setup", detail: "Remote configuration first; on-site work is scheduled with you." },
+  { step: "Ordered", detail: "We have your order." },
+  { step: "Setup", detail: "Remote setup first, then on-site work." },
   { step: "Live", detail: "Systems are handed over." },
   { step: "Review", detail: "Track progress in your portal." },
 ];
@@ -354,14 +354,14 @@ export const STORE_SOLUTION_PATH: ReportPathStep[] = [
 ];
 
 /**
- * Decorative rounded-tile motif. Hidden from assistive tech when used as
- * cover art; never contains letters, logos or people.
+ * Decorative cover motif: a quiet lattice of hairline outlines with one
+ * magenta accent, drawn in the cover ink. Hidden from assistive tech when
+ * used as cover art; never contains letters, logos or people.
  */
 export function coverTileMotifSvg(opts?: { compact?: boolean; inkOnDark?: boolean }): string {
   const dark = Boolean(opts?.inkOnDark);
-  const palette = dark
-    ? [S.infoAccent, "#2F2C38", "#E4E2E8", T.mag, "#2F2C38", S.infoAccent]
-    : [S.infoAccent, T.ink2, T.hair, T.mag, T.ink2, S.infoAccent];
+  const line = dark ? "#6f6b7a" : "#b9b5c2";
+  const faint = dark ? "#3a3746" : "#dcd9e2";
   const size = opts?.compact ? 18 : 22;
   const gap = 4;
   const cols = opts?.compact ? 3 : 4;
@@ -372,13 +372,14 @@ export function coverTileMotifSvg(opts?: { compact?: boolean; inkOnDark?: boolea
   let tiles = "";
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const x = pad + c * (size + gap) + r * 1.2;
+      const x = pad + c * (size + gap);
       const y = pad + r * (size + gap);
-      const fill = palette[(c + r * 2) % palette.length];
-      tiles += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${size}" height="${size}" rx="5" fill="${fill}"/>`;
+      const accent = r === 1 && c === cols - 2;
+      const stroke = accent ? T.mag : (c + r) % 3 === 0 ? line : faint;
+      tiles += `<rect x="${(x + 0.4).toFixed(1)}" y="${(y + 0.4).toFixed(1)}" width="${size - 0.8}" height="${size - 0.8}" rx="5" fill="none" stroke="${stroke}" stroke-width="${accent ? 1.2 : 0.8}"/>`;
     }
   }
-  return `<svg class="tile-motif" viewBox="0 0 ${w + 4} ${h}" width="100%" aria-hidden="true">${tiles}</svg>`;
+  return `<svg class="tile-motif" viewBox="0 0 ${w} ${h}" width="100%" aria-hidden="true">${tiles}</svg>`;
 }
 
 /** CSS shared by resource PDFs and store documents. */
@@ -428,6 +429,7 @@ table.path .n{font-family:${label};font-size:6.6pt;letter-spacing:.06em;color:${
 table.path b{display:block;font-family:${display};font-weight:600;font-size:8.6pt;line-height:1.2;margin-top:2pt}
 table.path span{display:block;color:${T.ink2};font-size:7.4pt;line-height:1.3;margin-top:1pt}
 table.path .path-current .n{color:${T.ink};border-bottom-color:${T.mag}}
+.panel table.path{margin-top:5pt}
 .band-art{width:88pt;vertical-align:bottom;padding-left:12pt}
 .band-art svg{display:block;width:88pt;height:auto}
 .score-row{width:100%;border-collapse:collapse;margin-top:10pt}

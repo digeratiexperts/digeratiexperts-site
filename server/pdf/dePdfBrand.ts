@@ -282,26 +282,29 @@ export function coverBlock(opts: {
   title: string;
   subtitleParts: string[];
   stamp?: string;
-  /** Decorative tile motif in the band; default on. */
+  /** Decorative tile motif in the band; off unless asked for, to keep short documents on one page. */
   art?: boolean;
 }): string {
   const logo = logoDataUri();
   const sub = opts.subtitleParts.filter(Boolean).map(esc).join(" &nbsp;\u00B7&nbsp; ");
-  const art = opts.art === false ? "" : `<td class="band-art">${coverTileMotifSvg({ inkOnDark: true })}</td>`;
+  const art = opts.art === true ? `<td class="band-art">${coverTileMotifSvg({ inkOnDark: true })}</td>` : "";
   return `<header class="band">
     <table class="band-top" role="presentation"><tr>
       <td>${logo ? `<img class="logo" src="${logo}" alt="${esc(DE_PDF.brandName)}"/>` : `<div class="brand-fallback">${esc(DE_PDF.brandName.toUpperCase())}</div>`}</td>
       <td class="r"><span class="k">${esc(opts.docId)}</span></td>
     </tr></table>
-    <table class="band-main" role="presentation"><tr>
+${art ? `    <table class="band-main" role="presentation"><tr>
       <td>
-        <div class="eyebrow">${esc(opts.eyebrow)}</div>
-        <h1>${esc(opts.title)}</h1>
-        ${sub ? `<div class="q">${sub}</div>` : ""}
-        ${opts.stamp ? `<div class="stamp">${esc(opts.stamp)}</div>` : ""}
+    <div class="eyebrow">${esc(opts.eyebrow)}</div>
+            <h1>${esc(opts.title)}</h1>
+            ${sub ? `<div class="q">${sub}</div>` : ""}
+            ${opts.stamp ? `<div class="stamp">${esc(opts.stamp)}</div>` : ""}
       </td>
       ${art}
-    </tr></table>
+    </tr></table>` : `    <div class="eyebrow">${esc(opts.eyebrow)}</div>
+    <h1>${esc(opts.title)}</h1>
+    ${sub ? `<div class="q">${sub}</div>` : ""}
+    ${opts.stamp ? `<div class="stamp">${esc(opts.stamp)}</div>` : ""}`}
   </header>
   <div class="band-rule"></div>`;
 }

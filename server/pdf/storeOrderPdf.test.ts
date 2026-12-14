@@ -33,7 +33,8 @@ describe("buildOrderPdfHtml", () => {
     expect(html).toContain("Per endpoint / month");
     expect(html).toContain("One-time");
     expect(html).toContain("$3,484.00");
-    expect(html).toContain("Zoho Payments");
+    expect(html).toContain("Online payment");
+    expect(html).not.toContain("Zoho");
     expect(html).toContain('<table class="items">');
   });
 
