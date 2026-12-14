@@ -434,6 +434,358 @@
         "secret": "test-secret",
         "signature": "1e252b9342e325aa13ab004001e4d46945c7017874ad89c61c75219443763864"
       }
+    },
+    "portalTicketCsat": {
+      "contract": "de.hub.portal-ticket-csat/v1",
+      "direction": "portal_to_hub",
+      "auth": {
+        "source": "portal",
+        "scopedSecretEnv": "PORTAL_TO_HUB_SECRET",
+        "signsQuery": true,
+        "legacySecret": "refused"
+      },
+      "operations": {
+        "get": {
+          "method": "GET",
+          "path": "/api/webhooks/portal/tickets/:ticketId/rating",
+          "query": {
+            "required": [
+              "accountId"
+            ],
+            "optional": [
+              "portalClientId"
+            ]
+          },
+          "responseFields": [
+            "contract",
+            "ticketId",
+            "canRate",
+            "rating"
+          ]
+        },
+        "rate": {
+          "method": "POST",
+          "path": "/api/webhooks/portal/tickets/:ticketId/rating",
+          "query": {
+            "required": [
+              "accountId"
+            ],
+            "optional": [
+              "portalClientId"
+            ]
+          },
+          "bodyFields": [
+            "rating",
+            "comment"
+          ],
+          "responseFields": [
+            "contract",
+            "ticketId",
+            "canRate",
+            "rating"
+          ]
+        }
+      },
+      "ratingFields": [
+        "rating",
+        "comment",
+        "at"
+      ],
+      "scale": {
+        "min": 1,
+        "max": 5
+      },
+      "commentMax": 1000,
+      "rateableStatuses": [
+        "resolved",
+        "closed"
+      ],
+      "outboundMessages": "none",
+      "errors": {
+        "400": "body does not match the contract",
+        "401": "unsigned, bad signature, or legacy secret",
+        "404": "ticket missing or not this account's",
+        "409": "accountId missing or unknown, or not_finished: the ticket is not resolved or closed yet",
+        "503": "integration not configured or rating tables not pushed"
+      },
+      "signingSample": {
+        "method": "POST",
+        "path": "/api/webhooks/portal/tickets/1201/rating?accountId=41&portalClientId=client-1",
+        "timestamp": "2026-11-21T16:00:00.000Z",
+        "eventId": "66666666-6666-4666-8666-666666666666",
+        "body": "{\"rating\":5,\"comment\":\"Fixed fast, thank you.\"}",
+        "secret": "test-secret",
+        "signature": "1db7ebff3b5951b2df3385af1441ad983781b6ccc7ec0ffd49d89a723a890ec9"
+      },
+      "signingSampleGet": {
+        "method": "GET",
+        "path": "/api/webhooks/portal/tickets/1201/rating?accountId=41&portalClientId=client-1",
+        "timestamp": "2026-12-07T16:00:00.000Z",
+        "eventId": "88888888-8888-4888-8888-888888888801",
+        "body": "{}",
+        "secret": "test-secret",
+        "signature": "57df9878c78f37e6c9ab8ba7183a7ef0d633ffd54adf6ffbc8a0c3cc37e89ae3"
+      }
+    },
+    "portalRoadmap": {
+      "contract": "de.hub.portal-roadmap/v1",
+      "direction": "portal_to_hub",
+      "auth": {
+        "source": "portal",
+        "scopedSecretEnv": "PORTAL_TO_HUB_SECRET",
+        "signsQuery": true,
+        "legacySecret": "refused"
+      },
+      "operations": {
+        "list": {
+          "method": "GET",
+          "path": "/api/webhooks/portal/roadmap",
+          "query": {
+            "required": [
+              "accountId"
+            ],
+            "optional": [
+              "portalClientId"
+            ]
+          },
+          "responseFields": [
+            "contract",
+            "accountId",
+            "items"
+          ]
+        },
+        "decide": {
+          "method": "POST",
+          "path": "/api/webhooks/portal/roadmap/items/:itemId/decision",
+          "query": {
+            "required": [
+              "accountId"
+            ],
+            "optional": [
+              "portalClientId"
+            ]
+          },
+          "bodyFields": [
+            "decision",
+            "decidedByName",
+            "decidedByContactId",
+            "note"
+          ],
+          "responseFields": [
+            "contract",
+            "accountId",
+            "item"
+          ]
+        }
+      },
+      "itemFields": [
+        "id",
+        "title",
+        "category",
+        "quarter",
+        "budgetUsd",
+        "budgetBasis",
+        "status",
+        "canDecide",
+        "latestDecision",
+        "decisions"
+      ],
+      "decisionFields": [
+        "decision",
+        "decidedByName",
+        "channel",
+        "at"
+      ],
+      "decisions": [
+        "approve",
+        "reject",
+        "hold"
+      ],
+      "statusAfter": {
+        "approve": "approved",
+        "reject": "declined",
+        "hold": "proposed"
+      },
+      "decidableStatuses": [
+        "idea",
+        "proposed",
+        "approved",
+        "declined"
+      ],
+      "onlyClientVisible": true,
+      "outboundMessages": "none",
+      "errors": {
+        "400": "body does not match the contract",
+        "401": "unsigned, bad signature, or legacy secret",
+        "404": "item missing, internal, on an archived plan, or not this account's",
+        "409": "accountId missing or unknown, or item_not_open: the work is already scheduled or done",
+        "503": "integration not configured or decision table not pushed"
+      },
+      "signingSample": {
+        "method": "POST",
+        "path": "/api/webhooks/portal/roadmap/items/3101/decision?accountId=41&portalClientId=client-1",
+        "timestamp": "2026-11-22T16:00:00.000Z",
+        "eventId": "77777777-7777-4777-8777-777777777777",
+        "body": "{\"decision\":\"approve\",\"decidedByName\":\"Pat Client\",\"decidedByContactId\":\"contact-9\"}",
+        "secret": "test-secret",
+        "signature": "85355f31e31e6a952b503641b96949f1fee6ba2663890bfe3a5adf1b86b499ec"
+      },
+      "signingSampleGet": {
+        "method": "GET",
+        "path": "/api/webhooks/portal/roadmap?accountId=41&portalClientId=client-1",
+        "timestamp": "2026-12-07T16:00:00.000Z",
+        "eventId": "88888888-8888-4888-8888-888888888802",
+        "body": "{}",
+        "secret": "test-secret",
+        "signature": "9174281e84443d615126005e507325e61f64166e386ea373d280009ebbc6d864"
+      }
+    },
+    "portalPurchaseApprovals": {
+      "contract": "de.hub.portal-purchase-approvals/v1",
+      "direction": "portal_to_hub",
+      "auth": {
+        "source": "portal",
+        "scopedSecretEnv": "PORTAL_TO_HUB_SECRET",
+        "signsQuery": true,
+        "legacySecret": "refused"
+      },
+      "operations": {
+        "list": {
+          "method": "GET",
+          "path": "/api/webhooks/portal/purchase-approvals",
+          "query": {
+            "required": [
+              "accountId",
+              "contactEmail"
+            ],
+            "optional": [
+              "portalClientId"
+            ]
+          },
+          "responseFields": [
+            "contract",
+            "accountId",
+            "generatedAt",
+            "requests"
+          ]
+        },
+        "approve": {
+          "method": "POST",
+          "path": "/api/webhooks/portal/purchase-approvals/:requestId/approve",
+          "query": {
+            "required": [
+              "accountId",
+              "contactEmail"
+            ],
+            "optional": [
+              "portalClientId"
+            ]
+          },
+          "bodyFields": [
+            "actorName",
+            "sentAt"
+          ],
+          "responseFields": [
+            "contract",
+            "created",
+            "request"
+          ]
+        },
+        "decline": {
+          "method": "POST",
+          "path": "/api/webhooks/portal/purchase-approvals/:requestId/decline",
+          "query": {
+            "required": [
+              "accountId",
+              "contactEmail"
+            ],
+            "optional": [
+              "portalClientId"
+            ]
+          },
+          "bodyFields": [
+            "actorName",
+            "reason",
+            "sentAt"
+          ],
+          "responseFields": [
+            "contract",
+            "created",
+            "request"
+          ]
+        }
+      },
+      "requestFields": [
+        "id",
+        "title",
+        "reason",
+        "neededBy",
+        "status",
+        "statusWords",
+        "shipTo",
+        "shipToWords",
+        "lines",
+        "priceTotal",
+        "sentAt",
+        "decidedAt",
+        "decidedByName",
+        "declineReason"
+      ],
+      "lineFields": [
+        "kind",
+        "description",
+        "quantity",
+        "unitPrice",
+        "lineTotal"
+      ],
+      "statuses": [
+        "awaiting_approval",
+        "approved",
+        "declined",
+        "ordered",
+        "received",
+        "cancelled"
+      ],
+      "shipTo": [
+        "de_office",
+        "client_site"
+      ],
+      "neverShown": [
+        "unitCost",
+        "costTotal",
+        "distributor",
+        "distributorRef",
+        "poNumber",
+        "createdByName",
+        "sentByName"
+      ],
+      "outboundMessages": "none",
+      "distributorCalls": "none",
+      "errors": {
+        "400": "body does not match the contract, or contactEmail missing",
+        "401": "unsigned, bad signature, or legacy secret",
+        "404": "request missing, not this account's, or never sent to the client",
+        "409": "accountId missing or unknown; not_awaiting_approval: the request was already decided, recalled, ordered or cancelled; stale_request: sentAt is not the version out with the client now (DE recalled, changed and sent it again)",
+        "503": "integration not configured or procurement tables not pushed"
+      },
+      "signingSample": {
+        "method": "POST",
+        "path": "/api/webhooks/portal/purchase-approvals/3107/decline?accountId=41&contactEmail=owner%40example.com",
+        "timestamp": "2026-11-23T08:00:00.000Z",
+        "eventId": "66666666-6666-4666-8666-666666666666",
+        "body": "{\"actorName\":\"Sample Office Manager\",\"reason\":\"We will reuse the spare laptops first.\",\"sentAt\":\"2026-11-23T07:30:00.000Z\"}",
+        "secret": "test-secret",
+        "signature": "4fe813cf4bed0a528b2b7fde7df0cb7c93d2a24b4313a6c6accd67d72acb9897"
+      },
+      "signingSampleGet": {
+        "method": "GET",
+        "path": "/api/webhooks/portal/purchase-approvals?accountId=41&contactEmail=owner%40example.com",
+        "timestamp": "2026-12-07T16:00:00.000Z",
+        "eventId": "88888888-8888-4888-8888-888888888803",
+        "body": "{}",
+        "secret": "test-secret",
+        "signature": "c8f25747fb346142f21c297ec83b1797d47bd89b61848919c39c16b61e1a2e09"
+      }
     }
   }
 }

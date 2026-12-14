@@ -10,6 +10,17 @@ const sameTarget = "postgresql://other:otherpass@DB.EXAMPLE.COM/digeratiexperts_
 const hubUrl = "postgres://hub:secret@db.example.com:5432/intelligence_hub";
 
 describe("fingerprintDatabaseTarget", () => {
+  it("matches the Hub website reference vectors, so the two fingerprints cannot drift", () => {
+    const vectors: Array<[string, string]> = [
+      ["postgres://u:p@db.example.com:5432/digeratiexperts_site", "a7fb04cdb68ec3d77917176b0cbcbebb2f88046b5aff8e0efa4594400f514b65"],
+      ["postgres://hub:s@db.example.com:5432/intelligence_hub", "fbe3a6dbb019a2305c22389c77536b999fb1aa299d072f6358fd0cbaeba22d0e"],
+      ["postgres://a:b@10.0.0.5:6543/hub%5Fprod?sslmode=require", "c6e6959fd49160ce91f0acf1bf5bd5e3932cdf5ec0afa6f605b4e083cc8c30b1"],
+    ];
+    for (const [url, expected] of vectors) {
+      expect(fingerprintDatabaseTarget(url), url).toBe(expected);
+    }
+  });
+
   it("is the same for two URLs that share host and database, and ignores user and password", () => {
     expect(fingerprintDatabaseTarget(siteUrl)).toBe(fingerprintDatabaseTarget(sameTarget));
     expect(fingerprintDatabaseTarget(siteUrl)).toMatch(/^[0-9a-f]{64}$/);

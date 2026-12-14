@@ -161,7 +161,12 @@ Optional per feature.
 | `ENABLE_ZOHO` | config | `server/production.config.ts` | Kill switch. |
 | `ZOHO_CRM_WRITES` | config | `server/zohoCrmWrites.ts` | Set to `false` to stop website forms writing to Zoho CRM after the Hub outbox receipt is confirmed. Unset keeps the current soft-fail Zoho calls. |
 | `HUB_DATABASE_FINGERPRINT` | config | `server/peerDatabaseGuard.ts` | SHA-256 of the Hub database host and name from `node scripts/database-fingerprint.mjs`. When set, the website refuses to start if its own database fingerprints the same. Unset, the guard does nothing. Never log the DSN. |
-| `ZEPTOMAIL_API_TOKEN` | secret | `server/services/notificationService.ts`, `server/routes.ts` | Transactional email. Without it notifications only log. |
+| `ZEPTOMAIL_API_TOKEN` | secret | `server/services/notificationService.ts`, `server/routes.ts` | Transactional email for messages the Hub does not yet send. Without it those notifications only log. Welcome, invite, ticket, lead, auth and newsletter mail use the Hub when `SITE_TRANSACTIONAL_MAIL_ENABLED=1`. |
+| `SITE_TRANSACTIONAL_MAIL_ENABLED` | config | `server/integrations/hubTransactionalMail.ts`, `server/services/notificationService.ts` | Set to `1` to send welcome, portal-invite, ticket-update, lead-acknowledgement, sign-in, reset, verification and newsletter mail through the Hub. Unset keeps the current sender for the existing methods (the newsletter helper stays off). |
+| `SITE_SUPPRESSION_CHECK_ENABLED` | config | `server/integrations/hubMailOptOuts.ts`, `server/services/notificationService.ts` | Set to `1` to check the Hub before a marketing send. A 503 is treated as "do not send". |
+| `SITE_OPT_OUT_IMPORT_ENABLED` | config | `server/integrations/hubMailOptOuts.ts`, `scripts/import-hub-marketing-opt-outs.mjs` | Set to `1` to allow pushing the local marketing opt-out list to the Hub. A 200 includes `rejected: [{ index, reason }]`; a 400 means the whole request was malformed. |
+| `SITE_UNSUBSCRIBE_LINKS_ENABLED` | config | `server/integrations/hubMailOptOuts.ts`, `server/services/notificationService.ts` | Set to `1` to ask the Hub for one-click unsubscribe URLs (`POST /api/integrations/site/mail/unsubscribe-links`) and put them on single-recipient marketing mail. The website never holds `MAIL_UNSUBSCRIBE_SECRET` and never mints tokens. A 503 (`unsubscribe_not_configured`) means do not send. Treat the URLs as PII: never log them. Marketing suppression checks may already include `unsubscribeUrls`; use those when present. |
+| `PORTAL_HUB_READS_SOURCE` | config | `server/integrations/hubPortalReadsContract.ts` | Set to `hub` when the portal should read CSAT, roadmap and purchase approvals from the Hub. Unset keeps the local stores. |
 | `ADMIN_EMAIL` | config | `server/deskTicketFallback.ts`, `server/services/notificationService.ts` | Recipient of admin notifications. |
 | `SALES_LEAD_EMAIL` | config | `server/services/notificationService.ts` | Recipient of lead notifications. |
 | `DESK_FALLBACK_EMAIL` | config | `server/deskTicketFallback.ts` | Where failover Desk tickets are emailed. |
@@ -234,7 +239,7 @@ Safe defaults; set only to override.
 |---|---|---|---|
 | `VITE_TURNSTILE_SITE_KEY` | config | `client/src/components/TurnstileWidget.tsx` | Turnstile widget site key (public by design). |
 | `VITE_RETIRE_ZOHO_PUBLIC_WIDGETS` | config | `client/src/lib/publicZohoWidgets.ts` | Set to `1` at build time to stop loading the public Desk ASAP script, switch booking off the Zoho calendar, and hide Assist links. |
-| `VITE_HUB_BOOKING_URL` | config | `client/src/lib/publicZohoWidgets.ts` | Public booking URL used when the widgets are retired. Site path or `https` only. Unset falls back to `/contact`. |
+| `VITE_HUB_BOOKING_URL` | config | `client/src/lib/publicZohoWidgets.ts` | Public booking URL used when the widgets are retired. Set to `<Hub origin>/book/open/discovery-call` (or `/book/open/security-assessment`). Site path or `https` only. Unset falls back to `/contact`. |
 | `VITE_REMOTE_SUPPORT_URL` | config | `client/src/lib/publicZohoWidgets.ts` | Public remote-support URL used when the widgets are retired. Site path or `https` only. Unset hides the Assist links. |
 | `VITE_CLARITY_ID` | config | `client/src/lib/analytics.ts` | Microsoft Clarity. |
 | `VITE_META_PIXEL_ID` | config | `client/src/lib/analytics.ts` | Meta pixel. |
