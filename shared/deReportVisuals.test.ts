@@ -19,14 +19,12 @@ describe("status colour contrast", () => {
     expect(contrastRatio(S.improveText, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(S.actNowText, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(S.infoText, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(S.healthyText, S.healthyBg)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(S.improveText, S.improveBg)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(S.actNowText, S.actNowBg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(S.healthyArc, "#FFFFFF")).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(S.improveArc, "#FFFFFF")).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(S.actNowArc, "#FFFFFF")).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(T.ink, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(T.muted, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(S.notAssessed, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
   });
 });
 

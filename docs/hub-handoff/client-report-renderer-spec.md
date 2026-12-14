@@ -13,6 +13,7 @@ Do not invent scores, financial comparisons, client names, or certifications. Sa
 ## What the site is shipping in this draft
 
 - Shared status tokens (proposed; not approved for live non-sample documents yet).
+- Status cards use the edge-bar style: a white card, a 0.75 pt light-gray border (`cardBorder` #DADDE2), rounded corners, and a 3 pt coloured bar on the left edge. There is no tinted fill and no full coloured outline. The edge bar, status icon and gauge arc use the status colour: Act now magenta #C8126E, Improve amber #C98500, Healthy teal #1F8C86, Not assessed gray #5B616B. The status word is darker where the status colour is light in small print: Improve #8A5A00 and Healthy #16726E. Act now and Not assessed words use #C8126E and #5B616B. Every status keeps its shape and its word, never colour alone. Status words need 4.5:1 on white; edge bars and gauge arcs need 3:1.
 - Reusable HTML/SVG generators: gauge, nine-domain grid, severity chip, finding card, section divider, Now/Next/Later roadmap, four-step "what happens next" path, decorative tile motif.
 - The public Cyber Risk Assessment sample rebuilt with those components. Edition `2026.12` on that sample only. Other resource PDFs are unchanged.
 - Store quote, order confirmation, receipt and solution packet: a compact tile motif in the cover band and a four-step path. Short documents must still fit on one page. The 1 MB size budget still applies.

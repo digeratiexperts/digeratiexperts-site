@@ -103,32 +103,33 @@ function arcPath(cx: number, cy: number, r: number, s1: number, s2: number): str
   return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
 }
 
-function statusFill(sev: ReportSeverity): { fg: string; bg: string; arc: string } {
+/** fg: status word. icon: status shape and card edge bar. arc: gauge arc. */
+function statusFill(sev: ReportSeverity): { fg: string; icon: string; arc: string } {
   switch (sev) {
     case "healthy":
-      return { fg: S.healthyText, bg: S.healthyBg, arc: S.healthyArc };
+      return { fg: S.healthyText, icon: S.healthyArc, arc: S.healthyArc };
     case "improve":
-      return { fg: S.improveText, bg: S.improveBg, arc: S.improveArc };
+      return { fg: S.improveText, icon: S.improveArc, arc: S.improveArc };
     case "act_now":
-      return { fg: S.actNowText, bg: S.actNowBg, arc: S.actNowArc };
+      return { fg: S.actNowText, icon: S.actNowArc, arc: S.actNowArc };
     default:
-      return { fg: T.muted, bg: T.tint, arc: T.rule };
+      return { fg: S.notAssessed, icon: S.notAssessed, arc: S.notAssessed };
   }
 }
 
 /** Shape plus word. The SVG is hidden from assistive tech; the word is the name. */
 export function severityChipHtml(severity: ReportSeverity): string {
   const label = DE_REPORT_STATUS_LABEL[severity];
-  const { fg } = statusFill(severity);
+  const { icon } = statusFill(severity);
   let shape = "";
   if (severity === "healthy") {
-    shape = `<circle cx="7" cy="7" r="5" fill="${fg}"/>`;
+    shape = `<circle cx="7" cy="7" r="5" fill="${icon}"/>`;
   } else if (severity === "improve") {
-    shape = `<rect x="3.2" y="3.2" width="7.6" height="7.6" fill="${fg}" transform="rotate(45 7 7)"/>`;
+    shape = `<rect x="3.2" y="3.2" width="7.6" height="7.6" fill="${icon}" transform="rotate(45 7 7)"/>`;
   } else if (severity === "act_now") {
-    shape = `<polygon points="7,2.2 12.2,12.2 1.8,12.2" fill="${fg}"/>`;
+    shape = `<polygon points="7,2.2 12.2,12.2 1.8,12.2" fill="${icon}"/>`;
   } else {
-    shape = `<circle cx="7" cy="7" r="4.6" fill="none" stroke="${fg}" stroke-width="1.4"/>`;
+    shape = `<circle cx="7" cy="7" r="4.6" fill="none" stroke="${icon}" stroke-width="1.4"/>`;
   }
   return `<span class="sev sev-${severity}"><svg class="sev-shape" viewBox="0 0 14 14" width="9" height="9" aria-hidden="true">${shape}</svg>${esc(label)}</span>`;
 }
@@ -209,8 +210,8 @@ export function domainGridHtml(opts: { cells: DomainCell[]; example?: boolean; c
         .map((cell) => {
           const meta = domainById(cell.id);
           const label = meta?.label ?? cell.id;
-          const { bg } = statusFill(cell.status);
-          return `<td class="domain-cell" style="background:${bg}">
+          const { icon } = statusFill(cell.status);
+          return `<td class="domain-cell" style="border-left-color:${icon}">
             ${severityChipHtml(cell.status)}
             <b>${esc(label)}</b>
           </td>`;
@@ -226,7 +227,7 @@ export function domainGridHtml(opts: { cells: DomainCell[]; example?: boolean; c
 }
 
 export function findingCardHtml(finding: ReportFinding): string {
-  const { arc } = statusFill(finding.severity);
+  const { icon: arc } = statusFill(finding.severity);
   const domain = domainById(finding.domainId);
   const meta = [
     finding.effort ? ["Effort", finding.effort] : null,
@@ -392,14 +393,14 @@ export function reportVisualCss(font?: { display: string; body: string; label: s
 .sev-act_now{color:${S.actNowText}}
 .sev-improve{color:${S.improveText}}
 .sev-healthy{color:${S.healthyText}}
-.sev-not_assessed{color:${T.muted}}
+.sev-not_assessed{color:${S.notAssessed}}
 .gauge{margin:0;max-width:200pt}
 .gauge svg{width:100%;height:auto}
 .domain-grid{width:100%;border-collapse:separate;border-spacing:6pt;font-size:8.2pt}
-.domain-grid td{width:33.33%;vertical-align:top;padding:7pt 8pt 8pt;border-radius:4pt}
+.domain-grid td{width:33.33%;vertical-align:top;padding:7pt 8pt 8pt 9pt;border-radius:4pt;background:#fff;border:0.75pt solid ${S.cardBorder};border-left:3pt solid ${S.notAssessed}}
 .domain-grid b{display:block;font-family:${display};font-weight:600;font-size:10pt;margin-top:6pt;color:${T.ink}}
 .domain-grid caption{caption-side:bottom;text-align:left;font-size:7.4pt;color:${T.muted};padding-top:4pt}
-.finding{border:0.6pt solid ${T.rule};border-left:3.2pt solid ${S.actNowArc};padding:8pt 10pt 9pt;margin:8pt 0;background:#fff}
+.finding{border:0.75pt solid ${S.cardBorder};border-left:3pt solid ${S.actNowArc};border-radius:4pt;padding:8pt 10pt 9pt;margin:8pt 0;background:#fff}
 .finding-head{display:flex;justify-content:space-between;align-items:center;gap:8pt;margin-bottom:4pt}
 .finding-id{font-family:${label};font-size:7pt;letter-spacing:.04em;color:${T.muted}}
 .finding h3{font-family:${display};font-weight:600;font-size:11.5pt;margin:2pt 0 7pt;padding-bottom:6pt;border-bottom:.5pt solid ${T.rule}}

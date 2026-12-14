@@ -5,7 +5,7 @@ Direction: make the reports clients receive — especially store-order documents
 ## In this draft
 
 - Shared generators in `shared/deReportVisuals.ts` (gauge, nine-domain grid, chips, finding cards, dividers, roadmap, next-step path, tile motif).
-- Proposed status colours in `shared/deDocumentTokens.ts` (`DE_DOC_STATUS_TOKENS`). They meet the contrast floors in unit tests. They are not approved for live non-sample documents yet.
+- Status colours in `shared/deDocumentTokens.ts` (`DE_DOC_STATUS_TOKENS`), in the chosen edge-bar card style: white cards, a light-gray border and a coloured left edge, with magenta for Act now, amber for Improve, teal for Healthy and a darker gray for Not assessed. Improve and Healthy words use darker shades (#8A5A00 and #16726E) so they read in small print. They meet the contrast floors in unit tests. They are not approved for live non-sample documents yet.
 - Public Cyber Risk Assessment sample (`DE-RP-CRA`, edition 2026.12): summary page with an example word-rating gauge and a nine-domain grid, finding cards for the five existing sample observations, and a Now / Next / Later roadmap that keeps the same 30 / 60 / 90-day substance. Cloud, people, policy and alerts are marked **Not assessed** in the sample grid, because the original sample only covered five areas. Still stamped EXAMPLE on every page. No new numeric score is published; the needle is illustrative.
 - Store quote, order, receipt and solution packet: a decorative tile motif in the cover band, and a compact four-step "what happens next" path. Short documents must remain one page.
 - Renderer contract for the Hub: `docs/hub-handoff/client-report-renderer-spec.md`.
