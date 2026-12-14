@@ -28,7 +28,7 @@ export default function RemoteSupport() {
     { icon: Clock, title: "Instant Connection", points: ["Connect in under 2 minutes", "No software required", "Windows, Mac, Linux"] },
     { icon: Shield, title: "Secure & Encrypted", points: ["End-to-end encryption", "Session recording", "HIPAA-aligned session controls"] },
     { icon: RefreshCw, title: "Screen Sharing", points: ["Full control capability", "Multi-monitor support", "File transfer included"] },
-    { icon: Zap, title: "24/7 Emergency Response", points: ["Emergency incident response 24/7/365", "15-minute response for critical issues, per our SLA", "Senior engineer escalation"] },
+    { icon: Zap, title: "Emergency Incident Response", points: ["Emergency incident response for active clients, as stated in your signed agreement", "15-minute response for critical issues, per our SLA", "Senior engineer escalation"] },
   ];
 
   const steps = [
@@ -57,7 +57,7 @@ export default function RemoteSupport() {
           rows={[
             { label: "Connection", value: "2 mins typical" },
             { label: "Critical response", value: "15 min (SLA)" },
-            { label: "Emergency availability", value: "24/7" },
+            { label: "Emergency incident response", value: "Active clients, per signed agreement" },
             { label: "Sessions", value: "Encrypted" },
           ]}
         />
@@ -68,8 +68,8 @@ export default function RemoteSupport() {
         facts={[
           { title: "2 mins", text: "Typical connection time" },
           { title: "15 min", text: "Critical response (SLA)" },
-          { title: "24/7", text: "Emergency availability for critical incidents" },
-          { title: "Encrypted", text: "Encrypted remote sessions" },
+          { title: "Active clients", text: "Emergency incident response, as stated in your signed agreement" },
+          { title: "Encrypted", text: "Remote support sessions" },
         ]}
       />
 

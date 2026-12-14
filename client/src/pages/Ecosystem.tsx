@@ -19,8 +19,8 @@ export default function Ecosystem() {
     { 
       name: "DE INFRASTRUCTURE", 
       icon: Server,
-      desc: "Managed Network · Firewall · Remote Access · Site Connectivity",
-      details: ["Firewall + Switching + Wi-Fi", "ISP Coordination + Failover", "SASE / ZTNA Architecture", "Network Segmentation"]
+      desc: "DE CoreStack Network · Firewall · DE ZeroTrust Connect SASE · Site Connectivity",
+      details: ["Firewall + Switching + Wi-Fi", "ISP Coordination + Failover", "DE ZeroTrust Connect SASE", "Network Segmentation"]
     },
     { 
       name: "DE SUPPORT", 
@@ -47,7 +47,7 @@ export default function Ecosystem() {
       name: pricing.office.name, 
       price: `$${pricing.office.user}`,
       desc: "Core security-first IT for small teams",
-      highlights: ["Email + MFA + SSO", "EDR + Email Protection", "Managed Network", "Service Desk + Backup"]
+      highlights: ["Email + MFA + SSO", "EDR + Email Protection", "DE CoreStack Network", "Service Desk + Backup"]
     },
     { 
       name: pricing.business.name, 

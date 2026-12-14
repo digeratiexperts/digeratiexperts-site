@@ -144,21 +144,21 @@ export const LEARNING_LESSONS: LearningLesson[] = [
   {
     id: "day-remote",
     title: "Working remotely without opening the barn door",
-    summary: "Secure remote access habits — VPN / zero-trust paths, public Wi‑Fi, and home networks.",
+    summary: "Secure remote access habits — Connect to office / SASE paths, public Wi‑Fi, and home networks.",
     whyItMatters:
       "Remote work expands the attack surface. The same login from a coffee shop needs the same discipline as the office.",
     minutes: 6,
     pillar: "infrastructure",
     audiences: ALL_CLIENT,
     steps: [
-      "Use the company-approved remote path (VPN or secure access portal) — not random RDP tools.",
+      "Use the company-approved remote path (Connect to office / SASE) — not random RDP tools.",
       "Avoid public Wi‑Fi for finance or admin work; use a phone hotspot if unsure.",
       "Never save shared passwords in browser profiles on personal machines.",
       "If access feels broken, ticket it — do not invent a workaround that bypasses security.",
     ],
     actions: [
-      { label: "VPN access", href: "/portal/vpn" },
-      { label: "KB: VPN getting started", href: "/portal/kb" },
+      { label: "Connect to office", href: "/portal/connect-to-office" },
+      { label: "KB: Connect to office getting started", href: "/portal/kb" },
     ],
   },
   {
@@ -359,7 +359,7 @@ export const LEARNING_LESSONS: LearningLesson[] = [
       "Identity & devices: MFA, enrollment, endpoint protection, patching.",
       "Cyber defense: email protection, detection & response, awareness training (Office+).",
       "Resilience: endpoint / server / M365 backup coverage by tier.",
-      "Network: managed gateway and, at higher tiers, SASE / zero-trust user access.",
+      "Network: DE CoreStack Network and, at higher tiers, DE ZeroTrust Connect SASE.",
       "Open your Contracts library for the tier bridge that matches your program.",
     ],
     actions: [
@@ -378,7 +378,7 @@ export const LEARNING_LESSONS: LearningLesson[] = [
     audiences: COMPANY_IT,
     steps: [
       "Standardize intake: HR / manager notifies → Approvals → DE provisioning.",
-      "Require MFA before mailbox and VPN for new accounts.",
+      "Require MFA before mailbox and Connect to office for new accounts.",
       "On role change, remove old group access — do not only add new.",
       "Same-day deprovision on termination; verify with a checklist, not memory.",
     ],
@@ -389,8 +389,8 @@ export const LEARNING_LESSONS: LearningLesson[] = [
   },
   {
     id: "cit-mdr-story",
-    title: "How managed detection watches while you sleep",
-    summary: "What ‘24×7 monitoring’ means in practice — alerts, containment authority, and your role during an incident.",
+    title: "How managed detection works",
+    summary: "What security alert monitoring means in practice: alerts, containment authority, and your role during an incident. 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans.",
     whyItMatters:
       "Ransomware detonates at 2 a.m. Tools without responders are alarms nobody hears.",
     minutes: 9,

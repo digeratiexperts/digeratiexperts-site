@@ -139,7 +139,7 @@ export function PortalContracts() {
     ) : null;
 
   return (
-    <PortalLayout title={companyName ? `${companyName} contracts` : "Contracts"} description="Company-specific agreements and the Digerati Experts document library. DE sends a signing link when a document needs a signature.">
+    <PortalLayout title={companyName ? `${companyName} contracts` : "Contracts"} description="Your company's agreements with DE, plus the DE documents that go with them.">
       <div className="space-y-4">
         {bridgeMessage && <Callout tone="info">{bridgeMessage}</Callout>}
 

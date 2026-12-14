@@ -53,28 +53,34 @@ Portal OIDC), OpenAI, Turnstile, TechSales sync URL/token, `PORT=3300`.
 
 ## Public phone number
 
-The site has no public phone number yet. `PUBLIC_PHONE_NUMBER` in
-`shared/companyContact.ts` holds the placeholder `[DE_PUBLIC_PHONE]`, and while
-it does every call link, phone button, `tel:` desk action and schema.org
-`telephone` stays hidden. Visitors are pointed to DE Desk, the contact page or
+The public business number is set in `PUBLIC_PHONE_NUMBER` in
+`shared/companyContact.ts`. It is currently `480-896-0033`, shown as
+`(480) 896-0033`, with `tel:+14808960033` and schema.org telephone
+`+1-480-896-0033`. JSON-LD is filled from that constant by `schemaTelephoneProps()`.
+
+If `PUBLIC_PHONE_NUMBER` is set back to the `[DE_PUBLIC_PHONE]` placeholder,
+every call link, phone button, `tel:` desk action and schema.org `telephone`
+stays hidden. The placeholder itself is never shown to visitors. In that state
+visitors are pointed to DE Desk, the contact page or
 info@digeratiexperts.com instead.
 
-To publish a number:
+To change the published number:
 
 1. Set `PUBLIC_PHONE_NUMBER` to the line in `480-555-0100` form. The display,
    `tel:` link, E.164 and schema forms are all derived from it.
-2. Find and replace `[DE_PUBLIC_PHONE]` across the repo. That fills plain-text
-   spots such as the Word templates in `document_templates/` and the datasheet
-   content sources.
-3. Add the number back to the static pages that cannot read the constant:
-   `client/index.html` (JSON-LD `telephone`), `public/llms.txt`,
+2. Find and replace the previous number (or leftover `[DE_PUBLIC_PHONE]` tokens)
+   across the repo. That fills plain-text spots such as the Word templates in
+   `document_templates/` and the datasheet content sources.
+3. Update the static pages that cannot read the constant: `public/llms.txt`,
    `zoho/help-center/footer.html`, and the pages under `public/v2/` and
    `public/scrollcraft/`.
 4. Run `npm run documents:build -- --publish` to rebuild the PDFs under
    `client/public/assets/`, then `npm test`.
 
 `shared/publicPhone.test.ts` fails if a retired number shows up in any served
-source or document template.
+source or document template. The public-phone artifact check allows only this
+published number (or the placeholder in unpublished sources), never a retired
+line.
 
 ## OpenLiteSpeed
 

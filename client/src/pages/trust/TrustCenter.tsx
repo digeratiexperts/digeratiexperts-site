@@ -1,7 +1,7 @@
 import { PageTemplate } from "@/components/PageTemplate";
 import { Shield, Lock, FileCheck, Award, Eye, Server } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
-import { PRIMARY_PHONE, phoneAction } from "@/data/companyContact";
+import { PRIMARY_PHONE, phoneAction, COMPANY } from "@/data/companyContact";
 import { EvidenceFrame } from "@/components/evidence/EvidenceFrame";
 import { EmailDomainNotice } from "@/components/EmailDomainNotice";
 import {
@@ -90,7 +90,7 @@ export default function TrustCenter() {
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
           <HeroActions
-            primary={{ label: "Request Documentation", href: "mailto:security@digeratiexperts.com?subject=Security Documentation Request" }}
+            primary={{ label: "Request Documentation", href: `mailto:${COMPANY.securityEmail}?subject=Security Documentation Request` }}
             secondary={{ label: "Vulnerability disclosure", href: "/trust/vulnerability-disclosure" }}
           />
         </div>
@@ -207,7 +207,7 @@ export default function TrustCenter() {
         showPhone={false}
         primary={{
           label: "Request Documentation",
-          href: "mailto:security@digeratiexperts.com?subject=Security Documentation Request",
+          href: `mailto:${COMPANY.securityEmail}?subject=Security Documentation Request`,
           testId: "button-request-docs",
         }}
         secondary={phoneAction(`Call ${PRIMARY_PHONE.display}`, "button-call-trust")}
