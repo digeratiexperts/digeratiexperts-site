@@ -103,6 +103,9 @@ const STATIC = [
   ["/trust/vulnerability-disclosure", "yearly", "0.4"],
   ["/legal/privacy-policy", "yearly", "0.4"],
   ["/legal/terms-of-use", "yearly", "0.4"],
+  ["/legal/msa", "yearly", "0.4"],
+  ["/legal/invoice-terms", "yearly", "0.4"],
+  ["/legal/archive", "yearly", "0.3"],
   ["/contact", "monthly", "0.7"],
   ["/store", "weekly", "0.8"],
 ];

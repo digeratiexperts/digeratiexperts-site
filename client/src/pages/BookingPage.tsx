@@ -10,6 +10,7 @@ import { normalizeSolutionReference } from "@shared/solutionReference";
 import { SituationContinuityStrip } from "@/components/SituationContinuityStrip";
 import { useAnonymousSituation } from "@/lib/anonymousSituation";
 import { PhoneLink } from "@/components/PhoneLink";
+import { BookingStateGate } from "@/components/store/StoreStateBlocklistNotice";
 
 /* Campaign framing (client/src/data/campaigns.ts): the booking is a no-obligation
  * working session; the documented Cyber Security Risk Assessment is a scoped
@@ -65,10 +66,12 @@ export default function BookingPage() {
                   you book.
                 </p>
               ) : null}
-              <ZohoBookingWidget
-                instanceId="page"
-                className="overflow-hidden rounded-xl border border-[var(--de-paper-hairline)] bg-white"
-              />
+              <BookingStateGate tone="paper">
+                <ZohoBookingWidget
+                  instanceId="page"
+                  className="overflow-hidden rounded-xl border border-[var(--de-paper-hairline)] bg-white"
+                />
+              </BookingStateGate>
             </div>
 
             <aside className="space-y-10 lg:col-span-4">
