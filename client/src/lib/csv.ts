@@ -1,5 +1,5 @@
 /**
- * Small CSV reader for the portal's staff "Import CSV" controls (VPN Access and
+ * Small CSV reader for the portal's staff "Import CSV" controls (Connect to office and
  * Ship Center, "manual" data source). RFC 4180: fields separated by a
  * delimiter, records by CRLF / LF / CR; a field in double quotes may hold the
  * delimiter, line breaks and "" (an escaped quote). A leading UTF-8 BOM is

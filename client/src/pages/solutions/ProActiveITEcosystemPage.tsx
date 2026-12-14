@@ -12,7 +12,7 @@ const config: TierPageConfig = {
   heroBadge: "Entry managed IT",
   tagline: "Foundational managed IT with managed cybersecurity included from day one.",
   positioning:
-    "ProActive IT Ecosystem is the operating floor for DE, and that floor includes managed cybersecurity. It is built for Arizona SMBs that need dependable identity, endpoint, email, security awareness, monitoring, network, and help-desk coverage with predictable per-user pricing. Higher tiers deepen detection, response, backup, compliance, and governance; security itself is never something we wait to add later.",
+    "ProActive IT Ecosystem is the operating floor for DE, and that floor includes managed cybersecurity. It is built for Arizona SMBs that need dependable identity, endpoint, email, security awareness, monitoring, network, and help-desk coverage with predictable per-user pricing. ProActive Office, Business, and Enterprise deepen detection, response, backup, compliance, and governance; security itself is never something we wait to add later.",
   whoFor: [
     "Small teams (typically 5–25 users) replacing a break-fix or in-house IT person",
     "Companies that have not yet been through a Cyber Risk Assessment and want a clean baseline first",
@@ -58,7 +58,7 @@ const config: TierPageConfig = {
     },
     {
       label: "Step up to ProActive Office or Business",
-      desc: "Office adds managed endpoint detection (EDR) plus managed network and endpoint backup; Business adds deeper security operations, BCDR, compliance/risk reporting, and semi-annual reviews. 24/7 MDR is a paid add-on, and is included in ProActive Enterprise and Enterprise GCCH.",
+      desc: "Office adds managed endpoint detection (EDR) plus DE CoreStack Network and endpoint backup; Business adds deeper security operations, BCDR, compliance/risk reporting, and semi-annual reviews. 24/7 MDR is a paid add-on, and is included in ProActive Enterprise and Enterprise GCCH.",
     },
   ],
   reviewCadence:

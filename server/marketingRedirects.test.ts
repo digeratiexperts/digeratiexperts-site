@@ -11,6 +11,8 @@ describe("marketingRedirects", () => {
 
   it("folds the duplicate pricing URL into the canonical /pricing", () => {
     expect(marketingRedirectFor("/proactive-ecosystem-pricing")).toBe("/pricing");
+    expect(marketingRedirectFor("/portal/vpn")).toBe("/portal/connect-to-office");
+    expect(marketingRedirectFor("/portal/vpn/")).toBe("/portal/connect-to-office");
     // The service matrix is a different page and is not redirected.
     expect(marketingRedirectFor("/ecosystem-pricing")).toBeUndefined();
     expect(marketingRedirectFor("/pricing")).toBeUndefined();

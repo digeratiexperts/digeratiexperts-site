@@ -13,12 +13,13 @@ import { and, eq, lt } from "drizzle-orm";
 import { db } from "../db";
 import { storeOrders, type StoreOrder } from "@shared/schema";
 import { notificationService } from "./notificationService";
-import { zohoClient } from "../zoho/zohoClient";
-import { zohoDeskService } from "../zoho/zohoDesk";
+import { handOffPaidOrder } from "../integrations/hubPaidOrderHandoff";
+import { raisePaidOrderAlert } from "../integrations/hubPaidOrderAlerts";
 
 const ACTIVE_FULFILLMENT_STATUSES = new Set(["provisioning", "processing"]);
 const TERMINAL_FULFILLMENT_STATUSES = new Set(["completed", "cancelled", "refunded"]);
 const FULFILLED_NOTE_MARKER = "[FULFILLED]";
+const HANDED_OFF_NOTE_MARKER = "[HANDED_OFF]";
 const STALE_PROVISIONING_MS = 30 * 60 * 1000;
 const RECONCILE_INTERVAL_MS = 5 * 60 * 1000;
 const RECONCILE_BATCH_SIZE = 25;
@@ -74,78 +75,16 @@ function formatItemsForEmail(items: LineItem[]) {
   }));
 }
 
-function buildDeskDescription(order: StoreOrder, items: LineItem[]): string {
-  const lines = items.map((item) => {
-    const qty = Number(item.quantity ?? 1) || 1;
-    const price = Number(item.unitPrice ?? item.price ?? 0) || 0;
-    const label = item.name || item.sku || "Item";
-    return `- ${label} × ${qty} @ $${price.toFixed(2)}`;
-  });
-
-  return [
-    `Paid store order requires fulfillment.`,
-    ``,
-    `Order Number: ${order.orderNumber}`,
-    `Order ID: ${order.id}`,
-    `Total: $${Number(order.total || 0).toFixed(2)}`,
-    `Payment method: ${order.paymentMethod || "unknown"}`,
-    `Zoho Payment ID: ${order.zohoPaymentId || "n/a"}`,
-    `Zoho Session ID: ${order.zohoPaymentSessionId || "n/a"}`,
-    `Billing: ${order.billingName || "n/a"} <${order.billingEmail || "n/a"}>`,
-    order.billingCompany ? `Company: ${order.billingCompany}` : null,
-    `Paid at: ${order.paidAt ? new Date(order.paidAt).toISOString() : "n/a"}`,
-    ``,
-    `Line items:`,
-    ...lines,
-  ]
-    .filter(Boolean)
-    .join("\n");
-}
-
-async function createFulfillmentDeskTicket(order: StoreOrder, items: LineItem[]): Promise<string | null> {
-  if (!zohoClient.isDeskConfigured()) {
-    console.log("[ORDER FULFILLMENT] Zoho Desk not configured — skipping ticket");
-    return null;
-  }
-
-  try {
-    let contactId: string | undefined;
-    if (order.billingEmail) {
-      try {
-        const contact = await zohoDeskService.getContactByEmail(order.billingEmail);
-        if (contact) contactId = contact.id;
-      } catch (contactErr) {
-        console.warn("[ORDER FULFILLMENT] Desk contact lookup failed:", contactErr);
-      }
-    }
-
-    const ticket = await zohoDeskService.createTicket({
-      source: "order-fulfillment",
-      subject: `Store order fulfillment: ${order.orderNumber}`,
-      description: buildDeskDescription(order, items),
-      contactId,
-      email: contactId ? undefined : order.billingEmail || undefined,
-      priority: "Medium",
-    });
-
-    logSecurity("ORDER_FULFILLMENT_DESK_TICKET", {
-      orderId: order.id,
-      orderNumber: order.orderNumber,
-      zohoTicketId: ticket.id,
-      ticketNumber: ticket.ticketNumber,
-    });
-
-    return ticket.id;
-  } catch (err: any) {
-    console.warn(
-      "[ORDER FULFILLMENT] Zoho Desk ticket failed:",
-      err?.response?.data || err?.message || err,
-    );
-    return null;
-  }
+/** "hub": the Hub sends the receipt when it accepts the paid order; the site sends none. */
+export function storeReceiptChannel(env: NodeJS.ProcessEnv = process.env): "site" | "hub" {
+  return (env.STORE_RECEIPT_EMAIL || "").trim().toLowerCase() === "hub" ? "hub" : "site";
 }
 
 async function sendConfirmation(order: StoreOrder, items: LineItem[]): Promise<void> {
+  if (storeReceiptChannel() === "hub") {
+    logSecurity("ORDER_CONFIRMATION_EMAIL", { orderId: order.id, orderNumber: order.orderNumber, sent: false, channel: "hub" });
+    return;
+  }
   if (!order.billingEmail) {
     console.warn("[ORDER FULFILLMENT] No billing email — skipping confirmation", {
       orderId: order.id,
@@ -171,21 +110,6 @@ async function sendConfirmation(order: StoreOrder, items: LineItem[]): Promise<v
     });
   } catch (err: any) {
     console.warn("[ORDER FULFILLMENT] Confirmation email failed:", err?.message || err);
-  }
-}
-
-/**
- * Record the paid order as a Zoho Books invoice and payment
- * (server/services/zohoBooksInvoice.ts). Best effort: the note says what
- * happened, and Books trouble never stops fulfillment.
- */
-async function recordInBooks(order: StoreOrder): Promise<string | null> {
-  try {
-    const { recordPaidOrderInBooks } = await import("./zohoBooksInvoice");
-    return await recordPaidOrderInBooks(order);
-  } catch (err: any) {
-    console.warn("[ORDER FULFILLMENT] Books invoice step failed:", err?.message || err);
-    return "booksInvoice:failed (unexpected error)";
   }
 }
 
@@ -279,33 +203,33 @@ export async function fulfillPaidOrder(orderId: string | number): Promise<boolea
     });
 
     await sendConfirmation(order, items);
-    const deskTicketId = await createFulfillmentDeskTicket(order, items);
-    const booksNote = await recordInBooks(order);
 
-    // The paid store.order_created command for the Hub is queued once, by the
-    // Zoho Payments webhook at the paid transition (server/index.ts). Queuing it
-    // again here would hand the Hub a duplicate order event.
-
-    const fulfilledAt = new Date().toISOString();
+    // The one step after payment: write the order to the durable outbox for the
+    // Hub. It throws if the outbox cannot be written, which releases the claim
+    // below so the reconciler tries again. The order never ends as "completed"
+    // here: the Hub owns fulfillment, so the order stays "processing" until it
+    // reports back, and the note says whether the Hub has it, is waiting for the
+    // hand-off to be switched on, or needs a person.
+    const handoff = await handOffPaidOrder(order);
+    const handedOffAt = new Date().toISOString();
     const noteParts = [
       order.notes?.trim() || "",
-      `${FULFILLED_NOTE_MARKER} at ${fulfilledAt}`,
-      deskTicketId ? `deskTicket:${deskTicketId}` : "deskTicket:skipped",
-      booksNote ?? "",
+      `${HANDED_OFF_NOTE_MARKER} at ${handedOffAt}`,
+      `hubHandoff:${handoff.state}`,
     ].filter(Boolean);
 
-    const [completed] = await db
+    const [processing] = await db
       .update(storeOrders)
       .set({
-        status: "completed",
+        status: "processing",
         notes: noteParts.join(" | "),
         updatedAt: new Date(),
       })
       .where(and(eq(storeOrders.id, order.id), eq(storeOrders.status, "provisioning")))
       .returning({ id: storeOrders.id });
 
-    if (!completed) {
-      throw new Error("Fulfillment claim was lost before completion");
+    if (!processing) {
+      throw new Error("Fulfillment claim was lost before the hand-off was recorded");
     }
 
     claimed = false;
@@ -313,19 +237,19 @@ export async function fulfillPaidOrder(orderId: string | number): Promise<boolea
       orderId: order.id,
       orderNumber: order.orderNumber,
       oldStatus: "provisioning",
-      newStatus: "completed",
+      newStatus: "processing",
       triggeredBy: "order_fulfillment",
-      deskTicketId,
+      hubHandoff: handoff.state,
     });
 
-    logSecurity("ORDER_FULFILLED", {
+    const handedOff = handoff.state === "pending" || handoff.state === "delivering" || handoff.state === "delivered";
+    logSecurity(handedOff ? "ORDER_HANDED_OFF" : "ORDER_HANDOFF_NOT_SENT", {
       orderId: order.id,
       orderNumber: order.orderNumber,
-      deskTicketId,
+      hubHandoff: handoff.state,
       total: order.total,
     });
-    return true;
-  } catch (error: any) {
+    return handedOff;  } catch (error: any) {
     console.error("[ORDER FULFILLMENT ERROR]", {
       orderId: id,
       message: error?.message || String(error),
@@ -333,6 +257,11 @@ export async function fulfillPaidOrder(orderId: string | number): Promise<boolea
     logSecurity("ORDER_FULFILLMENT_FAILED", {
       orderId: id,
       error: error?.message || String(error),
+    });
+    raisePaidOrderAlert({
+      kind: "fulfillment_error",
+      orderId: id,
+      detail: error?.message || String(error),
     });
 
     if (claimed) {

@@ -2,9 +2,15 @@
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import { mkdtemp, writeFile, rm, mkdir } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 const root = process.cwd();
+const published = (readFileSync(path.join(root, 'shared/companyContact.ts'), 'utf8').match(/export const PUBLIC_PHONE_NUMBER:\s*string\s*=\s*"([^"]+)"/) || [])[1] || '';
+const digits = published.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+const hasPublicPhone = digits.length === 10;
+const telHref = hasPublicPhone ? `tel:+1${digits}` : '';
+const phoneMarker = '[DE_PUBLIC_PHONE]';
 const fixture = await mkdtemp(path.join(root, '.qa-portal-layout-'));
 const output = path.join(root, 'artifacts/visual-qa/portal-layout-closeout');
 await mkdir(output, { recursive: true });
@@ -83,7 +89,17 @@ try {
     try {
       for(const screen of ['infrastructure','create']) {
         await visit(screen);
-        assert.equal(await page.locator('a[href^="tel:"]').count(),0,`${screen}: no call link while the public number is unset`);
+        assert.equal((await page.locator('body').innerText()).includes(phoneMarker), false, `${screen}: placeholder must not be shown`);
+        const telLinks = page.locator('a[href^="tel:"]');
+        if (hasPublicPhone) {
+          const count = await telLinks.count();
+          assert.ok(count >= 1, `${screen}: call link missing while the public number is set`);
+          for (let i = 0; i < count; i++) {
+            assert.equal(await telLinks.nth(i).getAttribute('href'), telHref, `${screen}: call link must use ${telHref}`);
+          }
+        } else {
+          assert.equal(await telLinks.count(), 0, `${screen}: no call link while the public number is unset`);
+        }
         if(screen==='create'){assert.equal((await page.getByTestId('select-priority').innerText()).trim(),'Medium');assert.equal(await page.getByText('Soon; response within 4 hours',{exact:true}).count(),1);}
         if(width===390)assert(await page.getByTestId('admin-mode-client').evaluate(el=>el.clientWidth>=250),'Mobile client selector has a full row');
         await capture(screen);

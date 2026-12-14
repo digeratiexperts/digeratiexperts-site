@@ -323,7 +323,6 @@ export default function EventSession() {
             {session.presenter ? (
               <p className="mt-4 text-sm text-de-muted-soft">
                 Presented by <span className="text-white">{session.presenter}</span>
-                {session.platform ? <> · on {session.platform}</> : null}
               </p>
             ) : null}
 
