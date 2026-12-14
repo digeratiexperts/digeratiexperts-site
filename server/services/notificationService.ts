@@ -222,6 +222,17 @@ export function baseEmailTemplate(content: string, title: string): string {
 }
 
 // Notification Functions
+const PORTAL_TICKET_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Link for the Hub ticket-update mail: the portal ticket page for that id.
+ * Only a UUID is linked; any other id leaves the button out.
+ */
+export function portalTicketUrl(ticketId: string): string | undefined {
+  const id = ticketId.trim();
+  return PORTAL_TICKET_UUID.test(id) ? "https://portal.digeratiexperts.com/portal/tickets/" + id.toLowerCase() : undefined;
+}
+
 export const notificationService = {
   /**
    * A solution request the database could not take (#243). Sent straight to the
@@ -316,7 +327,7 @@ export const notificationService = {
       const result = await sendLeadAcknowledgementMail({
         to: request.contactEmail,
         firstName: firstNameFromFullName(request.contactName),
-        topic: "general",
+        topic: "quote",
         ...(reference ? { reference } : {}),
       });
       return result.ok;
@@ -497,17 +508,15 @@ export const notificationService = {
   }): Promise<boolean> {
     if (siteTransactionalMailEnabled()) {
       const status = mapTicketStatusForHub(data.status);
-      const ticketNumber = (data.ticketNumber ?? data.ticketId).trim();
       if (!status) {
         logTransactionalMailFailure({ ok: false, kind: "invalid" }, "ticket-update");
         return false;
       }
       const result = await sendTicketUpdateMail({
         to: data.email,
-        ticketNumber,
         subject: data.subject,
         status,
-        ...(data.ticketUrl ? { ticketUrl: data.ticketUrl } : {}),
+        ...((data.ticketUrl ?? portalTicketUrl(data.ticketId)) ? { ticketUrl: data.ticketUrl ?? portalTicketUrl(data.ticketId) } : {}),
       });
       return result.ok;
     }

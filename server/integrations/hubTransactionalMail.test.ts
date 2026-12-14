@@ -168,6 +168,36 @@ describe("sendTransactionalMail", () => {
     expect(JSON.parse(firstBody).messageId).toBe(messageId);
   });
 
+  it("keeps the Hub's 503 reason code and does not retry a route_disabled refusal", async () => {
+    const messageId = "disabled01";
+    const fetchImpl = vi.fn(async () =>
+      new Response(JSON.stringify({ ok: false, code: "route_disabled", error: "Transactional mail is not enabled" }), {
+        status: 503,
+        headers: { "Retry-After": "60" },
+      }),
+    );
+    const result = await sendWelcomeMail(
+      { to: "pat@example.com", messageId },
+      { fetchImpl: fetchImpl as unknown as typeof fetch, resolveOrigin: () => ORIGIN, resolveSecret: () => SECRET, env: enabledEnv() },
+    );
+    expect(result).toMatchObject({ ok: false, kind: "unavailable", httpStatus: 503, code: "route_disabled" });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("accepts a ticket update without a ticket number", () => {
+    const body = JSON.parse(buildTransactionalMailBody({
+      messageId: "ticket003",
+      to: "pat@example.com",
+      template: "ticket-update",
+      data: { subject: "Printer offline", status: "opened", ticketUrl: "https://portal.digeratiexperts.com/portal/tickets/550e8400-e29b-41d4-a716-446655440000" },
+    }));
+    expect(body.data).toEqual({
+      subject: "Printer offline",
+      status: "opened",
+      ticketUrl: "https://portal.digeratiexperts.com/portal/tickets/550e8400-e29b-41d4-a716-446655440000",
+    });
+  });
+
   it("returns not_configured when the flag is on but the secret or origin is missing", async () => {
     const fetchImpl = vi.fn();
     const result = await sendTransactionalMail(

@@ -84,7 +84,8 @@ const portalInviteDataSchema = z.strictObject({
   expiresInMinutes: z.number().int().min(1).max(43_200),
 });
 const ticketUpdateDataSchema = z.strictObject({
-  ticketNumber: z.string().regex(/^[A-Za-z0-9-]{1,24}$/),
+  // Left out for now, until the Hub has a ticket number to show.
+  ticketNumber: z.string().regex(/^[A-Za-z0-9-]{1,24}$/).optional(),
   subject: plain(120),
   status: z.enum(TICKET_UPDATE_STATUSES),
   ticketUrl: httpsUrl.optional(),
@@ -210,6 +211,8 @@ export type TransactionalMailFailure = {
   httpStatus?: number | null;
   retryAfterMs?: number | null;
   error?: string;
+  /** Request-level reason from the Hub, e.g. route_disabled on a 503. */
+  code?: string;
 };
 
 export type TransactionalMailResult = TransactionalMailSuccess | TransactionalMailFailure;
@@ -225,6 +228,7 @@ export function logTransactionalMailFailure(
     kind: result.kind,
     httpStatus: result.httpStatus ?? null,
     messageId: result.messageId ?? null,
+    code: result.code ?? null,
   });
 }
 
@@ -238,6 +242,16 @@ export interface TransactionalMailDeps {
 }
 
 const RETRYABLE_STATUS = new Set(["unavailable", "in_progress", "rate_limited"]);
+/*
+ * A 503 whose body is { ok: false, code } comes from the route itself: the
+ * Hub flag is off (route_disabled) or the integration secret is not set.
+ * Retrying the same message straight away will not change that.
+ */
+const CONFIG_REFUSAL_CODES = new Set(["route_disabled", "not_configured", "integration_not_configured"]);
+function isConfigRefusal(result: TransactionalMailResult): boolean {
+  return !result.ok && result.httpStatus === 503 && typeof result.code === "string" && CONFIG_REFUSAL_CODES.has(result.code);
+}
+
 const INLINE_RETRY_CAP_MS = 3_000;
 const INLINE_RETRIES = 2;
 
@@ -310,7 +324,7 @@ export async function sendTransactionalMail(
   for (let attempt = 0; attempt <= INLINE_RETRIES; attempt += 1) {
     last = await deliverOnce({ origin, secret, body, messageId, deps });
     if (last.ok) return last;
-    if (!RETRYABLE_STATUS.has(last.kind) || attempt === INLINE_RETRIES) {
+    if (!RETRYABLE_STATUS.has(last.kind) || isConfigRefusal(last) || attempt === INLINE_RETRIES) {
       logTransactionalMailFailure(last, input.template);
       return last;
     }
@@ -362,6 +376,7 @@ async function deliverOnce(input: {
       httpStatus: response.status,
       retryAfterMs: retryAfterMs(response.headers?.get?.("retry-after")),
       error: typeof parsed.code === "string" ? parsed.code : typeof parsed.error === "string" ? parsed.error : undefined,
+      ...(typeof parsed.code === "string" ? { code: parsed.code } : {}),
     };
   } catch {
     return { ok: false, kind: "network", messageId: input.messageId, httpStatus: null };
@@ -455,7 +470,7 @@ export function sendPortalInviteMail(
 export function sendTicketUpdateMail(
   input: {
     to: string;
-    ticketNumber: string;
+    ticketNumber?: string;
     subject: string;
     status: TicketUpdateStatus;
     ticketUrl?: string;
@@ -468,7 +483,7 @@ export function sendTicketUpdateMail(
       to: input.to,
       template: "ticket-update",
       data: {
-        ticketNumber: input.ticketNumber,
+        ...(input.ticketNumber ? { ticketNumber: input.ticketNumber } : {}),
         subject: input.subject,
         status: input.status,
         ...(input.ticketUrl ? { ticketUrl: input.ticketUrl } : {}),

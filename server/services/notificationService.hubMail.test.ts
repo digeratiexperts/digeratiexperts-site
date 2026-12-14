@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as hubMail from "../integrations/hubTransactionalMail";
 import * as optOuts from "../integrations/hubMailOptOuts";
-import { notificationService, sendEmail } from "./notificationService";
+import { notificationService, portalTicketUrl, sendEmail } from "./notificationService";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -216,18 +216,39 @@ describe("notificationService Hub templates", () => {
     });
     expect(hubMail.sendTicketUpdateMail).toHaveBeenCalledWith({
       to: "owner@example.com",
-      ticketNumber: "TCK-1042",
       subject: "Printer offline",
       status: "resolved",
     });
     expect(hubMail.sendLeadAcknowledgementMail).toHaveBeenCalledWith({
       to: "owner@example.com",
       firstName: "Pat",
-      topic: "general",
+      topic: "quote",
       reference: "SR-1001",
     });
     expect(fetchImpl).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
+  });
+
+  it("links a ticket update to the portal ticket page and leaves the ticket number out", async () => {
+    process.env.SITE_TRANSACTIONAL_MAIL_ENABLED = "1";
+    const link = vi.spyOn(hubMail, "sendTicketUpdateMail").mockResolvedValue({ ok: true, status: "accepted", messageId: "ticket004", httpStatus: 202 });
+    const uuid = "550E8400-E29B-41D4-A716-446655440000";
+    await expect(notificationService.sendTicketUpdate({
+      email: "owner@example.com",
+      name: "Pat",
+      ticketId: uuid,
+      ticketNumber: "TCK-1042",
+      status: "pending_client",
+      subject: "Printer offline",
+    })).resolves.toBe(true);
+    expect(link).toHaveBeenCalledWith({
+      to: "owner@example.com",
+      subject: "Printer offline",
+      status: "waiting_on_you",
+      ticketUrl: "https://portal.digeratiexperts.com/portal/tickets/550e8400-e29b-41d4-a716-446655440000",
+    });
+    expect(portalTicketUrl("TCK-1042")).toBeUndefined();
+    link.mockRestore();
   });
 
   it("does not fall back to ZeptoMail when a ticket status cannot be mapped", async () => {

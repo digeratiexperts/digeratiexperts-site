@@ -34,6 +34,8 @@ The website does not invent newsletter content. `sendNewsletterWelcome` (the lis
 
 Needs `WEBSITE_TO_HUB_SECRET` and a Hub origin (`TECHSALES_HUB_URL`). A 503 is retried briefly with the same `messageId`; a new message gets a new id. Config 503s will not be fixed by retry.
 
+Ticket updates leave `ticketNumber` out for now and link to `https://portal.digeratiexperts.com/portal/tickets/<uuid>` when the ticket id is a UUID. The solution request acknowledgement uses the lead topic `quote`. Site statuses `open` and `pending_client` map to `opened` and `waiting_on_you`. A 503 answered as `{ ok: false, code }` (for example `route_disabled` while the Hub flag is off) is logged with that code and is not retried inline.
+
 ## Marketing opt-outs and suppression
 
 - `SITE_SUPPRESSION_CHECK_ENABLED=1` checks the Hub before a marketing send (`scope: "marketing"`). A 503, a network error, or a missing secret is treated as "do not send". A marketing response may include `unsubscribeUrls` (a URL or null per address, in input order); use a https URL when it is present.
