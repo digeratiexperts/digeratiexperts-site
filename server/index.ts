@@ -8,9 +8,17 @@ dotenv.config();
 import "express-async-errors";
 
 import { enforceProductionConfig } from "./production.config";
+import { checkDatabaseIdentityGuard } from "./databaseFingerprint";
 // Fail closed before serving traffic: missing/unsafe required production
 // config (JWT_SECRET, DATABASE_URL) terminates startup with a clear error.
 enforceProductionConfig();
+{
+  const identity = checkDatabaseIdentityGuard(process.env.DATABASE_URL);
+  if (!identity.ok) {
+    console.error("[db] FATAL: DATABASE_URL matches a refused database fingerprint. Refusing to start.");
+    process.exit(1);
+  }
+}
 
 import express, { type Request, Response, NextFunction } from "express";
 import { createServer } from "http";

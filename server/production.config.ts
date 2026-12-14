@@ -56,7 +56,8 @@ export const productionConfig = {
   // Feature Flags
   features: {
     enableOpenAI: process.env.ENABLE_OPENAI !== 'false',
-    enableZoho: process.env.ENABLE_ZOHO !== 'false',
+    // Off unless explicitly enabled. The live website already sets ENABLE_ZOHO=true, so this change does not turn Zoho off there until that value is removed.
+    enableZoho: process.env.ENABLE_ZOHO === 'true',
   },
 };
 

@@ -60,7 +60,7 @@ interface FormTemplate {
  * - Standalone Network & Secure Access
  * - Managed Workplace / SaaS lifecycle
  * - UCaaS catalog
- * - Client Portal + Zoho Assist / remote support
+ * - Client Portal and remote support
  * - Client-owned credentials/tenants (Bill of Rights / sales process)
  */
 const ACCESS_RESOURCE_TYPES = [

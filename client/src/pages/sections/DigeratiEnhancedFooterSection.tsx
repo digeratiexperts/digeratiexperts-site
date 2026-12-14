@@ -24,7 +24,7 @@ const FooterLink = ({ href, children, testId }: { href: string; children: React.
 const clientLinks = [
   { name: "Client Portal", href: "https://portal.digeratiexperts.com/portal/login" },
   { name: "Submit Ticket", href: "/support/submit-ticket" },
-  { name: "Remote Support", href: "https://assist.zoho.com/" },
+  { name: "Remote Support", href: "/support/remote-support" },
   { name: "Pay Invoice", href: "/support/pay-invoice" },
 ];
 
