@@ -83,14 +83,14 @@ function briefPage(doc: Doc, toc: TocEntry[], total?: number) {
           : ""
       }${b.domains ? `<td>${domainGridHtml({ cells: b.domains, example: doc.example })}</td>` : ""}</tr></table>`
     : "";
-  return `<section class="briefpage" aria-label="Summary">
+  return `<section class="briefpage${visuals ? " brief-visual" : ""}" aria-label="Summary">
 <header class="band"><div class="top">${logo("reverse")}<span class="k">${esc(b.k)}</span></div>
 <table class="score-row" role="presentation"><tr><td>
 <h1>${esc(doc.h1)}</h1><p class="q">${md(b.q)}</p>${doc.example ? `<p class="stamp">EXAMPLE · NOT CLIENT DATA</p>` : ""}
 </td><td class="band-art">${coverTileMotifSvg({ inkOnDark: true })}</td></tr></table>
 </header>
 <div class="brief-body">
-<div class="bottomline"><div><p class="eyebrow">${esc(b.bottomLabel ?? "Bottom line")}</p><p class="s">${md(b.bottom)}</p>${b.bottomDetail ? `<p class="i">${md(b.bottomDetail)}</p>` : ""}</div>${b.rating ? "<div></div>" : kpi}</div>
+<div class="bottomline${b.rating ? " bottomline-solo" : ""}"><div><p class="eyebrow">${esc(b.bottomLabel ?? "Bottom line")}</p><p class="s">${md(b.bottom)}</p>${b.bottomDetail ? `<p class="i">${md(b.bottomDetail)}</p>` : ""}</div>${b.rating ? "" : kpi}</div>
 ${visuals}
 ${takeaways(b.takeaways, b.takeawaysTitle)}
 ${tocHtml}

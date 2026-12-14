@@ -235,5 +235,24 @@ figcaption{font-size:7.4pt;color:${T.muted};margin-top:6pt;max-width:470pt}
 .rec .ct{margin-top:9pt;display:flex;flex-wrap:wrap;gap:4pt 16pt;font-weight:600;font-size:8.8pt}
 .scope-note{margin-top:10pt;padding-top:7pt;border-top:.6pt solid ${T.paperRule};font-size:7.2pt;line-height:1.5;color:${T.muted};max-width:500pt}
 ${reportVisualCss()}
+/* Summary page with the gauge and domain grid: tighter rhythm so the contents stay clear of the footer. */
+.brief-visual .band{padding:24pt 50pt 16pt}
+.brief-visual .band h1{margin-top:14pt}
+.brief-visual .band .stamp{margin-top:10pt}
+.brief-visual .brief-body{padding-top:14pt}
+.brief-visual .bottomline-solo{grid-template-columns:1fr}
+.brief-visual .bottomline .s{font-size:12pt}
+.brief-visual .score-row{margin-top:8pt}
+.brief-visual .gauge{max-width:160pt}
+.brief-visual .domain-grid{border-spacing:5pt}
+.brief-visual .domain-grid td{padding:5pt 8pt 6pt}
+.brief-visual .domain-grid b{margin-top:3pt}
+.brief-visual .take{margin-top:4pt}
+.brief-visual .brief-h{margin:9pt 0 4pt}
+.brief-visual .toc li a{padding:2.5pt 0}
+/* A finding whose only detail is the effort shows it at the right of the header row, so cards stay short and pages fill evenly. */
+.finding .finding-effort{margin-left:12pt;padding-left:12pt;border-left:.6pt solid ${T.rule}}
+.finding .finding-effort .lbl{display:inline;margin:0 4pt 0 0}
+.finding .finding-effort b{font-weight:500;color:${T.ink}}
 `;
 }

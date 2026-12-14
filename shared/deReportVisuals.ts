@@ -237,20 +237,19 @@ export function findingCardHtml(finding: ReportFinding): string {
     finding.storeHref && finding.storeLabel
       ? `<p class="finding-store"><a class="link" href="${esc(finding.storeHref)}">${esc(finding.storeLabel)}</a></p>`
       : "";
-  return `<article class="finding keep" style="border-left-color:${arc}">
+  return `<article class="finding keep${meta.length === 1 ? " finding-simple" : ""}" style="border-left-color:${arc}">
   <header class="finding-head">
     ${severityChipHtml(finding.severity)}
-    <span class="finding-id">${esc(finding.id)}${domain ? ` · ${esc(domain.label)}` : ""}</span>
+    <span class="finding-id">${esc(finding.id)}${domain ? ` · ${esc(domain.label)}` : ""}${meta.length === 1 ? ` <span class="finding-effort"><span class="lbl">${esc(meta[0][0])}</span> <b>${esc(meta[0][1])}</b></span>` : ""}</span>
   </header>
   <h3>${esc(finding.title)}</h3>
-  <p class="lbl">What we found</p>
-  <p>${esc(finding.found)}</p>
-  <p class="lbl">Why it matters</p>
-  <p>${esc(finding.why)}</p>
-  <p class="lbl">Fix</p>
-  <p>${esc(finding.fix)}</p>
+  <table class="finding-cols" role="presentation"><tr>
+    <td><p class="lbl">What we found</p><p>${esc(finding.found)}</p></td>
+    <td><p class="lbl">Why it matters</p><p>${esc(finding.why)}</p></td>
+    <td><p class="lbl">Fix</p><p>${esc(finding.fix)}</p></td>
+  </tr></table>
   ${
-    meta.length
+    meta.length > 1
       ? `<table class="finding-meta" role="presentation"><tr>${meta
           .map(([k, v]) => `<td><span class="lbl">${esc(k)}</span><b>${esc(v)}</b></td>`)
           .join("")}</tr></table>`
@@ -302,7 +301,7 @@ export function roadmapHtml(
   const aria = opts?.example
     ? "EXAMPLE roadmap in Now, Next and Later lanes"
     : "Remediation roadmap in Now, Next and Later lanes";
-  return `<ol class="roadmap" aria-label="${esc(aria)}">${items}</ol>`;
+  return `<ol class="roadmap keep" aria-label="${esc(aria)}">${items}</ol>`;
 }
 
 /**
@@ -410,6 +409,12 @@ export function reportVisualCss(font?: { display: string; body: string; label: s
 .finding-meta td{padding:5pt 8pt;vertical-align:top;width:33.33%}
 .finding-meta b{display:block;font-size:8.6pt;margin-top:1pt}
 .finding-store{margin-top:6pt}
+.finding-cols{width:100%;border-collapse:collapse;table-layout:fixed}
+.finding-cols td{vertical-align:top;padding:0 10pt 0 0;width:33.33%}
+.finding-cols td:last-child{padding-right:0}
+.finding-cols .lbl{margin-top:0}
+.finding h3{margin-bottom:6pt}
+.finding-meta{margin-top:6pt}
 .divider{background:${T.ink};color:#fff;padding:18pt 20pt;margin:12pt 0;overflow:hidden}
 .divider-n{font-family:${display};font-weight:600;font-size:36pt;line-height:1;color:#fff}
 .divider h2{font-family:${display};font-weight:600;font-size:16pt;color:#fff;margin:6pt 0 4pt}
