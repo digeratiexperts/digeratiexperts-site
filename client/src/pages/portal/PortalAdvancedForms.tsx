@@ -574,7 +574,7 @@ export function PortalAdvancedForms() {
             <div className="space-y-2">
               <p>
                 Submitting starts an approval workflow (your manager → optional skip-level → IT Contact) before
-                Digerati provisions access. For break/fix issues, open a regular support ticket instead.
+                Digerati Experts provisions access. For break/fix issues, open a regular support ticket instead.
               </p>
               <p>
                 <strong className="text-foreground">Manager / approver email</strong> is optional but recommended for admin/privileged

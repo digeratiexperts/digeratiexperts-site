@@ -59,7 +59,13 @@ export default function PortalPayment({ invoiceId }: PaymentProps) {
         if (!cancelled) setInvoice(data);
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Failed to load invoice");
+          // portalGet reports failures as "<status>: <body>"; show a plain sentence instead.
+          const raw = err instanceof Error ? err.message : "";
+          setError(
+            /^404\b/.test(raw)
+              ? "This invoice couldn't be found. Go back to Invoices to see the invoices on your account."
+              : "Online payment isn't available for this invoice right now. Contact your DE account team and we'll help you pay it.",
+          );
           setInvoice(null);
         }
       } finally {

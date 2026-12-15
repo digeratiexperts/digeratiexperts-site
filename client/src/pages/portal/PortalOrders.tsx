@@ -241,8 +241,8 @@ export default function PortalOrders() {
         )}
 
         {data?.sources?.hub === "unavailable" && (
-          <Callout tone="warn" title="TechSales orders could not be loaded for this company">
-            Bridge unavailable or company name mismatch. Store orders still appear below.
+          <Callout tone="warn" title="Some orders could not be loaded for this company">
+            DE could not load orders from its order records right now. Store orders still appear below.
           </Callout>
         )}
 

@@ -144,14 +144,14 @@ export function PortalContracts() {
 
         {matchedDeals.length > 0 && (
           <p className="text-xs text-muted-foreground">
-            Linked TechSales deals:{" "}
+            Linked deals:{" "}
             {matchedDeals.map((d: any) => `${d.accountName} (#${d.id}, ${d.stage})`).join(" · ")}
           </p>
         )}
 
         {isLoading && (
           <div className="space-y-3" aria-busy="true" aria-live="polite">
-            <p className="text-sm text-muted-foreground">Loading from TechSales…</p>
+            <p className="text-sm text-muted-foreground">Loading contracts…</p>
             <Skeleton className="h-20 w-full" />
             <Skeleton className="h-20 w-full" />
           </div>
@@ -182,7 +182,7 @@ export function PortalContracts() {
                   title="No company-specific agreements yet"
                   description={
                     <>
-                      No company-specific agreements found for this profile in TechSales yet.
+                      No company-specific agreements are on file for your company yet.
                       {source === "techsales_hub" && companyName
                         ? " When a deal is linked and documents are sent for signature, they appear here."
                         : ""}
@@ -203,7 +203,7 @@ export function PortalContracts() {
               title={
                 <span className="flex items-center gap-2">
                   <Library className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                  DE document library (TechSales)
+                  DE document library
                 </span>
               }
               description="Canonical templates from the sales portal Document Library. Executed copies for your company are listed above when available."
