@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readDeskTicketResponse } from "./deskTicketResponse";
 
-// TICKETS_SOURCE=hub: the widget route answers with the Hub ticket (no Desk id).
+// The widget route answers with the Hub ticket (no Desk id).
 describe("Desk ticket confirmation on the Hub path (#1179)", () => {
   it("accepts a Hub ticket and passes its secure-field token through", async () => {
     expect(await readDeskTicketResponse(Response.json({ success: true, hubTicketId: 41, ticketNumber: "DE-1041", secureFieldToken: "abc.def" })))

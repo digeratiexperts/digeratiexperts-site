@@ -359,7 +359,7 @@ export const ZohoASAPWidget = ({
   const [ticketSubmitError, setTicketSubmitError] = useState<string | null>(null);
   // No desk-outage banner for clients (Joe, 2026-10-07: "Clients cannot see
   // this at all"). A ticket the Desk API cannot take goes to the server's
-  // failover (server/deskTicketFallback.ts) and the client sees it received.
+  // failover (server/hubTicketOutbox.ts) and the client sees it received.
   // The server-side desk status probe stays for staff and monitors.
 
   const [canDrag, setCanDrag] = useState(false);

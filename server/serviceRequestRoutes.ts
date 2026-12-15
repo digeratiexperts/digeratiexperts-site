@@ -92,8 +92,8 @@ export type ServiceRequestRouteDeps = {
   getClient: (id: string) => DirectoryClient | undefined;
   findUser: (id: string) => DirectoryUser | undefined;
   listClientUsers: (clientId: string) => DirectoryUser[];
-  /** Optional Zoho Desk ticket for a submitted request; returns the ticket id or null. Must not throw. */
-  createDeskTicket?: (input: { subject: string; description: string; email: string }) => Promise<string | null>;
+  /** Optional Hub ticket for a submitted request; returns its link (`hub:<id>`) or null. Must not throw. */
+  createHubTicket?: (input: { subject: string; description: string; email: string; clientId?: string | null; reference?: string | null }) => Promise<string | null>;
   /** Existing portal departments (names for routing). Optional. */
   listDepartments?: (clientId: string) => Promise<Array<{ id: string; name: string }>>;
   /** Approval and leader-copy emails. Optional; must not throw. */
@@ -293,22 +293,24 @@ function deskDescription(deps: ServiceRequestRouteDeps, r: StoredServiceRequest)
   return lines.join("\n");
 }
 
-/** Submit-time side effects: Desk ticket (optional, non-blocking), then the Hub copy. */
+/** Submit-time side effects: Hub ticket (optional, non-blocking), then the Hub copy of the request. */
 async function afterSubmit(deps: ServiceRequestRouteDeps, r: StoredServiceRequest): Promise<StoredServiceRequest> {
   let current = r;
   // A request re-approved after an amendment already has its ticket.
-  if (deps.createDeskTicket && !r.deskTicketId) {
+  if (deps.createHubTicket && !r.deskTicketId) {
     try {
-      const ticketId = await deps.createDeskTicket({
+      const ticketId = await deps.createHubTicket({
         subject: `${TYPE_LABELS[r.type]} ${r.number}`,
         description: deskDescription(deps, r),
         email: person(deps, r.submittedByUserId).email,
+        clientId: r.accountId,
+        reference: r.number,
       });
       if (ticketId) {
         current = (await updateServiceRequest(r.id, r.revision, { deskTicketId: ticketId })) ?? current;
       }
     } catch (error) {
-      console.warn("[service-requests] Desk ticket not created:", error instanceof Error ? error.message : error);
+      console.warn("[service-requests] Hub ticket not created:", error instanceof Error ? error.message : error);
     }
   }
   await syncToHub(deps, current);

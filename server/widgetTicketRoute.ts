@@ -4,44 +4,30 @@ import rateLimit from "express-rate-limit";
 import { logSecurityEvent } from "./middleware/security";
 import { getUser as portalAuthGetUser } from "./portalAuthStore";
 import { storage } from "./storage";
-import { splitVisitorName, zohoClient, zohoDeskService } from "./zoho";
+import { zohoClient } from "./zoho";
 import { isZohoOAuthError } from "./zoho/zohoOAuthErrors";
 import { isZohoAuthUnavailableError, type ZohoConnectionState } from "./zoho/oauth";
 import { PRIMARY_PHONE, reachUsPhrase } from "@shared/companyContact";
 import { deskTicketSchema } from "@shared/deskTicket";
 import { sendCardDataRejected } from "./pciGuard";
-import { fallbackTicket, saveTicketOutsideDesk, type DeskFallbackOutcome, type FallbackTicket } from "./deskTicketFallback";
 import { getClient as portalAuthGetClient } from "./portalAuthStore";
 import { createHubTicketClient, type HubTicketClient } from "./integrations/hubTicketClient";
 import { resolveJwtSecret } from "./config/authSecrets";
 import { issueWidgetSecureFieldToken, registerWidgetSecureFieldRoute } from "./portalSecureFields";
-import { hubPriorityFromPortal } from "./integrations/hubTicketsContract";
-import {
-  hubAssignedTo,
-  hubFailureFields,
-  hubIdempotencyKey,
-  recordTicketReconciliation,
-  ticketsSource,
-  type ReconciliationDeps,
-  type TicketsSource,
-} from "./ticketsSource";
+import { hubAssignedTo, type ReconciliationDeps } from "./ticketsSource";
+import { sendTicketToHub, type HubTicketOutboxDeps } from "./hubTicketOutbox";
 
 /**
- * The public DE Desk "Get Support" ticket, and a status probe for the desk it
- * writes to. Zoho Desk is the system of record; the portal row is a secondary
- * mirror and never decides the outcome the visitor sees.
+ * The public DE Desk "Get Support" ticket, and a status probe for Zoho Desk.
  *
- * Lifted out of routes.ts so the failure paths can be exercised over real HTTP
- * with the Desk mocked. Until then the only test on this path covered
- * splitVisitorName, and every Desk failure — an expired refresh token, a
- * missing scope, a rejected payload — was flattened into one generic 502 with
- * the cause visible only in the production log.
+ * The ticket goes to the Hub ticket API (server/hubTicketOutbox.ts) and
+ * nowhere else; the portal row is a secondary mirror for a visitor who is a
+ * portal user. When the Hub cannot take it right now, it is queued on the
+ * server and sent again, and the visitor sees it received with a reference
+ * (and gets it by email). Only when the queue cannot hold it either does the
+ * visitor get the retry message, with their draft kept.
  *
- * Since 2026-10-07 (desk-ticket-failover) a Desk failure no longer reaches the
- * visitor: the ticket goes to server/deskTicketFallback.ts (disk spool, an
- * email into the Desk inbox, an acknowledgement with a reference) and the
- * visitor sees it received. Only when every fallback layer fails do they get
- * the retry message, with their draft kept.
+ * The Desk status probe stays as a health check for the Zoho Desk connection.
  */
 
 export const WIDGET_TICKET_PATH = "/api/portal/zoho/ticket";
@@ -227,10 +213,8 @@ export interface WidgetTicketRouteOptions {
   statusRateLimiter?: RequestHandler;
   /** Milliseconds a status request waits on the shared probe; tests pass a short one. */
   probeDeadlineMs?: number;
-  /** Where a ticket goes when the Desk API does not take it. Tests pass a stub. */
-  fallback?: (ticket: FallbackTicket, options: { acknowledge?: boolean }) => Promise<DeskFallbackOutcome>;
-  /** TICKETS_SOURCE (server/ticketsSource.ts); tests pin it. */
-  ticketsSource?: () => TicketsSource;
+  /** Queue, acknowledgement and alert hooks for a ticket the Hub misses; tests pass stubs. */
+  outbox?: Partial<HubTicketOutboxDeps>;
   /** The Hub ticket API client; tests pass one over a mocked Hub. */
   hubTickets?: HubTicketClient;
   /** Where reconciliation notes go; tests capture them. */
@@ -244,9 +228,7 @@ export interface WidgetTicketRouteOptions {
 export function registerWidgetTicketRoute(app: Express, options: WidgetTicketRouteOptions = {}): void {
   const ticketLimiter = options.ticketRateLimiter ?? widgetTicketRateLimiter;
   const statusLimiter = options.statusRateLimiter ?? deskStatusRateLimiter;
-  const fallback = options.fallback ?? ((ticket, opts) => saveTicketOutsideDesk(ticket, opts));
   const probeDeadlineMs = options.probeDeadlineMs ?? DESK_PROBE_DEADLINE_MS;
-  const sourceOf = options.ticketsSource ?? (() => ticketsSource());
   const hubTickets = options.hubTickets ?? createHubTicketClient();
   const secureFieldTokenSecret = options.secureFieldTokenSecret ?? (() => resolveJwtSecret());
   // DE Desk secure field (#1179): the visitor can hand DE a password for the
@@ -295,214 +277,90 @@ export function registerWidgetTicketRoute(app: Express, options: WidgetTicketRou
       const priorityValue = priority || "Medium";
       const priorityLower = String(priorityValue).toLowerCase();
 
-      const { firstName, lastName } = splitVisitorName(
-        typeof name === "string" ? name : undefined,
-        String(email),
+      const visitorName = typeof name === "string" && name.trim() ? name.trim().slice(0, 120) : null;
+      const sessionNote = typeof advisorSessionId === "string" && advisorSessionId.trim() ? advisorSessionId.trim() : null;
+      const fullDescription = sessionNote ? `${description}\n\n---\nDE Desk session: ${sessionNote}` : String(description);
+      if (sessionNote) {
+        try {
+          const { upsertDeskSession } = await import("./services/msp-advisor");
+          await upsertDeskSession({ sessionId: sessionNote, email: String(email).toLowerCase() });
+        } catch {}
+      }
+
+      const portalUser = portalAuthGetUser(String(email));
+      const hubAccountId = portalUser?.clientId ? portalAuthGetClient(portalUser.clientId)?.hubAccountId ?? null : null;
+      const outcome = await sendTicketToHub(
+        {
+          origin: "website-widget",
+          channel: "website_widget",
+          tenant: hubAccountId ? { accountId: String(hubAccountId), portalClientId: portalUser?.clientId ?? null } : null,
+          subject: String(subject),
+          description: fullDescription,
+          priority: priorityValue,
+          requesterEmail: String(email),
+          requesterName: visitorName,
+        },
+        { acknowledge: true },
+        {
+          ...options.outbox,
+          hub: () => hubTickets,
+          ...(options.reconciliation ? { reconciliation: options.reconciliation } : {}),
+        },
       );
 
-      // Every way the Desk API can fail ends here: the ticket goes to the
-      // fallback, and the visitor sees it received unless every layer failed.
-      const viaFallback = async (reason: string) => {
-        const visitorName = typeof name === "string" && name.trim() ? name.trim() : undefined;
-        const ticket = fallbackTicket({
-          source: "website-widget",
-          email: String(email),
-          ...(visitorName ? { name: visitorName } : {}),
-          subject,
-          description: typeof advisorSessionId === "string" && advisorSessionId.trim()
-            ? `${description}\n\n---\nDE Desk session: ${advisorSessionId.trim()}`
-            : description,
-          priority: priorityValue,
-          reason,
-        });
-        let outcome: DeskFallbackOutcome = { accepted: false, spooled: false, deskEmailed: false, clientAcknowledged: false };
-        try {
-          outcome = await fallback(ticket, { acknowledge: true });
-        } catch (fallbackErr: any) {
-          console.error("[WIDGET TICKET] Desk fallback failed:", fallbackErr?.message || fallbackErr);
-        }
-        if (!outcome.accepted) {
+      if (!outcome.ok) {
+        if (!outcome.queued) {
           return res.status(503).json({ success: false, code: "desk_unavailable", error: DESK_UNAVAILABLE_MESSAGE, retryable: true });
         }
-        logSecurityEvent("WIDGET_TICKET_QUEUED", req, { email, ticketNumber: ticket.reference, reason, ...outcome });
+        logSecurityEvent("WIDGET_TICKET_QUEUED", req, { email, ticketNumber: outcome.reference, reason: outcome.failure.reason });
         return res.json({
           success: true,
-          ticketNumber: ticket.reference,
+          ticketNumber: outcome.reference,
           queued: true,
           message: "Your support request has been received.",
         });
-      };
-
-      // TICKETS_SOURCE=hub: the Hub ticket engine is the master and Desk
-      // gets the ticket through the Hub sync. When the Hub cannot take it,
-      // the ticket continues down the Desk path below and a reconciliation
-      // note records that it missed the Hub.
-      const portalUser = portalAuthGetUser(String(email));
-      if (sourceOf() === "hub") {
-        const hubAccountId = portalUser?.clientId ? portalAuthGetClient(portalUser.clientId)?.hubAccountId ?? null : null;
-        const visitorName = typeof name === "string" && name.trim() ? name.trim().slice(0, 120) : null;
-        const hubDescription = typeof advisorSessionId === "string" && advisorSessionId.trim()
-          ? `${description}\n\n---\nDE Desk session: ${advisorSessionId.trim()}`
-          : String(description);
-        const created = await hubTickets.create(
-          hubAccountId ? { accountId: String(hubAccountId), portalClientId: portalUser?.clientId ?? null } : null,
-          {
-            idempotencyKey: hubIdempotencyKey("widget"),
-            channel: "website_widget",
-            subject: String(subject).slice(0, 200),
-            description: hubDescription.slice(0, 8000),
-            priority: hubPriorityFromPortal(priorityValue),
-            requesterEmail: String(email).trim().toLowerCase(),
-            requesterName: visitorName,
-          },
-        );
-        if (created.ok) {
-          const hubTicket = created.data.ticket;
-          if (portalUser?.clientId && portalUser?.id) {
-            try {
-              const localTicket = await storage.createPortalTicket({
-                clientId: portalUser.clientId,
-                createdBy: portalUser.id,
-                ticketNumber: hubTicket.number,
-                subject,
-                description: hubDescription,
-                status: "open",
-                priority: hubTicket.priority === "critical" ? "high" : hubTicket.priority,
-                category: "de-desk",
-              });
-              await storage.updatePortalTicket(localTicket.id, { assignedTo: hubAssignedTo(hubTicket.id) });
-            } catch (localErr: any) {
-              console.warn("Could not mirror widget ticket to portal:", localErr?.message || localErr);
-            }
-          }
-          logSecurityEvent("WIDGET_TICKET_CREATED", req, { email, ticketNumber: hubTicket.number, hubTicketId: hubTicket.id });
-          let secureFieldToken: string | undefined;
-          try {
-            secureFieldToken = issueWidgetSecureFieldToken(
-              {
-                hubTicketId: hubTicket.id,
-                accountId: hubAccountId ? String(hubAccountId) : null,
-                portalClientId: hubAccountId ? portalUser?.clientId ?? null : null,
-                name: visitorName,
-              },
-              secureFieldTokenSecret(),
-            );
-          } catch {
-            // No signing key: the ticket stands; the visitor just gets no secure field.
-          }
-          return res.json({
-            success: true,
-            ticketNumber: hubTicket.number,
-            hubTicketId: hubTicket.id,
-            ...(secureFieldToken ? { secureFieldToken } : {}),
-            message: "Your support request has been received.",
-          });
-        }
-        recordTicketReconciliation(
-          {
-            kind: "create",
-            channel: "website_widget",
-            ...hubFailureFields(created),
-            handedTo: "desk",
-            reference: null,
-            portalClientId: portalUser?.clientId ?? null,
-            hubAccountId: hubAccountId ? String(hubAccountId) : null,
-            deskTicketId: null,
-            requesterEmail: String(email),
-            subject: String(subject).slice(0, 200),
-            hubTicketId: null,
-          },
-          options.reconciliation,
-        );
       }
 
-      if (!zohoClient.isDeskConfigured()) {
-        console.error("[WIDGET TICKET] Zoho Desk is not configured");
-        return viaFallback("not_configured");
-      }
-
-      let zohoTicket: { id?: string; ticketNumber?: string } | undefined;
-      try {
-        zohoTicket = await zohoDeskService.createTicket({
-          source: "website-widget",
-          subject,
-          description,
-          email,
-          firstName,
-          lastName,
-          priority: priorityValue,
-        });
-      } catch (zohoErr) {
-        const failure = classifyDeskFailure(zohoErr);
-        // Enough to act on from the log, and nothing that could be a credential.
-        console.error("[WIDGET TICKET] Zoho Desk create failed:", {
-          kind: failure.kind,
-          status: failure.status,
-        });
-        return viaFallback(failure.authFailure ? "auth_failed" : failure.kind);
-      }
-
-      if (typeof zohoTicket?.id !== "string" || !zohoTicket.id.trim()) {
-        console.error("[WIDGET TICKET] Zoho Desk returned no ticket id");
-        return viaFallback("no_ticket_id");
-      }
-
-      const zohoTicketId = zohoTicket.id;
-      const ticketNumber =
-        (typeof zohoTicket.ticketNumber === "string" && zohoTicket.ticketNumber.trim()) || zohoTicketId;
-      console.log(`✅ Widget ticket created in Zoho Desk: ${zohoTicketId}`);
-
-      // Secondary: mirror to the portal when the email maps to a portal account.
-      // Zoho is the record; a mirror failure is logged, never shown as a
-      // ticket failure, because the ticket exists. (When the database is on
-      // its memory fallback this mirror is not durable — tracked as #248.)
-      try {
-        if (typeof advisorSessionId === "string" && advisorSessionId.trim()) {
-          try {
-            const { upsertDeskSession } = await import("./services/msp-advisor");
-            await upsertDeskSession({
-              sessionId: advisorSessionId.trim(),
-              email: String(email).toLowerCase(),
-            });
-          } catch {}
-        }
-
-        if (portalUser?.clientId && portalUser?.id) {
-          let descriptionWithChat = String(description);
-          if (typeof advisorSessionId === "string" && advisorSessionId.trim()) {
-            descriptionWithChat = `${description}\n\n---\nDE Desk session: ${advisorSessionId.trim()}`;
-          }
+      const hubTicket = outcome.ticket;
+      if (portalUser?.clientId && portalUser?.id) {
+        try {
           const localTicket = await storage.createPortalTicket({
             clientId: portalUser.clientId,
             createdBy: portalUser.id,
-            ticketNumber,
+            ticketNumber: hubTicket.number,
             subject,
-            description: descriptionWithChat,
+            description: fullDescription,
             status: "open",
-            priority:
-              priorityLower === "high" || priorityLower === "urgent"
-                ? "high"
-                : priorityLower === "low"
-                  ? "low"
-                  : "medium",
+            priority: hubTicket.priority === "critical" ? "high" : hubTicket.priority,
             category: "de-desk",
           });
-          try {
-            await storage.updatePortalTicket(localTicket.id, { assignedTo: `zoho:${zohoTicketId}` });
-          } catch {}
-          console.log(`✅ Widget ticket mirrored to portal: ${ticketNumber}`);
+          await storage.updatePortalTicket(localTicket.id, { assignedTo: hubAssignedTo(hubTicket.id) });
+        } catch (localErr: any) {
+          console.warn("Could not mirror widget ticket to portal:", localErr?.message || localErr);
         }
-      } catch (localErr: any) {
-        console.warn("Could not mirror widget ticket to portal:", localErr?.message || localErr);
       }
-
-      res.json({
+      logSecurityEvent("WIDGET_TICKET_CREATED", req, { email, ticketNumber: hubTicket.number, hubTicketId: hubTicket.id });
+      let secureFieldToken: string | undefined;
+      try {
+        secureFieldToken = issueWidgetSecureFieldToken(
+          {
+            hubTicketId: hubTicket.id,
+            accountId: hubAccountId ? String(hubAccountId) : null,
+            portalClientId: hubAccountId ? portalUser?.clientId ?? null : null,
+            name: visitorName,
+          },
+          secureFieldTokenSecret(),
+        );
+      } catch {
+        // No signing key: the ticket stands; the visitor just gets no secure field.
+      }
+      return res.json({
         success: true,
-        ticketNumber,
-        zohoTicketId,
+        ticketNumber: hubTicket.number,
+        hubTicketId: hubTicket.id,
+        ...(secureFieldToken ? { secureFieldToken } : {}),
         message: "Your support request has been received.",
       });
-      logSecurityEvent("WIDGET_TICKET_CREATED", req, { email, ticketNumber, zohoTicketId });
     } catch (error: any) {
       console.error("[WIDGET TICKET ERROR]", error?.message || error);
       res.status(500).json({ error: "Failed to create ticket. Please try again.", retryable: true });

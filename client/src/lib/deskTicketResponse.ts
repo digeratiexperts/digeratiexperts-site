@@ -7,12 +7,12 @@ export async function readDeskTicketResponse(response: Response): Promise<{
 }> {
   const data = await response.json().catch(() => null);
   const deskId = typeof data?.zohoTicketId === "string" && data.zohoTicketId.trim() ? data.zohoTicketId : null;
-  // A ticket the Desk API could not take but the server's failover holds
-  // (server/deskTicketFallback.ts): received, with the reference it emailed.
+  // A ticket the Hub could not take yet but the server has queued for it
+  // (server/hubTicketOutbox.ts): received, with the reference it emailed.
   const queuedReference = data?.queued === true && typeof data.ticketNumber === "string" && data.ticketNumber.trim()
     ? data.ticketNumber
     : null;
-  // TICKETS_SOURCE=hub (server/widgetTicketRoute.ts): the Hub ticket engine took it.
+  // The Hub ticket engine took it (server/widgetTicketRoute.ts).
   const hubReference = Number.isInteger(data?.hubTicketId) && data.hubTicketId > 0 && typeof data.ticketNumber === "string" && data.ticketNumber.trim()
     ? data.ticketNumber
     : null;
