@@ -201,6 +201,7 @@ export function ServiceRequestShell(props: ServiceRequestShellProps) {
                 accept={PORTAL_TICKET_ACCEPT}
                 className="sr-only"
                 id="sr-attachments"
+                aria-label="Add attachments"
                 onChange={(e) => {
                   if (e.target.files?.length) props.onAddFiles(e.target.files);
                   e.target.value = "";
