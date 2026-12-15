@@ -3806,7 +3806,16 @@ export async function registerRoutes(app: Express) {
         if (!read.ok) return { status: "unavailable" as const };
         return { status: "ok" as const, tickets: read.data.tickets.filter((t) => canSeeHubTicket(live, t)) };
       },
-      localTickets: (userId) => storage.getPortalTickets(userId),
+      // Same scope as the Tickets page: the company's tickets this user may see,
+      // so the dashboard counts match the list. Users without a company see their own.
+      localTickets: async (userId) => {
+        const all = await storage.getPortalTickets(undefined);
+        const actor: any = Array.from(portalUsers.values()).find((u: any) => u?.id === userId);
+        if (!actor?.clientId) return storage.getPortalTickets(userId);
+        return all.filter(
+          (t: any) => t.clientId === actor.clientId && (actor.role === "admin" || canAccessPortalTicket(actor, t)),
+        );
+      },
     });
   }
 
@@ -4540,7 +4549,7 @@ export async function registerRoutes(app: Express) {
           companyName: null,
           matchedDeals: [],
           source: "none",
-          message: "No company profile on this portal user. Contact your Company IT Contact or Digerati.",
+          message: "No company profile on this portal user. Contact your Company IT Contact or Digerati Experts.",
         });
       }
 
@@ -4570,7 +4579,7 @@ export async function registerRoutes(app: Express) {
           matchedDeals: [],
           source: "hub_unavailable",
           message:
-            "Could not reach TechSales document library. Ensure TECHSALES_SYNC_URL/TOKEN are configured.",
+            "The DE document library can't be reached right now. Your company agreements are listed below.",
         });
       }
 
@@ -4659,7 +4668,7 @@ export async function registerRoutes(app: Express) {
     try {
       return res.status(501).json({
         message:
-          "E-signature is completed through the Zoho Sign link sent for this document (managed in TechSales). Contact your Company IT Contact or Digerati if you need the signing link resent.",
+          "E-signature is completed through the Zoho Sign link sent for this document (managed by DE). Contact your Company IT Contact or Digerati Experts if you need the signing link resent.",
       });
     } catch (error: any) {
       logger.error("Failed to sign contract", error);
