@@ -49,11 +49,11 @@ Other agent sessions work this repo at the same time. Before editing, check:
 2. **Intelligence Hub [`docs/OPEN-ITEMS-FOR-DE.md`](https://github.com/digeratiexperts/Intelligence-Hub/blob/master/docs/OPEN-ITEMS-FOR-DE.md)** — every pending DE decision, secret and manual step, the thread/PR each blocks, and the "Not for agents to touch" PR list. Read it before asking Joe anything. (Added by Hub PR #397; until that merges, read it on that PR.)
 3. Open `[ACTIVE]` GitHub issues (owners of local-only work; see "Open PRs and owners" in `docs/ACTIVE-WORK-COORDINATION.md`), then `.ai/ACTIVE_WORK.yaml` as a mirror.
 
-Never push to, rebase, close, merge or approve another session's branch or PR. **Exception (Joe, 2026-10-15):** the lead integrator (`docs/AI-ENGINEERING-GOVERNANCE.md`) may update, fix and merge another session's PR when acting on Joe's instruction. It updates branches with merge commits only (never a rebase or force-push), reviews the change itself before merging, and quotes Joe's instruction in the merge commit. It merges only after CI, the security checks and the concurrency audit (`docs/PR-CONCURRENCY-AUDIT.md`) pass, and only within approvals Joe has already given. Every other agent keeps the no-merge rule. This exception covers the website only: Intelligence Hub merges to `master` still need Joe's explicit approval for each merge (Hub `docs/RELEASE-GOVERNANCE.md`), and a merge never counts as a production deploy or as LIVE.
+Never push to, rebase, close, merge or approve another session's branch or PR. **Exception (Joe, 2026-10-15):** the lead integrator (`docs/AI-ENGINEERING-GOVERNANCE.md`) may update, fix and merge another session's PR when acting on Joe's instruction. It updates branches with merge commits only (never a rebase or force-push), reviews the change itself before merging, and quotes Joe's instruction in the merge commit. It merges only after CI, the security checks and the concurrency audit (`docs/PR-CONCURRENCY-AUDIT.md`) pass, and only within approvals Joe has already given. Every other agent keeps the no-merge rule. This exception covers the website only. Intelligence Hub merges do not need per-merge approval: bots merge a Hub PR when CI is green and the PR is MERGEABLE, with no admin bypass, a `pg_dump` backup first, and a squash with `--match-head-commit` (Hub `AGENTS.md` and `docs/RELEASE-GOVERNANCE.md`). A merge never counts as a production deploy or as LIVE.
 
 DE backlog round 2026-10-10 (Claude Code cloud sessions tagged `de-backlog-20261010`): **T1, T2, T7** work in this repo; **T3, T4, T5, T6, T9** in Intelligence-Hub (T5 owns Hub `docs/CURRENT-STATE.md`); **T8** in `de-platform`; **T10** owns the agent docs (`AGENTS.md`, `docs/ACTIVE-WORK-COORDINATION.md`, PR template) in all three. Listed as other sessions' PRs, do not touch: Intelligence-Hub #346, #347, #351, #359, #361 and this repo's #505 (all six were already merged or closed on 2026-10-10).
 
-**Cursor is paused** and off the DE AI team (2026-10-10). Where this file or `CLAUDE.md` names Cursor as a specialist/review agent, that role is vacant until Joe reassigns it; `.cursorrules` and `.cursor/rules/*` remain the design/policy text every agent reads.
+**Cursor runs locally only** (Joseph, 2026-12-08). Local Cursor on DEZorin is in use; never use Cursor cloud or background agents. `.cursorrules` and `.cursor/rules/*` remain the design/policy text every agent reads.
 
 ## Zoho APIs (cross-project rule)
 
@@ -78,9 +78,9 @@ You are working in a multi-agent repository. Other agents may be modifying the s
 
 **Current foundation (Tier 2):** graphite `#050312`, warm paper `#F7F5F2`, magenta `#D3126A`, restrained violet illumination, Space Grotesk / Inter / Oxanium, Store electric blue remains Store-specific (Joe-decided). In Maintenance Mode use it as-is. In Exploration Mode a concept may propose a different implementation of the Tier 1 identity and must say what it changed and why; the identity itself (premium, cybersecurity-first, precise, trustworthy; never cyberpunk, hacker, generic SaaS) does not move.
 
-**Visual philosophy (Tier 0 truth rules, Tier 2 evidence order):** Prefer real artifact â†’ real data â†’ real person â†’ diagram â†’ sanitized UI â†’ illustrative scenario â†’ editorial photography â†’ environment plate â†’ icon. Use technical HUD chrome only to communicate precision, metadata, state, or structure. Do not turn DE into a cyberpunk terminal. Classify operational visuals as LIVE / SANITIZED REAL / EXAMPLE / ILLUSTRATIVE. Never fabricate clients, testimonials, metrics, incident-response times, security events, telemetry, compliance claims, partnerships, or product behavior. Build reusable primitives before duplicating patterns across pages.
+**Visual philosophy (Tier 0 truth rules, Tier 2 evidence order):** Prefer real artifact → real data → real person → diagram → sanitized UI → illustrative scenario → editorial photography → environment plate → icon. Use technical HUD chrome only to communicate precision, metadata, state, or structure. Do not turn DE into a cyberpunk terminal. Classify operational visuals as LIVE / SANITIZED REAL / EXAMPLE / ILLUSTRATIVE. Never fabricate clients, testimonials, metrics, incident-response times, security events, telemetry, compliance claims, partnerships, or product behavior. Build reusable primitives before duplicating patterns across pages.
 
-**During implementation:** inspect â†’ architect â†’ implement â†’ render â†’ screenshot â†’ critique â†’ refine. Verify at 390 / 768 / 1440.
+**During implementation:** inspect → architect → implement → render → screenshot → critique → refine. Verify at 390 / 768 / 1440.
 
 **Before PR:** Fetch origin/main again. Identify every commit that landed on main since your branch began. Compare overlapping files and active-agent claims. Preserve newer unrelated work. Never resolve conflicts by blindly taking a whole-file "ours" or "theirs." Run typecheck/tests/build. Include the concurrency report and visual evidence in the PR. **Do not merge your own PR unless Joe has explicitly authorized an exception under the governance law.**
 
@@ -156,11 +156,11 @@ Moving files to OneDrive, SharePoint, Google Drive, Zoho WorkDrive or any other 
 
 ## Token discipline (DE operating standard)
 
-Execution rules for every agent in this repo (Claude / Claude Code, Cursor, ChatGPT / Codex). Company-wide AI spend and routing policy is NOT here — it lives in `C:\Users\Joe\DE\Governance\AI-STACK.md`. These rules never override this repo's own instructions above, Completion Program lane ownership, or stop gates.
+Execution rules for every agent in this repo (Claude / Claude Code, Cursor, ChatGPT / Codex). Company-wide AI spend and routing policy is NOT here; it lived in `C:\Users\Joe\DE\Governance\AI-STACK.md` on the retired Windows desktop, which is no longer on the machine. These rules never override this repo's own instructions above, Completion Program lane ownership, or stop gates.
 
 **Session**
 - One slice = one fresh agent session. Don't let unrelated slices pile into one long conversation.
-- Start from the latest handoff (format: `C:\Users\Joe\DE\Governance\AI-HANDOFF-STANDARD.md`), not from old chat history.
+- Start from the latest handoff (the DE handoff format, formerly `C:\Users\Joe\DE\Governance\AI-HANDOFF-STANDARD.md` on the retired Windows desktop), not from old chat history.
 
 **Declare the slice before significant coding** (a few lines): objective · files likely involved · acceptance criteria · verification/test commands · known boundaries.
 
