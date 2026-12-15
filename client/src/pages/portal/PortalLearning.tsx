@@ -122,7 +122,7 @@ export default function PortalLearning() {
     <PortalLayout
       title="Learning Center"
       eyebrow={data?.roleLabel || "Your path"}
-      description={data?.path.tagline || "Role-specific training drawn from DE’s TechSales service map."}
+      description={data?.path.tagline || "Role-specific training drawn from the DE service catalog."}
       width="wide"
     >
       <div className="space-y-4">
@@ -130,7 +130,7 @@ export default function PortalLearning() {
           id="learning-path"
           title={isLoading ? "Loading your path…" : data?.path.title || "Your learning path"}
           description={data?.path.mission || "Lessons adapt to your portal role — staff, manager, department IT, or company IT."}
-          actions={data?.catalogVersion ? <Token label={`TechSales · ${data.catalogVersion}`} /> : undefined}
+          actions={data?.catalogVersion ? <Token label={`DE catalog · ${data.catalogVersion}`} /> : undefined}
         >
           <div className="space-y-4">
             <section className="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="Path progress">
@@ -314,7 +314,7 @@ export default function PortalLearning() {
           <div className="space-y-4 lg:col-span-3">
             <Panel
               id="hub-library"
-              title="TechSales library"
+              title="DE document library"
               description={
                 data?.hub.source === "techsales"
                   ? "Pulled from your company document bridge"
@@ -324,7 +324,7 @@ export default function PortalLearning() {
             >
               {(data?.hub.resources || []).length === 0 && (
                 <p className="px-4 py-3 text-sm text-muted-foreground">
-                  No educational docs linked yet. Company IT can open Contracts once TechSales sync is live.
+                  No educational docs linked yet. Company IT can open Contracts once the document library is connected.
                 </p>
               )}
               <ul className="divide-y divide-border">
