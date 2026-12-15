@@ -76,7 +76,7 @@ export default function PortalAgreementGate() {
 
         <p className="mt-10 border-t border-border pt-5 text-sm text-muted-foreground">
           <strong className="font-medium text-foreground">Need help?</strong> If you have questions, contact the{" "}
-          <a className="pt-link underline-offset-2 hover:underline" href={`mailto:${COMPANY.supportEmail}`}>
+          <a className="pt-link underline underline-offset-2 hover:no-underline" href={`mailto:${COMPANY.supportEmail}`}>
             Support Team
           </a>{" "}
           {hasPublicPhone() && (

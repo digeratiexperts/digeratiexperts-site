@@ -39,10 +39,12 @@ export default function PortalKB() {
     typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("category"),
   );
 
-  const { data: articles = [], isLoading, isError, error } = useQuery<KBArticle[]>({
+  const { data: articlesData, isLoading, isError, error } = useQuery<KBArticle[]>({
     queryKey: ["/api/portal/kb"],
     queryFn: () => portalGet<KBArticle[]>("/api/portal/kb"),
   });
+  // Anything but a list (an empty object from a proxy, an error body) reads as no articles.
+  const articles: KBArticle[] = Array.isArray(articlesData) ? articlesData : [];
 
   const highlights = useQuery({
     queryKey: ["/api/portal/kb/highlights"],
