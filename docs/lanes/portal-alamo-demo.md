@@ -73,3 +73,14 @@ the demo company.
 - Service names use DE names. Do not mention vendors or remote-access product
   names during the demo.
 - Do not turn the demo flag on in any deployed environment.
+
+## What was merged and deployed
+
+The portal auth screens, cookie session, Hub sign-in, shell polish and
+Hub-only tickets changes were merged into main, followed by the portal demo
+readiness branch. Production now runs that main from the server's own local
+backup copy of the repository, which is fed from a git bundle and used as a
+fallback source when the usual remote is not reachable.
+
+The demo company only exists in local or demo mode. Production does not set
+the demo flag, and demo mode refuses to load when NODE_ENV is production.
