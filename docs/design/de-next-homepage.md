@@ -6,6 +6,8 @@ This isolated public homepage proposal uses warm paper, graphite typography, mag
 
 Serve the repository with its normal server and open `/de-next/index.html`. The page is noindex. Its service, industry, contact, support and portal links point to existing site routes. It contains no automatic exit popup.
 
+Eight matching service and industry pages are included. Rebuild them after editing the homepage shell with `node scripts/qa/build-de-next.cjs`.
+
 The logo assets are `public/de-next/logo-light.svg`, `logo-dark.svg` and `mark.svg`. The wordmark remains editable SVG text. Convert it to approved outlined lettering before external production use if exact cross-platform typography is required.
 
 ## Verification

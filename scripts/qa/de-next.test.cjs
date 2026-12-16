@@ -18,6 +18,15 @@ test('preview is excluded from search and has no automatic modal', () => {
   assert.match(html, /name="robots" content="noindex,nofollow"/);
   assert.doesNotMatch(html, /<dialog|aria-modal="true"/);
 });
+test('all generated pages have working local links and assets', () => {
+  for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.html'))) {
+    const page = fs.readFileSync(path.join(dir, file), 'utf8');
+    assert.match(page, /name="robots" content="noindex,nofollow"/);
+    for (const [, target] of page.matchAll(/(?:href|src)="\.\/([^"]+)"/g)) {
+      assert.ok(fs.existsSync(path.join(dir, target.split('#')[0])), file + ': ' + target);
+    }
+  }
+});
 test('mobile menu opens and closes with Escape', () => {
   const handlers = {};
   const attributes = { 'aria-expanded': 'false' };
