@@ -156,5 +156,5 @@ export function buildProvisioningSummary(input: {
 
 /** True while anything is still moving, so the client polls faster. */
 export function provisioningIsLive(summary: ProvisioningSummary | null | undefined): boolean {
-  return !!summary?.steps.some((s) => s.state === "in_progress");
+  return !!summary?.steps?.some((s) => s.state === "in_progress");
 }
