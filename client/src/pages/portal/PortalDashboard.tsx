@@ -64,7 +64,7 @@ export interface DashboardStats {
   pendingInvoices: number | null;
   recentTickets: Array<DashboardTicket | null>;
   services: Array<DashboardService | null>;
-  ticketSource?: "desk" | "local" | "unavailable";
+  ticketSource?: "hub" | "local" | "unavailable";
   billingStatus?: "ok" | "not_linked" | "unavailable";
   zohoConnected?: boolean;
 }

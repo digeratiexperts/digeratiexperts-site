@@ -2,23 +2,19 @@ import express from "express";
 import { createServer, type Server } from "http";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { signDeSyncRequest } from "./integrations/deSyncAuth";
-import type { TicketReconciliationEntry, TicketsSource } from "./ticketsSource";
+import type { QueuedHubTicketEntry } from "./hubTicketOutbox";
+import type { TicketReconciliationEntry } from "./ticketsSource";
 
 /**
- * The website "Get Support" widget with TICKETS_SOURCE=hub, over real HTTP,
- * with the Hub mocked at fetch and the Desk mocked at the service.
- *
- * Hub first (Joe, 2026-11-05): the Hub takes the ticket and Desk is not
- * called; Desk gets it later through the Hub sync. When the Hub cannot take
- * it, the ticket continues down the unchanged Desk path and a reconciliation
- * note records the miss, so nothing is lost. TICKETS_SOURCE=desk never
- * touches the Hub.
+ * The website "Get Support" widget over real HTTP, with the Hub mocked at
+ * fetch. The Hub takes the ticket; when it cannot, the ticket is queued for
+ * the Hub and the visitor sees it received. Zoho Desk is never called.
  */
 
+const deskCreate = vi.fn();
 vi.mock("./zoho", () => ({
   zohoClient: { isDeskConfigured: vi.fn(() => true), getDeskClient: vi.fn() },
-  zohoDeskService: { createTicket: vi.fn() },
-  splitVisitorName: () => ({ firstName: "Sam", lastName: "Visitor" }),
+  zohoDeskService: { createTicket: deskCreate },
 }));
 
 vi.mock("./storage", () => ({
@@ -59,14 +55,15 @@ const hubTicket = {
   updatedAt: "2026-11-06T10:00:00.000Z",
 };
 
-describe("widget ticket with TICKETS_SOURCE", () => {
+describe("widget ticket goes to the Hub", () => {
   let server: Server;
   let baseUrl = "";
-  let source: TicketsSource = "hub";
   let hubReply: { status: number; body: unknown } | Error = { status: 201, body: {} };
+  let spoolWorks = true;
   const hubCalls: Array<{ url: string; init: any }> = [];
   const notes: TicketReconciliationEntry[] = [];
-  let createTicket: ReturnType<typeof vi.fn>;
+  const queued: QueuedHubTicketEntry[] = [];
+  const acknowledged: string[] = [];
   let getUser: ReturnType<typeof vi.fn>;
   let getClient: ReturnType<typeof vi.fn>;
   let storage: { createPortalTicket: ReturnType<typeof vi.fn>; updatePortalTicket: ReturnType<typeof vi.fn> };
@@ -74,7 +71,6 @@ describe("widget ticket with TICKETS_SOURCE", () => {
   beforeAll(async () => {
     const { registerWidgetTicketRoute } = await import("./widgetTicketRoute");
     const { createHubTicketClient } = await import("./integrations/hubTicketClient");
-    createTicket = (await import("./zoho")).zohoDeskService.createTicket as ReturnType<typeof vi.fn>;
     const auth = await import("./portalAuthStore");
     getUser = auth.getUser as unknown as ReturnType<typeof vi.fn>;
     getClient = auth.getClient as unknown as ReturnType<typeof vi.fn>;
@@ -85,8 +81,6 @@ describe("widget ticket with TICKETS_SOURCE", () => {
     registerWidgetTicketRoute(app, {
       ticketRateLimiter: passThrough,
       statusRateLimiter: passThrough,
-      fallback: async () => ({ accepted: true, spooled: true, deskEmailed: true, clientAcknowledged: true }),
-      ticketsSource: () => source,
       hubTickets: createHubTicketClient({
         base: () => "https://hub.example.test/api",
         secret: () => SECRET,
@@ -97,6 +91,11 @@ describe("widget ticket with TICKETS_SOURCE", () => {
           return new Response(JSON.stringify(hubReply.body), { status: hubReply.status, headers: { "Content-Type": "application/json" } });
         }) as typeof fetch,
       }),
+      outbox: {
+        spool: (e) => (spoolWorks ? (queued.push(e), true) : false),
+        acknowledgeClient: async (t) => (acknowledged.push(t.reference), true),
+        alertStaff: async () => true,
+      },
       reconciliation: { write: (e) => (notes.push(e), true), now: () => new Date("2026-11-06T12:00:00Z") },
     });
     server = createServer(app);
@@ -114,10 +113,11 @@ describe("widget ticket with TICKETS_SOURCE", () => {
     vi.clearAllMocks();
     hubCalls.length = 0;
     notes.length = 0;
-    source = "hub";
+    queued.length = 0;
+    acknowledged.length = 0;
+    spoolWorks = true;
     getUser.mockReturnValue(undefined);
     getClient.mockReturnValue(undefined);
-    createTicket.mockResolvedValue({ id: "9001", ticketNumber: "1234" });
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "log").mockImplementation(() => {});
   });
@@ -131,19 +131,20 @@ describe("widget ticket with TICKETS_SOURCE", () => {
     return { status: response.status, body: (await response.json()) as Record<string, unknown> };
   }
 
-  it("hub: the Hub takes the ticket, Desk is not called, and the visitor gets the Hub number", async () => {
+  it("the Hub takes the ticket and the visitor gets the Hub number", async () => {
     hubReply = { status: 201, body: { contract: "de.hub.portal-tickets/v1", created: true, ticket: hubTicket } };
     const res = await post(validTicket);
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ success: true, ticketNumber: "DE-1077", hubTicketId: 77 });
-    expect(createTicket).not.toHaveBeenCalled();
+    expect(res.body).not.toHaveProperty("zohoTicketId");
+    expect(deskCreate).not.toHaveBeenCalled();
     expect(notes).toHaveLength(0);
 
     const call = hubCalls[0];
     expect(call.url).toBe("https://hub.example.test/api/webhooks/portal/tickets");
     const sent = JSON.parse(call.init.body);
     expect(sent).toMatchObject({ channel: "website_widget", priority: "high", requesterEmail: "visitor@example.com", requesterName: "Sam Visitor" });
-    // Scoped HMAC over path + exact body; never a bearer copy of a secret.
+    expect(String(sent.portalReference)).toMatch(/^DE-W-/);
     expect(call.init.headers.Authorization).toBeUndefined();
     expect(
       signDeSyncRequest({
@@ -157,7 +158,7 @@ describe("widget ticket with TICKETS_SOURCE", () => {
     ).toBe(call.init.headers["X-DE-Signature"]);
   });
 
-  it("hub: a portal user's ticket names their Hub account and is mirrored to the portal as hub:<id>", async () => {
+  it("a portal user's ticket names their Hub account and is mirrored to the portal as hub:<id>", async () => {
     getUser.mockReturnValue({ id: "user-1", clientId: "client-1" });
     getClient.mockReturnValue({ id: "client-1", hubAccountId: "41" });
     hubReply = { status: 201, body: { contract: "de.hub.portal-tickets/v1", created: true, ticket: hubTicket } };
@@ -167,28 +168,49 @@ describe("widget ticket with TICKETS_SOURCE", () => {
     expect(storage.updatePortalTicket).toHaveBeenCalledWith("local-1", { assignedTo: "hub:77" });
   });
 
-  it("hub unreachable: the ticket goes to Desk as before and a reconciliation note records the miss", async () => {
+  it("keeps the DE Desk session on the ticket so staff can find the chat", async () => {
+    hubReply = { status: 201, body: { contract: "de.hub.portal-tickets/v1", created: true, ticket: hubTicket } };
+    await post({ ...validTicket, sessionId: "sess-123" });
+    expect(JSON.parse(hubCalls[0].init.body).description).toContain("DE Desk session: sess-123");
+  });
+
+  it("Hub unreachable: queued for the Hub, the visitor sees it received with a reference and an email", async () => {
     hubReply = new TypeError("fetch failed");
     const res = await post(validTicket);
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ success: true, zohoTicketId: "9001" });
-    expect(createTicket).toHaveBeenCalledTimes(1);
-    expect(notes).toHaveLength(1);
-    expect(notes[0].record).toMatchObject({ kind: "create", channel: "website_widget", hubReason: "unreachable", handedTo: "desk", requesterEmail: "visitor@example.com" });
+    expect(res.body).toMatchObject({ success: true, queued: true, message: "Your support request has been received." });
+    expect(String(res.body.ticketNumber)).toMatch(/^DE-W-[0-9A-Z]+-[0-9A-F]{6}$/);
+    expect(queued).toHaveLength(1);
+    expect(queued[0].record.reference).toBe(res.body.ticketNumber);
+    expect(acknowledged).toEqual([res.body.ticketNumber]);
+    expect(notes[0].record).toMatchObject({ kind: "create", channel: "website_widget", hubReason: "unreachable", handedTo: "hub_outbox" });
+    expect(deskCreate).not.toHaveBeenCalled();
   });
 
-  it("hub refuses (e.g. 409 account has no Hub client): Desk path, note keeps the status and code", async () => {
+  it("Hub refuses: still queued for the Hub, never sent to Desk; the note keeps the status and code", async () => {
     hubReply = { status: 409, body: { error: "x", code: "client_mapping_required" } };
     const res = await post(validTicket);
-    expect(res.body).toMatchObject({ success: true, zohoTicketId: "9001" });
+    expect(res.body).toMatchObject({ success: true, queued: true });
     expect(notes[0].record).toMatchObject({ hubReason: "refused", hubStatus: 409, hubCode: "client_mapping_required" });
+    expect(deskCreate).not.toHaveBeenCalled();
   });
 
-  it("desk: the Hub is never called", async () => {
-    source = "desk";
+  it("only when the queue cannot hold it does the visitor get the retry message", async () => {
+    hubReply = new TypeError("fetch failed");
+    spoolWorks = false;
     const res = await post(validTicket);
-    expect(res.body).toMatchObject({ success: true, zohoTicketId: "9001" });
+    expect(res.status).toBe(503);
+    expect(res.body).toMatchObject({ success: false, code: "desk_unavailable", retryable: true });
+    expect(acknowledged).toEqual([]);
+  });
+
+  it("rejects malformed input and card numbers before calling the Hub", async () => {
+    expect((await post({ email: "visitor@example.com" })).status).toBe(400);
+    expect((await post({ ...validTicket, priority: "Emergency" })).status).toBe(400);
+    const pan = "4111111111111111";
+    const res = await post({ ...validTicket, description: `please charge ${pan}` });
+    expect(res.status).toBe(422);
+    expect(JSON.stringify(res.body)).not.toContain(pan);
     expect(hubCalls).toHaveLength(0);
-    expect(notes).toHaveLength(0);
   });
 });

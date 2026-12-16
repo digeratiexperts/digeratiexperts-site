@@ -1,41 +1,18 @@
 /**
- * Where portal and widget tickets go: TICKETS_SOURCE=desk|hub (default desk).
+ * Shared pieces for Hub tickets (de.hub.portal-tickets/v1): ids, idempotency
+ * keys, reconciliation notes and the portal list merge.
  *
- * Cross-repo review step 3, "Tickets". Joe, 2026-11-05: "Hub first then sync
- * with desk but if desk is first then sync with hub". With `hub`, the Client
- * Portal and the website "Get Support" widget create, list and comment through
- * the Hub ticket API (de.hub.portal-tickets/v1, server/integrations/
- * hubTicketClient.ts); Zoho Desk sees those tickets through the Hub's own
- * two-way sync. With `desk` (the default, and any value that is not exactly
- * `hub`) nothing changes: the site writes to Desk as before.
- *
- * Fallback: when the Hub cannot take a ticket (not configured, unreachable,
- * a 5xx, a refusal such as "this account has no Hub client"), the ticket goes
- * down the existing Desk path, including its email/spool failover, and a
- * reconciliation note is written so DE can see every ticket that missed the
- * Hub. Nothing is dropped.
- *
- * Switch-on order and the week of watching: docs/TICKETS-SOURCE-SWITCH.md.
+ * The Hub is the only ticket system the website writes to. Every DE-owned
+ * path (portal, website widget, service and group requests, approvals, the
+ * advisor chat) creates tickets through server/hubTicketOutbox.ts; a ticket
+ * the Hub cannot take right now is queued and sent again, never handed to
+ * Zoho Desk. Desk, if it is used at all, sees tickets through the Hub's own sync.
  */
 import { randomBytes } from "crypto";
 import { ticketReconciliationSpoolDir, writeSpoolEntry, type SpoolEntry } from "./publicSolutionSpool";
 import { mapDeskPriority, type ListedPortalTicket } from "./portalDeskTickets";
 import type { HubTicketFailure } from "./integrations/hubTicketClient";
 import type { HubTicket, HubTicketChannel } from "./integrations/hubTicketsContract";
-
-export type TicketsSource = "desk" | "hub";
-
-let warnedUnknown = false;
-
-export function ticketsSource(env: NodeJS.ProcessEnv = process.env): TicketsSource {
-  const raw = (env.TICKETS_SOURCE || "").trim().toLowerCase();
-  if (raw === "hub") return "hub";
-  if (raw && raw !== "desk" && !warnedUnknown) {
-    warnedUnknown = true;
-    console.warn(`[TICKETS-SOURCE] Unknown TICKETS_SOURCE value; using desk. Expected desk or hub.`);
-  }
-  return "desk";
-}
 
 // ----- ids -----
 
@@ -62,8 +39,10 @@ export function parseHubAssignedTo(assignedTo: string | null | undefined): numbe
   return match ? Number(match[1]) : null;
 }
 
-/** Retry-safe keys for the Hub: one per portal ticket, per widget submission, per reply. */
-export function hubIdempotencyKey(kind: "portal" | "widget" | "reply", seed?: string | null): string {
+export type HubIdempotencyKind = "portal" | "widget" | "reply" | "request" | "approval" | "advisor";
+
+/** Retry-safe keys for the Hub: one per ticket or reply, stable across retries when seeded. */
+export function hubIdempotencyKey(kind: HubIdempotencyKind, seed?: string | null): string {
   const clean = String(seed || "").replace(/[^A-Za-z0-9._:-]/g, "").slice(0, 80);
   return `${kind}-${clean || randomBytes(9).toString("hex")}`;
 }
@@ -81,14 +60,12 @@ export type TicketReconciliationNote = {
   hubReason: HubTicketFailure["reason"] | "no_account";
   hubStatus: number | null;
   hubCode: string | null;
-  /** Where the ticket went instead. */
-  handedTo: "desk" | "portal_only";
+  /** Where it is now: queued for the Hub, or held only by the portal (a reply, or a queue write that failed). */
+  handedTo: "hub_outbox" | "portal_only";
   /** The portal's own number (TKT-…) or the widget reference, when there is one. */
   reference: string | null;
   portalClientId: string | null;
   hubAccountId: string | null;
-  /** The Desk ticket id when the Desk API took it; null when it went to the Desk failover (email/spool) or nowhere. */
-  deskTicketId: string | null;
   requesterEmail: string;
   subject: string | null;
   /** For a reply that only the portal holds: the Hub ticket it was meant for. */
@@ -137,7 +114,6 @@ export function recordTicketReconciliation(
     hubCode: full.hubCode,
     handedTo: full.handedTo,
     reference: full.reference,
-    deskTicketId: full.deskTicketId,
     stored,
   });
   return full;

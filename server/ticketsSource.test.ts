@@ -1,5 +1,5 @@
 /**
- * TICKETS_SOURCE=desk|hub: the switch, the Hub ticket client (Hub mocked), and
+ * The Hub ticket client (Hub mocked), ids and keys, and
  * how Hub tickets merge into the portal list. Contract pins live in
  * integrations/deSyncContract.parity.test.ts (reads.portalTickets).
  */
@@ -19,7 +19,6 @@ import {
   parseHubAssignedTo,
   parseHubPortalTicketId,
   recordTicketReconciliation,
-  ticketsSource,
   type TicketReconciliationEntry,
 } from "./ticketsSource";
 
@@ -90,15 +89,6 @@ const createBody = {
   requesterName: "Sam",
   portalReference: "TKT-ABC-123",
 };
-
-describe("TICKETS_SOURCE", () => {
-  it("is desk unless it says exactly hub", () => {
-    expect(ticketsSource({})).toBe("desk");
-    expect(ticketsSource({ TICKETS_SOURCE: "desk" })).toBe("desk");
-    expect(ticketsSource({ TICKETS_SOURCE: " HUB " })).toBe("hub");
-    expect(ticketsSource({ TICKETS_SOURCE: "hubb" })).toBe("desk");
-  });
-});
 
 describe("Hub ticket ids", () => {
   it("round-trips list ids and portal row links, and refuses anything else", () => {
@@ -227,11 +217,10 @@ describe("reconciliation notes", () => {
         hubReason: "unreachable",
         hubStatus: 503,
         hubCode: null,
-        handedTo: "desk",
+        handedTo: "hub_outbox",
         reference: "TKT-1",
         portalClientId: "client-1",
         hubAccountId: "41",
-        deskTicketId: "9001",
         requesterEmail: "sam@example.com",
         subject: "Printer offline",
         hubTicketId: null,
@@ -251,7 +240,7 @@ describe("reconciliation notes", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(() =>
       recordTicketReconciliation(
-        { kind: "reply", channel: "client_portal", hubReason: "no_account", hubStatus: null, hubCode: null, handedTo: "portal_only", reference: null, portalClientId: null, hubAccountId: null, deskTicketId: null, requesterEmail: "", subject: null, hubTicketId: 1 },
+        { kind: "reply", channel: "client_portal", hubReason: "no_account", hubStatus: null, hubCode: null, handedTo: "portal_only", reference: null, portalClientId: null, hubAccountId: null, requesterEmail: "", subject: null, hubTicketId: 1 },
         { write: () => { throw new Error("disk full"); }, now: () => new Date() },
       ),
     ).not.toThrow();

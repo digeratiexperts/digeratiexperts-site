@@ -59,17 +59,21 @@ export function quoteSpoolDir(): string {
   return path.join(os.tmpdir(), "de-quote-spool");
 }
 
-/** DE Desk tickets the Desk API could not take (desk-ticket-failover), in their own directory. */
+/** The old Desk failover folder; server/hubTicketOutbox.ts moves anything left in it to the Hub queue. */
 export function deskTicketSpoolDir(): string {
   if (process.env.DESK_TICKET_SPOOL_DIR) return path.resolve(process.env.DESK_TICKET_SPOOL_DIR);
   if (process.env.NODE_ENV === "production") return path.join(productionSpoolRoot(), "desk-tickets");
   return path.join(os.tmpdir(), "de-desk-ticket-spool");
 }
 
-/**
- * Reconciliation notes for tickets that missed the Hub with TICKETS_SOURCE=hub
- * and went down the Desk path instead (server/ticketsSource.ts).
- */
+/** Tickets waiting for the Hub ticket API (server/hubTicketOutbox.ts), in their own directory. */
+export function hubTicketSpoolDir(): string {
+  if (process.env.HUB_TICKET_SPOOL_DIR) return path.resolve(process.env.HUB_TICKET_SPOOL_DIR);
+  if (process.env.NODE_ENV === "production") return path.join(productionSpoolRoot(), "hub-tickets");
+  return path.join(os.tmpdir(), "de-hub-ticket-spool");
+}
+
+/** Reconciliation notes for tickets that missed the Hub on the first send (server/ticketsSource.ts). */
 export function ticketReconciliationSpoolDir(): string {
   if (process.env.TICKET_RECONCILIATION_SPOOL_DIR) return path.resolve(process.env.TICKET_RECONCILIATION_SPOOL_DIR);
   if (process.env.NODE_ENV === "production") return path.join(productionSpoolRoot(), "ticket-reconciliation");
@@ -80,6 +84,7 @@ const SPOOL_FOLDERS = {
   "solution-requests": spoolDir,
   "quote-requests": quoteSpoolDir,
   "desk-tickets": deskTicketSpoolDir,
+  "hub-tickets": hubTicketSpoolDir,
   "ticket-reconciliation": ticketReconciliationSpoolDir,
 } as const;
 

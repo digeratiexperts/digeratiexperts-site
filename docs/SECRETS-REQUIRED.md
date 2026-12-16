@@ -79,7 +79,7 @@ Optional; DE Sync is off without them.
 | `HUB_TO_WEBSITE_SECRET` | secret | `server/integrations/deSyncAuth.ts`, `server/index.ts` | Verifies Hub → website calls, including the Hub sign-in legacy password check. |
 | `HUB_TO_PORTAL_SECRET` | secret | `server/integrations/deSyncAuth.ts` | Verifies Hub → portal calls. |
 | `DE_SYNC_REQUIRE_SIGNED` | config | `server/integrations/deSyncAuth.ts`, `server/integrations/techSalesClient.ts` | Flag: reject unsigned inbound sync. |
-| `TICKETS_SOURCE` | config | `server/ticketsSource.ts` | Where portal and widget tickets go: `desk` (default, unset) or `hub` (Hub ticket API, signed with `PORTAL_TO_HUB_SECRET` only; Desk via the Hub sync; Desk path + reconciliation note when the Hub misses). Order: `docs/TICKETS-SOURCE-SWITCH.md`. |
+| `TICKETS_SOURCE` | retired | n/a | No longer read. The Hub is the only ticket system (`server/hubTicketOutbox.ts`); tickets are signed with `PORTAL_TO_HUB_SECRET` only, and a miss is queued and sent again. |
 | `HUB_TICKETS_TIMEOUT_MS` | config | `server/integrations/hubTicketClient.ts` | Per-call timeout for the Hub ticket API (default 8000). |
 | `PORTAL_HUB_IDP_ENABLED` | config | `server/hubIdp/config.ts`, `server/index.ts` | Flag: Hub sign-in for the Client Portal. Off unless `1` and the issuer and client secret are set. |
 | `PORTAL_IDP_ISSUER` | config | `server/hubIdp/config.ts` | Hub identity-provider issuer URL (https). Also the base for `GET /invoices?hubAccountId=…` (needs the `invoices:read` scope) and the account import. See `docs/PORTAL-HUB-IDP.md`. |
@@ -144,7 +144,7 @@ Optional; each portal page shows "not connected" without its provider.
 | `DE_AGENT_RELEASE_KEYS` | config | `server/agentRelease.ts` | Release public key(s), `kid=base64url` as printed by `de-release keygen`. Public half only; a release that doesn't verify against one is never offered. |
 | `VAULT_ENCRYPTION_KEY` | secret | `server/portalClientVault.ts`, `client/src/pages/portal/AdminClientWorkspace.tsx` | Client file vault encryption (32+ characters). Vault stores nothing without it. |
 | `VAULT_STORAGE_DIR` | config | `server/portalClientVault.ts` | Vault storage path. |
-| `PORTAL_DESK_TICKET_SYNC_MS` | config | `server/routes.ts` | Desk ticket sync interval. |
+| `PORTAL_DESK_TICKET_SYNC_MS` | retired | n/a | No longer read: the portal no longer reads Zoho Desk tickets. |
 
 ## Other services
 
@@ -177,9 +177,9 @@ Optional per feature.
 | `ENABLE_STRIPE` | config | `server/production.config.ts` | Kill switch. |
 | `ENABLE_ZOHO` | config | `server/production.config.ts` | Kill switch. |
 | `ZEPTOMAIL_API_TOKEN` | secret | `server/services/notificationService.ts`, `server/routes.ts` | Transactional email. Without it notifications only log. |
-| `ADMIN_EMAIL` | config | `server/deskTicketFallback.ts`, `server/services/notificationService.ts` | Recipient of admin notifications. |
+| `ADMIN_EMAIL` | config | `server/hubTicketOutbox.ts`, `server/services/notificationService.ts` | Recipient of admin notifications. |
 | `SALES_LEAD_EMAIL` | config | `server/services/notificationService.ts` | Recipient of lead notifications. |
-| `DESK_FALLBACK_EMAIL` | config | `server/deskTicketFallback.ts` | Where failover Desk tickets are emailed. |
+| `DESK_FALLBACK_EMAIL` | retired | n/a | No longer read: tickets are never emailed into Zoho Desk. |
 | `GOOGLE_PLACES_API_KEY` | secret | `server/googleReviews.ts` | Google reviews. Aliases: `GOOGLE_MAPS_API_KEY`, `GBP_API_KEY`, `PLACES_API_KEY`. |
 | `GOOGLE_MAPS_API_KEY` | secret | `server/googleReviews.ts` | Alias. |
 | `GBP_API_KEY` | secret | `server/googleReviews.ts` | Alias. |
@@ -229,7 +229,8 @@ Safe defaults; set only to override.
 | `PYTHON_BIN` | config | `server/pdf/renderHtmlToPdf.ts` | Alias. |
 | `SOLUTION_SPOOL_DIR` | config | `server/publicSolutionSpool.ts` | Solution-request spool. |
 | `QUOTE_SPOOL_DIR` | config | `server/publicSolutionSpool.ts` | Quote spool. |
-| `DESK_TICKET_SPOOL_DIR` | config | `server/publicSolutionSpool.ts` | Desk ticket failover spool. |
+| `DESK_TICKET_SPOOL_DIR` | config | `server/publicSolutionSpool.ts` | Old Desk failover folder; anything left in it is moved to the Hub queue. |
+| `HUB_TICKET_SPOOL_DIR` | config | `server/publicSolutionSpool.ts` | Tickets waiting for the Hub ticket API. |
 | `THREAT_FEED_PATH` | config | `server/services/threat-intel/ingest.ts` | Threat feed file. |
 | `THREAT_FEED_STARTUP_DELAY_MS` | config | `server/services/threat-intel/ingest.ts` | Delay before the first feed refresh. |
 | `AUTORENEW_CONTRACT_ENABLED` | config | `server/config/autoRenewContract.ts`, `server/autoRenewRoutes.ts` | Default off. `true`/`1`/`yes`/`on` enables the site side of the Hub auto-renew subscription contract (store consent checkout, confirmation terms, portal list and one-click cancel). Disabled by default behind AUTORENEW_CONTRACT_ENABLED. |

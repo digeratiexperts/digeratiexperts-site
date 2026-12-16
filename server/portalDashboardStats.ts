@@ -1,8 +1,7 @@
 import type { Express, Request, RequestHandler, Response } from "express";
 import type { ZohoBillingService, ZohoInvoice, ZohoSubscription } from "./zoho/zohoBilling";
-import type { ZohoDeskService, ZohoTicket } from "./zoho/zohoDesk";
+import type { HubTicket } from "./integrations/hubTicketsContract";
 import {
-  mapDeskStatus,
   normalizeLocalTicketStatus,
   summarizeTicketStatuses,
   type PortalTicketStatus,
@@ -19,7 +18,13 @@ import { sendStorageUnavailable } from "./storageUnavailableResponse";
  */
 
 export type BillingStatus = "ok" | "not_linked" | "unavailable";
-export type TicketSource = "desk" | "local" | "unavailable";
+export type TicketSource = "hub" | "local" | "unavailable";
+
+/** The signed-in user's company tickets in the Hub, or why there are none. */
+export type HubTicketsRead =
+  | { status: "ok"; tickets: HubTicket[] }
+  | { status: "not_linked" }
+  | { status: "unavailable" };
 
 export interface DashboardStats {
   openTickets: number | null;
@@ -31,13 +36,14 @@ export interface DashboardStats {
   services: Array<{ id: string; serviceName: string; status: string; amount?: number; nextBilling?: string; zohoLink: string }>;
   ticketSource: TicketSource;
   billingStatus: BillingStatus;
-  /** Back-compat: true when either Desk or Billing returned validated data. */
+  /** Back-compat: true when Billing returned validated data. */
   zohoConnected: boolean;
 }
 
 export interface DashboardDeps {
   zohoConfigured(): boolean;
-  desk: Pick<ZohoDeskService, "findContactByEmailStrict" | "listTicketsByContactStrict">;
+  /** The company's Hub tickets the user may see; not_linked falls back to the portal's own rows. */
+  hubTickets(user: { id: string; email?: string }): Promise<HubTicketsRead>;
   billing: Pick<ZohoBillingService, "findCustomerByEmailStrict" | "listInvoicesByCustomerStrict" | "listSubscriptionsByCustomerStrict">;
   localTickets(userId: string): Promise<Array<{ id: unknown; ticketNumber?: string | null; subject?: string | null; status?: string | null; priority?: string | null; createdAt?: unknown }>>;
 }
@@ -73,24 +79,22 @@ function recentFrom(rows: Array<{ id: unknown; ticketNumber?: unknown; subject?:
 
 async function loadTickets(deps: DashboardDeps, userId: string, email: string | undefined) {
   const unknown = { openTickets: null, resolvedTickets: null, waitingOnClient: null } as const;
-  if (deps.zohoConfigured() && email) {
-    const contact = await deps.desk.findContactByEmailStrict(email);
-    if (!contact.ok) return { ...unknown, recentTickets: [], ticketSource: "unavailable" as const };
-    if (contact.value) {
-      const list = await deps.desk.listTicketsByContactStrict(contact.value.id);
-      if (!list.ok) return { ...unknown, recentTickets: [], ticketSource: "unavailable" as const };
-      const tickets: ZohoTicket[] = list.value.tickets;
-      const statuses = tickets.map((t) => mapDeskStatus(t.status, t.statusType));
-      const recentTickets = recentFrom(
-        tickets.map((t) => ({ id: t.id, ticketNumber: t.ticketNumber, subject: t.subject, priority: t.priority, createdAt: (t as { createdTime?: unknown }).createdTime })),
-        statuses,
-      );
-      // A full page may hide more tickets: no exact totals from it.
-      if (!list.value.complete) return { ...unknown, recentTickets, ticketSource: "desk" as const };
-      return { ...summarizeTicketStatuses(statuses), recentTickets, ticketSource: "desk" as const };
+  const read = await deps.hubTickets({ id: userId, email });
+  if (read.status === "unavailable") return { ...unknown, recentTickets: [], ticketSource: "unavailable" as const };
+  if (read.status === "ok") {
+    if (!Array.isArray(read.tickets) || read.tickets.some((t) => !t || typeof t !== "object")) {
+      return { ...unknown, recentTickets: [], ticketSource: "unavailable" as const };
     }
-    // Validated no-match in Desk: the portal's own tickets are the record.
+    const tickets = [...read.tickets].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+    const statuses = tickets.map((t) => normalizeLocalTicketStatus(t.status));
+    const recentTickets = recentFrom(
+      tickets.map((t) => ({ id: t.id, ticketNumber: t.number, subject: t.subject, priority: t.priority, createdAt: t.createdAt })),
+      statuses,
+    );
+    // The Hub returns the account's whole list, so its counts are exact.
+    return { ...summarizeTicketStatuses(statuses), recentTickets, ticketSource: "hub" as const };
   }
+  // Not linked to a Hub account: the portal's own tickets are the record.
   const rows = (await deps.localTickets(userId)).filter((t) => t && typeof t === "object");
   const statuses = rows.map((t) => normalizeLocalTicketStatus(t.status));
   return {
@@ -146,7 +150,7 @@ export async function buildDashboardStats(deps: DashboardDeps, user: { id: strin
     pendingInvoices: billing.pendingInvoices,
     services: billing.services,
     billingStatus: billing.billingStatus,
-    zohoConnected: tickets.ticketSource === "desk" || billing.billingStatus === "ok" || billing.activeServices !== null || billing.pendingInvoices !== null,
+    zohoConnected: billing.billingStatus === "ok" || billing.activeServices !== null || billing.pendingInvoices !== null,
   };
 }
 

@@ -1,5 +1,7 @@
 # Tickets: switching the portal and widget from Desk to the Hub
 
+> **Done (Dec 2026).** The Hub is now the only ticket system in code. `TICKETS_SOURCE` is no longer read, there is no Desk path or Desk fallback, and every DE-owned ticket path (portal, widget, service and group requests, approvals, advisor chat) goes through `server/hubTicketOutbox.ts`. A ticket the Hub cannot take is queued and replayed with the same idempotency key. The history below is kept for reference.
+
 Cross-repo review step 3, "Tickets" (Intelligence-Hub `docs/architecture/2026-11-04-cross-repo-review.md`).
 
 Joe, 2026-11-05: **"Hub first then sync with desk but if desk is first then sync with hub."** The Hub ticket engine (Hub ADR 0020) is the master for tickets the website creates. Zoho Desk receives them through the Hub's two-way sync, so Desk agents keep working in Desk.
