@@ -6,7 +6,10 @@ import { createPortalCsrfGuard } from "./portalCsrfGuard";
 function app(production = false) {
   const a = express();
   a.use(cookieParser());
-  a.use(createPortalCsrfGuard({ production, cookieDomain: ".digeratiexperts.com", trustedOrigins: "https://trusted.example" }));
+  const guard = createPortalCsrfGuard({ production, cookieDomain: ".digeratiexperts.com", trustedOrigins: "https://trusted.example" });
+  a.use(function csrfProtection(req: express.Request, res: express.Response, next: express.NextFunction) {
+    return guard(req, res, next);
+  });
   a.all("*", (_req, res) => res.json({ ok: true }));
   return a;
 }

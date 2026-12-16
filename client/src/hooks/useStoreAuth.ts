@@ -1,3 +1,4 @@
+import { endHubSession } from "@/lib/hubIdp";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import type { ClientType } from "@/data/storeProducts";
 import { portalLoginWithReturn } from "@/lib/portalUrls";
@@ -148,9 +149,14 @@ export function useStoreAuth(): StoreAuthState {
     setUser(null);
     setClientType("public");
     setClientPricing([]);
-    void fetch("/api/portal/logout", { method: "POST", credentials: "include" }).finally(() => {
-      window.dispatchEvent(new CustomEvent("de-portal-auth-changed"));
-    });
+    void fetch("/api/portal/logout", { method: "POST", credentials: "include" })
+      .catch(() => undefined)
+      .then(() => endHubSession())
+      .then((hubRedirect) => {
+        window.dispatchEvent(new CustomEvent("de-portal-auth-changed"));
+        // A Hub session also ends at the Hub, which then returns to /portal/signed-out.
+        if (hubRedirect && hubRedirect !== "/portal/signed-out") window.location.href = hubRedirect;
+      });
   }, []);
 
   const refreshPricing = useCallback(async () => {

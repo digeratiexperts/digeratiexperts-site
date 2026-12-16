@@ -16,6 +16,8 @@ import {
   AuthSubmit,
   AuthSupportLine,
 } from "@/components/portal/auth/AuthKit";
+import { HubProviderButtons } from "@/components/portal/auth/HubProviderButtons";
+import { useHubIdpStatus } from "@/lib/hubIdp";
 
 type LoginStep = "credentials" | "mfa";
 
@@ -51,6 +53,8 @@ export default function PortalLogin() {
   // Zoho sign-in is shown only after the server confirms it is switched on
   // (PORTAL_ZOHO_SSO_ENABLED + credentials). Unknown or off: no button.
   const [zohoConfigured, setZohoConfigured] = useState<boolean | null>(null);
+  // Work-account buttons appear only when the server reports Hub sign-in is on.
+  const hubIdp = useHubIdpStatus();
   const [, navigate] = useLocation();
 
   useEffect(() => {
@@ -381,11 +385,14 @@ export default function PortalLogin() {
       }
       testId="portal-login"
     >
-      {showZoho && (
+      {(hubIdp.enabled || showZoho) && (
         <>
-          <AuthSecondary asChild data-testid="button-zoho-login">
-            <a href={zohoStartHref}>Continue with Zoho</a>
-          </AuthSecondary>
+          {hubIdp.enabled && <HubProviderButtons providers={hubIdp.providers} returnTo={returnToForZoho} />}
+          {showZoho && (
+            <AuthSecondary asChild data-testid="button-zoho-login">
+              <a href={zohoStartHref}>Continue with Zoho</a>
+            </AuthSecondary>
+          )}
           <AuthDivider label="or continue with email" />
         </>
       )}

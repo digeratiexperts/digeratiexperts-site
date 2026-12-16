@@ -1,3 +1,4 @@
+import { endHubSession } from "@/lib/hubIdp";
 import { useEffect, useState } from "react";
 import { portalGet, redirectToPortalLogin } from "@/lib/portalApi";
 import { readPortalUser, type PortalUserSession } from "@/lib/portalRoles";
@@ -85,17 +86,21 @@ export function usePortalSession(): SessionState {
   return state;
 }
 
-/** End the portal session here and on the server, then go to the login page. */
+/**
+ * End the portal session here and on the server, then go to the login page, or
+ * to the Hub's end-session page when the session came from Hub sign-in.
+ */
 export async function signOutOfPortal(): Promise<void> {
   try {
     await fetch("/api/portal/logout", { method: "POST", credentials: "include" });
   } catch {
     /* still clear local */
   }
+  const hubRedirect = await endHubSession();
   localStorage.removeItem("portalUser");
   localStorage.removeItem("portalToken");
   localStorage.removeItem("portalUserId");
   localStorage.removeItem("impersonatingCompany");
   resetPortalSession();
-  window.location.href = "/portal/login";
+  window.location.href = hubRedirect && hubRedirect !== "/portal/signed-out" ? hubRedirect : "/portal/login";
 }

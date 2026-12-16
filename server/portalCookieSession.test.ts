@@ -42,6 +42,6 @@ describe("browser session is the HttpOnly cookie only", () => {
 
   it("mounts the CSRF guard after the cookie parser", () => {
     const index = readFileSync(path.join(root, "server", "index.ts"), "utf8");
-    expect(index).toMatch(/app\.use\(cookieParser\(\)\);\s*app\.use\(portalCsrfGuard\);/);
+    expect(index).toMatch(/app\.use\(cookieParser\(\)\);[\s\S]{0,120}app\.use\(function csrfProtection\(req, res, next\) \{\s*return portalCsrfGuard\(req, res, next\);/);
   });
 });

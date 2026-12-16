@@ -43,5 +43,6 @@ export function portalReturnLabel(returnTo: string): string {
   const safe = marketplaceReturnTo(returnTo);
   if (safe === PORTAL_MARKETPLACE_PATH) return "Client Marketplace";
   if (safe === PORTAL_DASHBOARD_PATH || safe === "/portal") return "Client Portal";
+  if (safe === "/store/pay" || safe.startsWith("/store/pay?") || safe.startsWith("/store/pay/")) return "your payment";
   return "your destination";
 }
