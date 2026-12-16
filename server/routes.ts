@@ -857,6 +857,12 @@ export async function registerRoutes(app: Express) {
 
   // Durable portal auth (Neon) — Map-compatible shim for existing handlers
   await initPortalAuthStore();
+  // Demo company for local demos; off unless PORTAL_DEMO_MODE=1 in memory mode.
+  {
+    const demo = await import("./portalDemoMode");
+    await demo.seedPortalDemoCompany();
+    demo.registerPortalDemoRoutes(app, authMiddleware);
+  }
   await loadRevokedSessions();
   await initPortalOrg();
   await initPortalApprovals();

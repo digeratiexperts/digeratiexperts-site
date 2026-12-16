@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { PortalDemoBanner } from "@/components/portal/shell/PortalDemoBanner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { motion, useReducedMotion } from "framer-motion";
@@ -48,6 +49,7 @@ export default function PortalAgreementGate() {
           </Button>
         </div>
       </header>
+      <PortalDemoBanner />
 
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 md:pt-10">
         {!ready || isLoading ? (

@@ -38,6 +38,7 @@ import { PortalCommandPalette } from "@/components/portal/shell/PortalCommandPal
 import { PortalActivityPopover } from "@/components/portal/shell/PortalActivityPopover";
 import { PortalUserMenu, initialsOf, roleLabel } from "@/components/portal/shell/PortalUserMenu";
 import { PageHeader } from "@/components/portal/ui/PageHeader";
+import { PortalDemoBanner } from "@/components/portal/shell/PortalDemoBanner";
 import { Token } from "@/components/portal/ui/PortalStatus";
 
 export interface PortalLayoutProps {
@@ -336,6 +337,7 @@ export function PortalLayout({
             </div>
           )}
 
+          <PortalDemoBanner />
           <main id="main-content" tabIndex={-1} className={cn("mx-auto w-full flex-1 px-4 py-5 md:px-6 md:py-6", widthClass[width])}>
             {!hideHeader && (
               <PageHeader

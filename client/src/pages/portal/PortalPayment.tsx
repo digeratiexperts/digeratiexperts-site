@@ -20,6 +20,7 @@ interface InvoiceDetail {
   invoiceNumber: string;
   amount: string;
   balance?: number;
+  demo?: boolean;
   status: string;
   currency?: string;
 }
@@ -133,7 +134,7 @@ export default function PortalPayment({ invoiceId }: PaymentProps) {
             <Panel id="invoice-payment" title="Invoice payment" description={<span className="pt-num">{invoiceNumber}</span>}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="text-sm text-muted-foreground">Amount due</p>
-                <p className="pt-num font-heading text-2xl font-semibold leading-none">${amountDue.toFixed(2)}</p>
+                <p className="pt-num font-heading text-2xl font-semibold leading-none">{invoice.demo ? "Example (no amount)" : `$${amountDue.toFixed(2)}`}</p>
               </div>
             </Panel>
 
@@ -231,7 +232,7 @@ export default function PortalPayment({ invoiceId }: PaymentProps) {
                     </div>
                     <Callout tone="warn">
                       <p>
-                        <strong className="text-foreground">Amount:</strong> <span className="pt-num">${amountDue.toFixed(2)}</span>
+                        <strong className="text-foreground">Amount:</strong> <span className="pt-num">{invoice.demo ? "Example (no amount)" : `$${amountDue.toFixed(2)}`}</span>
                       </p>
                       <p className="mt-1">
                         Reference: <span className="pt-num">{invoiceNumber}</span>

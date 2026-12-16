@@ -115,6 +115,7 @@ export default function PortalOrders() {
     if (monthly != null && monthly > 0) return `$${monthly.toFixed(0)}/mo`;
     if (oneTime != null && oneTime > 0) return `$${oneTime.toFixed(0)}`;
     const n = parseFloat(order.total || "0");
+    if (!order.total) return "Example";
     return Number.isFinite(n) ? `$${n.toFixed(2)}` : "—";
   };
 

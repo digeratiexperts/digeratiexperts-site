@@ -66,7 +66,7 @@ export default function PortalInvoices() {
       primary: true,
       align: "right",
       className: "w-32 whitespace-nowrap",
-      cell: (invoice) => <span className="pt-num font-medium">${parseFloat(invoice.amount).toFixed(2)}</span>,
+      cell: (invoice) => <span className="pt-num font-medium">{Number.isFinite(parseFloat(invoice.amount)) ? `$${parseFloat(invoice.amount).toFixed(2)}` : "Example"}</span>,
     },
     {
       key: "issued",
