@@ -96,7 +96,7 @@ export function ServiceRequestApprovals() {
               <li key={r.id} className="px-4 py-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <Link href={`/portal/requests/${r.id}`} className="pt-num font-semibold text-[hsl(var(--primary))] hover:underline">
+                    <Link href={`/portal/requests/${r.id}`} className="pt-num font-semibold text-[hsl(var(--pt-link))] hover:underline">
                       {r.number}
                     </Link>{" "}
                     <span className="font-medium">{TYPE_LABELS[r.type]}</span>

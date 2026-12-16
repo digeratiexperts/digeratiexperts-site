@@ -20,6 +20,7 @@ interface InvoiceDetail {
   invoiceNumber: string;
   amount: string;
   balance?: number;
+  demo?: boolean;
   status: string;
   currency?: string;
 }
@@ -59,7 +60,13 @@ export default function PortalPayment({ invoiceId }: PaymentProps) {
         if (!cancelled) setInvoice(data);
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Failed to load invoice");
+          // portalGet reports failures as "<status>: <body>"; show a plain sentence instead.
+          const raw = err instanceof Error ? err.message : "";
+          setError(
+            /^404\b/.test(raw)
+              ? "This invoice couldn't be found. Go back to Invoices to see the invoices on your account."
+              : "Online payment isn't available for this invoice right now. Contact your DE account team and we'll help you pay it.",
+          );
           setInvoice(null);
         }
       } finally {
@@ -127,7 +134,7 @@ export default function PortalPayment({ invoiceId }: PaymentProps) {
             <Panel id="invoice-payment" title="Invoice payment" description={<span className="pt-num">{invoiceNumber}</span>}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="text-sm text-muted-foreground">Amount due</p>
-                <p className="pt-num font-heading text-2xl font-semibold leading-none">${amountDue.toFixed(2)}</p>
+                <p className="pt-num font-heading text-2xl font-semibold leading-none">{invoice.demo ? "Example (no amount)" : `$${amountDue.toFixed(2)}`}</p>
               </div>
             </Panel>
 
@@ -225,7 +232,7 @@ export default function PortalPayment({ invoiceId }: PaymentProps) {
                     </div>
                     <Callout tone="warn">
                       <p>
-                        <strong className="text-foreground">Amount:</strong> <span className="pt-num">${amountDue.toFixed(2)}</span>
+                        <strong className="text-foreground">Amount:</strong> <span className="pt-num">{invoice.demo ? "Example (no amount)" : `$${amountDue.toFixed(2)}`}</span>
                       </p>
                       <p className="mt-1">
                         Reference: <span className="pt-num">{invoiceNumber}</span>

@@ -1,4 +1,4 @@
-import { PORTAL_LOGIN } from "./portalUrls";
+import { portalLoginBase } from "./portalUrls";
 import { marketplaceReturnTo, PORTAL_DASHBOARD_PATH, PORTAL_LOGIN_PATH } from "@shared/portalReturnTo";
 
 function portalAuthHeaders(extra?: HeadersInit): Record<string, string> {
@@ -37,7 +37,7 @@ export function redirectToPortalLogin(returnTo?: string) {
 
   clearPortalLocalSession();
   const qs = new URLSearchParams({ returnTo: safeReturn });
-  window.location.href = `${PORTAL_LOGIN}?${qs.toString()}`;
+  window.location.href = `${portalLoginBase()}?${qs.toString()}`;
 }
 
 export async function portalFetch(url: string, options: RequestInit = {}) {

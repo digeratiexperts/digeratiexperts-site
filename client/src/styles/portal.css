@@ -686,3 +686,9 @@ html.de-portal-root[data-theme="black"] .pt-login-glow { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .pt-auth-input { transition: none; }
 }
+
+/* Link and text-button accent. The brand magenta is kept for buttons; small
+   accent text uses a lighter tint on dark themes so it clears 4.5:1. */
+.de-portal { --pt-link: 331 80% 66%; }
+.de-portal[data-theme="light"] { --pt-link: 330.6593 83.4862% 38%; }
+.de-portal[data-theme="console"] { --pt-link: var(--primary); }

@@ -38,6 +38,7 @@ import { PortalCommandPalette } from "@/components/portal/shell/PortalCommandPal
 import { PortalActivityPopover } from "@/components/portal/shell/PortalActivityPopover";
 import { PortalUserMenu, initialsOf, roleLabel } from "@/components/portal/shell/PortalUserMenu";
 import { PageHeader } from "@/components/portal/ui/PageHeader";
+import { PortalDemoBanner } from "@/components/portal/shell/PortalDemoBanner";
 import { Token } from "@/components/portal/ui/PortalStatus";
 
 export interface PortalLayoutProps {
@@ -143,6 +144,19 @@ export function PortalLayout({
     }
     setLocation("/portal/dashboard", { replace: true });
   }, [deniedLabel, setLocation]);
+  // Some DE admin pages are not menu items in the client menu, so the menu rule
+  // above never sees them. A client account that opens one directly goes Home.
+  const adminPathDenied = ready && !!user && !gateBlocks && !isDeStaff(user) &&
+    (location === "/portal/admin" || location.startsWith("/portal/admin/"));
+  useEffect(() => {
+    if (!adminPathDenied) return;
+    try {
+      sessionStorage.setItem(NAV_NOTE_KEY, "That page is not available for your account.");
+    } catch {
+      /* storage unavailable: the redirect still happens */
+    }
+    setLocation("/portal/dashboard", { replace: true });
+  }, [adminPathDenied, setLocation]);
   const sidebarNav = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!ready || gateBlocks) return;
@@ -323,6 +337,7 @@ export function PortalLayout({
             </div>
           )}
 
+          <PortalDemoBanner />
           <main id="main-content" tabIndex={-1} className={cn("mx-auto w-full flex-1 px-4 py-5 md:px-6 md:py-6", widthClass[width])}>
             {!hideHeader && (
               <PageHeader

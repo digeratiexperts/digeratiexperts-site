@@ -92,7 +92,7 @@ export default function PortalRequestBasket() {
                 title="Your request basket is empty"
                 description="Use Add to Cart on a request form to save several requests and submit them together."
                 action={
-                  <Link href="/portal/requests" className="text-sm font-semibold text-[hsl(var(--primary))] hover:underline">
+                  <Link href="/portal/requests" className="text-sm font-semibold text-[hsl(var(--pt-link))] hover:underline">
                     Browse requests
                   </Link>
                 }

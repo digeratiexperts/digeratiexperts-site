@@ -221,7 +221,8 @@ export default function PortalChat() {
   const [deskLoading, setDeskLoading] = useState(false);
   const [deskReply, setDeskReply] = useState("");
   const [deskSending, setDeskSending] = useState(false);
-  const [channel, setChannel] = useState<OpsChannel>("website");
+  // Clients only have the portal live chat; the website DE Desk inbox is for DE staff.
+  const [channel, setChannel] = useState<OpsChannel>(isDeskAgent ? "website" : "portal");
   const [floatingMenu, setFloatingMenu] = useState<FloatingSessionMenu | null>(null);
   const [deskView, setDeskView] = useState<DeskView>("live");
   const [archivedSessions, setArchivedSessions] = useState<DeskSession[]>([]);
@@ -1081,9 +1082,10 @@ export default function PortalChat() {
             <div className="min-w-0">
               <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#F04C97]/35 bg-[#D3126A]/15 px-2.5 py-1 text-sm font-semibold uppercase tracking-[0.14em] text-[#F04C97]">
                 <Headphones className="h-3.5 w-3.5" aria-hidden />
-                Operations desk
+                {isDeskAgent ? "Operations desk" : "Get help"}
               </div>
-              <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Chats &amp; DE Desk</h1>
+              <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{isDeskAgent ? "Chats & DE Desk" : "Chat with DE"}</h1>
+              {isDeskAgent ? (
               <p className="mt-1 max-w-2xl text-sm text-white/65">
                 Website DE Desk replies land in the visitor widget. Portal live chat is a separate
                 IT-contact channel. Tickets stay under{" "}
@@ -1095,8 +1097,19 @@ export default function PortalChat() {
                 </Link>
                 .
               </p>
+              ) : (
+                <p className="mt-1 max-w-2xl text-sm text-white/65">
+                  Send a message to DE and we will reply here. For something that needs tracking, open a{" "}
+                  <Link href="/portal/tickets" className="font-medium text-[#F04C97] underline-offset-2 hover:underline">
+                    support ticket
+                  </Link>
+                  .
+                </p>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              {isDeskAgent && (
+              <>
               <div className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white/70">
                 <span className="font-semibold text-white">{deskSessions.length}</span> website
                 sessions
@@ -1104,6 +1117,8 @@ export default function PortalChat() {
               <div className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-xs text-emerald-200">
                 <span className="font-semibold">{liveCount}</span> live handoffs
               </div>
+              </>
+              )}
               <Button
                 type="button"
                 variant="outline"
@@ -1128,6 +1143,7 @@ export default function PortalChat() {
             aria-label="Chat channel"
             data-testid="chat-channel-tabs"
           >
+            {isDeskAgent && (
             <button
               type="button"
               role="tab"
@@ -1143,6 +1159,7 @@ export default function PortalChat() {
               <Globe2 className="h-4 w-4 shrink-0" aria-hidden />
               <span data-channel-label>Website DE Desk</span>
             </button>
+            )}
             <button
               type="button"
               role="tab"
@@ -1653,9 +1670,9 @@ export default function PortalChat() {
                               : "rounded-bl-md border border-white/10 bg-white/[0.06] text-white/90"
                           }`}
                         >
-                          <p className="mb-1 text-xs font-medium opacity-70">{message.senderName}</p>
+                          <p className={`mb-1 text-xs font-medium ${message.senderRole === "client" ? "text-white" : "opacity-70"}`}>{message.senderName}</p>
                           <p className="whitespace-pre-wrap text-sm">{message.content}</p>
-                          <p className="mt-1 text-xs opacity-60">
+                          <p className={`mt-1 text-xs ${message.senderRole === "client" ? "text-white" : "opacity-60"}`}>
                             {formatClock(message.timestamp)}
                           </p>
                         </div>

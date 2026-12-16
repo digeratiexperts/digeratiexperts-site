@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PortalLayout } from "./PortalLayout";
 import { portalGet } from "@/lib/portalApi";
+import { usePortalDemoMode } from "@/components/portal/shell/PortalDemoBanner";
 import { formatDeskTimestamp } from "@/lib/deskTimestamp";
 import { cn } from "@/lib/utils";
 import { Callout, DataTable, EmptyState, Panel, Priority, TicketStatus, Token, type DataColumn } from "@/components/portal/ui";
@@ -47,6 +48,7 @@ const FILTERS: { value: string; label: string }[] = [
 ];
 
 export default function PortalTickets() {
+  const demoMode = usePortalDemoMode();
   const [, navigate] = useLocation();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<string>(() => {
@@ -132,7 +134,7 @@ export default function PortalTickets() {
             {desk.error} {desk.syncedAt ? `Last synced ${formatDeskTimestamp(desk.syncedAt)}.` : ""}
           </Callout>
         )}
-        {desk?.scope === "company" && desk.linked === false && !desk.error && (
+        {desk?.scope === "company" && desk.linked === false && !demoMode && !desk.error && (
           <Callout tone="info" title="Not linked to DE Desk yet">
             Nothing in DE Desk matches this company's name or its users' emails, so only tickets opened in the portal appear here.
           </Callout>

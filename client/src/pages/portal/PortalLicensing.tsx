@@ -423,7 +423,7 @@ export default function PortalLicensing() {
               ) : people.isError ? (
                 <Callout tone="bad" title="People couldn't be loaded" />
               ) : (
-                <div className="overflow-x-auto rounded-md border border-border">
+                <div className="relative overflow-x-auto rounded-md border border-border">
                   <table className="w-full min-w-[720px] text-sm">
                     <caption className="sr-only">Account types for people in your company</caption>
                     <thead className="bg-[hsl(var(--sidebar-background))] text-left text-white">

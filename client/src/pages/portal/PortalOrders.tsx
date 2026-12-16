@@ -41,11 +41,11 @@ function sourceLabel(source: string): string {
     case "store_quote":
       return "Store quote";
     case "hub_deal":
-      return "TechSales deal";
+      return "DE deal";
     case "hub_quote":
-      return "TechSales quote";
+      return "DE quote";
     case "hub_package":
-      return "TechSales package";
+      return "DE package";
     default:
       return source.replace(/_/g, " ");
   }
@@ -115,6 +115,7 @@ export default function PortalOrders() {
     if (monthly != null && monthly > 0) return `$${monthly.toFixed(0)}/mo`;
     if (oneTime != null && oneTime > 0) return `$${oneTime.toFixed(0)}`;
     const n = parseFloat(order.total || "0");
+    if (!order.total) return "Example";
     return Number.isFinite(n) ? `$${n.toFixed(2)}` : "—";
   };
 
@@ -207,7 +208,7 @@ export default function PortalOrders() {
         <SelectContent>
           <SelectItem value="all">All sources</SelectItem>
           <SelectItem value="store">Store</SelectItem>
-          <SelectItem value="hub">TechSales</SelectItem>
+          <SelectItem value="hub">DE deals and quotes</SelectItem>
         </SelectContent>
       </Select>
       <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -230,7 +231,7 @@ export default function PortalOrders() {
   return (
     <PortalLayout
       title="Order History"
-      description={`Store purchases and TechSales deals and quotes${data?.companyName ? ` for ${data.companyName}` : ""}.`}
+      description={`Store purchases and DE deals and quotes${data?.companyName ? ` for ${data.companyName}` : ""}.`}
       width="wide"
     >
       <div className="space-y-4">
@@ -241,8 +242,8 @@ export default function PortalOrders() {
         )}
 
         {data?.sources?.hub === "unavailable" && (
-          <Callout tone="warn" title="TechSales orders could not be loaded for this company">
-            Bridge unavailable or company name mismatch. Store orders still appear below.
+          <Callout tone="warn" title="Some orders could not be loaded for this company">
+            DE could not load orders from its order records right now. Store orders still appear below.
           </Callout>
         )}
 
@@ -254,7 +255,7 @@ export default function PortalOrders() {
           <StatTile label="Total" value={orders.length} hint="in this view" loading={isLoading} testId="stat-total-orders" />
           <StatTile label="Store" value={storeCount} hint="orders and quotes" loading={isLoading} testId="stat-store-orders" />
           <StatTile
-            label="TechSales"
+            label="DE deals"
             value={hubCount}
             hint={data?.sources?.hub === "ok" ? "connected" : data?.sources?.hub === "unavailable" ? "unavailable" : "deals and quotes"}
             tone={data?.sources?.hub === "unavailable" ? "warn" : "neutral"}
@@ -277,7 +278,7 @@ export default function PortalOrders() {
           description={
             isLoading
               ? "Loading…"
-              : `${orders.length} item${orders.length !== 1 ? "s" : ""}${data?.sources?.hub === "ok" ? " · TechSales connected" : ""}`
+              : `${orders.length} item${orders.length !== 1 ? "s" : ""}${data?.sources?.hub === "ok" ? " · DE deals connected" : ""}`
           }
           flush
         >

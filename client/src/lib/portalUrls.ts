@@ -26,11 +26,29 @@ export const REMOTE_SUPPORT_HREF = "https://assist.zoho.com/";
 
 export { PORTAL_MARKETPLACE_PATH };
 
+/**
+ * Where a signed-out portal visit goes. On the public site hosts this is the
+ * canonical portal login. Anywhere else (a local run, a review copy on another
+ * host) it stays on the same host, so the visitor is not sent to the live portal.
+ */
+export function portalLoginBase(hostname?: string): string {
+  const host = (hostname ?? (typeof window !== "undefined" ? window.location.hostname : "")).toLowerCase();
+  const publicHosts = new Set([
+    "digeratiexperts.com",
+    "www.digeratiexperts.com",
+    "portal.digeratiexperts.com",
+    "digerati-experts.com",
+    "www.digerati-experts.com",
+  ]);
+  return !host || publicHosts.has(host) ? PORTAL_LOGIN : "/portal/login";
+}
+
 export function portalLoginWithReturn(returnTo?: string): string {
-  if (!returnTo) return PORTAL_LOGIN;
+  const base = portalLoginBase();
+  if (!returnTo) return base;
   const safe = marketplaceReturnTo(returnTo);
   const params = new URLSearchParams({ returnTo: safe });
-  return `${PORTAL_LOGIN}?${params.toString()}`;
+  return `${base}?${params.toString()}`;
 }
 
 /** Existing clients leaving public Store should land in Client Marketplace, not portal home. */

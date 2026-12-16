@@ -381,7 +381,7 @@ export default function PortalSelfService() {
                   <li key={l.href}>
                     <Link
                       href={l.href}
-                      className="flex min-h-[40px] items-center justify-between rounded-md px-2 text-sm text-[hsl(var(--primary))] underline-offset-2 hover:bg-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex min-h-[40px] items-center justify-between rounded-md px-2 text-sm text-[hsl(var(--pt-link))] underline-offset-2 hover:bg-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {l.label}
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
