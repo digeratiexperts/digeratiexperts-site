@@ -210,7 +210,7 @@ export function ServiceRequestShell(props: ServiceRequestShellProps) {
               <button
                 type="button"
                 onClick={() => fileInput.current?.click()}
-                className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[hsl(var(--primary))] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[hsl(var(--pt-link))] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0"
               >
                 <Paperclip className="h-4 w-4" aria-hidden="true" />
                 Add attachments

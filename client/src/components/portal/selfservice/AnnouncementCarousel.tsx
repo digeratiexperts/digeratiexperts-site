@@ -159,7 +159,7 @@ export function AnnouncementCarousel({ slides }: { slides: PortalAnnouncement[] 
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${n}: ${s.title}`}
               aria-hidden={!active}
-              className={cn("shrink-0 px-1.5 transition-opacity duration-500 motion-reduce:transition-none", active ? "opacity-100" : "opacity-50")}
+              className={cn("shrink-0 px-1.5 transition-opacity duration-500 motion-reduce:transition-none", active ? "opacity-100" : "opacity-80")}
               style={{ width: `${W}%` }}
               onClick={() => !active && go(i)}
             >
