@@ -2949,7 +2949,6 @@ export async function registerRoutes(app: Express) {
 
     return res.json({
       success: true,
-      token,
       sessionId,
       user: publicPortalUser(user, storeRole),
     });
@@ -3022,7 +3021,6 @@ export async function registerRoutes(app: Express) {
 
     const params = new URLSearchParams({
       zoho_sso: "1",
-      token,
       returnTo: marketplaceReturnTo(returnTo),
     });
     return res.redirect(`/portal/login?${params.toString()}`);
@@ -5037,7 +5035,6 @@ export async function registerRoutes(app: Express) {
       
       res.json({ 
         success: true, 
-        token: impersonationToken,
         company: {
           id: company.id,
           companyName: company.companyName,
@@ -5065,7 +5062,7 @@ export async function registerRoutes(app: Express) {
 
       setPortalAuthCookie(res, adminToken);
       
-      res.json({ success: true, token: adminToken });
+      res.json({ success: true });
       logSecurityEvent("ADMIN_IMPERSONATION_STOP", req, {});
     } catch (error: any) {
       res.status(500).json({ error: error.message });

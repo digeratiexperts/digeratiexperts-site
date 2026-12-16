@@ -65,7 +65,6 @@ export default function PortalLogin() {
   }, []);
 
   useEffect(() => {
-    const token = readQueryParam("token");
     const zohoSso = readQueryParam("zoho_sso");
     const err = readQueryParam("error");
     const message = readQueryParam("message");
@@ -99,51 +98,20 @@ export default function PortalLogin() {
       window.history.replaceState({}, "", rest ? `/portal/login?${rest}` : "/portal/login");
     }
 
-    if (zohoSso === "1" && token) {
+    if (zohoSso === "1") {
+      // The server already set the HttpOnly session cookie; nothing secret rides in the URL.
       (async () => {
-        // Persist token first — JWT decode must never block session handoff
-        localStorage.setItem("portalToken", token);
         try {
-          let payload: any = null;
-          try {
-            const payloadPart = token.split(".")[1];
-            payload = payloadPart
-              ? JSON.parse(atob(payloadPart.replace(/-/g, "+").replace(/_/g, "/")))
-              : null;
-          } catch {
-            /* non-fatal */
-          }
-          try {
-            const meRes = await fetch("/api/portal/me", {
-              headers: { Authorization: `Bearer ${token}` },
-              credentials: "include",
-            });
-            const meData = await meRes.json();
-            if (meRes.ok && meData.user) {
-              localStorage.setItem("portalUser", JSON.stringify(meData.user));
-              localStorage.setItem("portalUserId", meData.user.id);
-              if (meData.user.email) localStorage.setItem("userEmail", meData.user.email);
-            } else {
-              const user = {
-                id: payload?.userId || "portal-user",
-                email: payload?.email || "",
-                role: payload?.role || "user",
-                storeRole: payload?.storeRole || "prospect",
-                clientId: payload?.clientId ?? null,
-                orgRole: payload?.orgRole || "staff",
-                fullName: payload?.email?.split("@")[0] || "Portal User",
-              };
-              localStorage.setItem("portalUser", JSON.stringify(user));
-              localStorage.setItem("portalUserId", user.id);
-              if (user.email) localStorage.setItem("userEmail", user.email);
-            }
-          } catch {
-            /* navigate with token; capabilities refresh on next /me */
-          }
-          const dest = marketplaceReturnTo(returnTo);
+          const meRes = await fetch("/api/portal/me", { credentials: "include", cache: "no-store" });
+          const meData = await meRes.json().catch(() => ({}));
+          if (!meRes.ok || !meData?.user) throw new Error("no session");
+          localStorage.setItem("portalUser", JSON.stringify(meData.user));
+          localStorage.setItem("portalUserId", meData.user.id);
+          if (meData.user.email) localStorage.setItem("userEmail", meData.user.email);
           window.history.replaceState({}, "", "/portal/login");
-          navigate(dest);
+          navigate(returnTo);
         } catch {
+          window.history.replaceState({}, "", "/portal/login");
           setError("Zoho sign-in completed but session handoff failed. Please try again.");
         }
       })();
@@ -221,7 +189,6 @@ export default function PortalLogin() {
       }
 
       localStorage.setItem("portalUser", JSON.stringify(data.user));
-      localStorage.setItem("portalToken", data.token);
       localStorage.setItem("portalUserId", data.user?.id || "portal-user");
       localStorage.setItem("userEmail", data.user?.email || email);
       navigate(marketplaceReturnTo(readQueryParam("returnTo")));
@@ -254,7 +221,6 @@ export default function PortalLogin() {
       }
 
       localStorage.setItem("portalUser", JSON.stringify(data.user));
-      localStorage.setItem("portalToken", data.token);
       localStorage.setItem("portalUserId", data.user?.id || "portal-user");
       localStorage.setItem("userEmail", data.user?.email || email);
       navigate(marketplaceReturnTo(readQueryParam("returnTo")));
@@ -299,7 +265,6 @@ export default function PortalLogin() {
         return;
       }
       localStorage.setItem("portalUser", JSON.stringify(data.user));
-      localStorage.setItem("portalToken", data.token);
       localStorage.setItem("portalUserId", data.user?.id || "portal-user");
       localStorage.setItem("userEmail", data.user?.email || email);
       navigate(marketplaceReturnTo(readQueryParam("returnTo")));

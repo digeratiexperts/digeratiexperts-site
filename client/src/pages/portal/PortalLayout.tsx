@@ -158,15 +158,12 @@ export function PortalLayout({
 
   const handleStopImpersonation = useCallback(async () => {
     try {
-      const token = localStorage.getItem("portalToken");
       const response = await fetch("/api/portal/admin/stop-impersonation", {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json" },
         credentials: "include",
       });
       if (response.ok) {
-        const data = await response.json();
-        localStorage.setItem("portalToken", data.token);
         localStorage.removeItem("impersonatingCompany");
         resetPortalSession();
         window.location.href = "/portal/admin/companies";
