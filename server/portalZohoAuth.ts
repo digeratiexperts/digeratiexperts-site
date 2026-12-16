@@ -44,6 +44,11 @@ export interface ZohoPortalConfig {
   accountsBase: string;
 }
 
+/** Off unless explicitly switched on; see getZohoPortalConfig. */
+export function portalZohoSsoEnabled(): boolean {
+  return (process.env.PORTAL_ZOHO_SSO_ENABLED || "").trim() === "1";
+}
+
 export function getZohoPortalConfig(): ZohoPortalConfig {
   const clientId = (
     process.env.ZOHO_CLIENT_ID ||
@@ -62,7 +67,11 @@ export function getZohoPortalConfig(): ZohoPortalConfig {
   ).trim();
 
   return {
-    configured: Boolean(clientId && clientSecret && redirectUri),
+    // DE no longer uses Zoho One, so portal sign-in through Zoho stays off
+    // unless PORTAL_ZOHO_SSO_ENABLED=1 is set on purpose. With it off, the
+    // status route reports "not configured", the button is hidden, and the
+    // start and callback routes refuse with the usual not-configured redirect.
+    configured: portalZohoSsoEnabled() && Boolean(clientId && clientSecret && redirectUri),
     clientId,
     clientSecret,
     redirectUri,
