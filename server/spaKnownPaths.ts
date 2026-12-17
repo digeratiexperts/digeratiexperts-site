@@ -188,11 +188,23 @@ const PREFIXES = [
   "/resources/blog/",
   "/portal/",
   "/internal/warehouse",
-  "/assets/",
   "/images/",
   "/brand/",
   "/attached_assets/",
 ];
+
+/**
+ * Build output and public files. express.static serves the ones that exist before the
+ * catch-all runs, so a request under here that reaches the catch-all is a missing file:
+ * it answers a plain 404, never the HTML shell with 200 (a stale hashed chunk must fail
+ * loudly, and crawlers must not index the shell as a file).
+ */
+const STATIC_FILE_PREFIXES = ["/assets/"];
+
+export function isMissingStaticFilePath(pathname: string): boolean {
+  const path = (pathname.split("?")[0] || pathname).toLowerCase();
+  return STATIC_FILE_PREFIXES.some((prefix) => path.startsWith(prefix));
+}
 
 export function normalizeSpaPath(pathname: string): string {
   const raw = (pathname.split("?")[0] || pathname).toLowerCase();

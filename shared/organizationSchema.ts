@@ -79,7 +79,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
         "Unified Communications (UCaaS)",
       ].map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })),
     },
-    founder: { "@type": "Person", name: "Joseph R. Petro" },
+    founder: { "@type": "Person", name: "Joseph Petro" },
     sameAs: PUBLIC_SOCIAL_LINKS.map((s) => s.href),
     contactPoint,
     ...schemaTelephoneProps(),

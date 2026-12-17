@@ -22,6 +22,15 @@ export function prerenderRoutes() {
     .sort();
 }
 
+/**
+ * Legal pages keep the ids inside the document body: section anchors (#article-5-...,
+ * #msa-summary-2025-1) are linked from the page's own table of contents, from other
+ * legal pages and from signed agreements, so they must work before the app loads too.
+ */
+export function keepsDocumentIds(route) {
+  return route === "/legal" || route.startsWith("/legal/");
+}
+
 /** "/" -> "index.html", "/locations/phoenix-az" -> "locations__phoenix-az.html". */
 export function snapshotFileName(route) {
   if (route === "/") return "index.html";

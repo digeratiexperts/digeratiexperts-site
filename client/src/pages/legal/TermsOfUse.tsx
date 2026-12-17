@@ -46,7 +46,7 @@ export default function TermsOfUse() {
               </p>
               <p className="text-[#3A3448] leading-relaxed mt-4">
                 These Terms apply to all users of our services, including visitors to our website, prospective 
-                clients, and clients who have executed a Master Service Agreement (MSA) with Digerati Experts.
+                clients, and clients who have executed a Master Services Agreement (MSA) with Digerati Experts.
               </p>
               <p className="text-[#3A3448] leading-relaxed mt-4">
                 <strong className="text-[#1A1228]">Important:</strong> For clients who have signed an MSA or Statement of Work (SOW), 
@@ -164,7 +164,7 @@ export default function TermsOfUse() {
               <h3 className="text-xl font-semibold text-[#1A1228] mb-3 mt-6">4.3 Service Credits</h3>
               <p className="text-[#3A3448]">
                 If we fail to meet our committed response times or service availability, you may be eligible 
-                for service credits as specified in your Master Service Agreement.
+                for service credits as specified in your Master Services Agreement.
               </p>
             </div>
 

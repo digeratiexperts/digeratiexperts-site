@@ -10,12 +10,16 @@ import { useBooking } from '@/contexts/BookingContext';
 import { useOptionalFullPageScroll } from '@/components/FullPageScroll';
 import { HomepageOnPageNav } from '@/components/HomepageSectionNav';
 import { PORTAL_LOGIN } from '@/lib/portalUrls';
+
 import { CTA } from '@/lib/ctaCopy';
 import { PRIMARY_PHONE } from '@/data/companyContact';
 import { isDoor2Path } from '@/lib/isDoor2Path';
 import { acquireBodyScrollLock } from '@/lib/bodyScrollLock';
 import { useDockHiddenWhileOpen } from '@/hooks/useDockHiddenWhileOpen';
 import { PhoneLink } from '@/components/PhoneLink';
+
+/** The header's Support link: DE's own ticket page, not a vendor's site. */
+const SUPPORT_HREF = '/support/submit-ticket';
 
 const NoiseTexture = ({ id }: { id: string }) => (
   <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-[0.025]" aria-hidden="true">
@@ -781,13 +785,11 @@ export function MegaMenu() {
               <span className="sm:hidden">Call</span>
             </PhoneLink>
 
-            {/* Restored from 61f25fc / live release 20260810193831 — Assist near Portal */}
+            {/* Support goes to DE's own ticket page, next to Portal. */}
             <a
-              href="https://assist.zoho.com/"
-              target="_blank"
-              rel="noopener noreferrer"
+              href={SUPPORT_HREF}
               className="inline-flex min-h-6 items-center text-base font-medium leading-none text-white/90 transition-colors hover:text-de-magenta-ink"
-              data-testid="utility-zoho-assist"
+              data-testid="utility-support"
             >
               <Monitor className="h-4 w-4 mr-1.5 text-de-magenta-ink shrink-0" />
               <span>Support</span>
@@ -1411,18 +1413,16 @@ export function MegaMenu() {
                 </PhoneLink>
 
                 <a
-                  href="https://assist.zoho.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={SUPPORT_HREF}
                   className="flex items-center gap-3 px-4 py-3 rounded-xl border border-de-hairline bg-de-raised hover:border-white/25 transition-all group"
-                  data-testid="mobile-zoho-assist"
-                  aria-label="Open Support remote session"
+                  data-testid="mobile-support"
+                  aria-label="Get support: submit a ticket"
                 >
                   <div className="w-10 h-10 rounded-lg border border-de-hairline bg-[#0a0a0a] flex items-center justify-center">
                     <Monitor className="h-5 w-5 text-[#D3126A]" aria-hidden="true" />
                   </div>
                   <div>
-                    <div className="text-base text-gray-400">Remote Support</div>
+                    <div className="text-base text-gray-400">Need help?</div>
                     <div className="font-semibold text-white group-hover:text-[#D3126A] transition-colors">Support</div>
                   </div>
                 </a>

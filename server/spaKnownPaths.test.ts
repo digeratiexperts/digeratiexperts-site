@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { isKnownSpaPath, normalizeSpaPath } from "./spaKnownPaths";
+import { isKnownSpaPath, isMissingStaticFilePath, normalizeSpaPath } from "./spaKnownPaths";
 import { MARKETING_REDIRECTS } from "./marketingRedirects";
 import { CAMPAIGN_SLUGS } from "@/data/campaigns";
 import { EXECUTIVE_BRIEFS } from "@/data/executiveBriefs";
@@ -151,5 +151,23 @@ describe("spaKnownPaths", () => {
     expect(normalizeSpaPath("/Pricing")).toBe("/pricing");
     expect(isKnownSpaPath("/Store")).toBe(true);
     expect(isKnownSpaPath("/Pricing")).toBe(true);
+  });
+
+  it("answers a plain 404 for a missing /assets/ file instead of the app shell", () => {
+    // /assets/does-not-exist.js answered 200 with index.html, so a stale chunk or a
+    // mistyped PDF link looked like a working page to browsers and crawlers.
+    expect(isKnownSpaPath("/assets/does-not-exist.js")).toBe(false);
+    expect(isMissingStaticFilePath("/assets/does-not-exist.js")).toBe(true);
+    expect(isMissingStaticFilePath("/assets/legal/agreements/missing.pdf?v=1")).toBe(true);
+    expect(isMissingStaticFilePath("/ASSETS/x.css")).toBe(true);
+    for (const route of ["/", "/legal/msa", "/store", "/support/submit-ticket", "/assetsx", "/resources/blog/assets"]) {
+      expect(isMissingStaticFilePath(route), route).toBe(false);
+    }
+    expect(isKnownSpaPath("/legal/msa")).toBe(true);
+
+    const src = readFileSync(path.resolve(import.meta.dirname, "index.ts"), "utf8");
+    const catchAll = src.slice(src.indexOf('app.get("*"'));
+    expect(catchAll.indexOf("isMissingStaticFilePath(req.path)")).toBeGreaterThan(-1);
+    expect(catchAll.indexOf("isMissingStaticFilePath(req.path)")).toBeLessThan(catchAll.indexOf("sendShell(req, res, isKnownSpaPath(req.path))"));
   });
 });
