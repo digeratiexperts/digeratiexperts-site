@@ -16,7 +16,9 @@ export const baseEstimate: Estimate = {
 };
 
 const coverageLabels: Record<CoverageHours, string> = {
-  business: "Business hours", extended: "Extended hours", "always-on": "24/7 monitoring",
+  business: "Business hours",
+  extended: "Extended hours",
+  "always-on": "24/7 MDR (on Enterprise or as a paid add-on)",
 };
 const complianceLabels: Record<ComplianceLevel, string> = {
   standard: "Standard", regulated: "Regulated", governance: "Enterprise governance",

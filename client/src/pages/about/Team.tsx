@@ -66,7 +66,7 @@ export default function Team() {
       layout="chapters"
       eyebrow="About · Team"
       title="Meet the people behind your IT."
-      subtitle="From Chandler, Joseph Petro leads the people responsible for your support tickets, systems and security. He stays involved from the first assessment through key decisions about your technology."
+      subtitle={`From Chandler, ${TEAM_OWNER.name} leads the people responsible for your support tickets, systems and security. He stays involved from the first assessment through key decisions about your technology.`}
       breadcrumbs={[{ label: "About" }, { label: "Team" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">

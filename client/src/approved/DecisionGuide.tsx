@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowRight, ArrowUpRight, Phone, MessageSquareText } from "lucide-react";
 import { ReviewsList, ReviewChip } from "@/pages/homepage-v2/sections/Reviews";
 import { PRIMARY_PHONE } from "@/data/companyContact";
+import { TEAM_OWNER } from "@/data/teamProfile";
 import "./decision.css";
 
 const paths = [
@@ -59,13 +60,13 @@ export function Founder() {
   return <>
     <section className="de-founder de-frame" aria-labelledby="founder-title">
       <figure>
-        <img src="/images/founder/joe-petro-studio-blazer-white.webp" width="768" height="1024" loading="lazy" alt="Joseph Petro, founder of Digerati Experts" />
-        <figcaption><strong>Joseph Petro</strong><span>Founder &amp; Chief Technology Strategist</span></figcaption>
+        <img src="/images/founder/joe-petro-studio-blazer-white.webp" width="768" height="1024" loading="lazy" alt={TEAM_OWNER.name + ", founder of Digerati Experts"} />
+        <figcaption><strong>{TEAM_OWNER.name}</strong><span>{TEAM_OWNER.role}{TEAM_OWNER.title && " & " + TEAM_OWNER.title}</span></figcaption>
       </figure>
       <div>
         <div className="de-overline">Chandler, Arizona</div>
         <h2 id="founder-title">Meet the person behind your IT plan.</h2>
-        <p>Joe Petro works directly on your assessment, infrastructure design and key decisions. If a new system is recommended, you can ask him what problem it solves and what can wait.</p>
+        <p>{TEAM_OWNER.name} works directly on your assessment, infrastructure design and key decisions. If a new system is recommended, you can ask him what problem it solves and what can wait.</p>
         <a href="/about/team" className="de-inline">Meet Joe <ArrowRight /></a>
         <div className="de-founder-links">
           <a href="/about/client-bill-of-rights">Your rights as a client <ArrowUpRight /></a>

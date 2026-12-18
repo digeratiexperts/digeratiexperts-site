@@ -126,6 +126,7 @@
   text-align:center;
   letter-spacing:-.02em;
 }
+.studio-buttons a[href^="tel:"]{white-space:nowrap}
 .studio-buttons :is(a,button):is(.bg-transparent,.border,.border-white\/20),.studio-note button{border-color:#27262b8a;color:var(--studio-ink);background:transparent}
 .studio-buttons :is(a,button):is(.border,.bg-transparent):hover,.studio-note button:hover{background:#11111b;color:white}
 .studio-note,.studio-buttons p[class*="text-white/"]{color:#504d55;font-size:1rem;line-height:1.52;max-width:55ch}

@@ -14,11 +14,23 @@ const NOWRAP = '<span className="whitespace-nowrap">{PRIMARY_PHONE.display}</spa
 describe("the phone number in running text stays on one line", () => {
   it.each([
     "sections/DigeratiTestimonialsSection.tsx",
-    "industries/Nonprofits.tsx",
-    "industries/RealEstate.tsx",
+    "../components/site/chapters.tsx",
   ])("%s", (file) => {
     const src = read(file);
     expect(src).toContain(NOWRAP);
     expect(src.replaceAll(NOWRAP, "")).not.toMatch(/[—·]\s*\{PRIMARY_PHONE\.display\}/);
   });
+
+  it.each(["Nonprofits", "RealEstate", "Healthcare", "AnimalHospitals", "LawFirms", "Accounting"])(
+    "keeps the %s phone action intact in the shared industry page",
+    (page) => {
+      const source = read("industries/" + page + ".tsx");
+      expect(source).toContain("<IndustryPage sector={sector}");
+      expect(source).not.toContain("PRIMARY_PHONE.display");
+      const industry = read("industries/IndustryPage.tsx");
+      expect(industry).toContain('secondary={phoneAction("Call " + PRIMARY_PHONE.display)}');
+      expect(industry).toContain("<ClosingCta");
+      expect(read("../approved/studio.css")).toMatch(/\.studio-buttons a\[href\^="tel:"\]\s*\{\s*white-space:\s*nowrap/);
+    },
+  );
 });
