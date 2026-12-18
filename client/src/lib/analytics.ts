@@ -412,6 +412,10 @@ function trackMarketing(gaEvent: string, metaEvent: string, params?: Record<stri
 }
 
 export const analytics = {
+  publicAction(event: "open_site_search" | "choose_business_role" | "compare_support_models" | "view_industry_step" | "view_service_step" | "discuss_estimate" | "start_assessment" | "read_example_report") {
+    track(event, { event_category: "engagement" });
+  },
+
   leadCaptured(source: string, method: string = "form") {
     trackMarketing("generate_lead", "Lead", { source, method, event_category: "conversion" });
   },

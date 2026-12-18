@@ -40,7 +40,12 @@ try {
     await page.getByRole('alertdialog').waitFor();
     const link = page.getByRole('link', { name: 'Sign in in a new tab' });
     assert.equal(await link.getAttribute('target'), '_blank');
-    assert.match(await link.getAttribute('href'), /^https:\/\/portal\.digeratiexperts\.com\/portal\/login\?/);
+    // The local review must keep drafts on this origin. Production host
+    // selection is covered separately by client/src/lib/portalUrls.test.ts.
+    const login = new URL(await link.getAttribute('href'), page.url());
+    assert.equal(login.origin, new URL(page.url()).origin);
+    assert.equal(login.pathname, '/portal/login');
+    assert.deepEqual([...login.searchParams], [['returnTo', '/portal']]);
     await page.getByRole('button', { name: "I've signed in" }).click();
     await page.getByRole('alert').filter({ hasText: 'not restored yet' }).waitFor();
     identity = 'example-b';

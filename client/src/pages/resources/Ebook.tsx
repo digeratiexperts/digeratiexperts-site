@@ -87,7 +87,7 @@ const chapters: Chapter[] = [
     ].join(" "),
     content: (
       <>
-        <div className="bg-gradient-to-r from-de-raised to-de-bg border-l-4 border-[#D3126A] p-6 rounded-r-lg mb-8">
+        <div className="border-y border-white/20 py-6 mb-8 text-xl">
           <p className="text-white/90 leading-relaxed">
             In today's interconnected world, cybersecurity risk assessment isn't just a technical exercise—it's a business imperative. As digital threats continue to evolve in sophistication and frequency, organizations of all sizes must understand their vulnerabilities and take proactive steps to protect their assets, data, and reputation.
           </p>
@@ -117,7 +117,7 @@ const chapters: Chapter[] = [
           </p>
         </ExampleScenario>
 
-        <div className="bg-de-bg border-l-4 border-[#D3126A] p-5 my-6 rounded-r-lg">
+        <div className="bg-de-raised px-6 py-5 my-6 rounded-lg">
           <p className="text-de-accent-ink font-semibold">
             Key Lesson: The organizations that survive cyber attacks aren't necessarily the ones with the biggest budgets—they're the ones that understand their risks and address them systematically.
           </p>
@@ -153,8 +153,8 @@ const chapters: Chapter[] = [
             { title: "Impact Analysis", text: "Determine the potential business impact of different security incidents, including financial, operational, legal, and reputational consequences." },
             { title: "Risk Prioritization", text: "Rank risks based on their likelihood and potential impact to focus resources on the most critical areas." }
           ].map((item, idx) => (
-            <div key={idx} className="bg-gradient-to-r from-de-raised to-de-bg border border-de-hairline p-5 rounded-xl border-l-4 border-l-[#D3126A] hover:shadow-lg hover:shadow-none transition-all">
-              <h4 className="font-bold text-[#D3126A] mb-2">{item.title}</h4>
+            <div key={idx} className="border-t border-white/20 py-5">
+              <h4 className="font-bold text-de-accent-ink mb-2">{item.title}</h4>
               <p className="text-white/60">{item.text}</p>
             </div>
           ))}
@@ -225,7 +225,7 @@ const chapters: Chapter[] = [
             { title: "Insufficient Logging", text: "Many organizations can't answer basic questions about their security events because they lack adequate logging and monitoring." }
           ].map((item, idx) => (
             <div key={idx} className="bg-gradient-to-br from-de-raised to-de-bg border border-de-hairline p-5 rounded-xl hover:border-[#D3126A]/40 transition-colors">
-              <h4 className="font-bold text-[#D3126A] mb-2">{item.title}</h4>
+              <h4 className="font-bold text-de-accent-ink mb-2">{item.title}</h4>
               <p className="text-white/60 text-sm">{item.text}</p>
             </div>
           ))}
@@ -287,14 +287,14 @@ const chapters: Chapter[] = [
             { title: "Reputational Impact", text: "Customer trust erosion, brand damage, competitive disadvantage, and potential loss of business relationships." },
             { title: "Legal & Regulatory Impact", text: "Compliance violations, regulatory fines, litigation costs, and contractual penalties." }
           ].map((item, idx) => (
-            <div key={idx} className="bg-de-bg border-l-4 border-[#D3126A] p-5 rounded-r-lg">
+            <div key={idx} className="border-t border-white/20 py-5">
               <h4 className="font-bold text-white mb-2">{item.title}</h4>
               <p className="text-white/60">{item.text}</p>
             </div>
           ))}
         </div>
 
-        <div className="bg-de-bg border-l-4 border-[#D3126A] p-5 my-6 rounded-r-lg">
+        <div className="bg-de-raised px-6 py-5 my-6 rounded-lg">
           <p className="text-de-accent-ink font-semibold">
             Pro Tip: When quantifying risk, don't just consider the worst-case scenario. Calculate expected annual loss (EAL) by multiplying the impact by the annual probability of occurrence. This provides a more realistic basis for investment decisions.
           </p>
@@ -472,7 +472,7 @@ export default function Ebook() {
     setCurrentChapter(index);
     setShowCover(false);
     setShowTOC(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }, [currentChapter]);
 
   const nextChapter = useCallback(() => {
@@ -552,7 +552,7 @@ export default function Ebook() {
         </div>
       )}
 
-      <main className={showCover ? "" : "de-nav-clear pb-20"}>
+      <main id="main-content" tabIndex={-1} className={showCover ? "" : "de-nav-clear pb-20"}>
         {showCover && (
           <>
             <PageHero
@@ -561,24 +561,24 @@ export default function Ebook() {
               title="Defending the Digital Realm"
               lede="A Cyber Risk Assessment Framework for Modern Businesses"
               aside={
-                <div className="mx-auto max-w-xs lg:ml-auto lg:mr-0">
-                  <img
-                    src={ebookCover}
-                    alt="Defending the Digital Realm ebook cover"
-                    loading="eager"
-                    decoding="async"
-                    width={448}
-                    height={580}
-                    className="w-full rounded-xl border border-white/10 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)]"
-                    data-testid="img-ebook-cover"
-                  />
-                </div>
+                <nav className="resource-book-index" aria-label="Open a chapter">
+                  <h2>Read by chapter</h2>
+                  <ol>
+                    {chapters.map((chapter, index) => (
+                      <li key={chapter.id}>
+                        <button type="button" onClick={() => goToChapter(index)}>
+                          <span>{index + 1}</span>{chapter.title}
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
               }
               asideOnMobile
               actions={
                 <>
                   <Button
-                    onClick={() => setShowCover(false)}
+                    onClick={() => goToChapter(currentChapter)}
                     className="min-h-12 bg-[#D3126A] px-7 text-base font-semibold text-white hover:bg-[#b80f5c]"
                     data-testid="button-start-reading"
                   >
@@ -672,7 +672,7 @@ export default function Ebook() {
                             onClick={() => goToChapter(idx)}
                             className={`w-full text-left p-4 rounded-xl transition-all ${
                               currentChapter === idx
-                                ? 'bg-gradient-to-r from-[#D3126A]/20 to-[#D3126A]/10 border-l-4 border-[#D3126A] text-white'
+                                ? 'bg-de-raised underline underline-offset-4 text-white'
                                 : 'hover:bg-white/5 text-white/60 hover:text-white'
                             }`}
                           >
@@ -842,7 +842,7 @@ export default function Ebook() {
                     </Button>
                     
                     <div className="flex items-center gap-3">
-                      {chapters.map((_, idx) => (
+                      {chapters.map((chapter, idx) => (
                         <button
                           key={idx}
                           onClick={() => goToChapter(idx)}
@@ -851,6 +851,7 @@ export default function Ebook() {
                               ? 'bg-[#D3126A] scale-125'
                               : 'bg-white/20 hover:bg-white/35'
                           }`}
+                          aria-label={chapter.title} aria-current={currentChapter === idx ? "step" : undefined}
                           data-testid={`page-dot-${idx}`}
                         />
                       ))}

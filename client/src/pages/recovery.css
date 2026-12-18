@@ -1,0 +1,6 @@
+.page-recovery{background:#fff;padding:clamp(1.5rem,3.5vw,3rem);color:var(--studio-ink);border-radius:.75rem}
+.page-recovery label{display:block;margin-bottom:1rem;font-size:1.3rem;line-height:1.2;font-weight:650}
+.page-recovery input{width:100%;min-height:3.25rem;padding:.6rem .85rem;font-size:1rem;border:1px solid #68646a;border-radius:.4rem;margin-bottom:1.25rem}
+.page-recovery a{display:block;width:100%;padding:.8rem 0;border-bottom:1px solid var(--studio-rule);font-weight:550;color:#9e0049}
+.page-recovery a:hover{text-decoration:underline}
+.page-recovery p a{display:inline;text-decoration:underline}

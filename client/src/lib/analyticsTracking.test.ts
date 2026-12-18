@@ -38,6 +38,18 @@ function consent(value = accepted) { storage.set("de_cookie_consent_v2", JSON.st
 function views() { return commands.filter(a => a[0] === "event" && a[1] === "page_view"); }
 
 describe("GA4 consent and pageview ownership", () => {
+  it("reports a fixed public action only after analytics consent", async () => {
+    api.analytics.publicAction("discuss_estimate");
+    expect(commands).toHaveLength(0);
+    consent();
+    api.initAnalytics();
+    api.reportPageReady("/", "Home"); await Promise.resolve();
+    api.analytics.publicAction("discuss_estimate");
+    const actions = commands.filter(a => a[1] === "discuss_estimate");
+    expect(actions).toHaveLength(1);
+    expect(JSON.stringify(actions)).not.toMatch(/users=|sites=|industry=|private/);
+  });
+
   it("keeps only the denied-by-default queue in the HTML", () => {
     const html = fs.readFileSync(new URL("../../index.html", import.meta.url), "utf8");
     expect(html).toContain("'analytics_storage': 'denied'");

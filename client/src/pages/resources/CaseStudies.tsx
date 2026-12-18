@@ -1,11 +1,39 @@
 import { PageTemplate } from "@/components/PageTemplate";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Info } from "lucide-react";
+import { ArrowRight, Printer } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
 import { Link } from "wouter";
 import { allCaseStudiesForListing, type CaseStudy } from "@/data/caseStudies";
 import { CTA } from "@/lib/ctaCopy";
 import { Chapter, ClosingCta, Container, FactStrip, HeroActions } from "@/components/site/chapters";
+import "./discussion.css";
+
+const examples = [
+  {
+    sector: "Law firms",
+    title: "A settlement wire is due this afternoon.",
+    detail: "A reply in a familiar email thread gives your bookkeeper new bank details for the transfer. The approving partner has already signed off on the original payment.",
+    prompt: "Who can put the wire on hold, and how would you reach the recipient?",
+    record: "trust account review",
+    href: "/industries/law-firms#scenario",
+  },
+  {
+    sector: "Healthcare",
+    title: "The schedule disappears at opening time.",
+    detail: "Patients have arrived. Neither front desk computer can open the schedule, but the phones still work.",
+    prompt: "Where would the receptionist find your downtime plan?",
+    record: "downtime drill",
+    href: "/industries/healthcare#scenario",
+  },
+  {
+    sector: "Accounting",
+    title: "A seasonal preparer is leaving today.",
+    detail: "Two folders of workpapers still need a reviewer. The preparer is about to turn in the laptop.",
+    prompt: "Who takes over the files before IT closes the account?",
+    record: "seasonal access log",
+    href: "/industries/accounting-finance#scenario",
+  },
+];
 
 const focusAreas = [
   { title: "Healthcare", text: "HIPAA & patient data" },
@@ -24,51 +52,61 @@ function StatusBadge({ study }: { study: CaseStudy }) {
 const labelClass = "font-mono text-xs font-semibold uppercase tracking-[0.16em] text-de-accent-ink";
 
 export default function CaseStudies() {
-  useSEO({
-    title: "Client Case Studies",
-    description:
-      "Arizona client case studies from Digerati Experts — challenge, approach, and outcome by industry.",
-    canonical: "/resources/case-studies",
-  });
   const caseStudies = allCaseStudiesForListing();
   const hasPublished = caseStudies.some((c) => c.status === "published");
+  useSEO({
+    title: hasPublished ? "Client Case Studies" : "Worked Examples for Arizona Businesses",
+    description: hasPublished
+      ? "Arizona client case studies from Digerati Experts — challenge, approach, and outcome by industry."
+      : "Walk through three fictional scenarios involving a settlement wire, a scheduling outage and a seasonal employee’s last day.",
+    canonical: "/resources/case-studies",
+  });
 
   return (
     <PageTemplate
-      title="Case Studies"
-      eyebrow="Client stories"
-      subtitle="Real Arizona engagements, published only with the client’s sign-off."
+      title={hasPublished ? "Case Studies" : "What would your team do?"}
+      eyebrow={hasPublished ? "Client stories" : "Worked examples"}
+      subtitle={hasPublished
+        ? "Real Arizona engagements, published only with the client’s sign-off."
+        : "Bring one of these fictional situations to your next staff meeting. Agree on the first call you’d make, then compare your answer with the sample record."}
       breadcrumbs={[{ label: "Resources", href: "/resources" }, { label: "Case Studies" }]}
       layout="chapters"
-      actions={<HeroActions primary={{ label: CTA.primary, href: "/book" }} />}
+      actions={hasPublished
+        ? <HeroActions primary={{ label: CTA.primary, href: "/book" }} />
+        : <>
+            <HeroActions primary={{ label: "Choose a scenario", href: "#examples" }} />
+            <button className="print-discussion" type="button" onClick={() => window.print()}>
+              <Printer size={18} aria-hidden="true" />Print discussion guide
+            </button>
+          </>}
     >
       {hasPublished && <FactStrip facts={focusAreas} label="Industries covered" />}
 
-      <Chapter tone="well" seam={false}>
+      <Chapter tone="well" seam={false} pattern="none">
         <Container>
           {!hasPublished && (
-            <div className="flex gap-4 border-y border-[var(--de-hairline)] py-8" data-testid="case-studies-empty">
-              <Info className="mt-1 h-5 w-5 shrink-0 text-de-accent-ink" aria-hidden="true" />
-              <div>
-                <h2 className="font-heading text-xl font-semibold text-white">No published case studies yet.</h2>
-                <p className="mt-2 max-w-2xl text-base leading-relaxed text-white/70">
-                  We only publish a client story with that client&rsquo;s written sign-off, so this page stays empty
-                  until one is approved. In the meantime, see how we work in your industry, or read the commitments we
-                  put in writing.
-                </p>
-                <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
-                  <Link href="/industries" className="inline-flex min-h-11 items-center gap-2 font-semibold text-de-magenta-ink hover:underline">
-                    Industries we serve <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Link href="/about/client-bill-of-rights" className="inline-flex min-h-11 items-center gap-2 font-semibold text-de-magenta-ink hover:underline">
-                    Client Bill of Rights <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Link href="/resources/reports/cyber-risk-assessment-sample" className="inline-flex min-h-11 items-center gap-2 font-semibold text-de-magenta-ink hover:underline">
-                    See a sample assessment report <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
+            <section id="examples" aria-labelledby="examples-title" className="case-discussion" data-testid="case-studies-empty">
+              <header>
+                <h2 id="examples-title">Team discussion guide</h2>
+                <p>These examples are fictional. We publish client stories only with written permission.</p>
+              </header>
+              <div className="case-prompts">
+                {examples.map(({ sector, title, detail, prompt, record, href }) => (
+                  <article key={href}>
+                    <p className="case-field">{sector}</p>
+                    <h3>{title}</h3>
+                    <p>{detail}</p>
+                    <p className="case-question">{prompt}</p>
+                    <Link href={href}>View the {record} <ArrowRight size={18} aria-hidden="true" /></Link>
+                  </article>
+                ))}
               </div>
-            </div>
+              <div className="case-links">
+                <Link href="/industries">Industries we serve</Link>
+                <Link href="/about/client-bill-of-rights">Client Bill of Rights</Link>
+                <Link href="/resources/reports/cyber-risk-assessment-sample">Sample assessment report</Link>
+              </div>
+            </section>
           )}
 
           {hasPublished && (
@@ -139,8 +177,8 @@ export default function CaseStudies() {
       <ClosingCta
         tone="paper"
         title="Ready to discuss your environment?"
-        lede="Book an assessment — we’ll map challenges to a practical approach before asking you to buy a stack."
-        primary={{ label: CTA.primary, href: "/book", testId: "button-conversion-assessment" }}
+        lede="Bring a question about your own workflow to a free 30-minute call. We’ll discuss your options and explain what a separate assessment would cover."
+        primary={{ label: "Book a 30-minute call", href: "/book", testId: "button-conversion-assessment" }}
       />
     </PageTemplate>
   );

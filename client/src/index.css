@@ -420,6 +420,11 @@ html.de-marketing-canvas body {
   bottom: calc(var(--de-chrome-inset) + var(--de-cookie-h));
 }
 
+/* Keep the open Ask DE dialog above the fixed navigation on short screens. */
+.de-unified-bar:has([role="dialog"]) {
+  z-index: 70;
+}
+
 /*
  * Glass lives on a static inset layer. Transform (Framer layout/scale) on the
  * same node as backdrop-filter is what made the expanded bar look blurry.

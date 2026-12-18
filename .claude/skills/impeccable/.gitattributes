@@ -1,0 +1,3 @@
+# Preserve both native launcher formats on mixed-platform checkouts.
+scripts/impeccable text eol=lf
+scripts/impeccable.cmd -text whitespace=cr-at-eol

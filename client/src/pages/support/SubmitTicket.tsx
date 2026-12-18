@@ -83,7 +83,7 @@ export default function SubmitTicket() {
 
       toast({
         title: "Ticket submitted",
-        description: "Our support team will follow up shortly.",
+        description: "We received your request.",
       });
       setLocation("/support/ticket-confirmation");
     } catch (error: any) {
@@ -101,8 +101,8 @@ export default function SubmitTicket() {
     <PageTemplate
       layout="chapters"
       eyebrow="Support · Tickets"
-      title="Submit Support Ticket"
-      subtitle="Get help from our support team. Open a ticket and we’ll track it to resolution."
+      title="Submit a support ticket."
+      subtitle="For a routine issue, use the form below. If a system is down or you suspect a breach, call us now."
       breadcrumbs={[{ label: "Support", href: "/about/support" }, { label: "Submit Ticket" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -118,120 +118,148 @@ export default function SubmitTicket() {
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-8">
               <div className="rounded-xl border border-[var(--de-paper-hairline)] bg-white p-6 md:p-8">
-                <h2 className="font-heading text-xl font-semibold text-[#1A1228]">New Support Request</h2>
+                <h2 id="ticket-request-title" className="font-heading text-xl font-semibold text-[#1A1228]">Contact and issue details</h2>
                 <p className="mt-2 text-[#3A3448]">
-                  Please provide as much detail as possible to help us resolve your issue quickly.
+                  All fields are required. Use an email address and phone number you can still access.
                 </p>
-            <form className="mt-6 space-y-6" onSubmit={handleSubmit}>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <Label htmlFor="name" className={labelClass}>Your Name *</Label>
-                  <Input
-                    id="name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="John Smith"
-                    required
-                    data-testid="input-name"
-                    className={`mt-1.5 ${fieldClass}`}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="email" className={labelClass}>Email Address *</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="john@company.com"
-                    required
-                    data-testid="input-email"
-                    className={`mt-1.5 ${fieldClass}`}
-                  />
-                </div>
-              </div>
+                <form aria-labelledby="ticket-request-title" aria-busy={isSubmitting} className="mt-6 space-y-6" onSubmit={handleSubmit}>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div>
+                      <Label htmlFor="name" className={labelClass}>Your Name *</Label>
+                      <Input
+                        id="name" autoComplete="name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="John Smith"
+                        required
+                        data-testid="input-name"
+                        className={`mt-1.5 ${fieldClass}`}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="email" className={labelClass}>Email Address *</Label>
+                      <Input
+                        id="email" autoComplete="email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="john@company.com"
+                        required
+                        data-testid="input-email"
+                        className={`mt-1.5 ${fieldClass}`}
+                      />
+                    </div>
+                  </div>
 
-              <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <Label htmlFor="phone" className={labelClass}>Phone Number *</Label>
-                  <Input
-                    id="phone"
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="(480) 000-0000"
-                    required
-                    data-testid="input-phone"
-                    className={`mt-1.5 ${fieldClass}`}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="priority" className={labelClass}>Priority *</Label>
-                  <Select value={priority} onValueChange={setPriority}>
-                    <SelectTrigger id="priority" data-testid="select-priority" className={`mt-1.5 ${fieldClass}`}>
-                      <SelectValue placeholder="Select priority" />
-                    </SelectTrigger>
-                    <SelectContent className="border-[var(--de-paper-hairline)] bg-white">
-                      <SelectItem value="low" className={selectItemClass}>Low - General Question</SelectItem>
-                      <SelectItem value="medium" className={selectItemClass}>Medium - Minor Issue</SelectItem>
-                      <SelectItem value="high" className={selectItemClass}>High - Production Issue</SelectItem>
-                      <SelectItem value="critical" className={selectItemClass}>Critical - System Down</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div>
+                      <Label htmlFor="phone" className={labelClass}>Phone Number *</Label>
+                      <Input
+                        id="phone" autoComplete="tel"
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="(480) 000-0000"
+                        required
+                        data-testid="input-phone"
+                        className={`mt-1.5 ${fieldClass}`}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="priority" className={labelClass}>Priority *</Label>
+                      <Select value={priority} onValueChange={setPriority}>
+                        <SelectTrigger id="priority" aria-describedby="priority-guide" data-testid="select-priority" className={`mt-1.5 !h-auto py-3 text-left whitespace-normal [&>span]:line-clamp-none ${fieldClass}`}>
+                          <SelectValue placeholder="Select priority" />
+                        </SelectTrigger>
+                        <SelectContent className="border-[var(--de-paper-hairline)] bg-white">
+                          <SelectItem value="low" className={selectItemClass}>Low · Minor issue</SelectItem>
+                          <SelectItem value="medium" className={selectItemClass}>Medium · Partial loss</SelectItem>
+                          <SelectItem value="high" className={selectItemClass}>High · Major disruption</SelectItem>
+                          <SelectItem value="critical" className={selectItemClass}>Critical · Outage or breach</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
 
-              <div>
-                <Label htmlFor="subject" className={labelClass}>Subject *</Label>
-                <Input
-                  id="subject"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Brief description of your issue"
-                  required
-                  data-testid="input-subject"
-                  className={`mt-1.5 ${fieldClass}`}
-                />
-              </div>
+                  <div>
+                    <div id="priority-guide" aria-live="polite" aria-atomic="true" className="mb-5 text-sm leading-relaxed text-[#504a52]">
+                      {priority === "critical" ? (
+                        <div className="rounded-lg border-l-4 border-[#b40054] bg-[#fff1f6] px-4 py-3 text-[#31162a]">
+                          <p className="font-semibold">For a breach or an outage, call support now.</p>
+                          <PhoneLink className="inline-flex min-h-11 items-center font-semibold text-[#a00049] underline underline-offset-4">
+                            Call {PRIMARY_PHONE.display}
+                          </PhoneLink>
+                          <p>After hours, use the emergency contact in your service agreement.</p>
+                        </div>
+                      ) : priority === "high" ? (
+                        "Choose high if a key function is unavailable and work is severely disrupted."
+                      ) : priority === "medium" ? (
+                        "Choose medium if part of a system is unavailable but you can still work."
+                      ) : (
+                        "Choose low for a general question or a small issue with a workaround."
+                      )}
+                    </div>
+                    <Label htmlFor="subject" className={labelClass}>Subject *</Label>
+                    <Input
+                      id="subject"
+                      aria-describedby="ticket-description-help"
+                      value={subject}
+                      onChange={(e) => setSubject(e.target.value)}
+                      placeholder="For example, the office Wi-Fi is offline"
+                      required
+                      data-testid="input-subject"
+                      className={`mt-1.5 ${fieldClass}`}
+                    />
+                  </div>
 
-              <div>
-                <Label htmlFor="description" className={labelClass}>Detailed Description *</Label>
-                <Textarea
-                  id="description"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Please describe your issue in detail. Include any error messages, when the issue started, and steps you've already tried."
-                  rows={8}
-                  required
-                  data-testid="textarea-description"
-                  className={`mt-1.5 h-auto ${fieldClass}`}
-                />
-              </div>
+                  <div>
+                    <Label htmlFor="description" className={labelClass}>What happened? *</Label>
+                    <p id="ticket-description-help">Include when the issue started, who is affected and what you tried. Keep passwords, verification codes and private records out of both the subject and description.</p>
+                    <Textarea
+                      id="description"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      aria-describedby="ticket-description-help"
+                      placeholder="Describe what you saw and how it affected your work."
+                      rows={6}
+                      required
+                      data-testid="textarea-description"
+                      className={`mt-1.5 h-auto ${fieldClass}`}
+                    />
+                  </div>
 
-              <Button
-                type="submit"
-                size="lg"
-                variant="brand"
-                disabled={isSubmitting}
-                className="h-12 w-full font-semibold"
-                data-testid="button-submit-ticket"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Submitting…
-                  </>
-                ) : (
-                  "Submit Support Ticket"
-                )}
-              </Button>
-            </form>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    variant="brand"
+                    disabled={isSubmitting}
+                    aria-busy={isSubmitting}
+                    className="h-12 w-full font-semibold"
+                    data-testid="button-submit-ticket"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Submitting…
+                      </>
+                    ) : (
+                      "Submit Support Ticket"
+                    )}
+                  </Button>
+                </form>
+                <p className="sr-only" role="status">{isSubmitting ? "Submitting your ticket. Please wait." : ""}</p>
+                <a href="/legal/privacy-policy" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[#a00049] underline underline-offset-4">
+                  How we handle your information
+                </a>
               </div>
             </div>
 
             <aside className="space-y-8 lg:col-span-4">
               <section>
-                <h2 className="font-heading text-lg font-semibold text-[#1A1228]">Response Times</h2>
+                <h2 className="font-heading text-lg font-semibold text-[#1A1228]">Managed service response targets</h2>
+                <p className="mt-2 text-sm leading-relaxed text-[#3A3448]">
+                  These targets cover the first response. Resolution time varies by issue. Your signed agreement defines coverage.
+                </p>
                 {/* The four tiers of client/src/pages/legal/SLA.tsx, verbatim. */}
                 <dl className="mt-3 border-t border-[var(--de-paper-hairline)]">
                   <div className="border-b border-[var(--de-paper-hairline)] py-3">
@@ -258,8 +286,8 @@ export default function SubmitTicket() {
 
               {hasPublicPhone() && (
                 <section>
-                  <h2 className="font-heading text-lg font-semibold text-[#1A1228]">Need Immediate Help?</h2>
-                  <p className="mb-2 mt-2 text-[#3A3448]">For urgent issues, call us directly:</p>
+                  <h2 className="font-heading text-lg font-semibold text-[#1A1228]">Can’t wait for a reply?</h2>
+                  <p className="mb-2 mt-2 text-[#3A3448]">Call us directly for an urgent issue.</p>
                   <PhoneLink
                     className="inline-flex min-h-11 items-center text-2xl font-semibold text-de-magenta-paper-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899]"
                   >
@@ -269,9 +297,9 @@ export default function SubmitTicket() {
               )}
 
               <section className="border-t border-[var(--de-paper-hairline)] pt-8">
-                <h2 className="font-heading text-lg font-semibold text-[#1A1228]">Emergency Contact</h2>
+                <h2 className="font-heading text-lg font-semibold text-[#1A1228]">After hours</h2>
                 <p className="mt-2 text-sm leading-relaxed text-[#3A3448]">
-                  For after-hours emergencies, active clients can use our emergency hotline, as stated in your signed agreement.
+                  For emergencies, active clients can use the hotline listed in their signed agreement.
                 </p>
               </section>
             </aside>

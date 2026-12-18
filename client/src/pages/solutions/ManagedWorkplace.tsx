@@ -1,11 +1,11 @@
+import { EmployeeChange } from "./ServiceTools";
+import { ServiceWalkthrough, ServiceNext } from "../ServiceWalkthrough";
 import { useState } from "react";
 import { PageTemplate } from "@/components/PageTemplate";
 import { useSEO } from "@/hooks/useSEO";
 import { ServiceJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 import { pricing } from "@/data/pricing";
-import { CTA } from "@/lib/ctaCopy";
 import {
-  Shield,
   Users,
   ArrowRight,
   Zap,
@@ -27,11 +27,9 @@ import {
   Container,
   ChapterHeader,
   ClosingCta,
-  FactStrip,
   FaqChapter,
   FeatureGrid,
   HeroActions,
-  HeroFacts,
   StepRail,
   buttonPrimary,
   cardDark,
@@ -54,7 +52,7 @@ const workplaceData = {
         "Email/collab admin",
         "Basic onboarding/offboarding"
       ],
-      outcomes: ["New hires ready in 1 day", "Consistent access controls"],
+      outcomes: ["Access planned before day one", "Consistent access controls"],
       not_included: ["Privileged access management", "Advanced DLP", "Custom compliance reporting", "Advanced conditional access"]
     },
     {
@@ -70,7 +68,7 @@ const workplaceData = {
         "Quarterly business reviews",
         "Enhanced device compliance"
       ],
-      outcomes: ["Reduced SaaS sprawl", "Offboarding in minutes"],
+      outcomes: ["Reduced SaaS sprawl", "Coordinated offboarding"],
       not_included: ["PAM/privileged access", "Advanced DLP"]
     },
     {
@@ -98,7 +96,7 @@ const workplaceData = {
   ],
   compareRows: [
     { feature: "Onboarding automation (HR→Identity→Apps)", essentials: true, business: true, enterprise: true },
-    { feature: "Offboarding in minutes (full access revocation)", essentials: "basic", business: true, enterprise: true },
+    { feature: "Coordinated offboarding (full access revocation)", essentials: "basic", business: true, enterprise: true },
     { feature: "MFA + Conditional Access policies", essentials: "basic", business: "advanced", enterprise: "zero-trust" },
     { feature: "Device baseline + compliance policies", essentials: true, business: "enhanced", enterprise: "custom" },
     { feature: "App access + role mapping", essentials: true, business: true, enterprise: true },
@@ -137,8 +135,8 @@ const workplaceData = {
 };
 
 const outcomes = [
-  { icon: UserPlus, text: "New hires ready in 1 day", detail: "Email, SSO, apps, device baseline—all configured" },
-  { icon: UserMinus, text: "Offboarding completed in minutes", detail: "Full access revocation, data transfer, audit trail" },
+  { icon: UserPlus, text: "Access planned before day one", detail: "Email, SSO, apps, device baseline—all configured" },
+  { icon: UserMinus, text: "A documented exit process", detail: "Full access revocation, data transfer, audit trail" },
   { icon: Laptop, text: "Reduce tool sprawl", detail: "License + access governance across all SaaS apps" },
   { icon: Lock, text: "MFA + conditional access everywhere", detail: "Consistent login security for every user" },
   { icon: Zap, text: "Fewer support tickets", detail: "Standard baselines reduce endpoint issues" }
@@ -148,7 +146,7 @@ const howItWorks = [
   {
     step: 1,
     title: "Discovery Call",
-    description: "15–25 minute call to understand your current tools, team size, and security requirements",
+    description: "30-minute call to understand your current tools, team size, and security requirements",
     icon: Phone
   },
   {
@@ -180,7 +178,7 @@ export default function ManagedWorkplace() {
 
   useSEO({
     title: "Managed Workplace - Identity, Devices & Apps Management | Digerati Experts",
-    description: "We manage identity, devices, email, and app access so your staff stays productive and your business stays protected. New hires ready in 1 day.",
+    description: "We manage identity, devices, email, and app access so your staff stays productive and your business stays protected. Access planned before day one.",
     canonical: "/solutions/managed-workplace"
   });
 
@@ -194,30 +192,22 @@ export default function ManagedWorkplace() {
       layout="chapters"
       eyebrow="Solutions · Identity, devices & apps"
       title="Managed Workplace"
-      subtitle="We manage identity, devices, email, and app access so your staff stays productive—and your business stays protected. New hires ready in 1 day, not a week."
+      subtitle="Give new employees the right laptop, email and apps. When someone changes jobs or leaves, know who will update their access."
       breadcrumbs={[{ label: "Solutions", href: "/solutions" }, { label: "Managed Workplace" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
           <HeroActions
-            primary={{ label: CTA.primary, href: "/book", testId: "btn-hero-consultation" }}
+            primary={{ label: "Book a 30-minute call", href: "/book?topic=managed-workplace", testId: "btn-hero-consultation" }}
             secondary={{ label: "See packages", href: "#packages" }}
           />
         </div>
       }
-      heroAside={
-        <HeroFacts
-          title="Packages at a glance"
-          rows={workplaceData.packages.map((pkg) => ({
-            label: pkg.name.replace("Workplace ", ""),
-            value: pkg.starting_price ? `From $${pkg.starting_price}/user/mo` : "Custom pricing",
-          }))}
-          footnote="Per-user pricing with a monthly minimum. Final scope is confirmed on a discovery call."
-        />
-      }
+      heroAsideOnMobile
+      heroAside={<EmployeeChange items={workplaceData.packages} />}
     >
       <ServiceJsonLd
         name="Managed Workplace"
-        description="We manage identity, devices, email, and app access so your staff stays productive and your business stays protected. New hires ready in 1 day."
+        description="We manage identity, devices, email, and app access so your staff stays productive and your business stays protected. Access planned before day one."
         url="/solutions/managed-workplace"
       />
       <BreadcrumbJsonLd items={[
@@ -226,22 +216,15 @@ export default function ManagedWorkplace() {
         { name: "Managed Workplace", url: "/solutions/managed-workplace" }
       ]} />
 
-      <FactStrip
-        label="Managed Workplace at a glance"
-        facts={[
-          { icon: Shield, title: "Zero-trust access policies" },
-          { icon: UserPlus, title: "Onboarding automation" },
-          { icon: Laptop, title: "Standardized device baseline" },
-        ]}
-      />
+      <ServiceWalkthrough topic="managed-workplace" />
 
       <Chapter tone="well" seam={false}>
         <Container>
           <ChapterHeader
             tone="well"
             eyebrow="Outcomes"
-            title="Measurable Business Outcomes"
-            lede="What you actually get with Managed Workplace—not just features, but results"
+            title="Consistent devices, sign-ins and app access"
+            lede="Keep setup, access changes and departures on one agreed checklist."
           />
           <FeatureGrid
             tone="well"
@@ -255,7 +238,7 @@ export default function ManagedWorkplace() {
           <ChapterHeader
             tone="paper"
             eyebrow="Process"
-            title="How It Works"
+            title="From access approval to a working device"
             lede="Three simple steps to a managed workplace"
           />
           <StepRail tone="paper" steps={howItWorks.map((st) => ({ title: st.title, text: st.description }))} />
@@ -331,7 +314,7 @@ export default function ManagedWorkplace() {
 
                 <div className="mt-auto pt-6">
                   <a
-                    href="/book"
+                    href="/book?topic=managed-workplace"
                     className={`${buttonPrimary("surface")} w-full`}
                     data-testid={`btn-package-${pkg.sku}`}
                   >
@@ -431,10 +414,12 @@ export default function ManagedWorkplace() {
         </Container>
       </Chapter>
 
+      <ServiceNext topic="managed-workplace" />
+
       <ClosingCta
         title="Ready to Simplify Your Workplace?"
-        lede="Book a consultation to discuss your team's needs. Get a quote within one business day."
-        primary={{ label: CTA.primary, href: "/book", testId: "btn-final-consultation" }}
+        lede="Bring your next hiring date. We’ll discuss your team’s needs on a free 30-minute call and agree on the next step."
+        primary={{ label: "Book a 30-minute call", href: "/book?topic=managed-workplace", testId: "btn-final-consultation" }}
         phoneTestId="btn-final-call"
       />
     </PageTemplate>

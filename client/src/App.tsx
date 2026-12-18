@@ -5,11 +5,13 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { HelmetProvider } from "react-helmet-async";
-import NotFound from "@/pages/not-found";
+
 import { lazy, Suspense, useEffect } from "react";
 import { isAnalyticsDocumentContextCurrent } from "@/lib/analyticsNavigation";
 import { ScrollProgress } from "@/components/ScrollProgress";
-import { ExitIntentPopup } from "@/components/ExitIntentPopup";
+import { usePublicNavigation } from "@/approved/usePublicNavigation";
+import { studioFor } from "@/approved/studioFor";
+import { PageStyles } from "@/approved/PageStyles";
 import { StickyCTABar } from "@/components/StickyCTABar";
 import { SiteBottomBar } from "@/components/SiteBottomBar";
 import { MarketingChrome } from "@/components/MarketingChrome";
@@ -28,6 +30,7 @@ import { StagingReviewBadge } from "@/components/StagingReviewBadge";
 import { isDoor2Path } from "@/lib/isDoor2Path";
 import { isWarehousePath } from "@/lib/warehousePaths";
 
+const NotFound = lazy(() => import("@/pages/not-found"));
 const SolutionsIndex = lazy(() => import("@/pages/solutions/SolutionsIndex"));
 const ManagedITSupport = lazy(() => import("@/pages/solutions/ManagedITSupport"));
 const ProActiveITEcosystemPage = lazy(() => import("@/pages/solutions/ProActiveITEcosystemPage"));
@@ -98,6 +101,8 @@ const TicketConfirmation = lazy(() => import("@/pages/support/TicketConfirmation
 const GenericServicePage = lazy(() => import("@/pages/GenericServicePage"));
 
 // Location pages
+const DocumentIndex = lazy(() => import("@/pages/resources/DocumentIndex"));
+const LocationsIndex = lazy(() => import("@/pages/locations/LocationsIndex"));
 const ChandlerAZ = lazy(() => import("@/pages/locations/ChandlerAZ"));
 const PhoenixAZ = lazy(() => import("@/pages/locations/PhoenixAZ"));
 const MesaAZ = lazy(() => import("@/pages/locations/MesaAZ"));
@@ -203,7 +208,7 @@ const HomepageV4 = lazy(() => import("@/pages/versions/v4/HomepageV4"));
 const HomepageV5 = lazy(() => import("@/pages/versions/v5/HomepageV5"));
 const HomepageV6 = lazy(() => import("@/pages/versions/v6/HomepageV6"));
 const HomepageV7 = lazy(() => import("@/pages/versions/v7/HomepageV7"));
-const HomepageV2 = lazy(() => import("@/pages/homepage-v2/HomepageV2"));
+const HomepageV2 = lazy(() => import("@/approved/Homepage"));
 const HomeClassic = lazy(() => import("@/pages/concepts/HomeClassic"));
 const HomepageV9 = lazy(() => import("@/pages/versions/v9/HomepageV9"));
 const HomepageV10 = lazy(() => import("@/pages/versions/v10/HomepageV10"));
@@ -230,7 +235,7 @@ function Router() {
   if (!isAnalyticsDocumentContextCurrent()) return null;
   return (
     <Switch>
-      {/* Homepage: v2 (Joe, 2026-10-22: approved). The previous homepage is kept at /concepts/home-classic (noindex). */}
+      {/* Approved public homepage. The previous homepage is kept at /concepts/home-classic (noindex). */}
       <Route path="/" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <HomepageV2 />
@@ -425,7 +430,11 @@ function Router() {
           <EfficiencyBeforeAI />
         </Suspense>
       )} />
-      {/* /solutions/business-needs and its families 301 to /store on the server (server/warehouseRoutes.ts); no client twin. */}
+      {/* Mirror the top-level server redirect when visitors follow a client-side link. */}
+      <Route path="/solutions/business-needs">{() => <Redirect to="/store" replace />}</Route>
+      <Route path="/store/solutions">{() => <Redirect to="/store" replace />}</Route>
+      <Route path="/store/order">{() => <Redirect to="/store" replace />}</Route>
+      <Route path="/store/solution/submitted">{() => <Redirect to="/store/solution" replace />}</Route>
       <Route path="/store/solution/submitted/:reference" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <SolutionSubmitted />
@@ -580,6 +589,8 @@ function Router() {
       )} />
 
       {/* Resources Pages */}
+      <Route path="/resources/checklists">{() => <DocumentIndex type="checklist" />}</Route>
+      <Route path="/resources/reports">{() => <DocumentIndex type="report" />}</Route>
       <Route path="/resources" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <ResourcesIndex />
@@ -657,6 +668,7 @@ function Router() {
           <Compliance />
         </Suspense>
       )} />
+      <Route path="/support">{() => <Redirect to="/about/support" replace />}</Route>
       <Route path="/about/support" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <SupportPage />
@@ -807,6 +819,7 @@ function Router() {
       )} />
       
       {/* Location Pages */}
+      <Route path="/locations" component={LocationsIndex} />
       <Route path="/locations/chandler-az" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <ChandlerAZ />
@@ -1321,6 +1334,7 @@ function AppContent() {
   useGlobalShortcuts();
   const [location] = useLocation();
   useStoreChromeGestures(location);
+  usePublicNavigation(location);
   const isPortal = location.startsWith("/portal");
   const isHome = location === "/";
   // / (Version 8), /version-0 (the previous homepage), /version-7, /version-9 and /version-10 mount their own bottom bar.
@@ -1328,6 +1342,7 @@ function AppContent() {
   const hideDoor2HelpDock = isDoor2Path(location) && location.split("?")[0] !== "/store";
   const hideWarehouseChrome = isWarehousePath(location);
   const accent = isPortal ? undefined : accentFor(location);
+  const studioPath = location.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
 
   useEffect(() => {
     document.documentElement.classList.toggle("de-marketing-canvas", !isPortal);
@@ -1342,14 +1357,19 @@ function AppContent() {
       <div
         id="app-canvas"
         data-accent={accent}
+        data-studio={studioFor(location)}
+        data-studio-path={isPortal && studioPath !== "/portal/login" ? undefined : studioPath}
         className={isPortal ? undefined : "de-site-canvas"}
       >
-        <Router />
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <PageStyles page={studioFor(location)} path={studioPath} />
+          <Router />
+        </Suspense>
       </div>
       <MarketingChrome />
       {!ownsBottomBar && !hideDoor2HelpDock && !hideWarehouseChrome && <SiteBottomBar />}
-      <StickyCTABar />
-      <ExitIntentPopup delay={5000} />
+      {/* Public pages already have navigation and contextual calls to action. */}
+      {!studioFor(location) && <StickyCTABar />}
       <CookieConsentBanner />
       <StagingReviewBadge />
     </AnnouncerProvider>

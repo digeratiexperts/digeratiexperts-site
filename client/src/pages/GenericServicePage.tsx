@@ -1,27 +1,20 @@
+import { ServiceHeading } from "./solutions/ServiceHeading";
+import { ServiceBrief, ServiceComparison, ServiceScope, scopeHeadings } from "./solutions/ServiceBrief";
 import { PageTemplate } from "@/components/PageTemplate";
 import { useSEO } from "@/hooks/useSEO";
-import { ServiceMatrix } from "@/components/ServiceMatrix";
-import { ServiceCapabilityMatrix } from "@/components/ServiceCapabilityMatrix";
+import { pricingTiers } from "@/data/pricing";
 import { pageNarratives, type PageNarrative } from "@/pages/routes/pageNarratives";
-import { CTA } from "@/lib/ctaCopy";
+import { stories } from "./serviceStories";
+import { ServiceNext, ServiceWalkthrough } from "./ServiceWalkthrough";
 import {
   Chapter,
   Container,
-  ChapterHeader,
   CheckList,
   ClosingCta,
-  FactStrip,
   FaqChapter,
-  FeatureGrid,
   HeroActions,
-  IndexedList,
-  StepRail,
-  bodyClass,
-  cardPaper,
   inkClass,
 } from "@/components/site/chapters";
-import { Shield, Clock, Award, Users } from "lucide-react";
-import { plateForServiceKey } from "@/components/site/PlateBand";
 
 interface ServiceFeature {
   title: string;
@@ -92,13 +85,19 @@ const eyebrowFromCanonical = (canonical?: string) =>
               ? "Trust"
               : undefined;
 
-/** Facts the site already states elsewhere (SOC, local team, managed protection, SLA). */
-const serviceFacts = [
-  { icon: Shield, title: "Security alert monitoring", text: "24/7 MDR on Enterprise or as a paid add-on" },
-  { icon: Users, title: "Arizona engineering team", text: "Chandler / East Valley operator" },
-  { icon: Award, title: "8 blocks of managed protection", text: "One program, not point tools" },
-  { icon: Clock, title: "Defined response times", text: "SLA-backed support" },
-];
+// Frame the work around the decision on this page. Process steps and plan
+// amounts continue to come from the service narrative and pricing catalog.
+const serviceQuestions: Record<string, [string, string, string]> = {
+  "managed-it-support": ["When should I bring in outside help?", "How a request reaches the right person", "What keeps coming back to the help desk?"],
+  "security-awareness": ["Which habits are worth practicing?", "How we build a training program", "Choose a situation your staff faces"],
+  "data-encryption": ["Where can sensitive files slip through?", "From file inventory to sharing rules", "Which files leave your office?"],
+  "threat-detection": ["What could your team miss?", "How we prepare for an alert", "Who can act on an alert?"],
+  "vcio-strategy": ["When does an IT decision need a second look?", "Preparing your technology plan", "What decision has a deadline?"],
+  "unified-security": ["Where do teams lose track of access?", "How we connect the controls", "Which accounts need a closer look?"],
+  "cloud-backup": ["Where could recovery fall short?", "From the first backup to a test restore", "Which file would you need back first?"],
+  "security-operations": ["What is getting in the way of investigation?", "How monitoring gets underway", "Who reviews your alerts?"],
+  "compliance-reports": ["What can delay a review?", "How we assemble your evidence", "When is your next review?"],
+};
 
 export default function GenericServicePage({
   title,
@@ -108,7 +107,6 @@ export default function GenericServicePage({
   metaDescription,
   features,
   benefits,
-  stat,
   canonical,
   recommendedTier,
   serviceKey,
@@ -126,188 +124,122 @@ export default function GenericServicePage({
   const painPoints = narrative?.painPoints ?? [];
   const process = (narrative?.process ?? []).map((s) => ({ title: s.title, text: s.description }));
   const faqs = (narrative?.faqs ?? []).map((f) => ({ question: f.q, answer: f.a }));
-  const proof = narrative?.proof;
-  // Sourced statistics are labelled as industry context; anything else is an illustration, never a named client.
-  const proofIsSourced = !!proof && /context|dbir|sophos|ibm|verizon/i.test(proof.attribution);
+  const story = serviceKey && stories[serviceKey];
+  const topic = serviceKey ?? "";
+  const [reviewQuestion, processTitle, callTitle] = serviceQuestions[topic] ?? [
+    "When should we review our current setup?", "What happens after the first call?", "What would you like to solve first?",
+  ];
+  const plan = pricingTiers.find(tier => tier.id === recommendedTier);
+  const booking = "/book?topic=" + encodeURIComponent(topic);
+  const isSupport = canonical === "/support/system-status";
+  const mainAction = isSupport
+    ? { label: "Open the Trust Center", href: "/trust/trust-center", testId: "button-hero-assessment" }
+    : { label: "Book a 30-minute call", href: booking, testId: "button-hero-assessment" };
 
+  const startWithScope = ["compliance-reports","security-awareness","unified-security"].includes(topic);
+  const walkthrough = story && <ServiceWalkthrough key={topic} topic={topic} />;
   return (
     <PageTemplate
       layout="chapters"
       title={title}
-      subtitle={subtitle}
+      subtitle={isSupport ? "For a current interruption, tell the Service Desk what stopped working and how many people are affected." : subtitle}
       variant="dark"
-      eyebrow={eyebrowFromCanonical(canonical)}
+      eyebrow={!breadcrumbs ? eyebrowFromCanonical(canonical) : undefined}
+      heroAsideOnMobile
+      heroAside={scopeHeadings[topic] ? <ServiceBrief topic={topic}/> : undefined}
       breadcrumbs={breadcrumbs}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
           <HeroActions
-            primary={{ label: CTA.primary, href: "/book", testId: "button-hero-assessment" }}
-            secondary={features.length > 0 ? { label: "See what's included", href: "#included" } : undefined}
+            primary={mainAction}
+            secondary={isSupport ? { label: "Submit a ticket", href: "/support/submit-ticket" }
+              : features.length > 0 ? { label: "See what's included", href: "#included" } : undefined}
           />
         </div>
       }
     >
-      <FactStrip facts={serviceFacts} label="Why Arizona businesses choose Digerati Experts" />
+      {isSupport ? (
+        <ClosingCta
+          title="Is work at a standstill?"
+          lede="Call the Service Desk for an urgent outage. We can check the affected service and help you decide what to do next."
+          primary={{ label: "Visit the Help Desk", href: "/help-desk", testId: "button-contact" }}
+          phoneTestId="button-call"
+        />
+      ) : (
+        <div data-service={topic}>
+          <div className="de-case-nav"><Container><nav aria-label="On this page">
+            {story && !startWithScope && <a href="#example">{story.record}</a>}
+            {features.length > 0 && <a href="#included">Scope</a>}
+            {story && startWithScope && <a href="#example">{story.record}</a>}
+            {process.length > 0 && <a href="#how-it-works">Getting started</a>}
+            {recommendedTier && <a href="#coverage">Plan coverage</a>}
+            {faqs.length > 0 && <a href="#questions">Questions</a>}
+          </nav></Container></div>
 
-      {/* Section fields follow the Homepage v2 role pattern: ink = proof/decision, paper = reading,
-          signal = how it works. Child primitives keep paper (light) or well (dark) recipes. */}
-      <Chapter tone="ink" seam={false}>
-        <Container>
-          <div className={stat ? "grid items-start gap-10 lg:grid-cols-12 lg:gap-14" : undefined}>
-            <div className={stat ? "lg:col-span-7" : "max-w-3xl"}>
-              <p className="text-xl leading-relaxed text-white/80 md:text-2xl md:leading-relaxed">{description}</p>
-              {narrative?.whoFor && (
-                <p className="mt-6 text-base leading-relaxed text-white/70 md:text-lg">
-                  <span className="font-semibold text-white">Who this is for: </span>
-                  {narrative.whoFor}
-                </p>
+          {!startWithScope && walkthrough}
+
+          <Chapter tone="paper" id="included" className="de-case-content">
+            <Container>
+              <ServiceHeading
+                tone="paper"
+                title={scopeHeadings[topic] || "What’s included?"}
+                lede={narrative?.whoFor || description}
+              />
+              {features.length > 0 && (
+                <ServiceScope topic={topic} features={features} />
               )}
-            </div>
-            {stat && (
-              <div className="lg:col-span-5" data-testid="service-stat-callout">
-                <div className="rounded-xl border border-de-hairline bg-de-raised p-6 md:p-8">
-                  <p className="font-heading text-4xl font-semibold tracking-[-0.02em] text-de-accent-ink md:text-5xl">
-                    {stat.value}
-                  </p>
-                  <p className="mt-3 text-base leading-relaxed text-white/80">{stat.label}</p>
-                  <p className="mt-3 font-mono text-xs uppercase tracking-[0.14em] text-white/55">{stat.source}</p>
-                </div>
-              </div>
-            )}
-          </div>
-        </Container>
-      </Chapter>
-
-      {painPoints.length > 0 && (
-        <Chapter tone="paper" data-testid="section-pain-points">
-          <Container>
-            <ChapterHeader
-              tone="paper"
-              eyebrow="Is this you"
-              title="Does any of this sound familiar?"
-              lede="If two or more feel familiar, this page is for your office."
-            />
-            <IndexedList tone="paper" columns={2} items={painPoints.map((p) => ({ title: p }))} />
-          </Container>
-        </Chapter>
-      )}
-
-      {(features.length > 0 || benefits.length > 0) && (
-        <Chapter tone="signal" id="included" className="scroll-mt-28">
-          <Container>
-            {features.length > 0 && (
-              <>
-                <ChapterHeader
-                  tone="paper"
-                  eyebrow="What you get"
-                  title="What you get"
-                  lede="The working parts of the service, run by our team on the DE stack."
-                />
-                <FeatureGrid tone="paper" items={features.map((f) => ({ title: f.title, text: f.description }))} />
-              </>
-            )}
-            {benefits.length > 0 && (
-              <div
-                className={`grid gap-8 lg:grid-cols-12 lg:gap-14 ${features.length > 0 ? "mt-14 border-t border-[var(--de-paper-hairline)] pt-10" : ""}`}
-              >
-                <h2 className={`font-heading text-2xl font-semibold leading-tight md:text-3xl lg:col-span-4 ${inkClass("paper")}`}>
-                  Outcomes that matter
-                </h2>
-                <div className="lg:col-span-8">
+              {painPoints.length > 0 && (
+                <details data-testid="section-pain-points">
+                  <summary>{reviewQuestion}</summary>
+                  <CheckList tone="paper" items={painPoints} />
+                </details>
+              )}
+              {!story && benefits.length > 0 && (
+                <details>
+                  <summary className={inkClass("paper")}>Expected outcomes</summary>
                   <CheckList tone="paper" items={benefits} />
-                </div>
-              </div>
-            )}
-          </Container>
-        </Chapter>
-      )}
-
-      {process.length > 0 && (
-        <Chapter plate={plateForServiceKey(serviceKey)} tone="ink" data-testid="section-process">
-          <Container>
-            <ChapterHeader
-              tone="well"
-              eyebrow="Engagement"
-              title="How engagement works"
-              lede="A clear path, not a black box of tickets."
-            />
-            <StepRail tone="well" steps={process} />
-          </Container>
-        </Chapter>
-      )}
-
-      {(narrative?.arizonaNote || proof) && (
-        <Chapter tone="paper" data-testid="section-local-proof">
-          <Container>
-            <div className="grid gap-5 md:grid-cols-2">
-              {narrative?.arizonaNote && (
-                <div className={`${cardPaper} p-7 md:p-8`}>
-                  <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-de-magenta-paper-ink">
-                    Arizona operator
-                  </p>
-                  <p className={`text-lg leading-relaxed ${bodyClass("paper")}`}>{narrative.arizonaNote}</p>
-                </div>
+                </details>
               )}
-              {proof && (
-                <div className={`${cardPaper} border-[#D3126A]/35 p-7 md:p-8`}>
-                  <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-de-magenta-paper-ink">
-                    {proofIsSourced ? "Industry context" : "Typical outcome (illustrative, not a named client)"}
-                  </p>
-                  <p className={`text-lg leading-relaxed ${inkClass("paper")}`}>“{proof.quote}”</p>
-                  <p className="mt-3 text-sm text-black/60">{proof.attribution}</p>
+            </Container>
+          </Chapter>
+
+          {startWithScope && walkthrough}
+          {process.length > 0 && (
+            <Chapter id="how-it-works" className="de-case-content" tone="ink" data-testid="section-process">
+              <Container>
+                <div className="svc-sequence">
+                  <h2>{processTitle}</h2>
+                  <ol>{process.map(({title, text}) => (
+                    <li key={title}><h3>{title}</h3><p>{text}</p></li>
+                  ))}</ol>
                 </div>
-              )}
+              </Container>
+            </Chapter>
+          )}
+
+          {plan && (
+            <Chapter id="coverage" className="de-case-content" tone="paper">
+              <Container>
+                <ServiceComparison key={topic} initialPlan={plan} />
+              </Container>
+            </Chapter>
+          )}
+
+          {faqs.length > 0 && (
+            <div id="questions" className="de-case-content" data-testid="section-faqs">
+              <FaqChapter faqs={faqs} title={`Questions about ${title}`} />
             </div>
-          </Container>
-        </Chapter>
-      )}
+          )}
+          <ServiceNext topic={topic} />
 
-      {serviceKey && (
-        <Chapter tone="well">
-          <Container>
-            <ChapterHeader
-              tone="well"
-              eyebrow="Tiers"
-              title="Service tiers"
-              lede="Compare what’s included at each tier."
-            />
-            <ServiceCapabilityMatrix
-              serviceKey={serviceKey}
-              highlightTier={recommendedTier === "it" ? "essentials" : recommendedTier}
-            />
-          </Container>
-        </Chapter>
-      )}
-
-      {recommendedTier && (
-        <Chapter tone="surface">
-          <Container>
-            <ChapterHeader
-              tone="surface"
-              eyebrow="Fit"
-              title="Where this capability typically lives"
-              lede="Fit language, not a ranking. Confirm the operating model in your Cyber Risk Assessment."
-            />
-            <ServiceMatrix variant="full" highlightTier={recommendedTier} showOnlyHighlighted={!!recommendedTier} />
-          </Container>
-        </Chapter>
-      )}
-
-      {faqs.length > 0 && (
-        <div data-testid="section-faqs">
-          <FaqChapter faqs={faqs} title="Questions owners actually ask" />
+          <ClosingCta
+            title={callTitle}
+            lede={(story ? story.handoff + " " : "") + "The 30-minute call is free. We’ll review the scope and cost of any assessment with you before you decide."}
+            primary={{ ...mainAction, testId: "button-contact" }}
+            phoneTestId="button-call"
+          />
         </div>
       )}
-
-      <ClosingCta
-        title={narrative?.ctaHeadline || "Schedule your cyber risk assessment"}
-        lede={
-          narrative?.ctaBody ||
-          "We’ll map risk, stack gaps, and the right next step for your Arizona business, without a hard sell."
-        }
-        primary={{ label: CTA.primary, href: "/book", testId: "button-contact" }}
-        phoneTestId="button-call"
-      />
     </PageTemplate>
   );
 }

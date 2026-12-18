@@ -263,7 +263,7 @@ export default function SolutionSubmitted() {
   return (
     <Door2Frame intensity={0}>
         <MegaMenu />
-        <main className="d2-main de-nav-clear pb-24">
+        <main id="main-content" tabIndex={-1} className="d2-main de-nav-clear pb-24 buy-submitted">
           <div className="max-w-3xl min-w-0">
             <header className="d2-chapter d2-chapter--first d2-no-print" data-testid="submitted-header">
               <StepLabel>SUBMITTED</StepLabel>

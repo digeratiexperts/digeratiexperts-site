@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
+import { BuyScope } from "@/approved/BuyScope";
 import { MegaMenu } from "@/components/MegaMenu";
 import { DigeratiEnhancedFooterSection } from "@/pages/sections/DigeratiEnhancedFooterSection";
 import NotFound from "@/pages/not-found";
@@ -8,7 +9,7 @@ import { useAnnouncer } from "@/components/AccessibleAnnouncer";
 import { useMinWidth, useSolutionDraft } from "@/hooks/useSolutionDraft";
 import { Door2Frame } from "@/components/store/door2/Door2Frame";
 import { ProfileLine, SolutionProfileForm } from "@/components/store/SolutionProfileForm";
-import { HelpRow, StepLabel, StoreAction, StoreChapter, UndoRow } from "@/components/store/door2/primitives";
+import { HelpRow, StoreAction, StoreChapter, UndoRow } from "@/components/store/door2/primitives";
 import { RelationshipCompare } from "@/components/store/door2/RelationshipCompare";
 import { CoverageChips } from "@/components/store/door2/Coverage";
 import { SolutionBar, SolutionRail, type SolutionChromeProps, type SolutionPrimary } from "@/components/store/door2/SolutionChrome";
@@ -48,12 +49,26 @@ const PRIMARY_ADDED = "Added ✓ · Review Your Solution";
 const SECONDARY_ADD = "Add and keep browsing";
 const SECONDARY_REMOVE = "Remove from Your Solution";
 
-const COMPARE_HEADING = "Two ways to have it. Same package, different hands on it.";
-const NO_SUGGESTION_LINE = "Not sure? Help me choose is a real option on the next step.";
-const DELIVERY_HEADING = "Delivery & Setup for this package";
-const DELIVERY_RULE = "DE's rule: remote first, shipped second, on-site only when nothing else will do.";
+const servicePlan: Record<CuratedSolutionFamily["id"], [string, string]> = {
+  it_operations: ["Support request", "Who takes the first call?"],
+  endpoint_devices: ["Device handoff", "Who looks after each device?"],
+  identity_access: ["Employee access", "Who maintains user access?"],
+  email_collaboration: ["Mailbox example", "Who administers your inboxes?"],
+  cybersecurity_operations: ["After-hours example", "Who reviews security alerts?"],
+  network_connectivity: ["Network path", "Who handles a lost connection?"],
+  backup_continuity: ["Recovery exercise", "Who handles backups and restores?"],
+  compliance_risk: ["Evidence request", "Who prepares for a review?"],
+  security_awareness: ["Practice question", "Who coordinates staff training?"],
+  business_communications: ["Call routing example", "Who maintains your phone system?"],
+  hardware_lifecycle: ["Replacement checklist", "Who coordinates replacements?"],
+  documentation_standards: ["Sample procedure", "Who keeps the records current?"],
+  technology_strategy: ["Planning cycle", "Who owns the technology plan?"],
+};
+const NO_SUGGESTION_LINE = "You can select “Help me choose” when you review your request.";
+const DELIVERY_HEADING = "How setup works";
+const DELIVERY_RULE = "We start with remote setup. If that will not work, we look at shipping and then an on-site visit.";
 const FIRST_CHOICE_TAG = "DE's first choice";
-const COVERAGE_HEADING = "Where this sits in DE's eight security blocks";
+const COVERAGE_HEADING = "Related security coverage";
 const HONESTY_LINE =
   "Standalone never means DE runs your IT. It means DE builds this and you, or your IT provider, run it day to day.";
 
@@ -176,11 +191,12 @@ export default function BusinessNeedsFamily() {
   };
 
   const installModes = sortInstallModes(standaloneView.installModes);
+  const [exampleTitle, comparison] = servicePlan[family.id];
 
   return (
-    <Door2Frame intensity={0.28} jelly>
+    <Door2Frame intensity={0} jelly>
         <MegaMenu />
-        <main id="main-content" tabIndex={-1} className="d2-main de-nav-clear pb-24">
+        <main id="main-content" tabIndex={-1} className="d2-main de-nav-clear pb-24 buy-family" data-package={family.id}>
           <div className="d2-layout">
             <div className="min-w-0">
               <header className="d2-chapter d2-chapter--first" data-testid="family-header">
@@ -188,23 +204,27 @@ export default function BusinessNeedsFamily() {
                   <span aria-hidden="true">← </span>All needs
                 </StoreAction>
 
-                <div className="mt-6">
-                  <StepLabel n="02" srText={STORE_STEPS[1].sr}>
-                    Pain or need · {family.label}
-                  </StepLabel>
+                <div className="buy-intro">
+                  <span className="sr-only">{STORE_STEPS[1].sr}</span>
                   <h1 className="d2-h2 d2-measure" data-testid="heading-family">
                     {family.label}
                   </h1>
                   <p className="d2-lede d2-ink d2-measure mt-4">{family.description}</p>
-                  <div className="mt-4 lg:hidden">
+                  <nav className="buy-family-jump" aria-label="Package details">
                     <StoreAction variant="quiet" href="#compare" external testId="jump-compare">
-                      Compare<span aria-hidden="true"> ↓</span>
+                      Compare options
                     </StoreAction>
-                  </div>
+                    <a href="#delivery">Delivery &amp; setup</a>
+                  </nav>
                 </div>
 
+                <section className="buy-brief" aria-label="Planning example">
+                  <p className="buy-brief-note">{exampleTitle}</p>
+                  <BuyScope family={family.id} key={family.id} />
+                </section>
+
                 {outcomes.length > 0 ? (
-                  <ul className="d2-rows d2-measure mt-8" data-testid="family-outcomes">
+                  <ul className="buy-outcomes" aria-label="Service goals" data-testid="family-outcomes">
                     {outcomes.map((outcome) => (
                       <li key={outcome} className="d2-body d2-ink-strong">
                         {outcome}
@@ -228,7 +248,7 @@ export default function BusinessNeedsFamily() {
                 </div>
               </header>
 
-              <StoreChapter id="compare" heading={COMPARE_HEADING} testId="compare-chapter">
+              <StoreChapter id="compare" heading={comparison} testId="compare-chapter">
                 <div className="mt-8">
                   <RelationshipCompare
                     family={family}

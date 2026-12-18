@@ -62,10 +62,12 @@ export default function KnowledgeBase() {
     return categories
       .map((cat) => ({
         ...cat,
-        topics: cat.topics.filter((t) => t.toLowerCase().includes(q)),
+        topics: cat.category.toLowerCase().includes(q) ? cat.topics : cat.topics.filter((t) => t.toLowerCase().includes(q)),
       }))
       .filter((cat) => cat.topics.length > 0);
   }, [searchTerm]);
+
+  const topicCount = filtered.reduce((count, category) => count + category.topics.length, 0);
 
   return (
     <PageTemplate
@@ -90,7 +92,7 @@ export default function KnowledgeBase() {
               <KbSearchField
                 id="kb-search"
                 label="Search knowledge base topics"
-                placeholder="Search topics…"
+                placeholder="Search by topic or category"
                 value={searchTerm}
                 onChange={setSearchTerm}
                 testId="input-search-kb"
@@ -101,18 +103,31 @@ export default function KnowledgeBase() {
               <h2 id="kb-topics-title" className="font-heading text-2xl font-semibold text-[#1A1228]">
                 Browse by category
               </h2>
-              <p className="mb-6 mt-1 text-[#3A3448]">Common client questions, grouped by topic.</p>
+              <p className="mb-6 mt-1 text-[#3A3448]" role="status" aria-atomic="true">
+                {searchTerm.trim()
+                  ? `${topicCount} ${topicCount === 1 ? "topic" : "topics"} found`
+                  : "Common client questions, grouped by topic."}
+              </p>
               {filtered.length === 0 ? (
                 <div className="rounded-xl border border-[var(--de-paper-hairline)] bg-white p-8 text-center">
                   <p className="text-lg font-semibold text-[#1A1228]">No matching topics</p>
                   <p className="mt-2 text-[#3A3448]">
-                    Try a different search, or open a ticket if you need a technician.
+                    Try another search or ask a technician for help.
                   </p>
+                  <div className="kbd-empty-actions">
+                    <button type="button" onClick={() => {
+                      setSearchTerm("");
+                      document.getElementById("kb-search")?.focus();
+                    }}>
+                      Clear search
+                    </button>
+                    <a href="/support/submit-ticket">Submit a ticket</a>
+                  </div>
                 </div>
               ) : (
                 <KbCardGrid cols={3} label="Topic categories">
                   {filtered.map((cat) => (
-                    <KbCard key={cat.category} icon={cat.icon} title={cat.category} sub={`${cat.topics.length} topics`} items={cat.topics} />
+                    <KbCard key={cat.category} icon={cat.icon} title={cat.category} sub={`${cat.topics.length} ${cat.topics.length === 1 ? "topic" : "topics"}`} items={cat.topics} />
                   ))}
                 </KbCardGrid>
               )}

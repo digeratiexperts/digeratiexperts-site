@@ -16,6 +16,18 @@ const phoenix: RouteMeta = {
 };
 
 describe("applyRouteMeta", () => {
+  it("describes the six sector illustrations with their actual format and dimensions", () => {
+    const industries = Object.entries(snapshot).filter(([path]) => path.startsWith("/industries/"));
+    expect(industries).toHaveLength(6);
+    for (const [, page] of industries) {
+      const html = applyRouteMeta(shell, page);
+      expect(html).toContain('property="og:image:type" content="image/webp"');
+      expect(html).toContain('property="og:image:width" content="764"');
+      expect(html).toContain('property="og:image:height" content="508"');
+      expect(fs.existsSync(path.resolve("client/public", "." + new URL(page.ogImage).pathname))).toBe(true);
+    }
+  });
+
   it("replaces the shell's title, description and social tags with the route's", () => {
     const html = applyRouteMeta(shell, phoenix);
     expect(html).toContain("<title>IT Support &amp; Cybersecurity Services in Phoenix, AZ | Digerati Experts</title>");

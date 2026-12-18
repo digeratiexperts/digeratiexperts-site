@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { isKnownSpaPath, normalizeSpaPath } from "./spaKnownPaths";
+import { PUBLIC_STORE_PATH_REDIRECTS } from "./storeLegacyRedirects";
 import { MARKETING_REDIRECTS } from "./marketingRedirects";
 import { CAMPAIGN_SLUGS } from "@/data/campaigns";
 import { EXECUTIVE_BRIEFS } from "@/data/executiveBriefs";
@@ -132,7 +133,7 @@ describe("spaKnownPaths", () => {
     // Retired routes the server 301s before the SPA catch-all ever runs. They
     // must NOT be known SPA paths — a redirect that returns the shell instead
     // would strand the visitor on a page that no longer exists.
-    const REDIRECTED = new Set(["/solutions/business-needs", ...Object.keys(MARKETING_REDIRECTS)]);
+    const REDIRECTED = new Set(["/solutions/business-needs", ...Object.keys(MARKETING_REDIRECTS), ...Object.keys(PUBLIC_STORE_PATH_REDIRECTS)]);
 
     expect(staticRoutes.length).toBeGreaterThan(100);
     const unreachable = staticRoutes.filter(

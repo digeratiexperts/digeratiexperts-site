@@ -1,10 +1,11 @@
-import { Linkedin, Instagram, CheckCircle, Send, Loader2 } from "lucide-react";
+import { ChevronDown, Linkedin, Instagram, CheckCircle, Send, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { COMPANY, COMPANY_SOCIAL, PRIMARY_PHONE, hasPublicPhone } from "@/data/companyContact";
 import { CTA } from "@/lib/ctaCopy";
 import { BookingLink } from "@/components/BookingButton";
+import "./DirectoryFooter.css";
 import { DE_LOGO_REVERSE } from '@/lib/brandAssets';
 
 const FooterLink = ({ href, children, testId }: { href: string; children: React.ReactNode; testId: string }) => {
@@ -13,7 +14,7 @@ const FooterLink = ({ href, children, testId }: { href: string; children: React.
     <a
       href={href}
       {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="-my-1 inline-block py-1 text-base text-white/55 underline decoration-transparent underline-offset-4 transition-colors hover:text-white hover:decoration-[#D3126A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--de-bg)]"
+      className="-my-1 inline-block py-1 text-base text-white/75 underline decoration-transparent underline-offset-4 transition-colors hover:text-white hover:decoration-[#D3126A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--de-bg)]"
       data-testid={testId}
     >
       {children}
@@ -24,11 +25,12 @@ const FooterLink = ({ href, children, testId }: { href: string; children: React.
 const clientLinks = [
   { name: "Client Portal", href: "https://portal.digeratiexperts.com/portal/login" },
   { name: "Submit Ticket", href: "/support/submit-ticket" },
-  { name: "Remote Support", href: "https://assist.zoho.com/" },
+  { name: "Remote Support", href: "/support/remote-support" },
   { name: "Pay Invoice", href: "/support/pay-invoice" },
 ];
 
 const serviceLinks = [
+  { name: "Plans & pricing", href: "/pricing" },
   { name: "Managed IT", href: "/solutions/managed-it-support" },
   { name: "Cybersecurity", href: "/solutions/security-operations" },
   { name: "Compliance & Risk", href: "/solutions/compliance-reports" },
@@ -36,6 +38,7 @@ const serviceLinks = [
 ];
 
 const resourceLinks = [
+  { name: "Industry guides", href: "/industries" },
   { name: "DE Journal", href: "/resources/blog" },
   { name: "Cyber Facts", href: "/resources/cyber-facts" },
   { name: "Knowledge Base", href: "/support/knowledge-base" },
@@ -44,7 +47,7 @@ const resourceLinks = [
 
 const trustLegalLinks = [
   { name: "Trust Center", href: "/trust/trust-center" },
-  { name: "Status", href: "/trust/trust-center" },
+  { name: "Client Bill of Rights", href: "/about/client-bill-of-rights" },
   { name: "Vulnerability Disclosure", href: "/trust/vulnerability-disclosure" },
   { name: "Privacy", href: "/legal/privacy-policy" },
   { name: "Terms", href: "/legal/terms-of-use" },
@@ -83,6 +86,7 @@ export const DigeratiEnhancedFooterSection = ({
 } = {}): JSX.Element => {
   const currentYear = new Date().getFullYear();
   const { toast } = useToast();
+  const [openColumn, setOpenColumn] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -126,23 +130,21 @@ export const DigeratiEnhancedFooterSection = ({
   ];
 
   return (
-    <footer className="de-dark-well relative border-t border-[var(--de-hairline)]">
+    <footer className="de-directory-footer de-dark-well relative border-t border-[var(--de-hairline)]">
       <div className="relative z-10 mx-auto w-full max-w-[var(--de-canvas)] px-5 pt-12 sm:px-8 lg:px-10 lg:pt-16 xl:px-12">
-        <div className="grid grid-cols-1 items-start gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-          <div className="min-w-0 md:col-span-2 lg:col-span-4">
+        <div className="de-footer-top">
+          <div className="de-footer-brand">
             <img
               src={DE_LOGO_REVERSE}
               alt="Digerati Experts Logo"
-              width={300}
-              height={72}
+              width={2048} height={776}
               className="mb-4 h-12 w-auto"
               data-testid="logo-footer"
             />
-            <p className="text-base font-medium text-white">Digerati Experts</p>
-            <p className="mt-1 text-base text-white/55">
-              Arizona MSP · Cybersecurity &amp; Managed IT
+            <p className="mt-1 text-base text-white/75">
+              Managed IT and cybersecurity
             </p>
-            <p className="mt-1 text-base text-white/55">
+            <p className="mt-1 text-base text-white/75">
               <a
                 href="/locations/chandler-az"
                 className="transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--de-bg)]"
@@ -188,15 +190,43 @@ export const DigeratiEnhancedFooterSection = ({
               </BookingLink>
             )}
 
-            <div className="mt-8 max-w-sm">
-              <h4 className="mb-2 text-base font-semibold uppercase tracking-[0.16em] text-white">
-                Stay Updated
+          </div>
+
+          <nav className="de-footer-nav" aria-label="Footer">
+            {footerColumns.map((column) => (
+              <div key={column.title} className="de-footer-group">
+                <h3>
+                  <span>{column.title}</span>
+                  <button type="button" aria-expanded={openColumn === column.title}
+                    aria-controls={column.testIdPrefix + "-links"}
+                    onClick={() => setOpenColumn(v => v === column.title ? null : column.title)}>
+                    {column.title} <ChevronDown size={18} aria-hidden="true" />
+                  </button>
+                </h3>
+                <ul id={column.testIdPrefix + "-links"}>
+                  {(variant === "store" ? column.links.filter((item) => !STORE_HIDDEN_LEGAL.has(item.name)) : column.links).map((item, index) => (
+                    <li key={item.name}>
+                      <FooterLink href={item.href} testId={`${column.testIdPrefix}-${index}`}>
+                        {item.name}
+                      </FooterLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        <div className="de-footer-bar">
+            <div id="newsletter" className="de-footer-news scroll-mt-36">
+              <h4 className="text-base font-semibold text-white">
+                Security updates
               </h4>
-              <p className="mb-3 text-base text-white/55">
-                Get the latest cybersecurity insights and IT tips delivered to your inbox.
+              <p className="mb-3 text-base text-white/75">
+                Get email tips on protecting your business.
               </p>
               {isSubscribed ? (
-                <div className="flex items-center gap-2 text-de-accent-ink">
+                <div className="flex items-center gap-2 text-white">
                   <CheckCircle className="h-5 w-5" aria-hidden="true" />
                   <span className="text-base">Thank you for subscribing!</span>
                 </div>
@@ -210,10 +240,10 @@ export const DigeratiEnhancedFooterSection = ({
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your email"
+                    placeholder="Your email address"
                     required
                     disabled={isSubmitting}
-                    className="h-11 min-h-11 min-w-0 rounded-lg border border-de-hairline bg-de-raised px-4 sm:flex-1 text-base text-white placeholder:text-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A]"
+                    className="h-11 min-h-11 min-w-0 rounded-lg border border-de-hairline bg-de-raised px-4 sm:flex-1 text-base text-white placeholder:text-white/65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A]"
                     data-testid="footer-newsletter-input"
                   />
                   <button
@@ -233,14 +263,14 @@ export const DigeratiEnhancedFooterSection = ({
               )}
             </div>
 
-            <div className="mt-6 flex items-center gap-2">
+            <div className="de-footer-social flex items-center gap-2">
               {socialLinks.map((social) => (
                 <a
                   key={social.name}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-de-hairline text-white/55 transition-colors hover:border-white/25 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--de-bg)]"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-de-hairline text-white/75 transition-colors hover:border-white/25 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--de-bg)]"
                   aria-label={social.name}
                   data-testid={social.testId}
                 >
@@ -248,30 +278,10 @@ export const DigeratiEnhancedFooterSection = ({
                 </a>
               ))}
             </div>
-          </div>
-
-          <nav className="contents" aria-label="Footer">
-            {footerColumns.map((column) => (
-              <div key={column.title} className="min-w-0 lg:col-span-2">
-                <h4 className="mb-3 text-base font-semibold uppercase tracking-[0.16em] text-white">
-                  {column.title}
-                </h4>
-                <ul className="space-y-2">
-                  {(variant === "store" ? column.links.filter((item) => !STORE_HIDDEN_LEGAL.has(item.name)) : column.links).map((item, index) => (
-                    <li key={item.name}>
-                      <FooterLink href={item.href} testId={`${column.testIdPrefix}-${index}`}>
-                        {item.name}
-                      </FooterLink>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
         </div>
 
-        <div className="mt-10 border-t border-[var(--de-hairline)] py-6">
-          <p className="text-base text-white/50">
+        <div className="de-footer-meta">
+          <p className="text-base text-white/70">
             <span>© {currentYear} {COMPANY.legalName}</span>
             <span aria-hidden="true"> · </span>
             <a

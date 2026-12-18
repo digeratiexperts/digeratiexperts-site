@@ -18,16 +18,18 @@ import {
   FileCheck, ArrowRight, Check, Database, Info, ChevronDown,
 } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
 import { pricing, pricingTiers, estimateMonthly, PRICING_SCOPE_NOTE, NO_BLACK_BOX_TAGLINE, type PricingTierKey } from "@/data/pricing";
 import { PricingToolsSection } from "./sections/PricingToolsSection";
-import { CTA } from "@/lib/ctaCopy";
+import { EstimateSummary } from "./EstimateSummary";
+import { baseEstimate, estimateQuery, journeyContext, readCount, readEstimate, type Estimate } from "./estimateJourney";
 import {
   ProActiveCoverageMap,
   type ComplianceLevel,
   type CoverageHours,
 } from "@/components/pricing/ProActiveCoverageMap";
 import {
+  TIER_ORDER,
   categoryLayer,
   coverageRowIsUniform,
   isTierLit,
@@ -262,11 +264,22 @@ const MatrixCell = ({ value }: { value: CellValue }) => {
 };
 
 export default function ProActiveEcosystemPricing() {
-  const [userCount, setUserCount] = useState<number | "">(10);
-  const [siteCount, setSiteCount] = useState<number | "">(1);
-  const [selectedTier, setSelectedTier] = useState<CoverageTier>("business");
-  const [compliance, setCompliance] = useState<ComplianceLevel>("standard");
-  const [coverageHours, setCoverageHours] = useState<CoverageHours>("business");
+  const search = useSearch();
+  return <PricingView key={search} search={search} />;
+}
+
+function PricingView({ search }: { search: string }) {
+  const params = new URLSearchParams(search);
+  const context = journeyContext(params).query;
+  const prefill = readEstimate(params) ?? {
+    ...baseEstimate,
+    plan: TIER_ORDER.find(t => t === params.get("plan")) ?? baseEstimate.plan,
+  };
+  const [userCount, setUserCount] = useState<number | "">(prefill.users);
+  const [siteCount, setSiteCount] = useState<number | "">(prefill.sites);
+  const [selectedTier, setSelectedTier] = useState<CoverageTier>(prefill.plan);
+  const [compliance, setCompliance] = useState<ComplianceLevel>(prefill.compliance);
+  const [coverageHours, setCoverageHours] = useState<CoverageHours>(prefill.coverage);
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
   const [showDifferencesOnly, setShowDifferencesOnly] = useState(false);
 
@@ -277,13 +290,24 @@ export default function ProActiveEcosystemPricing() {
     canonical: "/pricing",
   });
 
-  const effectiveUsers = typeof userCount === "number" ? Math.max(userCount, 1) : 1;
-  const effectiveSites = typeof siteCount === "number" ? Math.max(siteCount, 1) : 1;
+  const effectiveUsers = readCount(String(userCount));
+  const effectiveSites = readCount(String(siteCount));
+  const currentEstimate: Estimate | null = effectiveUsers && effectiveSites ? {
+    plan: selectedTier, users: effectiveUsers, sites: effectiveSites, compliance, coverage: coverageHours,
+  } : null;
+
+  function restore(estimate: Estimate) {
+    setUserCount(estimate.users);
+    setSiteCount(estimate.sites);
+    setSelectedTier(estimate.plan);
+    setCompliance(estimate.compliance);
+    setCoverageHours(estimate.coverage);
+  }
 
   const estimates = useMemo(
     () =>
       plans.map((plan) => {
-        if (plan.pricePerUser == null) {
+        if (!effectiveUsers || !effectiveSites || plan.pricePerUser == null) {
           return { ...plan, monthlyEstimate: null as number | null };
         }
         const key = plan.id as PricingTierKey;
@@ -300,20 +324,19 @@ export default function ProActiveEcosystemPricing() {
     <PageTemplate
       layout="chapters"
       eyebrow="Pricing"
-      title="ProActive Ecosystem Pricing"
-      subtitle="Estimate your ProActive Ecosystem starting point. Final pricing is confirmed after assessment."
+      title="Compare ProActive IT plans."
+      subtitle="Compare monthly costs side by side. Change the number of people and locations to see what sets your starting price."
       showBackButton={false}
       actions={
         <div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <HeroActions
-              primary={{ label: CTA.primary, href: "/book" }}
+              primary={{ label: "Estimate monthly cost", href: "#monthly-estimate" }}
               secondary={{ label: "Compare coverage", href: "#matrix-heading" }}
             />
           </div>
           <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/60">
-            Pricing depends on users, endpoints, sites, network requirements, backup scope, infrastructure needs,
-            compliance requirements, and selected add-ons.
+            The first call is free. A Cyber Risk Assessment is required before a managed plan starts.
           </p>
         </div>
       }
@@ -324,7 +347,7 @@ export default function ProActiveEcosystemPricing() {
             label: t.name,
             value: `$${t.user}/user/mo · $${t.monthlyMinimum.toLocaleString()}/mo min`,
           }))}
-          footnote="Fit-based, not universally better: depth increases by operating model. Estimates only."
+          footnote="Each site has a monthly minimum. Your estimate uses the higher of the per-user total or the minimum for all sites."
         />
       }
     >
@@ -342,16 +365,16 @@ export default function ProActiveEcosystemPricing() {
       </Chapter>
 
       {/* Estimator is a decision section: ink field (Homepage v2 role pattern). */}
-      <Chapter tone="ink" aria-labelledby="estimator-heading">
+      <Chapter tone="ink" id="monthly-estimate" aria-labelledby="estimator-heading">
         <Container>
           <ChapterHeader
             tone="surface"
             eyebrow="Estimator"
-            title="Estimate Your Starting Point"
+            title="What would your team pay?"
             titleId="estimator-heading"
-            lede="Estimates only — exact pricing confirmed after assessment."
+            lede="Count everyone who needs coverage and every location you want managed. Select a plan to see how its monthly minimum applies."
           />
-          <div className="mb-10 grid max-w-xl gap-6 sm:grid-cols-2">
+          <div className="mb-6 grid max-w-xl gap-6 sm:grid-cols-2">
             <label className="block">
               <span className="mb-2 flex items-center gap-2 text-sm text-white/75">
                 <Users className="h-4 w-4" aria-hidden="true" /> Number of users
@@ -359,8 +382,12 @@ export default function ProActiveEcosystemPricing() {
               <Input
                 type="number"
                 min={1}
+                step={1}
+                max={999999999}
+                inputMode="numeric"
                 value={userCount}
-                onChange={(e) => setUserCount(e.target.value === "" ? "" : Math.max(1, Number(e.target.value)))}
+                aria-invalid={!effectiveUsers}
+                onChange={(e) => setUserCount(e.target.value === "" ? "" : Number(e.target.value))}
                 className="h-11 border-de-hairline bg-de-bg text-white"
                 data-testid="input-user-count"
               />
@@ -372,13 +399,19 @@ export default function ProActiveEcosystemPricing() {
               <Input
                 type="number"
                 min={1}
+                step={1}
+                max={999999999}
+                inputMode="numeric"
                 value={siteCount}
-                onChange={(e) => setSiteCount(e.target.value === "" ? "" : Math.max(1, Number(e.target.value)))}
+                aria-invalid={!effectiveSites}
+                onChange={(e) => setSiteCount(e.target.value === "" ? "" : Number(e.target.value))}
                 className="h-11 border-de-hairline bg-de-bg text-white"
                 data-testid="input-site-count"
               />
             </label>
           </div>
+
+          <EstimateSummary value={currentEstimate} onRestore={restore} context={context} />
 
           <section className="grid gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-4" aria-label="ProActive Ecosystem packages">
             {estimates.map((plan) => {
@@ -400,7 +433,8 @@ export default function ProActiveEcosystemPricing() {
                     aria-pressed={selected}
                     onClick={() => setSelectedTier(plan.id as CoverageTier)}
                   >
-                    {plan.shortName}
+                    {selected ? <Check size={15} className="mr-2" aria-hidden="true" /> : null}
+                    {selected ? "Selected" : "Select"} {plan.shortName}
                   </button>
                   <h3 className="mb-1 font-heading text-lg font-semibold text-white">{plan.name}</h3>
                   <p className="mb-4 text-sm text-white/65">{plan.tagline}</p>
@@ -454,13 +488,12 @@ export default function ProActiveEcosystemPricing() {
           </section>
 
           <p className="mt-8 max-w-2xl text-sm leading-relaxed text-white/65">
-            All numbers shown are estimated starting points, not exact totals. Final pricing is confirmed after a brief
-            assessment of your environment, security needs, and selected add-ons.
+            Your final quote depends on devices, networks, backup requirements and the security services you choose.
           </p>
           <p className="mt-4 text-sm leading-relaxed text-white/65">
             Not sure which fits?{" "}
             <Link href="/quote-wizard" className={textLinkClass("well")} data-testid="pricing-find-your-plan">
-              Answer six questions and we&apos;ll match you
+              Answer six questions to find a plan
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </p>
@@ -473,7 +506,7 @@ export default function ProActiveEcosystemPricing() {
           <ChapterHeader
             tone="paper"
             eyebrow="Coverage"
-            title="Coverage Explorer"
+            title="Compare plan coverage"
             titleId="matrix-heading"
             lede="What's included, enhanced, or available as an add-on across each ProActive Ecosystem package."
             className="mb-6 md:mb-6"
@@ -582,7 +615,7 @@ export default function ProActiveEcosystemPricing() {
       </Chapter>
 
       {/* Relocated from homepage — keep tools, deepen pricing page */}
-      <Chapter plate="pricing" tone="well" aria-label="Pricing calculators">
+      <Chapter tone="well" aria-label="Pricing calculators">
         <Container>
           <ChapterHeader
             tone="well"
@@ -601,9 +634,13 @@ export default function ProActiveEcosystemPricing() {
 
       <ClosingCta
         tone="surface"
-        title="Ready to confirm your pricing?"
-        lede="Schedule a brief assessment so we can scope users, devices, sites, backup, network, and compliance needs — then confirm your exact ProActive Ecosystem investment."
-        primary={{ label: CTA.primary, href: "/book", testId: "button-conversion-assessment" }}
+        title="Have questions about your estimate?"
+        lede="Bring your numbers to a free 30-minute call. We’ll review what the plan covers and explain the assessment fee before you decide."
+        primary={{
+          label: "Book a free call",
+          href: currentEstimate ? "/book?" + estimateQuery(currentEstimate) + context : "/book?topic=pricing",
+          testId: "button-conversion-assessment",
+        }}
       />
     </PageTemplate>
   );

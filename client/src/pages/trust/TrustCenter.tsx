@@ -1,8 +1,7 @@
 import { PageTemplate } from "@/components/PageTemplate";
-import { Shield, Lock, FileCheck, Award, Eye, Server } from "lucide-react";
+import { Shield, FileCheck, Eye, Server } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
 import { PRIMARY_PHONE, phoneAction, COMPANY } from "@/data/companyContact";
-import { EvidenceFrame } from "@/components/evidence/EvidenceFrame";
 import { EmailDomainNotice } from "@/components/EmailDomainNotice";
 import {
   Chapter,
@@ -10,8 +9,6 @@ import {
   ChapterHeader,
   ClosingCta,
   CheckList,
-  FactStrip,
-  FeatureGrid,
   HeroActions,
   Eyebrow,
 } from "@/components/site/chapters";
@@ -55,12 +52,12 @@ export default function TrustCenter() {
     canonical: "/trust/trust-center",
   });
 
-  const complianceSupport = [
-    { icon: FileCheck, title: "HIPAA-aligned security and compliance support", desc: "Business Associate Agreements available for healthcare clients. Framework alignment — not a HIPAA certification." },
-    { icon: Award, title: "SOC 2 readiness and control alignment", desc: "Control mapping, evidence support, and readiness work for customer SOC 2 programs. Digerati Experts is not SOC 2 Type II certified." },
-    { icon: Lock, title: "Cyber insurance readiness", desc: "Controls and documentation insurers commonly request during underwriting and renewals." },
-    { icon: Shield, title: "Security and compliance reporting", desc: "Questionnaires, control evidence, and reporting support for vendor reviews and audits." },
-  ];
+  const reviews = [
+    ["Healthcare", "Ask for a Business Associate Agreement (BAA) and documentation of the safeguards that apply to your practice.", "/industries/healthcare", "Healthcare IT"],
+    ["SOC 2 readiness", "Identify the records your auditor needs. We can help map controls to the evidence for each one.", "/about/compliance", "Evidence example"],
+    ["Cyber insurance", "Check the renewal questionnaire against your account settings, backup tests and incident response plan.", "/about/insurance", "Renewal checklist"],
+    ["Vendor review", "Send the list of controls your customer wants to verify. We can help document the controls and flag gaps.", "/resources/reports", "Sample reports"],
+  ] as const;
 
   const technicalControls = [
     "AES-256 encryption at rest",
@@ -85,7 +82,7 @@ export default function TrustCenter() {
       layout="chapters"
       eyebrow="Trust"
       title="Trust Center"
-      subtitle="Security, Compliance, and Privacy Information"
+      subtitle="Review how we protect client information or ask for the records your vendor review requires."
       breadcrumbs={[{ label: "Trust", href: "/trust/trust-center" }, { label: "Trust Center" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -96,54 +93,22 @@ export default function TrustCenter() {
         </div>
       }
     >
-      <FactStrip
-        label="Trust at a glance"
-        facts={[
-          { icon: Shield, title: "NIST CSF", text: "Security Framework Alignment" },
-          { icon: FileCheck, title: "BAA", text: "HIPAA Compliance Support" },
-          { icon: Award, title: "SOC 2", text: "Readiness & Audit Evidence" },
-          { icon: Lock, title: "ARIZONA", text: "Local Direct Engineering" },
-        ]}
-      />
-
       <Chapter tone="well" seam={false}>
         <Container>
-          <p className="mb-14 max-w-3xl text-xl leading-relaxed text-white/80 md:text-2xl">
-            Digerati Experts is committed to maintaining high standards of security, compliance, and privacy. Our Trust
-            Center provides transparency into our security practices and the frameworks we help customers address.
-          </p>
-          <ChapterHeader
-            tone="well"
-            eyebrow="Compliance support"
-            title="Security & Compliance Support"
-            lede="These names describe frameworks and customer requirements Digerati Experts helps organizations address. They are not certifications DE holds."
-          />
-          <FeatureGrid
-            tone="well"
-            columns={2}
-            items={complianceSupport.map((c) => ({ icon: c.icon, title: c.title, text: c.desc }))}
-          />
-
-          {/* Honest transparent hook — verified attestation reporting */}
-          <div className="mt-12">
-            <EvidenceFrame
-              classification="SANITIZED_REAL"
-              title="Verified Certifications & Attestations Disclosure"
-              subtitle="Direct transparency on corporate attestations versus customer security framework support."
-              status="informational"
-              statusLabel="TRANSPARENT DISCLOSURE"
-              sourceNote="Digerati Experts Corporate Governance & Legal Compliance Spec"
-              variant="dark"
-            >
-              <div className="space-y-2 rounded-lg border border-white/10 bg-black/40 p-4 font-mono text-xs leading-relaxed text-white/80">
-                <p className="text-white/70">
-                  No independent SOC 2 Type II report or HIPAA certification is published here. Framework names describe client environments Digerati Experts secures, manages, and supports during third-party audits.
-                </p>
-                <p className="pt-1 font-semibold text-emerald-400">
-                  ✓ Business Associate Agreements (BAAs) provided for covered healthcare entities.
-                </p>
-              </div>
-            </EvidenceFrame>
+          <div className="de-review-records">
+            <div>
+              <h2>What do you need to verify?</h2>
+              <p>We support customer compliance work, including NIST CSF alignment. These frameworks describe client requirements, not certifications held by Digerati Experts.</p>
+              <p>We do not publish a SOC 2 Type II report or HIPAA certification. We provide BAAs for covered healthcare entities.</p>
+            </div>
+            <dl>
+              {reviews.map(([title, description, href, label]) => (
+                <div key={title}>
+                  <dt>{title}</dt>
+                  <dd>{description}<a href={href}>{label}</a></dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </Container>
       </Chapter>

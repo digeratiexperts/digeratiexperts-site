@@ -148,10 +148,10 @@ const complianceFrameworks = [
 
 
 const whyCompliance = [
-  { icon: Lock, title: "Avoid Fines", desc: "HIPAA fines up to $1.9M per violation", id: "avoid-fines" },
-  { icon: Users, title: "Win Contracts", desc: "CMMC required for DoD contracts", id: "win-contracts" },
-  { icon: Award, title: "Build Trust", desc: "Demonstrate security to customers", id: "build-trust" },
-  { icon: Clock, title: "Save Time", desc: "Streamlined audit preparation", id: "save-time" },
+  { icon: Lock, title: "Patient data", desc: "Document access to health records", id: "avoid-fines" },
+  { icon: Users, title: "Contract reviews", desc: "Check for CMMC requirements", id: "win-contracts" },
+  { icon: Award, title: "Customer requests", desc: "Provide supporting records", id: "build-trust" },
+  { icon: Clock, title: "Audit preparation", desc: "Check for missing evidence", id: "save-time" },
 ];
 
 export default function ComplianceCertifications() {
@@ -166,7 +166,7 @@ export default function ComplianceCertifications() {
     <PageTemplate
       layout="chapters"
       eyebrow="About · Compliance"
-      title="Navigate Compliance with Confidence"
+      title="Which rules apply to your business?"
       subtitle="From HIPAA to CMMC to PCI-DSS, we help Arizona businesses map controls, gather evidence, and prepare for audits and cyber-insurance reviews. Framework names describe customer requirements — Digerati Experts is not SOC 2 Type II certified and does not certify your organization."
       breadcrumbs={[{ label: "About" }, { label: "Compliance" }]}
       actions={
@@ -292,7 +292,7 @@ export default function ComplianceCertifications() {
                       {framework.keyRequirements.map((req, i) => (
                         <li
                           key={i}
-                          className={`flex gap-4 border-b py-3.5 text-[0.95rem] leading-relaxed ${seam} ${bodyClass(tone)}`}
+                          className={`flex gap-4 border-b py-3.5 text-base leading-relaxed ${seam} ${bodyClass(tone)}`}
                           data-testid={`item-requirement-${framework.id}-${i}`}
                         >
                           <span className={`font-mono text-xs font-semibold leading-relaxed ${muted}`}>{String(i + 1).padStart(2, "0")}</span>

@@ -76,6 +76,8 @@ const EXACT = new Set([
   // Client Portal agreement gate alias; redirects to /portal/agreement-gate.
   "/agreement-gate",
   "/resources",
+  "/resources/checklists",
+  "/resources/reports",
   "/resources/case-studies",
   "/resources/blog",
   "/resources/cyber-facts",
@@ -120,6 +122,7 @@ const EXACT = new Set([
   "/trust/trust-center",
   "/trust/vulnerability-disclosure",
   "/trust/accessibility",
+  "/locations",
   "/locations/chandler-az",
   "/locations/phoenix-az",
   "/locations/mesa-az",

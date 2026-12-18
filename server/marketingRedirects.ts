@@ -11,6 +11,7 @@
 export const MARKETING_REDIRECTS: Readonly<Record<string, string>> = {
   "/about": "/about/mission-values",
   "/services": "/solutions",
+  "/support": "/about/support",
   "/proactive-ecosystem-pricing": "/pricing",
   "/portal/vpn": "/portal/connect-to-office",
 };

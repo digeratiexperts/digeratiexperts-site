@@ -1,0 +1,77 @@
+/* Pricing handoff and printable statement. */
+.de-estimator-controls { margin-block:0 2.7rem; color:white; }
+.de-estimate-receipt,.de-booking-receipt {
+  color:#15141b; background:#f6f0ea; border-radius:1rem;
+  padding:clamp(1.25rem,2.4vw,2.2rem); display:grid;
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr) minmax(0,.83fr);
+  gap:clamp(1.35rem,3vw,3.35rem); align-items:center;
+  font-size:1rem; line-height:1.45;
+}
+.de-estimate-receipt > div { min-width:0 }
+.de-estimate-receipt > p { grid-column:1/-1 }
+.de-estimate-receipt label,.de-booking-receipt p:first-child {
+  display:block; color:#a3004d; font-weight:650; font-size:.88rem;
+}
+.de-estimate-receipt select,.de-estimator-controls > input {
+  width:100%; min-height:48px; font:inherit; color:#11111b;
+  background:white; border-radius:.5rem; border:1px solid #b7ada6;
+  margin-block:.55rem; padding:.4rem .75rem;
+}
+.de-estimate-receipt select { font-weight:650 }
+.de-estimate-math > div {
+  display:flex; align-items:baseline; justify-content:space-between; gap:.65rem;
+  padding:.5rem 0; border-bottom:1px solid #cdc4be; flex-wrap:wrap;
+  font-variant-numeric:tabular-nums;
+}
+.de-estimate-math p { font-size:.91rem; margin-top:.75rem; color:#514b52 }
+.de-estimate-total { line-height:1.3; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.de-estimate-total strong { font-size:clamp(1.9rem,2.75vw,2.8rem); letter-spacing:-.045em; }
+.de-estimate-next {
+  margin-top:.7rem; display:inline-flex; min-height:48px; width:100%;
+  align-items:center; justify-content:center; gap:.5rem;
+  padding:.65rem 1rem; font-size:1rem; font-weight:600;
+  color:white; background:#c7005d; border-radius:.5rem;
+  text-align:center; text-decoration:none;
+}
+.de-estimate-next svg { flex-shrink:0 }
+.de-estimate-next:hover { background:#a10048; color:white }
+.de-estimate-note { font-size:.96rem; line-height:1.6; color:#d5d3dc; margin-top:1rem; max-width:78ch }
+.de-estimate-note strong { color:#fff; font-weight:600 }
+.de-estimate-tools { display:flex; align-items:center; flex-wrap:wrap; margin-top:.85rem; gap:.4rem 1.5rem }
+.de-estimate-tools button {
+  min-height:44px; display:inline-flex; align-items:center; gap:.5rem;
+  color:#fff; text-underline-offset:.3em; font-size:.97rem; font-weight:550; text-align:left;
+}
+.de-estimate-tools button:hover:not(:disabled) { text-decoration:underline; text-decoration-color:#ff82be }
+.de-estimate-tools button:disabled { color:#cdc8d5; cursor:default }
+.de-estimate-tools svg { width:1.1rem; height:1.1rem; color:#ff8cbd }
+.de-estimate-feedback:not(:empty) { color:#ffabd4; margin-top:.7rem; font-size:.95rem }
+.de-booking-receipt { grid-template-columns:minmax(0,1fr) auto; background:#171721; color:#fff; margin-bottom:1rem; gap:1rem; }
+.de-booking-receipt p { font-size:.95rem; color:#d5d3dc; margin-top:.35rem }
+.de-booking-receipt p:first-child,.de-booking-receipt a { margin-top:0; color:#ffadd1 }
+.de-booking-receipt h2 { font-size:clamp(1.4rem,2vw,1.9rem); line-height:1.2; margin-top:.65rem; overflow-wrap:anywhere }
+.de-booking-receipt a { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:.23em; }
+.de-booking-receipt a:hover { color:white }
+.de-estimate-print { display:none }
+@media(max-width:62rem) {
+  .de-estimate-receipt { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .de-estimate-receipt > div:last-child { display:flex; grid-column:1/-1; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.7rem 1.5rem; }
+  .de-estimate-next { width:auto; margin:0 }
+}
+@media(max-width:42rem) {
+  .de-estimate-receipt,.de-booking-receipt { grid-template-columns:minmax(0,1fr); gap:1rem; }
+  .de-estimate-next { width:100% }
+  .de-estimate-tools { gap:.25rem 1.2rem }
+  .de-estimate-receipt select { font-size:1rem }
+}
+@media print {
+  body:has(> .de-estimate-print) > :not(.de-estimate-print) { display:none !important }
+  body > section.de-estimate-print {
+    display:block !important; position:static; padding:1cm; background:white !important;
+    color:#111 !important; font:12pt/1.5 Arial,sans-serif;
+    min-width:0; max-width:19cm; overflow-wrap:anywhere;
+  }
+  .de-estimate-print h1 { font-size:26pt; font-weight:bold; letter-spacing:-.035em }
+  .de-estimate-print h2 { font-size:18pt; font-weight:bold; margin-bottom:.5cm }
+  .de-estimate-print p { margin:.5cm 0 }
+}

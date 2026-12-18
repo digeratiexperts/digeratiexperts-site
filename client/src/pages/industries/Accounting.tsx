@@ -1,178 +1,87 @@
-import { PageTemplate } from "@/components/PageTemplate";
-import {
-  Chapter,
-  Container,
-  ChapterHeader,
-  ClosingCta,
-  FactStrip,
-  HeroActions,
-  HeroFacts,
-  IndexedList,
-  FaqChapter,
-} from "@/components/site/chapters";
-import { ACCOUNTING_FAQS } from "@/data/localFaqs";
-import { ServiceBlocks } from "@/components/site/IndustriesServiceBlocks";
-import { Shield, Lock, FileText, DollarSign, Activity } from "lucide-react";
-import { useSEO } from "@/hooks/useSEO";
-import { CTA } from "@/lib/ctaCopy";
-import { PRIMARY_PHONE, phoneAction } from "@/data/companyContact";
+import { IndustryPage, type Sector } from "./IndustryPage";
+
+const sector: Sector = {
+  name: "Accounting & Finance",
+  canonical: "/industries/accounting-finance",
+  seo: "IT & Cybersecurity for Accounting Firms",
+  title: "IT for accounting firms.",
+  subtitle: "Protect tax records and client portals. Keep workstations, file transfers and backups ready for filing season.",
+  heroTest: "button-hero-accounting",
+  finalTest: "button-schedule-accounting",
+  id: "accounting",
+  scenario: "Your seasonal preparer just finished their last return.",
+  situation: "The workpapers still need to reach a reviewer. The preparer’s mailbox, portal access and laptop all have separate owners. Here’s how a firm could close out the assignment.",
+  document: "Seasonal access log",
+  steps: [
+    {
+      action: "Transfer the work",
+      owner: "Tax manager",
+      task: "Assign a reviewer before closing access.",
+      entry: "The reviewer opened the pending returns in the firm portal. Two folders still need a new owner.",
+      reason: "A quick handoff helps keep a deadline from depending on a former employee’s account."
+    },
+    {
+      action: "End access",
+      owner: "IT lead",
+      task: "Close each sign-in path.",
+      entry: "Disabled the account, ended active sessions and confirmed removal with the tax software vendor.",
+      reason: "The firm’s email account and its hosted tax software may have separate sign-in controls."
+    },
+    {
+      action: "Reconcile the records",
+      owner: "Office manager",
+      task: "Match the access list to the roster.",
+      entry: "Laptop returned. The final review found one group still sharing a client folder. Access removed.",
+      reason: "A dated record gives the next reviewer a place to start and identifies a gap to fix before next season."
+    }
+  ],
+  work: "Get ahead of the next filing deadline.",
+  services: [
+    [
+      "managed-workplace",
+      "Seasonal staff and client portals",
+      "Prepare laptops and assign access to tax software by role. Track each temporary account from its start date to the final review."
+    ],
+    [
+      "compliance-reports",
+      "Evidence for your security plan",
+      "Document how your firm protects workpapers, verifies payment changes and reviews vendors. Collect records for written plans and insurer questions."
+    ],
+    [
+      "backup-disaster-recovery",
+      "Recovery during filing season",
+      "Test a sample workpaper and its supporting files. Identify what the hosted provider restores and which exports the practice must retain."
+    ]
+  ],
+  checklist: "Is your firm ready for filing season?",
+  items: [
+    "Every seasonal worker has a named account and an end date.",
+    "Staff can share tax documents through a protected channel.",
+    "We know who approves changes to refund or payment details.",
+    "Staff have tested a restore of a sample client folder.",
+    "A named person maintains our written security plan.",
+    "We keep records of access reviews and staff training."
+  ],
+  source: "accounting",
+  firstCall: "Choose a deadline and tell us which software, people and vendors must be available that day. Keep client data out of the discussion.",
+  questions: "Questions accounting firms ask",
+  faqs: [
+    {
+      question: "Do we have to replace our tax software?",
+      answer: "We start with your current tools, hosting agreements and vendor support paths. Any recommended replacement needs a clear reason, cost and migration plan."
+    },
+    {
+      question: "Can you help with our written security plan?",
+      answer: "We can map the systems, safeguards, owners and evidence that support the plan. Your practice reviews the resulting document with its advisers."
+    },
+    {
+      question: "Can this wait until after busy season?",
+      answer: "We can separate urgent findings from work that can be scheduled later. Your firm chooses change windows and approves work before it starts."
+    }
+  ],
+  invitation: "Put your busiest week on the agenda."
+};
 
 export default function Accounting() {
-  useSEO({
-    title: "IT & Cybersecurity for Accounting Firms",
-    description:
-      "Managed IT and security for Arizona accounting and finance firms — stop BEC, protect tax season systems, and meet cyber-insurance expectations.",
-    canonical: "/industries/accounting-finance",
-  });
-
-  const capabilities = [
-    { title: "Tax-season systems", text: "Identity, email, and backup owned through busy season", icon: Activity },
-    { title: "Client data", text: "Access control and encryption for workpapers and portals", icon: Lock },
-    { title: "Insurance reviews", text: "Evidence and control mapping carriers typically ask for", icon: FileText },
-    { title: "BEC / wire fraud", text: "MFA, email protection, and verification workflows", icon: Shield },
-  ];
-
-  const riskProfile = [
-    "PCI DSS compliance required for credit card processing",
-    "IRS data security requirements (NIST compliance)",
-    "Client confidentiality and privilege concerns",
-    "Wire fraud and business email compromise targeting financial transfers",
-  ];
-
-  const services = [
-    {
-      icon: Lock,
-      title: "PCI DSS Compliance",
-      desc: "Full PCI DSS compliance framework",
-      features: ["Secure payment gateways", "Tokenization & encryption", "Quarterly security assessments", "Audit-grade documentation"],
-    },
-    {
-      icon: FileText,
-      title: "Tax Data Protection",
-      desc: "IRS and NIST compliance",
-      features: ["NIST framework alignment", "Encryption for tax returns", "Secure document retention", "Access controls & audit logging"],
-    },
-    {
-      icon: DollarSign,
-      title: "Wire Fraud Prevention",
-      desc: "Multi-layer transfer security",
-      features: ["Email authentication (DMARC)", "Business email compromise detection", "MFA enforcement", "Wire instruction verification"],
-    },
-    {
-      icon: Shield,
-      title: "Backup & Disaster Recovery",
-      desc: "Zero downtime during tax season",
-      features: ["Real-time cloud backup", "Monthly restore testing", "DR runbooks", "Ransomware recovery"],
-    },
-  ];
-
-  const support = [
-    { title: "HIPAA-aligned support", text: "Security and compliance support for practices handling PHI" },
-    { title: "SOC 2 readiness", text: "Control mapping and evidence — not a DE certification" },
-    { title: "Cyber insurance readiness", text: "Documentation carriers typically request in underwriting" },
-    { title: "Security reporting", text: "Repeatable evidence for audits and client questionnaires" },
-  ];
-
-  const honest = [
-    { title: "Audit readiness", text: "Control mapping and evidence for reviews — not a claim that findings disappear." },
-    { title: "Insurance questions", text: "Documentation carriers typically request. Premium outcomes vary by underwriter." },
-    { title: "Repeatable reporting", text: "Security and compliance reporting as an operating practice, not a one-time binder." },
-  ];
-
-  return (
-    <PageTemplate
-      layout="chapters"
-      eyebrow="Accounting & finance · Arizona CPAs"
-      title="IT Solutions for Accounting & Finance"
-      subtitle="PCI DSS-aligned security and financial data protection for Arizona CPAs and accounting firms"
-      breadcrumbs={[{ label: "Industries", href: "/industries" }, { label: "Accounting & Finance" }]}
-      actions={
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <HeroActions
-            primary={{ label: CTA.primary, href: "/book", testId: "button-hero-accounting" }}
-            secondary={phoneAction(`Call ${PRIMARY_PHONE.display}`)}
-          />
-        </div>
-      }
-      heroAside={
-        <HeroFacts
-          title="Requirements we help you meet"
-          rows={[
-            { label: "Card data", value: "PCI DSS" },
-            { label: "Tax data", value: "IRS / NIST alignment" },
-            { label: "Assurance", value: "SOC 2 readiness" },
-            { label: "Fraud", value: "BEC and wire verification" },
-          ]}
-          footnote="Framework names describe customer requirements we help organizations address — not certifications DE holds."
-        />
-      }
-    >
-      <div data-testid="section-capabilities">
-        <FactStrip facts={capabilities} label="What we own for accounting firms" />
-      </div>
-
-      {/* Section fields follow the Homepage v2 role pattern (ink = risk/proof, signal = how it works). */}
-      <Chapter tone="ink" seam={false} data-testid="section-risk-profile">
-        <Container>
-          <ChapterHeader
-            tone="well"
-            eyebrow="Risk profile"
-            title="Financial Services Risk Profile"
-            lede="Accounting firms need IT partners who understand compliance, deadline pressure, and the reality of financial data handling."
-          />
-          <IndexedList tone="well" columns={2} items={riskProfile.map((t) => ({ title: t }))} />
-        </Container>
-      </Chapter>
-
-      <Chapter tone="paper" data-testid="section-services">
-        <Container>
-          <ChapterHeader
-            tone="paper"
-            eyebrow="Why firms choose us"
-            title="Why Accounting Firms Choose Digerati Experts"
-            lede="Four programs, one accountable operator, tuned to deadline pressure and the way financial data actually moves."
-          />
-          <ServiceBlocks tone="paper" items={services} />
-        </Container>
-      </Chapter>
-
-      <Chapter tone="surface" data-testid="section-support">
-        <Container>
-          <ChapterHeader
-            tone="surface"
-            eyebrow="Compliance"
-            title="Security & Compliance Support"
-            lede="Framework names describe customer requirements we help organizations address — not certifications DE holds."
-          />
-          <IndexedList tone="surface" columns={2} items={support} />
-        </Container>
-      </Chapter>
-
-      <Chapter plate="accounting" tone="ink" data-testid="section-expectations">
-        <Container>
-          <ChapterHeader
-            tone="well"
-            eyebrow="What to expect"
-            title="Evidence, not promises"
-            lede="What the work produces, and what we will not claim."
-          />
-          <IndexedList tone="well" items={honest} />
-        </Container>
-      </Chapter>
-
-      <div data-testid="section-faq">
-        <FaqChapter faqs={ACCOUNTING_FAQS} title="Questions firm partners ask" />
-      </div>
-
-      <div data-testid="section-final-cta">
-        <ClosingCta
-          tone="paper"
-          title="Ready to Protect Your Firm?"
-          lede="Start with a Cyber Risk Assessment from Arizona MSP experts."
-          primary={{ label: CTA.primary, href: "/book", testId: "button-schedule-accounting" }}
-          phoneTestId="button-call-accounting"
-        />
-      </div>
-    </PageTemplate>
-  );
+  return <IndustryPage sector={sector} />;
 }

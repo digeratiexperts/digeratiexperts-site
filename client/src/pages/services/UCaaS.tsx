@@ -1,3 +1,5 @@
+import { ServiceHeading } from "../solutions/ServiceHeading";
+import { useState } from "react";
 import { PageTemplate } from "@/components/PageTemplate";
 import {
   Phone,
@@ -15,57 +17,73 @@ import {
 import { useSEO } from "@/hooks/useSEO";
 import { ServiceJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 import { CTA } from "@/lib/ctaCopy";
-import { IconWell } from "@/components/visual/IconWell";
+
 import {
   Chapter,
   Container,
-  ChapterHeader,
   CheckList,
   ClosingCta,
   HeroActions,
-  HeroFacts,
   bodyClass,
   cardDark,
-  cardPaper,
   inkClass,
   type ChapterTone,
 } from "@/components/site/chapters";
 
 const testSlug = (t: string) => t.toLowerCase().replace(/\s+/g, "-");
 
-/** Icon cards with per-card test ids (FeatureGrid has no id hook). */
-function IconCards({
+function ServiceRows({
   items,
   tone,
   testPrefix,
-  columns,
 }: {
   items: { icon: LucideIcon; title: string; description: string }[];
   tone: ChapterTone;
   testPrefix: string;
-  columns: 3 | 4;
 }) {
   return (
-    <ul className={`grid gap-4 sm:grid-cols-2 md:gap-5 ${columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
-      {items.map((item) => (
-        <li
-          key={item.title}
-          className={`${tone === "paper" ? cardPaper : cardDark} flex flex-col p-6`}
-          data-testid={`${testPrefix}-${testSlug(item.title)}`}
-        >
-          <IconWell icon={item.icon} surface={tone === "paper" ? "light" : "dark"} className="mb-5" />
-          <h3 className={`font-heading text-lg font-semibold leading-snug ${inkClass(tone)}`}>{item.title}</h3>
-          <p className={`mt-2 text-[0.95rem] leading-relaxed ${bodyClass(tone)}`}>{item.description}</p>
+    <ul className={tone === "paper" ? "divide-y divide-black/15" : "divide-y divide-white/20"}>
+      {items.map(({title,description,icon:Icon}) => (
+        <li key={title} className="grid gap-2 py-5 md:grid-cols-[1fr_2fr] md:gap-10"
+          data-testid={`${testPrefix}-${testSlug(title)}`}>
+          <h3 className={`flex items-start gap-3 text-xl font-semibold leading-snug ${inkClass(tone)}`}>
+            <Icon className="mt-1 h-5 w-5 shrink-0" aria-hidden="true" />{title}
+          </h3>
+          <p className={`max-w-[64ch] pl-8 text-base leading-relaxed md:pl-0 ${bodyClass(tone)}`}>{description}</p>
         </li>
       ))}
     </ul>
   );
 }
 
+const callRoutes = [
+  {label:"Open", destination:"Front desk", fallback:"Ring the backup group if no one picks up."},
+  {label:"Busy", destination:"Overflow queue", fallback:"Offer a callback when all lines are in use."},
+  {label:"Closed", destination:"After-hours menu", fallback:"Route urgent calls to the on-call number and take a message for routine requests."},
+];
+
+function PhoneExample() {
+  const [active, select] = useState(0);
+  const route=callRoutes[active];
+  return <figure className="bg-[#171721] p-6 text-white md:p-10">
+    <figcaption className="flex items-center gap-3 text-xl font-semibold"><Phone aria-hidden="true" size={23}/>Example call routing</figcaption>
+    <div role="group" aria-label="Office availability" className="my-6 flex flex-wrap gap-1">
+      {callRoutes.map(({label},i)=><button key={label} type="button" aria-pressed={i===active}
+        className="min-h-12 grow border border-white/30 px-3 font-semibold hover:border-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:bg-white aria-pressed:text-[#171721]"
+        onClick={()=>select(i)}>{label}</button>)}
+    </div>
+    <div role="status" className="grid min-h-36 content-start gap-2">
+      <span className="text-base text-white/80">Incoming calls go to</span>
+      <strong className="text-3xl leading-tight text-[#ff93c6]">{route.destination}</strong>
+      <p className="max-w-[42ch] text-base leading-relaxed">{route.fallback}</p>
+    </div>
+  </figure>;
+}
+
 export default function UCaaS() {
   useSEO({
     title: "Business Phone Systems | UCaaS Voice & Meetings",
-    description: "We design, secure, and run your business phone system and meeting stack so it actually supports the business. E911 compliance, call routing, retention policies, and emergency support for the phone system.",
+    description: "See how DE manages phone numbers, call routing, emergency location records and video meetings. Compare one-time setup and ongoing service.",
     canonical: "/services/ucaas",
   });
 
@@ -73,22 +91,22 @@ export default function UCaaS() {
     {
       icon: GitBranch,
       title: "Routing",
-      description: "Calls go to the wrong person or get dropped. Ring groups and auto-attendants aren't set up correctly, frustrating customers."
+      description: "Call your main number when the front desk is busy. Check where the next call lands."
     },
     {
       icon: MapPin,
       title: "E911",
-      description: "Your address records are outdated or wrong. In an emergency, first responders could be sent to the wrong location."
+      description: "Check that the emergency address on file matches the location of each phone."
     },
     {
       icon: Building2,
       title: "Too many vendors",
-      description: "Phone from one vendor, meetings from another, fax from a third. Nobody owns the stack, so problems fall through the cracks."
+      description: "Record who handles faults when different providers supply your phones, meetings and fax."
     },
     {
       icon: Archive,
       title: "No retention",
-      description: "Call recordings and voicemails vanish after 30 days. When you need them for compliance or disputes, they're gone."
+      description: "Check how long each provider keeps recordings and voicemail, and who can retrieve them."
     }
   ];
 
@@ -100,10 +118,10 @@ export default function UCaaS() {
       "Customer frustration from poor call quality"
     ],
     liability: [
-      "E911 non-compliance fines (up to $10,000 per violation)",
-      "HIPAA violations for unencrypted health calls",
-      "Legal discovery failures from missing recordings",
-      "FTC compliance gaps for financial services"
+      "Emergency location records for each site",
+      "How staff handle calls involving health information",
+      "Retrieval of recordings for legal requests",
+      "Industry requirements your compliance team identifies"
     ]
   };
 
@@ -111,7 +129,7 @@ export default function UCaaS() {
     {
       icon: Hash,
       title: "Number procurement",
-      description: "We port existing numbers and provision new DIDs with proper documentation. Never lose a business number again."
+      description: "We coordinate number transfers, document each line and set up new direct numbers."
     },
     {
       icon: GitBranch,
@@ -174,7 +192,7 @@ export default function UCaaS() {
       name: "Managed UCaaS + Platform",
       type: "monthly",
       price: "$35/user/mo",
-      description: "Full stack: platform licenses plus management",
+      description: "Platform licenses and ongoing management",
       features: [
         "Everything in Managed UCaaS",
         "Business phone or Teams Phone license",
@@ -187,21 +205,20 @@ export default function UCaaS() {
   ];
 
   const comparisonItems = [
-    { feature: "Initial setup", diy: "You figure it out", digerati: "White-glove implementation" },
-    { feature: "E911 compliance", diy: "Hope it's right", digerati: "Verified quarterly" },
-    { feature: "Call flow changes", diy: "Open a ticket, wait", digerati: "Same-day turnaround" },
-    { feature: "Retention policy", diy: "Default 30 days", digerati: "Custom to your compliance" },
-    { feature: "Quality issues", diy: "Escalate and pray", digerati: "Root cause analysis" },
-    { feature: "Vendor coordination", diy: "You manage it", digerati: "Single point of contact" },
-    { feature: "Cost visibility", diy: "Surprise invoices", digerati: "Predictable monthly fee" }
+    { feature: "Initial setup", diy: "Set up lines and users", digerati: "Coordinate setup and number transfers" },
+    { feature: "E911 compliance", diy: "Check each address", digerati: "Verified quarterly" },
+    { feature: "Call flow changes", diy: "Configure or request updates", digerati: "Manage queue and menu changes" },
+    { feature: "Retention policy", diy: "Set retention periods", digerati: "Apply your agreed policy" },
+    { feature: "Quality issues", diy: "Diagnose call quality", digerati: "Root cause analysis" },
+    { feature: "Vendor coordination", diy: "You manage it", digerati: "Coordinate with vendors" },
+    { feature: "Cost visibility", diy: "Review vendor invoices", digerati: "Predictable monthly fee" }
   ];
 
   return (
     <PageTemplate
       layout="chapters"
-      eyebrow="Solutions · Voice & meetings"
-      title="UCaaS: Voice & Meetings"
-      subtitle="We design, secure, and run your phone system and meeting stack so it actually supports the business"
+      title="Business phones and meetings"
+      subtitle="We set up business numbers, call routing and video meetings. Choose help with the move or ongoing management."
       breadcrumbs={[
         { label: "Solutions", href: "/solutions" },
         { label: "UCaaS" }
@@ -214,17 +231,12 @@ export default function UCaaS() {
           />
         </div>
       }
-      heroAside={
-        <HeroFacts
-          title="Service & cost"
-          rows={pricingTiers.map((t) => ({ label: t.type === "one-time" ? "One-time" : t.name.replace("Managed UCaaS", "Managed"), value: `${t.price}` + (t.type === "one-time" ? ` · ${t.name}` : "") }))}
-          footnote="Start with implementation, add ongoing management, or take the full stack."
-        />
-      }
+      heroAsideOnMobile
+      heroAside={<PhoneExample/>}
     >
       <ServiceJsonLd
         name="Unified Communications (UCaaS)"
-        description="We design, secure, and run your phone system and meeting stack so it actually supports the business."
+        description="We set up business numbers, call routing and video meetings. Choose help with the move or ongoing management."
         url="/services/ucaas"
       />
       <BreadcrumbJsonLd items={[
@@ -235,14 +247,14 @@ export default function UCaaS() {
 
       <Chapter tone="well">
         <Container>
-          <ChapterHeader tone="well" eyebrow="The problem" title="What's broken right now" />
-          <IconCards tone="well" columns={4} testPrefix="card-broken" items={brokenItems} />
+          <ServiceHeading tone="well" title="Where do calls go wrong?" />
+          <ServiceRows tone="well" testPrefix="card-broken" items={brokenItems} />
         </Container>
       </Chapter>
 
       <Chapter tone="paper">
         <Container>
-          <ChapterHeader tone="paper" eyebrow="The cost" title="The hidden bill" />
+          <ServiceHeading tone="paper" title="What to check before a move" />
           <div className="grid gap-10 md:grid-cols-2 lg:gap-14">
             <div>
               <h3 className="mb-5 font-heading text-xl font-semibold text-[#1A1228]">Business impact</h3>
@@ -259,18 +271,17 @@ export default function UCaaS() {
       {/* Section fields follow the Homepage v2 role pattern (signal = how it works, ink = decision). */}
       <Chapter tone="signal">
         <Container>
-          <ChapterHeader tone="paper" eyebrow="The work" title="What we actually do" />
-          <IconCards tone="paper" columns={3} testPrefix="card-service" items={serviceCards} />
+          <ServiceHeading tone="paper" title="What we set up and manage" />
+          <ServiceRows tone="paper" testPrefix="card-service" items={serviceCards} />
         </Container>
       </Chapter>
 
       <Chapter tone="ink" id="pricing" className="scroll-mt-28">
         <Container>
-          <ChapterHeader
+          <ServiceHeading
             tone="well"
-            eyebrow="Pricing"
-            title="Service & Cost"
-            lede="Choose the level of support that fits your business. Start with implementation, add ongoing management, or get the full stack."
+            title="Setup and monthly costs"
+            lede="Choose the level of support that fits your business. Start with implementation, add ongoing management, or combine management and licenses."
           />
           <ul className="grid gap-4 md:grid-cols-3 md:gap-5">
             {pricingTiers.map((tier) => (
@@ -296,15 +307,14 @@ export default function UCaaS() {
 
       <Chapter tone="paper">
         <Container>
-          <ChapterHeader
+          <ServiceHeading
             tone="paper"
-            eyebrow="Compare"
-            title="DIY vs Digerati Experts UCaaS"
-            lede="See what you're really getting when you partner with us instead of going it alone."
+            title="Who manages each task?"
+            lede="Compare running your own phone system with having DE manage it. Your agreement defines the final scope."
           />
           <div className="overflow-hidden rounded-xl border border-[var(--de-paper-hairline)] bg-white text-sm md:text-base">
-            <div className="grid grid-cols-3 border-b border-[var(--de-paper-hairline)] bg-[#F3EEE8] font-semibold">
-              <div className="p-3 text-[#3A3448] md:p-4">Feature</div>
+            <div className="grid grid-cols-2 border-b border-[var(--de-paper-hairline)] bg-[#F3EEE8] md:grid-cols-3 font-semibold">
+              <div className="hidden p-3 text-[#3A3448] md:block md:p-4">Feature</div>
               <div className="border-l border-[var(--de-paper-hairline)] p-3 text-center text-[#3A3448] md:p-4">DIY</div>
               <div className="border-l border-[var(--de-paper-hairline)] p-3 text-center text-de-magenta-paper-ink md:p-4">
                 Digerati Experts UCaaS
@@ -313,10 +323,10 @@ export default function UCaaS() {
             {comparisonItems.map((item, index) => (
               <div
                 key={item.feature}
-                className="grid grid-cols-3 border-b border-[var(--de-paper-hairline)] last:border-b-0"
+                className="grid grid-cols-2 border-b border-[var(--de-paper-hairline)] last:border-b-0 md:grid-cols-3"
                 data-testid={`row-comparison-${index}`}
               >
-                <div className="p-3 font-medium text-[#1A1228] md:p-4">{item.feature}</div>
+                <div className="col-span-2 bg-[#F3EEE8] p-3 font-medium text-[#1A1228] md:col-span-1 md:bg-white md:p-4">{item.feature}</div>
                 <div className="border-l border-[var(--de-paper-hairline)] p-3 text-center text-[#3A3448] md:p-4">{item.diy}</div>
                 <div className="border-l border-[var(--de-paper-hairline)] p-3 text-center font-medium text-[#1A1228] md:p-4">
                   {item.digerati}
@@ -329,7 +339,7 @@ export default function UCaaS() {
 
       <ClosingCta
         title="Ready to fix your phone system?"
-        lede="Book a 15-minute call to discuss your current setup and see if we're a fit."
+        lede="Bring your main number and a list of the people who should answer it to a free 30-minute call."
         primary={{ label: CTA.primary, href: "/book", testId: "button-schedule-call" }}
         phoneTestId="button-call-now"
       />
