@@ -32,9 +32,9 @@ export default function RemoteSupport() {
   ];
 
   const steps = [
-    { title: "Request Support", text: "Submit ticket or call our MSP team", meta: "< 1 min" },
-    { title: "Share Access", text: "Secure connection established instantly", meta: "< 2 mins" },
-    { title: "We Fix It", text: "Expert technicians resolve your issue", meta: "Fast" },
+    { title: "Contact support", text: "Open a ticket or call our team to arrange a session." },
+    { title: "Confirm your technician", text: "Use the session details from the technician you contacted. Never grant access to an unexpected caller." },
+    { title: "Review the fix", text: "Test the affected task together and disconnect when you’re finished." },
   ];
 
   return (
@@ -42,7 +42,7 @@ export default function RemoteSupport() {
       layout="chapters"
       eyebrow="Support · Remote Support"
       title="Remote Support"
-      subtitle="Instant, secure remote assistance from our expert MSP technicians"
+      subtitle="Already speaking with a Digerati Experts technician? Join the session they arranged. If you need help getting started, open a ticket."
       breadcrumbs={[{ label: "Support", href: "/about/support" }, { label: "Remote Support" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">

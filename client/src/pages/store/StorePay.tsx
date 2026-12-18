@@ -67,7 +67,7 @@ function Shell({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <div className="min-h-screen bg-[#0b0a0f] text-white">
+    <div data-store-payment="checkout" className="min-h-screen bg-[#0b0a0f] text-white">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
         <Link href="/store" className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-white/70 hover:text-white ${focusRing}`}>
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to the store

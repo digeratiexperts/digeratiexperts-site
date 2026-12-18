@@ -63,8 +63,8 @@ export default function IndustriesIndex() {
     <PageTemplate
       layout="chapters"
       eyebrow="Industries · Arizona"
-      title="Industries We Serve"
-      subtitle="Security-first IT shaped around how your practice, firm, or organization actually works."
+      title="Who we serve"
+      subtitle="Find the systems, business risks and support options that matter to your Arizona organization."
       breadcrumbs={[{ label: "Industries" }]}
       actions={<HeroActions primary={{ label: CTA.primary, href: "/book" }} />}
     >

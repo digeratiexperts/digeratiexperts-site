@@ -552,7 +552,7 @@ export default function Ebook() {
         </div>
       )}
 
-      <main className={showCover ? "" : "de-nav-clear pb-20"}>
+      <main id="main-content" tabIndex={-1} className={showCover ? "" : "de-nav-clear pb-20"}>
         {showCover && (
           <>
             <PageHero
@@ -842,7 +842,7 @@ export default function Ebook() {
                     </Button>
                     
                     <div className="flex items-center gap-3">
-                      {chapters.map((_, idx) => (
+                      {chapters.map((chapter, idx) => (
                         <button
                           key={idx}
                           onClick={() => goToChapter(idx)}
@@ -851,6 +851,7 @@ export default function Ebook() {
                               ? 'bg-[#D3126A] scale-125'
                               : 'bg-white/20 hover:bg-white/35'
                           }`}
+                          aria-label={chapter.title} aria-current={currentChapter === idx ? "step" : undefined}
                           data-testid={`page-dot-${idx}`}
                         />
                       ))}

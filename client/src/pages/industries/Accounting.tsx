@@ -83,8 +83,8 @@ export default function Accounting() {
     <PageTemplate
       layout="chapters"
       eyebrow="Accounting & finance · Arizona CPAs"
-      title="IT Solutions for Accounting & Finance"
-      subtitle="PCI DSS-aligned security and financial data protection for Arizona CPAs and accounting firms"
+      title="IT for accounting firms."
+      subtitle="Protect tax records and client portals. Keep workstations, file transfers and backups ready for filing season."
       breadcrumbs={[{ label: "Industries", href: "/industries" }, { label: "Accounting & Finance" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">

@@ -9,7 +9,8 @@ import NotFound from "@/pages/not-found";
 import { lazy, Suspense, useEffect } from "react";
 import { isAnalyticsDocumentContextCurrent } from "@/lib/analyticsNavigation";
 import { ScrollProgress } from "@/components/ScrollProgress";
-import { ExitIntentPopup } from "@/components/ExitIntentPopup";
+import { studioFor } from "@/approved/studioFor";
+import "@/approved/studio.css";
 import { StickyCTABar } from "@/components/StickyCTABar";
 import { SiteBottomBar } from "@/components/SiteBottomBar";
 import { MarketingChrome } from "@/components/MarketingChrome";
@@ -203,7 +204,7 @@ const HomepageV4 = lazy(() => import("@/pages/versions/v4/HomepageV4"));
 const HomepageV5 = lazy(() => import("@/pages/versions/v5/HomepageV5"));
 const HomepageV6 = lazy(() => import("@/pages/versions/v6/HomepageV6"));
 const HomepageV7 = lazy(() => import("@/pages/versions/v7/HomepageV7"));
-const HomepageV2 = lazy(() => import("@/pages/homepage-v2/HomepageV2"));
+const HomepageV2 = lazy(() => import("@/approved/Homepage"));
 const HomeClassic = lazy(() => import("@/pages/concepts/HomeClassic"));
 const HomepageV9 = lazy(() => import("@/pages/versions/v9/HomepageV9"));
 const HomepageV10 = lazy(() => import("@/pages/versions/v10/HomepageV10"));
@@ -230,7 +231,7 @@ function Router() {
   if (!isAnalyticsDocumentContextCurrent()) return null;
   return (
     <Switch>
-      {/* Homepage: v2 (Joe, 2026-10-22: approved). The previous homepage is kept at /concepts/home-classic (noindex). */}
+      {/* Approved public homepage. The previous homepage is kept at /concepts/home-classic (noindex). */}
       <Route path="/" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <HomepageV2 />
@@ -1342,6 +1343,7 @@ function AppContent() {
       <div
         id="app-canvas"
         data-accent={accent}
+        data-studio={studioFor(location)}
         className={isPortal ? undefined : "de-site-canvas"}
       >
         <Router />
@@ -1349,7 +1351,6 @@ function AppContent() {
       <MarketingChrome />
       {!ownsBottomBar && !hideDoor2HelpDock && !hideWarehouseChrome && <SiteBottomBar />}
       <StickyCTABar />
-      <ExitIntentPopup delay={5000} />
       <CookieConsentBanner />
       <StagingReviewBadge />
     </AnnouncerProvider>

@@ -581,12 +581,12 @@ export default function BusinessNeedsIndex() {
         <header className="d2-flag-hero" data-testid="store-enter">
           <div className="d2-flag-wrap d2-flag-hero__grid">
             <div className="min-w-0">
-              <StepLabel>SOLVE A BUSINESS NEED</StepLabel>
+              <StepLabel>BUILD A QUOTE REQUEST</StepLabel>
               <h1 className="d2-flag-hero__title" data-testid="heading-business-needs">
-                Start with your business. <span>Then solve what hurts.</span>
+                What does your <span>team need?</span>
               </h1>
               <p className="d2-flag-hero__lede">
-                <strong>Tell us what you have once.</strong> Pick what needs attention. DE sizes a solution you can send for a real quote.
+                Choose a situation or browse services. Tell us about your team, review your selections and <strong>request a quote.</strong>
               </p>
               <div className="d2-flag-hero__ctas">
                 <a href="#situations" className="d2-action d2-action--primary">
@@ -625,9 +625,9 @@ export default function BusinessNeedsIndex() {
             <div className="d2-flag-head" data-d2-reveal="">
               <h2 id="situations-heading" className="d2-flag-head__title">
                 <span className="sr-only">{STORE_STEPS[1].sr}: </span>
-                Start from a situation. <span>Pick the one that sounds like you.</span>
+                What’s happening at work?
               </h2>
-              <p className="d2-flag-head__aside">It adds the needs that situation calls for, and you can undo.</p>
+              <p className="d2-flag-head__aside">Choose a situation to add the related services. You can undo any selection.</p>
             </div>
             {needCount === 0 ? (
               <p className="d2-cue d2-cue--flag" data-testid="store-start-here">
@@ -702,9 +702,9 @@ export default function BusinessNeedsIndex() {
             <div data-d2-reveal="">
               <p className="d2-flag-eyebrow">{STORE_STEPS[0].sr}</p>
               <h2 id="profile-heading" className="d2-flag-head__title">
-                Size it once. <span>Every package follows.</span>
+                Tell us about your team.
               </h2>
-              <p className="d2-flag-config__lede">Four counts and two facts. Skip for now if you like; it is needed before you submit.</p>
+              <p className="d2-flag-config__lede">Use one business profile for all your selections. You can finish it later, before you request a quote.</p>
               <Plate avif={trioAvif} webp={trioWebp} jpg={trioJpg} width={900} height={1117} sizes="(min-width: 1069px) 30vw, 0px" className="d2-flag-config__art" />
             </div>
             <div className="d2-flag-config__form">
@@ -727,9 +727,9 @@ export default function BusinessNeedsIndex() {
           <div className="d2-flag-wrap">
             <div className="d2-flag-head" data-d2-reveal="">
               <h2 id="families-heading" className="d2-flag-head__title">
-                Explore the families. <span>Thirteen ways to fix what hurts.</span>
+                Browse by business need.
               </h2>
-              <p className="d2-flag-head__aside">Open one for the full package, or add it from here.</p>
+              <p className="d2-flag-head__aside">Open a package to see what’s included or add it directly to your request.</p>
             </div>
             <div className="d2-flag-tools">
               <div className="d2-flag-seg" role="group" aria-label="Business goals">
@@ -829,9 +829,9 @@ export default function BusinessNeedsIndex() {
           <div className="d2-flag-wrap">
             <div className="d2-flag-head" data-d2-reveal="">
               <h2 id="ways-heading" className="d2-flag-head__title">
-                Choose how DE works with you. <span>Once, for the whole solution.</span>
+                How would you like to work with us?
               </h2>
-              <p className="d2-flag-head__aside">Every family comes both ways. You pick on the next step, with every package in front of you.</p>
+              <p className="d2-flag-head__aside">You’ll choose one service model for all your packages when you review your selections.</p>
             </div>
             <ul className="d2-plans">
               {WAYS.map((way, index) => {
@@ -878,7 +878,7 @@ export default function BusinessNeedsIndex() {
           <div className="d2-flag-wrap">
             <div className="d2-flag-head" data-d2-reveal="">
               <h2 id="why-heading" className="d2-flag-head__title">
-                Why DE is the place to solve it. <span>No catalog games.</span>
+                What to expect from Digerati Experts.
               </h2>
             </div>
             <ul className="d2-why" ref={whyRef} aria-label="Why DE" tabIndex={0}>

@@ -9,7 +9,7 @@ interface PageTemplateProps {
   subtitle?: string;
   children: React.ReactNode;
   showBackButton?: boolean;
-  /** Ignored. Inner heroes stay charcoal so page-family accent can pop. */
+  /** Ignored. Interior heroes share the approved light background. */
   gradientColors?: string;
   /** Ignored since the 2026-10 site chapter pass: an icon tile beside the h1 read as clip-art. */
   icon?: React.ReactNode;

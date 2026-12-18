@@ -102,7 +102,7 @@ export default function SubmitTicket() {
       layout="chapters"
       eyebrow="Support · Tickets"
       title="Submit Support Ticket"
-      subtitle="Get help from our support team. Open a ticket and we’ll track it to resolution."
+      subtitle="Tell us what stopped working and who’s affected. If work has stopped across your business, call us now."
       breadcrumbs={[{ label: "Support", href: "/about/support" }, { label: "Submit Ticket" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -118,16 +118,16 @@ export default function SubmitTicket() {
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-8">
               <div className="rounded-xl border border-[var(--de-paper-hairline)] bg-white p-6 md:p-8">
-                <h2 className="font-heading text-xl font-semibold text-[#1A1228]">New Support Request</h2>
+                <h2 id="ticket-request-title" className="font-heading text-xl font-semibold text-[#1A1228]">Contact and issue details</h2>
                 <p className="mt-2 text-[#3A3448]">
-                  Please provide as much detail as possible to help us resolve your issue quickly.
+                  All fields are required. Use the email and phone number where we can reach you.
                 </p>
-            <form className="mt-6 space-y-6" onSubmit={handleSubmit}>
+            <form aria-labelledby="ticket-request-title" className="mt-6 space-y-6" onSubmit={handleSubmit}>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <Label htmlFor="name" className={labelClass}>Your Name *</Label>
                   <Input
-                    id="name"
+                    id="name" autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="John Smith"
@@ -139,7 +139,7 @@ export default function SubmitTicket() {
                 <div>
                   <Label htmlFor="email" className={labelClass}>Email Address *</Label>
                   <Input
-                    id="email"
+                    id="email" autoComplete="email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -155,7 +155,7 @@ export default function SubmitTicket() {
                 <div>
                   <Label htmlFor="phone" className={labelClass}>Phone Number *</Label>
                   <Input
-                    id="phone"
+                    id="phone" autoComplete="tel"
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
@@ -187,7 +187,7 @@ export default function SubmitTicket() {
                   id="subject"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Brief description of your issue"
+                  placeholder="For example, the office Wi-Fi is offline"
                   required
                   data-testid="input-subject"
                   className={`mt-1.5 ${fieldClass}`}
@@ -195,13 +195,15 @@ export default function SubmitTicket() {
               </div>
 
               <div>
-                <Label htmlFor="description" className={labelClass}>Detailed Description *</Label>
+                <Label htmlFor="description" className={labelClass}>What happened? *</Label>
+                <p id="ticket-description-help">Include when the issue started and what you’ve tried. Leave out passwords, verification codes and private client information.</p>
                 <Textarea
                   id="description"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Please describe your issue in detail. Include any error messages, when the issue started, and steps you've already tried."
-                  rows={8}
+                  aria-describedby="ticket-description-help"
+                  placeholder="Describe what you saw and how it affected your work."
+                  rows={6}
                   required
                   data-testid="textarea-description"
                   className={`mt-1.5 h-auto ${fieldClass}`}
@@ -213,6 +215,7 @@ export default function SubmitTicket() {
                 size="lg"
                 variant="brand"
                 disabled={isSubmitting}
+                aria-busy={isSubmitting}
                 className="h-12 w-full font-semibold"
                 data-testid="button-submit-ticket"
               >

@@ -101,8 +101,8 @@ export default function LawFirms() {
     <PageTemplate
       layout="chapters"
       eyebrow="Law firms · Arizona attorneys"
-      title="IT Solutions for Law Firms"
-      subtitle="Protect client privilege, prevent data breaches, stay compliant—secure IT for Arizona attorneys"
+      title="IT for Arizona law firms."
+      subtitle="Keep client files private, check wire instructions and give attorneys secure access to casework in court and at the office."
       breadcrumbs={[{ label: "Industries", href: "/industries" }, { label: "Law Firms" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">

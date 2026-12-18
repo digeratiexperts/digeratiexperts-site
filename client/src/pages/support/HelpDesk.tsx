@@ -61,8 +61,8 @@ const STEPS = [
 const HELP_WITH = [
   { icon: KeyRound, title: "Accounts, passwords and MFA", text: "Lockouts, resets, and a new phone for your authenticator." },
   { icon: Mail, title: "Email and Microsoft 365", text: "Mail flow, mailboxes, shared calendars, and licenses." },
-  { icon: Laptop, title: "Computers and printers", text: "Slow machines, updates, installs, and the printer that won't." },
-  { icon: Wifi, title: "Wi-Fi and connectivity", text: "Dropped connections, Connect to office trouble, and the office network." },
+  { icon: Laptop, title: "Computers and printers", text: "Slow computers, failed updates, software installs and printers that stop responding." },
+  { icon: Wifi, title: "Wi-Fi and connectivity", text: "Dropped connections, Wi-Fi issues, and trouble reaching the office network." },
   { icon: ShieldAlert, title: "Something looks off", text: "A suspicious email, a strange login alert, or a pop-up you didn't expect." },
   { icon: Headphones, title: "How do I…?", text: "Quick answers so your team gets back to work." },
 ];
@@ -106,7 +106,7 @@ export default function HelpDesk() {
       layout="chapters"
       eyebrow="Support · Help Desk"
       title="IT help, without the managed plan"
-      subtitle="Not on a ProActive plan, or need something your plan doesn't cover? Get a technician on a secure remote session, and a clear path to a plan if you need us often."
+      subtitle="Get paid, on-request support for a one-time issue or work outside your ProActive plan. We confirm the rate before we start."
       breadcrumbs={[{ label: "Support" }, { label: "Help Desk" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">

@@ -133,8 +133,7 @@ export const DigeratiEnhancedFooterSection = ({
             <img
               src={DE_LOGO_REVERSE}
               alt="Digerati Experts Logo"
-              width={300}
-              height={72}
+              width={2048} height={776}
               className="mb-4 h-12 w-auto"
               data-testid="logo-footer"
             />
@@ -188,7 +187,7 @@ export const DigeratiEnhancedFooterSection = ({
               </BookingLink>
             )}
 
-            <div className="mt-8 max-w-sm">
+            <div id="newsletter" className="mt-8 max-w-sm scroll-mt-36">
               <h4 className="mb-2 text-base font-semibold uppercase tracking-[0.16em] text-white">
                 Stay Updated
               </h4>

@@ -215,7 +215,7 @@ export const DigeratiContactSection = ({
             </Eyebrow>
             {headingAs === "h1" ? (
               <h1 className={`${titleClass} max-w-[20ch]`}>
-                Ready to Secure Your Business<span className="text-de-accent-ink" aria-hidden="true">?</span>
+                How can we help?
               </h1>
             ) : (
               <h2 className={`${titleClass} max-w-[20ch]`}>Ready to Secure Your Business?</h2>

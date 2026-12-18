@@ -55,7 +55,7 @@ export default function StorePayComplete() {
   }, [orderId, token]);
 
   return (
-    <div className="min-h-screen bg-[#0b0a0f] px-4 py-16 text-white sm:px-6">
+    <div data-store-payment="receipt" className="min-h-screen bg-[#0b0a0f] px-4 py-16 text-white sm:px-6">
       <main id="main-content" className="mx-auto max-w-2xl">
         {view === "loading" ? (
           <div role="status" className="flex items-center gap-3 text-white/80">

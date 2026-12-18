@@ -75,7 +75,9 @@ export default function PayInvoice() {
       layout="chapters"
       eyebrow="Support · Billing"
       title="Pay Your Invoice"
-      subtitle="Pay invoices securely through the Digerati Experts Client Portal."
+      subtitle={cardCheckout
+        ? "Sign in to review open invoices and pay by card in the Client Portal."
+        : "Sign in to review open invoices. Contact billing for payment instructions."}
       breadcrumbs={[{ label: "Support", href: "/about/support" }, { label: "Pay Invoice" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -107,7 +109,7 @@ export default function PayInvoice() {
             <ChapterHeader
               tone="paper"
               eyebrow="Payment options"
-              title="Multiple Payment Options"
+              title="How to pay an invoice"
               lede={
                 cardCheckout
                   ? "Card checkout runs in the Client Portal after you sign in. Bank transfers are arranged with billing, not on this page."

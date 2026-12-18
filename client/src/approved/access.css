@@ -1,0 +1,360 @@
+/* Portal. Keep contrast, system, black, and admin console preferences intact.
+   These selectors apply only inside the routed canvas, never to the public site. */
+[data-studio="portal"] .de-portal:not([data-theme="console"]),
+[data-studio="portal"] .de-portal:not([data-theme="console"]) .font-heading {
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+:where(html[data-contrast="none"]) [data-studio="portal"] .de-portal:not([data-theme="console"]) {
+  --pt-action: #c7005d;
+  --pt-action-hover: #a6004c;
+  --pt-action-hover-fg: #fff;
+  --primary: 332 100% 39%;
+  --radius: .625rem;
+  --sidebar-background: 228 7% 15%;
+  --sidebar-accent: 230 7% 22%;
+  --sidebar-foreground: 240 12% 89%;
+  --sidebar-border: 230 7% 31%;
+}
+:where(html[data-contrast="none"]) [data-studio="portal"] .de-portal[data-theme="black"] {
+  --sidebar-background: 0 0% 0%;
+  --line-strong: #74747f;
+}
+:where(html[data-contrast="none"]) [data-studio="portal"] .de-portal[data-theme="light"] {
+  --bg: #f6f0ea;
+  --fg: #0e0d12;
+  --fg-muted: #545059;
+  --line: #ded6ce;
+  --line-strong: #817c81;
+  --sunken: #fff;
+  --hover: #f3ece8;
+  --foreground: 252 16% 6%;
+  --background: 30 40% 94%;
+  --pt-topbar: 30 47% 97%;
+  --muted: 29 37% 96%;
+  --muted-foreground: 267 5% 33%;
+  --accent: 26 31% 93%;
+  --border: 27 19% 84%;
+  --input: 300 2% 50%;
+  --pt-brand: 172 0 79;
+}
+:where(html[data-contrast="none"]) [data-studio="portal"] .de-portal[data-theme="dark"] {
+  --bg: #11111b;
+  --raised: #232428;
+  --surface: #1a1a23;
+  --sunken: #101018;
+  --line-strong: #797986;
+  --background: 240 23% 9%;
+  --card: 240 15% 12%;
+  --pt-topbar: 240 17% 12%;
+  --input: 240 5% 50%;
+}
+
+/* Sign-in, account creation, password recovery and verification share one column. */
+[data-studio="portal"] .pt-auth {
+  padding: clamp(1.25rem, 4.5vh, 3.5rem) clamp(1rem, 5vw, 3rem) 2rem;
+}
+[data-studio="portal"] .pt-auth-column {
+  max-width: 27rem;
+  min-width: 0;
+  margin-block: auto;
+}
+[data-studio="portal"] .pt-auth-brand {
+  gap: .625rem;
+  flex-wrap: wrap;
+  margin-bottom: clamp(1.6rem, 4.5vh, 3rem);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: clamp(1rem, 2.5vh, 1.6rem);
+}
+[data-studio="portal"] .pt-auth-logo img {
+  width: clamp(9.25rem, 46vw, 11.875rem);
+  height: auto;
+  border-radius: .4rem;
+}
+[data-studio="portal"] .pt-auth-badge {
+  border: none;
+  padding: 0;
+  text-transform: none;
+  letter-spacing: -.02em;
+  font-size: .9375rem;
+}
+[data-studio="portal"] .pt-auth-title {
+  font-weight: 700;
+  letter-spacing: -.05em;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  overflow-wrap: anywhere;
+}
+[data-studio="portal"] .pt-auth-sub {
+  font-size: 1rem;
+  margin-top: .625rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+[data-studio="portal"] .pt-auth-content {
+  margin-top: 1.6rem;
+}
+[data-studio="portal"] .pt-auth-label {
+  font-size: .9375rem;
+  font-weight: 600;
+}
+[data-studio="portal"] .pt-auth-input:not(.pt-auth-code) {
+  font-size: 1rem;
+}
+[data-studio="portal"] .pt-auth-input::placeholder {
+  opacity: 1;
+}
+[data-studio="portal"] .pt-auth-button {
+  height: auto;
+  min-height: 3rem;
+  font-size: 1rem;
+  white-space: normal;
+  line-height: 1.35;
+}
+[data-studio="portal"] .pt-auth-link,
+[data-studio="portal"] .pt-auth-help,
+[data-studio="portal"] .pt-auth-legal {
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+[data-studio="portal"] .pt-auth-link {
+  color: rgb(var(--pt-brand));
+  text-decoration-color: currentColor;
+  padding-block: .32rem;
+}
+[data-studio="portal"] .pt-auth-footer {
+  margin-top: 1.5rem;
+}
+[data-studio="portal"] .pt-auth-legal {
+  padding-top: 1.5rem;
+}
+
+/* Same framing as the home installation. Never position artwork behind a
+   credential input. Narrow windows and enhanced contrast stay single-column. */
+@media (min-width: 64rem) and (min-height: 36rem) and (forced-colors: none) {
+  :where(html[data-contrast="none"]) [data-studio="portal"] .pt-auth:not([data-theme="console"]) {
+    --pane-light: 1;
+    isolation: isolate;
+    padding-inline: 4vw 52vw;
+  }
+  :where(html[data-contrast="none"]) [data-studio="portal"] .pt-auth:is([data-theme="black"], [data-theme="dark"]) {
+    --pane-light: .55;
+  }
+  :where(html[data-contrast="none"]) [data-studio="portal"] .pt-auth:not([data-theme="console"])::before,
+  :where(html[data-contrast="none"]) [data-studio="portal"] .pt-auth:not([data-theme="console"])::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    right: 0;
+    filter: brightness(var(--pane-light));
+  }
+  :where(html[data-contrast="none"]) [data-studio="portal"] .pt-auth:not([data-theme="console"])::before {
+    top: 0;
+    bottom: 0;
+    width: 48%;
+    background: #f6f0ea;
+  }
+  :where(html[data-contrast="none"]) [data-studio="portal"] .pt-auth:not([data-theme="console"])::after {
+    width: min(78vw, 155vh);
+    top: 50%;
+    transform: translateY(-54%);
+    aspect-ratio: 1487/865;
+    background: url("/de-studio/glass-studio.webp") center top / 100% auto no-repeat;
+    clip-path: polygon(54% 9%,100% 9%,100% 100%,39% 100%,39% 64%,47.8% 64%,47.8% 50%,54% 50%);
+    mask-image: url("/de-studio/studio-fade.svg"),linear-gradient(to right,transparent 39%,black 45%),linear-gradient(to top,transparent,black 11%);
+    mask-size: 100% 100%;
+    mask-composite: intersect;
+  }
+}
+
+/* Work surfaces. Let the existing portal own category colors, alert inks,
+   current user, tenant selection, impersonation state and mobile fallbacks. */
+[data-studio="portal"] .de-portal:not([data-theme="console"]) :is(a, button):is(.bg-primary, .bg-de-magenta, .pt-auth-button) {
+  border-radius: .5rem;
+}
+[data-studio="portal"] .de-portal:not([data-theme="console"]) .pt-auth-field .pt-auth-input {
+  border-radius: .5rem;
+}
+[data-studio="portal"] .de-portal [data-sidebar="header"] a img[alt="Digerati Experts"] {
+  width: min(10rem, 100%);
+  height: auto;
+  border-radius: .35rem;
+}
+[data-studio="portal"] .de-portal:not([data-theme="console"]) .pt-active-nav[data-active="true"] {
+  background: #faf6f1;
+  color: #0e0d12;
+  border-inline-start: 3px solid #c7005d;
+}
+[data-studio="portal"] .de-portal .pt-canvas #main-content > header {
+  flex-wrap: wrap;
+}
+[data-studio="portal"] .de-portal .pt-canvas #main-content > header > div {
+  max-width: 100%;
+}
+[data-studio="portal"] .de-portal:not([data-theme="console"]) .pt-canvas #main-content > header h1 {
+  font-size: clamp(1.65rem, 2.4vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+[data-studio="portal"] .de-portal:not([data-theme="console"]) .pt-canvas .bg-card.border {
+  border-radius: .75rem;
+}
+[data-studio="portal"] .pt-canvas table.border-collapse {
+  font-variant-numeric: tabular-nums;
+}
+[data-studio="portal"] .pt-canvas table.border-collapse th[scope="col"] {
+  font-size: .8125rem;
+  text-transform: none;
+  letter-spacing: -.01em;
+  background: hsl(var(--muted) / .65);
+}
+[data-studio="portal"] .pt-canvas table.border-collapse td a {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 48rem) {
+  [data-studio="portal"] .pt-canvas :is(input[type="text"], input[type="email"], input[type="search"], textarea) {
+    font-size: 1rem;
+  }
+}
+
+/* Public requests. Keep the details and severity choices easy to compare. */
+[data-studio="support"] .de-paper-chapter:has(:is(#kb-search, [data-testid="button-submit-ticket"])) {
+  padding-block: clamp(2rem, 4vw, 4rem);
+  background-color: #faf6f1;
+}
+[data-studio="support"] .de-paper-chapter .bg-white:has(> form [data-testid="button-submit-ticket"]) {
+  border-color: #d8cfc9;
+  padding: clamp(1.15rem, 3vw, 2.5rem);
+  box-shadow: 0 5px 22px rgb(40 31 37 / .04);
+}
+[data-studio="support"] .de-paper-chapter form:has([data-testid="button-submit-ticket"]) label {
+  color: #0e0d12;
+  font-weight: 600;
+}
+[data-studio="support"] .de-paper-chapter form:has([data-testid="button-submit-ticket"]) :is(input, textarea, [role="combobox"]) {
+  min-height: 3rem;
+  color: #0e0d12;
+  background: #fff;
+  border: 1px solid #837d82;
+  border-radius: .5rem;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+[data-studio="support"] .de-paper-chapter form:has([data-testid="button-submit-ticket"]) :is(input, textarea)::placeholder {
+  color: #635b64;
+}
+[data-studio="support"] .de-paper-chapter form:has([data-testid="button-submit-ticket"]) :is(input, textarea, [role="combobox"]):focus-visible {
+  outline: 2px solid #a6004c;
+  outline-offset: 2px;
+}
+[data-studio="support"] .de-paper-chapter [data-testid="button-submit-ticket"] {
+  color: #fff;
+  background: #c7005d;
+  font-size: 1rem;
+  border-radius: .5rem;
+}
+[data-studio="support"] .de-paper-chapter [data-testid="button-submit-ticket"]:enabled:hover {
+  background: #a6004c;
+}
+[data-studio="support"] .de-paper-chapter:has([data-testid="button-submit-ticket"]) aside dl > div {
+  display: grid;
+  gap: .3rem;
+  padding-block: 1rem;
+}
+[data-studio="support"] .de-paper-chapter:has([data-testid="button-submit-ticket"]) aside dd {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+[data-studio="support"] .de-paper-chapter:has([data-testid="button-submit-ticket"]) aside h2 {
+  font-size: 1.25rem;
+  letter-spacing: -.035em;
+}
+[data-studio="support"] #ticket-description-help {
+  margin-block: .45rem .125rem;
+  color: #544c52;
+  font-size: .9375rem;
+}
+[data-studio="support"] [data-testid="button-zoho-assist-hero"] {
+  white-space: normal;
+  height: auto;
+  min-height: 3rem;
+  text-align: center;
+}
+[data-studio="support"] [data-testid="button-call-remote"],
+[data-studio="support"] [data-testid="button-helpdesk-call"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Distinguish static topic lists from the actionable article destinations. */
+[data-studio="support"] .kbd-tone-paper {
+  --kbd-ink: #0e0d12;
+  --kbd-muted: #464048;
+  --kbd-link: #b40054;
+  --kbd-ring: #c7005d;
+  --kbd-hover: #faf6f1;
+  --kbd-line: #d8cfc9;
+}
+[data-studio="support"] .kbd-tone-paper .kbd-search {
+  max-width: 46rem;
+  border-radius: .55rem;
+  border-color: #837d82;
+  background: #fff;
+}
+[data-studio="support"] .kbd-tone-paper .kbd-search:focus-within {
+  border-color: var(--kbd-ring);
+}
+[data-studio="support"] .kbd-tone-paper .kbd-search svg {
+  color: var(--kbd-link);
+}
+[data-studio="support"] .kbd-tone-paper .kbd-card {
+  padding: clamp(1rem, 2vw, 1.75rem);
+  border-radius: .75rem;
+}
+[data-studio="support"] .kbd-tone-paper div.kbd-card {
+  background: transparent;
+  border: 0;
+  padding-inline: 0;
+}
+[data-studio="support"] .kbd-tone-paper .kbd-cards {
+  gap: clamp(1.25rem, 3vw, 3rem);
+}
+[data-studio="support"] .kbd-tone-paper .kbd-card-title {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+[data-studio="support"] .kbd-tone-paper .kbd-card-icon {
+  background: transparent;
+  width: 2rem;
+}
+[data-studio="support"] .kbd-tone-paper .kbd-card-icon svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+[data-studio="support"] .kbd-tone-paper :is(.kbd-card-list li, .kbd-card-text, .kbd-card-cta) {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+[data-studio="support"] .kbd-tone-paper .kbd-card-sub {
+  font-size: .875rem;
+}
+[data-studio="support"] .kbd-tone-paper a.kbd-card:hover {
+  border-color: var(--kbd-link);
+}
+[data-studio="support"] .kbd-tone-paper .kbd-empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: .25rem 1.75rem;
+  margin-top: .75rem;
+  flex-wrap: wrap;
+}
+[data-studio="support"] .kbd-tone-paper .kbd-empty-actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--kbd-link);
+  text-decoration: underline;
+  text-underline-offset: .25rem;
+}

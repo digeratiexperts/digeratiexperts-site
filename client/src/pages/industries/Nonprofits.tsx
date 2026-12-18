@@ -98,8 +98,8 @@ export default function Nonprofits() {
     <PageTemplate
       layout="chapters"
       eyebrow="Nonprofits · Arizona organizations"
-      title="IT Solutions for Nonprofits"
-      subtitle="Cost-effective, compliant IT for mission-driven organizations in Arizona"
+      title="IT for nonprofits."
+      subtitle="Make onboarding and offboarding easier for staff and volunteers while protecting donor records and keeping costs visible."
       breadcrumbs={[{ label: "Industries", href: "/industries" }, { label: "Nonprofits" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">

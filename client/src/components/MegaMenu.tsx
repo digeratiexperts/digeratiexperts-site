@@ -2,7 +2,8 @@ import { useState, useRef, useEffect, useCallback, useId } from 'react';
 import { Link, useLocation } from 'wouter';
 import { ChevronDown, Shield, Server, Users, FileCheck, Phone, ExternalLink, X, ArrowRight, Monitor, Cloud, Lock, Zap, HeadphonesIcon, Building, BarChart3, ClipboardCheck, Layers, TrendingUp, Star, CheckCircle, Award, LayoutGrid, Gauge } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { DE_LOGO_REVERSE } from '@/lib/brandAssets';
+import { studioFor } from '@/approved/studioFor';
+import { DE_LOGO_PRIMARY } from '@/lib/brandAssets';
 import ebookCover from '@/assets/images/ebook-defending-digital-realm-cover.webp';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Tooltip from '@radix-ui/react-tooltip';
@@ -228,7 +229,7 @@ export function MegaMenu() {
       return false;
     }
   });
-  const hideAnnounce = announceDismissed || onDoor2 || onBook;
+  const hideAnnounce = Boolean(studioFor(location)) || announceDismissed || onDoor2 || onBook;
   const dismissAnnounce = () => {
     setAnnounceDismissed(true);
     try {
@@ -838,10 +839,10 @@ export function MegaMenu() {
               aria-label="Digerati Experts home"
             >
               <img
-                src={DE_LOGO_REVERSE}
+                src={DE_LOGO_PRIMARY}
                 alt="Digerati Experts Logo"
-                width={300}
-                height={72}
+                width={2048}
+                height={776}
                 className={`transition-all duration-300 ${
                   isScrolled ? 'h-10' : 'h-[3.25rem] lg:max-xl:h-10'
                 }`}

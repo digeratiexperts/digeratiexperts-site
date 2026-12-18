@@ -69,8 +69,8 @@ export default function AnimalHospitals() {
     <PageTemplate
       layout="chapters"
       eyebrow="Animal hospitals · Arizona veterinary practices"
-      title="IT Solutions for Veterinary Practices"
-      subtitle="Secure, reliable IT solutions designed specifically for animal hospitals and veterinary clinics across Arizona."
+      title="IT for veterinary practices."
+      subtitle="Keep the front desk, treatment rooms and imaging systems connected. Give rotating staff the right access to practice records."
       breadcrumbs={[{ label: "Industries", href: "/industries" }, { label: "Animal Hospitals" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">

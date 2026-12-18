@@ -37,9 +37,9 @@ export default function BookingPage() {
   return (
     <PageTemplate
       layout="chapters"
-      eyebrow="Book · Cyber Risk Assessment"
-      title="Get Your Cyber Risk Assessment"
-      subtitle="Pick a time. We look at identity, endpoints, email, backups, and operating reality before recommending a package."
+      eyebrow="Cyber Risk Assessment"
+      title="Let’s talk about your IT."
+      subtitle="Start with a 30-minute conversation about your business. We’ll explain what an assessment would cover and what it would cost before you commit."
       showBackButton={false}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">

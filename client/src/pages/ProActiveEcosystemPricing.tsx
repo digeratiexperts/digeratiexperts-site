@@ -300,14 +300,14 @@ export default function ProActiveEcosystemPricing() {
     <PageTemplate
       layout="chapters"
       eyebrow="Pricing"
-      title="ProActive Ecosystem Pricing"
-      subtitle="Estimate your ProActive Ecosystem starting point. Final pricing is confirmed after assessment."
+      title="Compare ProActive IT plans."
+      subtitle="Enter your users and sites to compare monthly estimates. We’ll confirm the scope and price after your assessment."
       showBackButton={false}
       actions={
         <div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <HeroActions
-              primary={{ label: CTA.primary, href: "/book" }}
+              primary={{ label: "Estimate monthly cost", href: "#monthly-estimate" }}
               secondary={{ label: "Compare coverage", href: "#matrix-heading" }}
             />
           </div>
@@ -324,7 +324,7 @@ export default function ProActiveEcosystemPricing() {
             label: t.name,
             value: `$${t.user}/user/mo · $${t.monthlyMinimum.toLocaleString()}/mo min`,
           }))}
-          footnote="Fit-based, not universally better: depth increases by operating model. Estimates only."
+          footnote="Each site has a monthly minimum. Your estimate uses the higher of the per-user total or the minimum for all sites."
         />
       }
     >
@@ -342,7 +342,7 @@ export default function ProActiveEcosystemPricing() {
       </Chapter>
 
       {/* Estimator is a decision section: ink field (Homepage v2 role pattern). */}
-      <Chapter tone="ink" aria-labelledby="estimator-heading">
+      <Chapter tone="ink" id="monthly-estimate" aria-labelledby="estimator-heading">
         <Container>
           <ChapterHeader
             tone="surface"

@@ -128,14 +128,14 @@ for (const path of routes) {
         const h1 = page.locator("h1").first();
         await h1.waitFor({ state: "visible", timeout: 10_000 });
         const headline = ((await h1.textContent()) || "").replace(/\s+/g, " ").trim();
-        // Homepage v2 headline (approved 2026-10-22, design/reference/homepage-v2).
-        if (!headline.includes("Cybersecurity-first IT that powers your business")) {
+        // Approved public homepage and its two visible hero actions.
+        if (!headline.includes("IT you can trust. Security you can see.")) {
           fails.push(`homepage ${width}px → unexpected H1: ${headline}`);
         }
 
         for (const testId of [
           "button-hero-schedule",
-          "button-hero-pricing",
+          "button-hero-services",
           // The pronunciation widget moved to /about/mission-values (2026-11-11); the hero
           // card now links to the sample assessment report.
           "link-hero-sample-report",

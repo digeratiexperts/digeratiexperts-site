@@ -1,60 +1,101 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
-const dir = path.resolve(process.argv[2] || 'public/de-next');
-const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+const { require: fromTs } = require('tsx/cjs/api');
+const { studioFor } = fromTs('../../client/src/approved/studioFor.ts', __filename);
+const { destinations, redirectPage } = require('./build-de-next.cjs');
 
-test('local assets and section links resolve', () => {
-  for (const [, file] of html.matchAll(/(?:href|src)="\.\/([^"]+)"/g)) {
-    assert.ok(fs.existsSync(path.join(dir, file)), file);
-  }
-  for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) {
-    assert.ok(html.includes('id="' + id + '"'), id);
-  }
-});
-test('preview is excluded from search and has no automatic modal', () => {
-  assert.match(html, /name="robots" content="noindex,nofollow"/);
-  assert.doesNotMatch(html, /<dialog|aria-modal="true"/);
-});
-test('all generated pages have working local links and assets', () => {
-  for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.html'))) {
-    const page = fs.readFileSync(path.join(dir, file), 'utf8');
-    assert.match(page, /name="robots" content="noindex,nofollow"/);
-    for (const [, target] of page.matchAll(/(?:href|src)="\.\/([^"]+)"/g)) {
-      assert.ok(fs.existsSync(path.join(dir, target.split('#')[0])), file + ': ' + target);
+const root = path.resolve(__dirname, '../..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
+const app = read('client/src/App.tsx');
+const home = read('client/src/approved/Homepage.tsx');
+
+test('all nine old bookmarks forward immediately to the corresponding React page', () => {
+  const routes = {
+    'index.html': '/',
+    'managed-it.html': '/solutions/managed-it-support',
+    'co-managed.html': '/solutions/co-managed-it',
+    'cybersecurity.html': '/solutions/security-operations',
+    'recovery.html': '/solutions/backup-disaster-recovery',
+    'law.html': '/industries/law-firms',
+    'accounting.html': '/industries/accounting-finance',
+    'healthcare.html': '/industries/healthcare',
+    'real-estate.html': '/industries/real-estate',
+  };
+  const files = fs.readdirSync(path.join(root, 'public/de-next'));
+  assert.deepEqual(files.sort(), Object.keys(routes).sort());
+  const serviceData = read('client/src/pages/routes/servicePages.tsx');
+  for (const [file, target] of Object.entries(routes)) {
+    const html = read('public/de-next/' + file);
+    assert.equal(html, redirectPage(...destinations[path.basename(file, '.html')]), file);
+    assert.match(html, /<meta name="robots" content="noindex,nofollow">/);
+    assert.ok(html.includes('<meta http-equiv="refresh" content="0; url=' + target + '">'), file);
+    assert.ok(html.includes('<a href="' + target + '">'), file);
+    assert.doesNotMatch(html, /<script|<style|<link|<img|<form|<dialog/i);
+    if (target === '/solutions/security-operations') {
+      assert.match(serviceData, /['"]security-operations['"]:\s*\{/);
+      assert.ok(app.includes('path={`/solutions/${key}`}'));
+    } else {
+      assert.ok(app.includes('path="' + target + '"'), target);
     }
   }
 });
-test('mobile menu opens and closes with Escape', () => {
-  const handlers = {};
-  const attributes = { 'aria-expanded': 'false' };
-  const classes = new Set();
-  const toggle = {
-    setAttribute: (k,v) => { attributes[k] = v; },
-    getAttribute: k => attributes[k],
-    addEventListener: (k,f) => { handlers['toggle:' + k] = f; },
-    focus() {}
+
+test('the approved header, report cover and footer use the two original WebPs', () => {
+  const brand = read('client/src/lib/brandAssets.ts');
+  const assets = {
+    DE_LOGO_PRIMARY: ['digerati-primary.webp', '4a87ab988a4dce4b430962454a06601239a6eb8c4ef9ae62a678c866cd2f5a8b'],
+    DE_LOGO_REVERSE: ['digerati-reverse.webp', '590ee697b131bfd1ae1a361db56ade9f01cd89518b0e3ad6c2b343a02de7096a'],
   };
-  const nav = {
-    classList: {
-      remove: c => classes.delete(c),
-      toggle: (c,on) => on ? classes.add(c) : classes.delete(c)
-    },
-    addEventListener: (k,f) => { handlers['nav:' + k] = f; }
+  for (const [name, [file, hash]] of Object.entries(assets)) {
+    const bytes = fs.readFileSync(path.join(root, 'client/public/de-studio', file));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), hash, file);
+    assert.ok(brand.replaceAll('"', "'").includes(name + " = '/de-studio/" + file + "'"), name);
+  }
+  assert.match(home, /<header>[\s\S]*?src=\{DE_LOGO_PRIMARY\}[\s\S]*?<\/header>/);
+  assert.match(home, /id="assessment"[\s\S]*?src=\{DE_LOGO_REVERSE\}[\s\S]*?<\/section>/);
+  assert.match(home, /<footer\b[\s\S]*?src=\{DE_LOGO_REVERSE\}[\s\S]*?<\/footer>/);
+});
+
+test('the homepage links to real actions and no exit popup is mounted', () => {
+  assert.match(app, /import\(["']@\/approved\/Homepage["']\)/);
+  assert.doesNotMatch(app + home, /<ExitIntentPopup\b/);
+  assert.equal(home.split("href={PORTAL_LOGIN}").length - 1, 2);
+  assert.match(home, /<main id="main-content"/);
+  for (const href of ['/book', '/support/submit-ticket', '/store', '/contact', '/pricing']) {
+    assert.ok(home.includes('href="' + href + '"'), href);
+    assert.ok(app.includes('path="' + href + '"'), href);
+  }
+  assert.ok(home.includes('href="/resources/reports/cyber-risk-assessment-sample"'));
+  assert.match(read('client/src/pages/MarketingRouteFallback.tsx'), /path="\/resources\/reports\/:slug"/);
+  for (const [, id] of home.matchAll(/(?:href="#|aria-controls="|aria-labelledby=")([^"]+)"/g)) {
+    assert.ok(home.includes('id="' + id + '"'), id);
+  }
+});
+
+test('each page family receives its intended presentation, including deep links', () => {
+  const examples = {
+    '/': 'home',
+    '/solutions/co-managed-it': 'services',
+    '/industries/healthcare': 'industry',
+    '/locations/chandler-az': 'local',
+    '/resources/reports/cyber-risk-assessment-sample': 'reading',
+    '/legal/privacy-policy': 'reading',
+    '/pricing': 'pricing',
+    '/support/submit-ticket': 'support',
+    '/book': 'contact',
+    '/store/checkout': 'store',
+    '/solutions/request': 'store',
+    '/portal/login': 'portal',
+    '/portal/tickets': 'portal',
+    '/concepts/home-classic': undefined,
+    '/version-7': undefined,
+    '/internal/warehouse': undefined,
   };
-  const document = {
-    querySelector: s => s === '.menu-toggle' ? toggle : nav,
-    addEventListener: (k,f) => { handlers[k] = f; }
-  };
-  vm.runInNewContext(fs.readFileSync(path.join(dir, 'site.js'), 'utf8'), {
-    document, location: { hostname: 'example.test' }
-  });
-  handlers['toggle:click']();
-  assert.equal(attributes['aria-expanded'], 'true');
-  assert.ok(classes.has('open'));
-  handlers.keydown({ key: 'Escape' });
-  assert.equal(attributes['aria-expanded'], 'false');
-  assert.ok(!classes.has('open'));
+  for (const [url, expected] of Object.entries(examples)) {
+    assert.equal(studioFor(url), expected, url);
+    assert.equal(studioFor(url + '?from=preview#details'), expected, url);
+  }
 });

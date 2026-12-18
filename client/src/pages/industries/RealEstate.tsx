@@ -94,8 +94,8 @@ export default function RealEstate() {
     <PageTemplate
       layout="chapters"
       eyebrow="Real estate · Arizona brokerages"
-      title="IT Solutions for Real Estate Professionals"
-      subtitle="Prevent wire fraud, protect transaction data, stay compliant—secure IT for Arizona real estate"
+      title="IT for real estate firms."
+      subtitle="Secure listing access and shared documents, and verify changes to payment instructions before closing."
       breadcrumbs={[{ label: "Industries", href: "/industries" }, { label: "Real Estate" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">

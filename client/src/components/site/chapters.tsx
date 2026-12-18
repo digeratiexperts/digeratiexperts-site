@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { FAQJsonLd } from "@/components/JsonLd";
 import { PRIMARY_PHONE } from "@/data/companyContact";
 import { IconWell } from "@/components/visual/IconWell";
-import { HeroArt } from "@/components/site/Atmosphere";
+import { InteriorVisual } from "@/approved/InteriorVisual";
 import {
   HomeChapter,
   HomeChapterHeader,
@@ -129,7 +129,7 @@ type PageHeroProps = {
 };
 
 /**
- * Interior hero: atmospheric well, left-aligned on the hero canvas, eyebrow →
+ * Interior hero: light introduction, left-aligned on the hero canvas, eyebrow →
  * oversized headline → one-sentence lede → primary + outline secondary.
  * The homepage keeps its own flagship hero; this is its quieter sibling.
  */
@@ -145,34 +145,20 @@ export function PageHero({
   className,
 }: PageHeroProps) {
   return (
-    <section
-      className={cn(
-        "de-dark-well de-field-grain de-field-lit relative isolate overflow-hidden text-white",
-        className,
-      )}
-    >
-      <HeroArt quiet={Boolean(aside)} />
-      <HomeContainer className="relative z-10 pb-14 pt-[calc(var(--de-nav-offset)+1.25rem)] md:pb-20 md:pt-[calc(var(--de-nav-offset)+2rem)]">
-        {breadcrumbs && breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} />}
-        <div className={cn(aside && "grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-14")}>
-          <div className={cn(aside && "lg:col-span-7")}>
-            {eyebrow && (
-              <Eyebrow tone="well" className="mb-5">
-                {eyebrow}
-              </Eyebrow>
-            )}
-            <h1 className="max-w-[20ch] font-heading text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
-              {title}
-            </h1>
-            {lede && (
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/75 md:text-xl">{lede}</p>
-            )}
-            {actions && <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{actions}</div>}
-            {note && <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/55">{note}</p>}
+    <section className={cn("studio-hero", className)}>
+      <HomeContainer className="studio-interior">
+        {breadcrumbs && breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} tone="paper" />}
+        <div className="studio-columns">
+          <div className="studio-hero-copy">
+            {eyebrow && <Eyebrow tone="paper" className="mb-4">{eyebrow}</Eyebrow>}
+            <h1>{title}</h1>
+            {lede && <p className="studio-summary">{lede}</p>}
+            {actions && <div className="studio-buttons">{actions}</div>}
+            {note && <div className="studio-note">{note}</div>}
           </div>
-          {aside && (
-            <div className={cn("lg:col-span-5", !asideOnMobile && "hidden lg:block")}>{aside}</div>
-          )}
+          {aside ? (
+            <div className={cn("studio-hero-aside", !asideOnMobile && "studio-wide-aside")}>{aside}</div>
+          ) : <InteriorVisual />}
         </div>
       </HomeContainer>
     </section>
@@ -236,7 +222,7 @@ export function HeroFacts({
   footnote?: ReactNode;
 }) {
   return (
-    <div className={cn(cardDark, "p-6 md:p-7")}>
+    <div className={cn(cardDark, "studio-facts p-6 md:p-7")}>
       {title && (
         <p className="mb-4 text-sm font-semibold text-white/60">{title}</p>
       )}

@@ -132,8 +132,8 @@ export default function Healthcare() {
     <PageTemplate
       layout="chapters"
       eyebrow="Healthcare IT · Arizona practices"
-      title="Keep Patient Data Protected Without Becoming a HIPAA Expert"
-      subtitle="Digerati Experts manages security, backups, access controls, documentation, and ongoing IT behind Arizona practices so owners can focus on patients."
+      title="IT for healthcare practices."
+      subtitle="Give staff the access they need at check-in, in exam rooms and at billing. Plan how to keep seeing patients during an outage."
       breadcrumbs={[{ label: "Industries", href: "/industries" }, { label: "Healthcare" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">

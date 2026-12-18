@@ -183,8 +183,8 @@ export default function GenericServicePage({
           <Container>
             <ChapterHeader
               tone="paper"
-              eyebrow="Is this you"
-              title="Does any of this sound familiar?"
+              eyebrow="Common challenges"
+              title="Where work gets stuck"
               lede="If two or more feel familiar, this page is for your office."
             />
             <IndexedList tone="paper" columns={2} items={painPoints.map((p) => ({ title: p }))} />
@@ -199,7 +199,7 @@ export default function GenericServicePage({
               <>
                 <ChapterHeader
                   tone="paper"
-                  eyebrow="What you get"
+                  eyebrow="Scope"
                   title="What you get"
                   lede="The working parts of the service, run by our team on the DE stack."
                 />
@@ -228,7 +228,7 @@ export default function GenericServicePage({
             <ChapterHeader
               tone="well"
               eyebrow="Engagement"
-              title="How engagement works"
+              title="How we get started"
               lede="A clear path, not a black box of tickets."
             />
             <StepRail tone="well" steps={process} />
@@ -285,7 +285,7 @@ export default function GenericServicePage({
             <ChapterHeader
               tone="surface"
               eyebrow="Fit"
-              title="Where this capability typically lives"
+              title="Which plans include it?"
               lede="Fit language, not a ranking. Confirm the operating model in your Cyber Risk Assessment."
             />
             <ServiceMatrix variant="full" highlightTier={recommendedTier} showOnlyHighlighted={!!recommendedTier} />
@@ -295,7 +295,7 @@ export default function GenericServicePage({
 
       {faqs.length > 0 && (
         <div data-testid="section-faqs">
-          <FaqChapter faqs={faqs} title="Questions owners actually ask" />
+          <FaqChapter faqs={faqs} title="Common questions" />
         </div>
       )}
 
