@@ -1,3 +1,4 @@
+import { Laptop, Dock } from "lucide-react";
 import { PageTemplate } from "@/components/PageTemplate";
 import { Chapter, Container, ChapterHeader, ClosingCta, HeroActions } from "@/components/site/chapters";
 import { SolutionsRelationshipTable } from "@/components/site/SolutionsRelationshipTable";
@@ -28,7 +29,6 @@ export default function StandaloneServices() {
   return (
     <PageTemplate
       layout="chapters"
-      eyebrow="Standalone services"
       title="Buy what you need. Keep your IT provider."
       subtitle="Order equipment, add a service or get help with setup. You decide who supports it afterward. There’s no managed IT enrollment."
       breadcrumbs={[{ label: "Solutions", href: "/solutions" }, { label: "Standalone Services" }]}
@@ -48,6 +48,9 @@ export default function StandaloneServices() {
         <figure className="order-example" id="ready-to-work" data-classification="EXAMPLE">
           <figcaption>Example request <span>{THIRD_LANE_NAME}</span></figcaption>
           <h2>Two new hires, two work locations.</h2>
+          <div className="order-kit" aria-hidden="true">
+            <div><Laptop/><Dock/>At the office</div><span/><div><Laptop/>Remote</div>
+          </div>
           <dl>
             <div><dt>Equipment</dt><dd>Two laptops and one office dock</dd></div>
             <div><dt>Licensing</dt><dd>Microsoft 365 for both employees</dd></div>

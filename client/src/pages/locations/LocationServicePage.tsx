@@ -49,7 +49,7 @@ import {
   FaqChapter,
   HeroActions,
 } from "@/components/site/chapters";
-import { CityExample, ValleyGuide, cityGuide } from "./ValleyGuide";
+import { CityExample, CitySwitch, ValleyGuide, cityGuide } from "./ValleyGuide";
 import { PhoneLink } from "@/components/PhoneLink";
 
 const assessmentFormSchema = z.object({
@@ -223,9 +223,9 @@ export function LocationServicePage(props: LocationPageProps) {
 
       <main id="main-content" tabIndex={-1}>
         <PageHero
-          eyebrow={props.localArea}
-          breadcrumbs={[{ label: "Greater Phoenix" }, { label: props.city }]}
-          title={`Managed IT for ${props.city} businesses.`}
+          eyebrow={props.localArea + " · Managed IT"}
+          breadcrumbs={[{ label: "Greater Phoenix", href: "/locations" }, { label: props.city }]}
+          title={guide?.title ?? props.title}
           lede={guide?.lead ?? props.subtitle}
           actions={
             <HeroActions
@@ -238,12 +238,15 @@ export function LocationServicePage(props: LocationPageProps) {
           aside={<ValleyGuide slug={currentSlug} />}
         />
 
+        <CitySwitch slug={currentSlug} />
         <Chapter tone="paper" seam={false}>
           <Container>
             <CityExample slug={currentSlug} city={props.city} />
           </Container>
         </Chapter>
 
+        <details className="city-inside">
+          <summary>What’s included in managed IT for {props.city}?</summary>
         <div data-testid="section-location-stats">
           <FactStrip
             label={`Why ${props.city} businesses choose Digerati Experts`}
@@ -273,6 +276,7 @@ export function LocationServicePage(props: LocationPageProps) {
           </Container>
         </Chapter>
 
+        </details>
         <Chapter tone="paper" data-testid="section-location-why">
           <Container>
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
@@ -309,7 +313,9 @@ export function LocationServicePage(props: LocationPageProps) {
         </Chapter>
 
         {/* Section fields follow the Homepage v2 role pattern (ink = proof, signal = reach). */}
-        <Chapter plate="locations" tone="ink" aria-label="Arizona cybersecurity context" data-testid="section-location-context">
+        <details className="city-inside">
+          <summary>Local risks, industries and neighborhoods in {props.city}</summary>
+        <Chapter tone="ink" aria-label="Arizona cybersecurity context" data-testid="section-location-context">
           <Container>
             <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-14">
               <div className="lg:col-span-4">
@@ -370,6 +376,7 @@ export function LocationServicePage(props: LocationPageProps) {
           </Container>
         </Chapter>
 
+        </details>
         <Chapter tone="paper" data-testid="section-location-contact">
           <Container>
             <div className="grid items-start gap-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-16">

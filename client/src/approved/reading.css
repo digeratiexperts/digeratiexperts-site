@@ -1,3 +1,5 @@
+@import "./ResourceReading.css";
+
 /* Editorial pages inherit the shared site chrome. Reading surfaces and dark
    controls use separate color pairs so media, release states and PDF ink stay intact. */
 [data-studio="reading"] {

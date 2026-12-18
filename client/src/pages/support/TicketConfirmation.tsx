@@ -19,15 +19,14 @@ export default function TicketConfirmation() {
   return (
     <PageTemplate
       layout="chapters"
-      eyebrow="Support · Confirmation"
       title="Ticket Submitted"
-      subtitle="Thanks — our support team has received your request."
+      subtitle="Our support team has received your request."
       breadcrumbs={[{ label: "Support", href: "/about/support" }, { label: "Ticket Submitted" }]}
     >
-      <Chapter tone="paper" seam={false}>
+      <Chapter tone="paper" seam={false} pattern="none" className="action-receipt">
         <Container>
           <div className="max-w-xl">
-            <div className="flex items-start gap-4 rounded-xl border border-[var(--de-paper-hairline)] bg-white p-6">
+            <section className="action-receipt-followup">
               <CheckCircle className="mt-0.5 h-6 w-6 shrink-0 text-de-magenta-paper-ink" aria-hidden="true" />
               <div>
                 <p className="text-lg leading-relaxed text-[#1A1228]">
@@ -40,7 +39,7 @@ export default function TicketConfirmation() {
                   {PRIMARY_PHONE.display}
                 </PhoneLink>
               </div>
-            </div>
+            </section>
             <p className="mt-6 text-[#3A3448]">
               Already a client? Sign in to review your ticket history and follow up on an existing request.
             </p>

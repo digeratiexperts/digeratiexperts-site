@@ -1,3 +1,4 @@
+import "./box.css";
 /**
  * The Digerati Box — the virtual equivalent of the box an MSP ships a prospect.
  *
@@ -83,10 +84,23 @@ export default function TheBox() {
       title="The Digerati Box"
       subtitle={
         recipient
-          ? `Packed for ${recipient}${/[.!?]$/.test(recipient) ? "" : "."} Everything we would hand you before you hire anyone — including the parts that might talk you out of it.`
-          : "Everything we would hand you before you hire anyone — including the parts that might talk you out of it."
+          ? `Packed for ${recipient}${/[.!?]$/.test(recipient) ? "" : "."} Read a sample assessment, run a checklist or compare monthly costs before you decide who should manage your IT.`
+          : "Read a sample assessment, run a checklist or compare monthly costs before you decide who should manage your IT."
       }
       variant="dark"
+      showBackButton={false}
+      heroAsideOnMobile
+      heroAside={
+        <nav className="box-finder" aria-label="Choose a document group">
+          <h2>What are you looking for?</h2>
+          {BOX_COMPARTMENTS.map(({id,name})=>{
+            const Icon = COMPARTMENT_ICON[id];
+            return <a key={id} href="#box-manifest" onClick={()=>setOpen(id)}>
+              <Icon size={21} aria-hidden /><span>{name}</span>
+            </a>;
+          })}
+        </nav>
+      }
       breadcrumbs={[{ label: "The Box" }]}
       actions={
         <div className="flex flex-wrap items-center gap-3">
@@ -113,22 +127,8 @@ export default function TheBox() {
       {/* ---------------------------------------------------------- manifest */}
       <section className="bg-de-bg py-10 md:py-14 lg:py-16" aria-labelledby="box-manifest">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-de-muted-soft">
-            Manifest
-          </p>
-          <h2
-            id="box-manifest"
-            className="mt-3 max-w-3xl text-balance text-3xl font-semibold tracking-tight text-white md:text-4xl"
-          >
-            {itemCount} things<span className="text-[#D3126A]">,</span> and not one of them
-            written to sell you
-          </h2>
-          <p className="mt-4 max-w-2xl text-de-muted-soft">
-            Each one already exists — the same reports, checklists and datasheets we use with
-            clients. Two of them are designed to be run without us. You will not find a case
-            study, a client logo or a testimonial here: we do not publish those until the client
-            has approved the scope and the outcome is measured.
-          </p>
+          <h2 id="box-manifest" className="box-heading">Inside the box</h2>
+          <p className="mt-3 text-white/80">{itemCount} resources, including two checklists you can use on your own.</p>
 
           {/* The compartments. One open at a time — a box, not a directory. */}
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" role="tablist" aria-label="Box compartments">
@@ -147,6 +147,19 @@ export default function TheBox() {
                   id={`box-tab-${compartment.id}`}
                   aria-selected={isOpen}
                   aria-controls={`box-panel-${compartment.id}`}
+                  tabIndex={isOpen ? 0 : -1}
+                  onKeyDown={e => {
+                    const position = BOX_COMPARTMENTS.indexOf(compartment);
+                    const last = BOX_COMPARTMENTS.length - 1;
+                    const next = e.key === "ArrowLeft" ? (position || last + 1) - 1 :
+                      e.key === "ArrowRight" ? (position + 1) % (last + 1) :
+                      e.key === "Home" ? 0 : e.key === "End" ? last : -1;
+                    if (next < 0) return;
+                    e.preventDefault();
+                    const target = BOX_COMPARTMENTS[next].id;
+                    setOpen(target);
+                    document.getElementById("box-tab-" + target)?.focus();
+                  }}
                   onClick={() => setOpen(compartment.id)}
                   data-testid={`box-tab-${compartment.id}`}
                   className={`flex min-h-11 flex-col items-start gap-2 rounded-xl border p-4 text-left transition duration-200 ease-out active:scale-[0.98] ${

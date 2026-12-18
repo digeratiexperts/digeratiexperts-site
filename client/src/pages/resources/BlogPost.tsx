@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { toWebImageUrl } from "@/lib/webImage";
+import { ResourceArticleGuide } from "./ResourceArticleGuide";
 import { useParams, Link, Redirect } from "wouter";
 import { useSEO } from "@/hooks/useSEO";
 import { AnalyticsHelmet as Helmet } from "@/components/AnalyticsHelmet";
@@ -371,18 +371,9 @@ export default function BlogPost() {
       {/* Journal masthead: charcoal ladder, amber accent. The hero column and the
           article column share one left edge (the TOC rides the gutter). */}
       <main id="main-content" tabIndex={-1}>
-      <section className="relative de-nav-clear pb-12 overflow-hidden">
-        <div
-          aria-hidden
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 80% 60% at 50% 0%, rgb(var(--de-accent-rgb) / 0.12), transparent 60%), linear-gradient(180deg, rgba(10,10,10,0.7), #0a0a0a 90%)",
-          }}
-        />
-        <div className="container relative mx-auto px-4 max-w-7xl">
-          <div className={hasToc ? "lg:grid lg:grid-cols-12 lg:gap-12" : ""}>
-            <div className={hasToc ? "lg:col-start-4 lg:col-span-9" : "mx-auto max-w-4xl"}>
+      <section className="journal-intro de-nav-clear">
+        <div className="container mx-auto px-4 max-w-7xl">
+          <div className="journal-byline">
               <nav className="mb-2" aria-label="Breadcrumb">
                 <ol className="flex items-center gap-1 text-sm text-white/65">
                   <li className="shrink-0">
@@ -420,16 +411,16 @@ export default function BlogPost() {
                 Back to all articles
               </Link>
 
-              <header className="mb-10">
+              <header>
                 <Badge className="mb-5 bg-de-raised text-de-accent-ink border-de-hairline backdrop-blur">
                   {post.category}
                 </Badge>
                 <h1 className="mb-6 text-[2rem] font-bold leading-[1.1] tracking-tight text-white sm:text-4xl md:text-5xl lg:text-[3.5rem]">
                   {post.title}
                 </h1>
-                <p className="mb-8 max-w-[44rem] text-lg leading-relaxed text-white/75 md:text-xl">
-                  {post.excerpt}
-                </p>
+                {!(activeBlocks[0]?.kind === "p" && activeBlocks[0].text === post.excerpt) && (
+                  <p className="mb-8 max-w-[44rem] text-lg leading-relaxed text-white/75 md:text-xl">{post.excerpt}</p>
+                )}
 
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/10 pt-6">
                   <div className="flex items-center gap-3">
@@ -528,21 +519,8 @@ export default function BlogPost() {
                 )}
               </header>
 
-              {/* Hero image with frame */}
-              <div className="relative aspect-video overflow-hidden rounded-2xl ring-1 ring-white/10 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)]">
-                <img
-                  src={toWebImageUrl(post.coverImage)}
-                  alt={post.title}
-                  loading="eager"
-                  decoding="async"
-                  width={960}
-                  height={540}
-                  className="h-full w-full object-cover"
-                />
-                <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
-              </div>
-            </div>
           </div>
+          <ResourceArticleGuide slug={post.slug} />
         </div>
       </section>
 

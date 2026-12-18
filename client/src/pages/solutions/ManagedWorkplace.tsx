@@ -1,3 +1,4 @@
+import { EmployeeChange } from "./ServiceTools";
 import { ServiceWalkthrough, ServiceNext } from "../ServiceWalkthrough";
 import { useState } from "react";
 import { PageTemplate } from "@/components/PageTemplate";
@@ -5,7 +6,6 @@ import { useSEO } from "@/hooks/useSEO";
 import { ServiceJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 import { pricing } from "@/data/pricing";
 import {
-  Shield,
   Users,
   ArrowRight,
   Zap,
@@ -27,11 +27,9 @@ import {
   Container,
   ChapterHeader,
   ClosingCta,
-  FactStrip,
   FaqChapter,
   FeatureGrid,
   HeroActions,
-  HeroFacts,
   StepRail,
   buttonPrimary,
   cardDark,
@@ -205,16 +203,7 @@ export default function ManagedWorkplace() {
         </div>
       }
       heroAsideOnMobile
-      heroAside={
-        <HeroFacts
-          title="Packages at a glance"
-          rows={workplaceData.packages.map((pkg) => ({
-            label: pkg.name.replace("Workplace ", ""),
-            value: pkg.starting_price ? `From $${pkg.starting_price}/user/mo` : "Custom pricing",
-          }))}
-          footnote="Per-user pricing with a monthly minimum. Final scope is confirmed on a discovery call."
-        />
-      }
+      heroAside={<EmployeeChange items={workplaceData.packages} />}
     >
       <ServiceJsonLd
         name="Managed Workplace"
@@ -227,15 +216,6 @@ export default function ManagedWorkplace() {
         { name: "Managed Workplace", url: "/solutions/managed-workplace" }
       ]} />
 
-      <FactStrip
-        label="Managed Workplace at a glance"
-        facts={[
-          { icon: Shield, title: "Zero-trust access policies" },
-          { icon: UserPlus, title: "Onboarding automation" },
-          { icon: Laptop, title: "Standardized device baseline" },
-        ]}
-      />
-
       <ServiceWalkthrough topic="managed-workplace" />
 
       <Chapter tone="well" seam={false}>
@@ -243,7 +223,7 @@ export default function ManagedWorkplace() {
           <ChapterHeader
             tone="well"
             eyebrow="Outcomes"
-            title="What changes for your team"
+            title="Consistent devices, sign-ins and app access"
             lede="Keep setup, access changes and departures on one agreed checklist."
           />
           <FeatureGrid
@@ -258,7 +238,7 @@ export default function ManagedWorkplace() {
           <ChapterHeader
             tone="paper"
             eyebrow="Process"
-            title="How It Works"
+            title="From access approval to a working device"
             lede="Three simple steps to a managed workplace"
           />
           <StepRail tone="paper" steps={howItWorks.map((st) => ({ title: st.title, text: st.description }))} />

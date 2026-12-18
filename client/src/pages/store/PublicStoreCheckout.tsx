@@ -94,8 +94,8 @@ import {
 const REQUEST_ENDPOINT = "/api/public/solutions/request";
 const HANDLE_OUR_IT_PATH = "/solutions/proactive-ecosystem";
 
-const HEADING = "Your Solution, assembled.";
-const LEDE = "Sized from your profile. Change anything; nothing is final until DE confirms fit, scope, fulfillment and pricing.";
+const HEADING = "Review your service request.";
+const LEDE = "Choose the services you need and who will run them. DE confirms the scope, delivery and price before you commit.";
 const PRIMARY_LABEL = "Continue to contact details";
 const SAVE_LABEL = "Save progress";
 const RELATIONSHIP_HEADING = "How do you want to work with DE?";
@@ -946,9 +946,9 @@ export default function PublicSolutionWorkspace() {
   /* ---------------------------------------------------------------------- */
 
   return (
-    <Door2Frame intensity={0.28} jelly>
+    <Door2Frame intensity={0} jelly>
         <MegaMenu />
-        <main className="d2-main de-nav-clear pb-24">
+        <main id="main-content" tabIndex={-1} className="d2-main de-nav-clear pb-24 buy-workspace">
           <div className="d2-layout d2-layout--wide">
             <div className="min-w-0">
               <header className="d2-chapter d2-chapter--first" data-testid="workspace-header">
@@ -957,6 +957,17 @@ export default function PublicSolutionWorkspace() {
                   {HEADING}
                 </h1>
                 <p className="d2-lede d2-ink d2-measure mt-4">{LEDE}</p>
+                {!hydrating && !conflict && (
+                  <div className="buy-contents">
+                    <strong>{needCount} {needCount === 1 ? "service" : "services"} selected</strong>
+                    <button type="button" onClick={() => scrollToChapter("needs")}>
+                      {needCount ? "Review selection" : "Choose a service"}
+                    </button>
+                    <button type="button" onClick={() => scrollToChapter("profile")}>
+                      {profileReady ? "Edit profile" : "Enter team size"}
+                    </button>
+                  </div>
+                )}
                 <JourneyRail
                 current={currentStep}
                 complete={completeSteps}

@@ -7,11 +7,8 @@ import {
   ClosingCta,
   Container,
   FaqChapter,
-  FeatureGrid,
   HeroActions,
-  HeroFacts,
   buttonPrimary,
-  StepRail,
   textLinkClass,
 } from "@/components/site/chapters";
 import { useSEO } from "@/hooks/useSEO";
@@ -197,15 +194,17 @@ export default function HelpDesk() {
           />
         </div>
       }
+      heroAsideOnMobile
       heroAside={
-        <HeroFacts
-          title="Who can use the Help Desk?"
-          rows={[
-            { label: "No plan", value: "Request help without a managed contract" },
-            { label: "Current client", value: "Get a quote for work outside your agreement" },
-            { label: "Internal IT", value: "Ask for extra help or a second opinion" },
-          ]}
-        />
+        <section className="action-topics">
+          <h2>What’s happening?</h2>
+          {HELP_WITH.map(({ icon: Icon, title, text }) => (
+            <details key={title}>
+              <summary><Icon aria-hidden="true" size={20} />{title}</summary>
+              <p>{text}</p>
+            </details>
+          ))}
+        </section>
       }
     >
       <SupportRoutes />
@@ -218,9 +217,14 @@ export default function HelpDesk() {
             title="What happens after you ask for help?"
             lede="If we need to see your screen, your technician will arrange a remote session with you."
           />
-          <div className="mt-12">
-            <StepRail tone="paper" steps={STEPS} />
-          </div>
+          <ol className="action-handoff">
+            {STEPS.map(step => (
+              <li key={step.title}>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
           <p className="mt-10 text-base text-[#3a3448]">
             Already have a session code?{" "}
             <a href="/support/remote-support" className={textLinkClass("paper")} data-testid="link-helpdesk-remote">
@@ -232,10 +236,14 @@ export default function HelpDesk() {
 
       <Chapter tone="surface">
         <Container>
-          <ChapterHeader tone="surface" eyebrow="What we help with" title="The everyday stuff that stops work" />
-          <div className="mt-10">
-            <FeatureGrid tone="surface" columns={3} items={HELP_WITH} />
-          </div>
+          <section className="action-desk-fit">
+            <h2>Who can use the Help Desk?</h2>
+            <dl>
+              <div><dt>No plan</dt><dd>Request help without a managed contract.</dd></div>
+              <div><dt>Current client</dt><dd>Get a quote for work outside your agreement.</dd></div>
+              <div><dt>Internal IT</dt><dd>Ask for extra help or a second opinion.</dd></div>
+            </dl>
+          </section>
         </Container>
       </Chapter>
 

@@ -1,4 +1,4 @@
-import { ServiceChooser } from "../ServiceWalkthrough";
+import { ServiceDirectory } from "./ServiceTools";
 import { PageTemplate } from "@/components/PageTemplate";
 import {
   Chapter,
@@ -9,12 +9,10 @@ import {
   FeatureGrid,
   HeroActions,
   IndexedList,
-  buttonSecondary,
-  cardDark,
   textLinkClass,
 } from "@/components/site/chapters";
 import { 
-  CheckCircle, ArrowRight, Shield, Headphones, Wifi, Monitor, 
+  ArrowRight, Shield, Headphones, Wifi, Monitor,
   Activity, RefreshCw, Lock, Users, Cloud, FileCheck, Zap, 
   BarChart3, Clock, Phone, Award, MapPin
 } from "lucide-react";
@@ -142,9 +140,6 @@ const SolutionsIndex = () => {
     { icon: Award, value: "Security-first", label: "Operating model", description: "IT + cyber together" },
   ];
 
-  const doorLink =
-    "group block rounded-xl border border-de-hairline bg-de-raised p-5 transition-colors hover:border-[#D3126A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899] md:p-6";
-
   return (
     <PageTemplate
       layout="chapters"
@@ -162,27 +157,21 @@ const SolutionsIndex = () => {
       }
       heroAsideOnMobile
       heroAside={
-        <div className="space-y-4" data-testid="solutions-two-doors">
-          <a href="/solutions/proactive-ecosystem" className={doorLink}>
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-de-accent-ink">Ongoing service</p>
-            <h2 className="mt-2 font-heading text-xl font-semibold text-white">Handle Our IT</h2>
-            <p className="mt-2 text-sm leading-relaxed text-white/70">
-              Fully managed or co-managed. Starts with a required Cyber Risk Assessment.
-            </p>
+        <nav className="svc-doors" aria-label="Choose a relationship" data-testid="solutions-two-doors">
+          <a href="/solutions/proactive-ecosystem">
+            <strong>Ongoing support</strong>
+            Fully managed or co-managed IT starts with a Cyber Risk Assessment.
           </a>
-          <a href="/store" className={doorLink}>
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-de-accent-ink">Individual projects</p>
-            <h2 className="mt-2 font-heading text-xl font-semibold text-white">Solve a Business Need</h2>
-            <p className="mt-2 text-sm leading-relaxed text-white/70">
-              Thirteen solution families, plus {THIRD_LANE_NAME} devices and licenses for teams under 30 users.
-            </p>
+          <a href="/store">
+            <strong>One project or purchase</strong>
+            Explore thirteen solution families, plus {THIRD_LANE_NAME} devices and licenses for teams under 30 users.
           </a>
-        </div>
+        </nav>
       }
     >
-      <FactStrip facts={trustFacts} label="Why businesses choose the ProActive Ecosystem" />
-
-      <ServiceChooser />
+      <section id="choose-service" className="bg-[#171721]">
+        <Container><ServiceDirectory /></Container>
+      </section>
 
       {/* Section fields follow the Homepage v2 role pattern (ink = decision, signal = how it works). */}
       <Chapter tone="ink" seam={false} data-testid="solutions-pricing">
@@ -193,38 +182,19 @@ const SolutionsIndex = () => {
             title="Compare the four ProActive plans"
             lede="Compare the included support, backup and security services. We confirm actual scope and site requirements after an assessment."
           />
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">
+          <ul className="svc-plans">
             {plans.map((plan) => (
-              <li
-                key={plan.name}
-                className={`${cardDark} flex flex-col p-6 transition-colors duration-200 hover:border-[#D3126A]/50`}
-                data-testid={`plan-${plan.name.toLowerCase()}`}
-              >
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-de-magenta-ink">
-                  {plan.name}
-                </p>
-                <h3 className="mt-2 font-heading text-xl font-semibold leading-tight text-white">{plan.tier}</h3>
-                <p className="mt-5 flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-mono text-4xl font-black tracking-tight text-white">${plan.price}</span>
-                  <span className="text-sm text-white/65">/ user / mo</span>
-                </p>
-                <p className="mt-4 text-sm leading-relaxed text-white/70">{plan.description}</p>
-                <ul className="mb-6 mt-5 flex-1 space-y-3 border-t border-[var(--de-hairline)] pt-5">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5">
-                      <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-de-accent-ink" aria-hidden="true" />
-                      <span className="text-sm text-white/80">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-                <a
-                  href="/book?topic=proactive-ecosystem"
-                  className={`${buttonSecondary("well")} w-full`}
-                  data-testid={`button-get-${plan.name.toLowerCase()}`}
-                >
-                  {CTA.primaryShort}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
+              <li key={plan.name} data-testid={`plan-${plan.name.toLowerCase()}`}>
+                <div><h3>{plan.tier}</h3><a href={plan.learnMoreUrl}>Explore {plan.name}</a></div>
+                <div><strong>${plan.price}</strong> / user / mo<small className="mt-2 block">${plan.monthlyMinimum.toLocaleString("en-US")} monthly minimum</small></div>
+                <div>
+                  <p>{plan.description}</p>
+                  <details>
+                    <summary>Included services</summary>
+                    <ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
+                  </details>
+                </div>
+                <a href="/book?topic=proactive-ecosystem" data-testid={`button-get-${plan.name.toLowerCase()}`}>{CTA.primaryShort}</a>
               </li>
             ))}
           </ul>
@@ -291,6 +261,7 @@ const SolutionsIndex = () => {
         </Container>
       </Chapter>
 
+      <FactStrip facts={trustFacts} label="Why businesses choose the ProActive Ecosystem" />
       <Chapter tone="signal" data-testid="solutions-why">
         <Container>
           <ChapterHeader tone="paper" eyebrow="Why DE" title="Why Arizona Businesses Choose Us" layout="stack" />
@@ -304,8 +275,8 @@ const SolutionsIndex = () => {
 
       <ClosingCta
         tone="well"
-        title="Ready to get protected"
-        lede="Schedule a Cyber Risk Assessment to discuss your needs. No pressure, no obligation — honest advice about what your business actually needs."
+        title="Which service should come first?"
+        lede="Bring your most pressing IT problem to a 30-minute conversation. We’ll discuss options and explain when an assessment is required."
         primary={{ label: "Book a 30-minute call", href: "/book?topic=proactive-ecosystem", testId: "button-conversion-assessment" }}
       />
     </PageTemplate>

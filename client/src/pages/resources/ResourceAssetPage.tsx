@@ -1,21 +1,28 @@
-import { useParams } from "wouter";
+import { Link, useParams } from "wouter";
 import { Download } from "lucide-react";
-import { PageTemplate } from "@/components/PageTemplate";
+import { ResourceFrame } from "./ResourceFrame";
 import { useSEO } from "@/hooks/useSEO";
 import { CTA } from "@/lib/ctaCopy";
-import { RESOURCE_TYPE_LABEL, resourceBySlug, resourceLandingMeta } from "@/data/resourceRegistry";
+import { RESOURCE_TYPE_LABEL, resourceBySlug, resourceLandingMeta, resources } from "@/data/resourceRegistry";
 // The plain 404: the default export re-dispatches marketing paths back here (infinite loop on an unknown slug).
 import { NotFoundPage as NotFound } from "@/pages/not-found";
-import {
-  Chapter,
-  CheckList,
-  ClosingCta,
-  Container,
-  Eyebrow,
-  HeroFacts,
-  buttonPrimary,
-  buttonSecondary,
-} from "@/components/site/chapters";
+import { Container } from "@/components/site/chapters";
+
+const worksheets: Record<string, string> = {
+  "cyber-risk-assessment-sample": "Which findings could interrupt a workday?",
+  "compliance-risk-reports-overview": "Which evidence will your reviewer need?",
+  "sample-quarterly-business-review": "What needs a decision before next quarter?",
+  "proactive-ecosystem-overview": "How do the four plans differ?",
+  "managed-workplace-overview": "Who owns each step of an employee change?",
+  "proactive-it-ecosystem-datasheet": "What does the support baseline cover?",
+  "proactive-office-ecosystem-datasheet": "What changes when the workplace is included?",
+  "proactive-business-ecosystem-datasheet": "How will you cover detection and recovery?",
+  "proactive-enterprise-ecosystem-datasheet": "What needs to vary across your sites?",
+  "co-managed-it-datasheet": "Which tasks will stay with your own staff?",
+  "ucaas-voice-meetings-datasheet": "How does a call reach the right person?",
+  "security-readiness-checklist": "Which areas have you reviewed?",
+  "backup-bcdr-checklist": "What can you verify about recovery?",
+};
 
 export default function ResourceAssetPage() {
   const params = useParams<{ slug?: string }>();
@@ -26,7 +33,7 @@ export default function ResourceAssetPage() {
   }
   // Hooks live in the view so an unknown slug's early return never changes
   // the hook order between renders (client-side navigation between slugs).
-  return <ResourceAssetView resource={resource} />;
+  return <ResourceAssetView key={resource.slug} resource={resource} />;
 }
 
 function ResourceAssetView({ resource }: { resource: NonNullable<ReturnType<typeof resourceBySlug>> }) {
@@ -40,95 +47,51 @@ function ResourceAssetView({ resource }: { resource: NonNullable<ReturnType<type
 
   const typeLabel = RESOURCE_TYPE_LABEL[resource.type];
 
-  return (
-    <PageTemplate
-      title={resource.title}
-      eyebrow={typeLabel}
-      subtitle={meta?.tagline}
-      breadcrumbs={[
-        { label: "Resources", href: "/resources" },
-        { label: "Datasheets & documentation", href: "/resources/datasheets" },
-        { label: resource.title },
-      ]}
-      layout="chapters"
-      heroAside={
-        <HeroFacts
-          title="At a glance"
-          rows={[
-            { label: "Type", value: typeLabel },
-            { label: "Format", value: "PDF download" },
-          ]}
-        />
-      }
-      actions={
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <a
-            href={resource.file}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonPrimary("well")}
-            data-testid="asset-download"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            {resource.cta}
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-          <a href="/book" className={buttonSecondary("well")}>
-            {CTA.primary}
-          </a>
-        </div>
-      }
-    >
-      <Chapter tone="paper" seam={false}>
-        <Container>
-          {meta && (
-            <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-              <div className="lg:col-span-5">
-                <Eyebrow tone="paper" className="mb-4">
-                  Audience
-                </Eyebrow>
-                <h2 className="font-heading text-2xl font-semibold text-[#1A1228] md:text-3xl">
-                  Who it is for
-                  <span className="text-de-magenta-paper-ink" aria-hidden="true">
-                    :
-                  </span>
-                </h2>
-                <p className="mt-4 max-w-[60ch] text-lg leading-[1.7] text-[#3A3448]">{meta.forWho}</p>
-              </div>
-              <div className="lg:col-span-7">
-                <Eyebrow tone="paper" className="mb-4">
-                  Contents
-                </Eyebrow>
-                <h2 className="font-heading text-2xl font-semibold text-[#1A1228] md:text-3xl">
-                  What is inside
-                  <span className="text-de-magenta-paper-ink" aria-hidden="true">
-                    :
-                  </span>
-                </h2>
-                <div className="mt-5">
-                  <CheckList items={meta.inside} tone="paper" columns={1} />
-                </div>
-              </div>
-            </div>
-          )}
-          {meta?.positioning && (
-            <div className="mt-12 border-t border-[var(--de-paper-hairline)] pt-6">
-              <p className="max-w-3xl text-base leading-relaxed text-[#3A3448]">{meta.positioning}</p>
-            </div>
-          )}
-          <p className="mt-6 text-sm text-[#4A445A]">
-            Request a walkthrough to discuss how this resource applies to your environment.
-          </p>
-        </Container>
-      </Chapter>
+  const siblings = resources.filter(item => item.type === resource.type && item.slug !== resource.slug);
+  const packageNames = ["it", "office", "business", "enterprise"];
+  const isPlan = packageNames.some(key => resource.slug === `proactive-${key}-ecosystem-datasheet`);
+  const related = isPlan
+    ? siblings.filter(item => packageNames.some(key => item.slug === `proactive-${key}-ecosystem-datasheet`))
+    : siblings;
 
-      <ClosingCta
-        tone="surface"
-        title="Need this applied to your environment?"
-        lede="A Cyber Risk Assessment helps turn these recommendations into a prioritized plan for your environment."
-        primary={{ label: CTA.primary, href: "/book", testId: "button-conversion-assessment" }}
-        secondary={{ label: resource.cta, href: resource.file }}
-      />
-    </PageTemplate>
+  return (
+    <ResourceFrame page={typeLabel}>
+      <Container>
+        <div className={`document-desk desk-${resource.type}`}>
+          <header>
+            <Link href={"/resources/" + resource.type + "s"}>{resource.type === "datasheet" ? "All documents" : "All " + resource.type + "s"}</Link>
+            <h1>{resource.title}</h1>
+            {meta && <p>{meta.tagline}</p>}
+            <a href={resource.file} target="_blank" rel="noopener noreferrer" data-testid="asset-download">
+              <Download size={20} aria-hidden="true" /> {resource.cta}
+              <span className="sr-only">PDF (opens in a new tab)</span>
+            </a>
+          </header>
+          {meta && <section>
+            <p>{typeLabel} · PDF</p>
+            <h2>{worksheets[resource.slug] || "Inside the document"}</h2>
+            {resource.type === "checklist" && <p>Mark the topics you’ve reviewed. Your selections last until you leave this page.</p>}
+            <ul>
+              {meta.inside.map(item => (
+                <li key={item}>
+                  {resource.type === "checklist" ? (
+                    <label><input type="checkbox" /> <span>{item}</span></label>
+                  ) : item}
+                </li>
+              ))}
+            </ul>
+          </section>}
+          <div className="document-for">
+            {meta && <><h2>Who it’s for</h2><p>{meta.forWho}</p></>}
+            {meta?.positioning && <p>{meta.positioning}</p>}
+            <Link href="/book" data-testid="button-conversion-assessment">{CTA.primary}</Link>
+          </div>
+        </div>
+        {related.length > 0 && <nav aria-label="Related documents" className="desk-neighbors">
+          <h2>{isPlan ? "Compare the other plans" : "Related documents"}</h2>
+          {related.map(item => <Link key={item.slug} href={item.route}>{item.title}</Link>)}
+        </nav>}
+      </Container>
+    </ResourceFrame>
   );
 }

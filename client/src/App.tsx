@@ -101,6 +101,8 @@ const TicketConfirmation = lazy(() => import("@/pages/support/TicketConfirmation
 const GenericServicePage = lazy(() => import("@/pages/GenericServicePage"));
 
 // Location pages
+const DocumentIndex = lazy(() => import("@/pages/resources/DocumentIndex"));
+const LocationsIndex = lazy(() => import("@/pages/locations/LocationsIndex"));
 const ChandlerAZ = lazy(() => import("@/pages/locations/ChandlerAZ"));
 const PhoenixAZ = lazy(() => import("@/pages/locations/PhoenixAZ"));
 const MesaAZ = lazy(() => import("@/pages/locations/MesaAZ"));
@@ -428,7 +430,11 @@ function Router() {
           <EfficiencyBeforeAI />
         </Suspense>
       )} />
-      {/* /solutions/business-needs and its families 301 to /store on the server (server/warehouseRoutes.ts); no client twin. */}
+      {/* Mirror the top-level server redirect when visitors follow a client-side link. */}
+      <Route path="/solutions/business-needs">{() => <Redirect to="/store" replace />}</Route>
+      <Route path="/store/solutions">{() => <Redirect to="/store" replace />}</Route>
+      <Route path="/store/order">{() => <Redirect to="/store" replace />}</Route>
+      <Route path="/store/solution/submitted">{() => <Redirect to="/store/solution" replace />}</Route>
       <Route path="/store/solution/submitted/:reference" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <SolutionSubmitted />
@@ -583,6 +589,8 @@ function Router() {
       )} />
 
       {/* Resources Pages */}
+      <Route path="/resources/checklists">{() => <DocumentIndex type="checklist" />}</Route>
+      <Route path="/resources/reports">{() => <DocumentIndex type="report" />}</Route>
       <Route path="/resources" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <ResourcesIndex />
@@ -660,6 +668,7 @@ function Router() {
           <Compliance />
         </Suspense>
       )} />
+      <Route path="/support">{() => <Redirect to="/about/support" replace />}</Route>
       <Route path="/about/support" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <SupportPage />
@@ -810,6 +819,7 @@ function Router() {
       )} />
       
       {/* Location Pages */}
+      <Route path="/locations" component={LocationsIndex} />
       <Route path="/locations/chandler-az" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <ChandlerAZ />
@@ -1332,6 +1342,7 @@ function AppContent() {
   const hideDoor2HelpDock = isDoor2Path(location) && location.split("?")[0] !== "/store";
   const hideWarehouseChrome = isWarehousePath(location);
   const accent = isPortal ? undefined : accentFor(location);
+  const studioPath = location.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
 
   useEffect(() => {
     document.documentElement.classList.toggle("de-marketing-canvas", !isPortal);
@@ -1347,10 +1358,11 @@ function AppContent() {
         id="app-canvas"
         data-accent={accent}
         data-studio={studioFor(location)}
+        data-studio-path={isPortal && studioPath !== "/portal/login" ? undefined : studioPath}
         className={isPortal ? undefined : "de-site-canvas"}
       >
         <Suspense fallback={<PageLoadingSkeleton />}>
-          <PageStyles page={studioFor(location)} />
+          <PageStyles page={studioFor(location)} path={studioPath} />
           <Router />
         </Suspense>
       </div>

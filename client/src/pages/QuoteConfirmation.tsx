@@ -106,14 +106,14 @@ export default function QuoteConfirmation() {
     <PageTemplate
       layout="chapters"
       eyebrow="Quote match"
-      title="Your plan enquiry is received"
+      title="We received your plan request."
       subtitle={`Hi ${data.firstName} — your answers suggest a starting point for ${data.company}. We'll confirm fit, scope and pricing with you.`}
       breadcrumbs={[{ label: "Quote", href: "/quote-wizard" }, { label: "Confirmation" }]}
       showBackButton={false}
     >
       <Chapter tone="paper" seam={false}>
         <Container>
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="buy-confirm grid gap-10 lg:grid-cols-12 lg:gap-14">
             <section className="lg:col-span-7">
               <Eyebrow tone="paper" className="mb-4">
                 A preliminary plan to discuss
@@ -122,7 +122,7 @@ export default function QuoteConfirmation() {
                 {data.plan}
               </h2>
               <p className="mb-4 mt-8 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-black/55">
-                Plan capabilities to discuss:
+                What to review
               </p>
               <ol className="border-t border-[var(--de-paper-hairline)]">
                 {data.reasons.map((reason, idx) => (
@@ -139,7 +139,7 @@ export default function QuoteConfirmation() {
             <aside className="space-y-8 lg:col-span-5">
               <div className="rounded-xl border border-[var(--de-paper-hairline)] bg-white p-6">
                 <p className="mb-4 text-sm text-[#3A3448]">
-                  Next steps: Our team will review your answers and reach out within one business day with:
+                  Our team will review your answers and follow up within one business day with
                 </p>
                 <CheckList
                   tone="paper"
@@ -153,6 +153,7 @@ export default function QuoteConfirmation() {
               </div>
 
               <div className="flex flex-col gap-3">
+                <a href="/pricing" className={buttonSecondary("paper")}>Compare monthly costs</a>
                 <a href="/book" className={buttonPrimary("paper")} data-testid="button-schedule-call">
                   <Calendar className="h-5 w-5" aria-hidden="true" />
                   {CTA.primary}

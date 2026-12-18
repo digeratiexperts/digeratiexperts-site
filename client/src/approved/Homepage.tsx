@@ -1,4 +1,5 @@
 import { MegaMenu } from "@/components/MegaMenu";
+import { PracticeGallery } from "./PracticeGallery";
 import { DecisionGuide, Founder } from "./DecisionGuide";
 import { DigeratiEnhancedFooterSection } from "@/pages/sections/DigeratiEnhancedFooterSection";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/JsonLd";
@@ -53,27 +54,12 @@ export default function Homepage() {
             <div className="book"><div className="imprint"><img src={DE_LOGO_REVERSE} alt="" width="2048" height="776" /></div></div>
           </div>
           <div className="assessment-text">
-            <h2 id="sample-heading">Need a second opinion?</h2>
-            <p>We review access, devices, email and backups. You get a clear list of risks and what to fix first.</p>
+            <h2 id="sample-heading">What would an assessment uncover?</h2>
+            <p>A former employee still has access to payroll. A backup ran last night, but no one has tried restoring it. See how an assessment turns findings like these into a list of fixes, in priority order.</p>
             <a className="route" data-testid="link-hero-sample-report" href="/resources/reports/cyber-risk-assessment-sample">View a sample report <svg aria-hidden="true"><use href="#right"/></svg></a>
           </div>
         </section>
-        <section className="de-practices" id="industries" aria-labelledby="sector-heading">
-          <div className="de-frame">
-            <div>
-              <h2 id="sector-heading">Who we serve</h2>
-              <a href="/industries">Explore all industries <svg aria-hidden="true"><use href="#right"/></svg></a>
-            </div>
-            <nav aria-label="Industry guides">
-              <a href="/industries/law-firms">Law firms</a>
-              <a href="/industries/accounting-finance">Accounting firms</a>
-              <a href="/industries/healthcare">Healthcare practices</a>
-              <a href="/industries/animal-hospitals">Animal hospitals</a>
-              <a href="/industries/real-estate">Real estate firms</a>
-              <a href="/industries/nonprofits">Nonprofits</a>
-            </nav>
-          </div>
-        </section>
+        <PracticeGallery />
         <Founder />
         <section className="closing" aria-labelledby="talk">
           <div className="wrap">

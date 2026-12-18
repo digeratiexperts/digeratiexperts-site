@@ -1,11 +1,10 @@
+import { useState } from "react";
+import { searchPages } from "@/approved/searchIndex";
+import { Link } from "wouter";
+import "./recovery.css";
 import { useLocation } from "wouter";
 import { PageTemplate } from "@/components/PageTemplate";
 import {
-  Chapter,
-  Container,
-  ChapterHeader,
-  ClosingCta,
-  FeatureGrid,
   HeroActions,
 } from "@/components/site/chapters";
 import { useSEO } from "@/hooks/useSEO";
@@ -16,6 +15,8 @@ import {
 } from "@/pages/MarketingRouteFallback";
 
 export function NotFoundPage() {
+  const [query, setQuery] = useState("");
+  const matches = query.trim() ? searchPages(query).slice(0, 5) : [];
   useSEO({
     title: "404 - Page Not Found",
     description:
@@ -28,8 +29,25 @@ export function NotFoundPage() {
       layout="chapters"
       eyebrow="Error 404"
       title="Page not found"
-      subtitle="The link may have moved. Search above for a service or article, or use one of the shortcuts below."
+      subtitle="The address may have changed. Search for a page or choose a destination."
       showBackButton={false}
+      heroAsideOnMobile
+      heroAside={
+        <section className="page-recovery">
+          <label htmlFor="recover-page">Search Digerati Experts</label>
+          <input type="search" id="recover-page" placeholder="Try backups or pricing" value={query} onChange={e=>setQuery(e.target.value)} />
+          <div aria-live="polite">
+            {query.trim() && !matches.length && <p>No matching pages. Try another term or <Link href="/contact">contact us</Link>.</p>}
+            {matches.map(item=><Link key={item.href} href={item.href}>{item.title}</Link>)}
+          </div>
+          {!query.trim() && <nav aria-label="Popular destinations">
+            <Link href="/solutions">Managed IT and security</Link>
+            <Link href={CTA.secondaryHref}>Plans and pricing</Link>
+            <Link href="/book">Get an assessment</Link>
+            <Link href="/contact">Contact Digerati Experts</Link>
+          </nav>}
+        </section>
+      }
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
           <HeroActions
@@ -39,28 +57,7 @@ export function NotFoundPage() {
         </div>
       }
     >
-      <Chapter tone="paper" seam={false}>
-        <Container>
-          <ChapterHeader tone="paper" eyebrow="Try these" title="Find your way back" />
-          <FeatureGrid
-            tone="paper"
-            columns={4}
-            items={[
-              { title: "Solutions", text: "Managed IT, security and compliance.", href: "/solutions", linkLabel: "Browse solutions" },
-              { title: "Plans & pricing", text: "How engagements are scoped.", href: CTA.secondaryHref, linkLabel: "See pricing" },
-              { title: "Support", text: "Self-service topics for clients.", href: "/support/knowledge-base", linkLabel: "Knowledge base" },
-              { title: "Contact", text: "Call or send a message.", href: "/contact", linkLabel: "Contact us" },
-            ]}
-          />
-        </Container>
-      </Chapter>
-
-      <ClosingCta
-        tone="well"
-        title="Need a Cyber Risk Assessment instead?"
-        lede="If you landed here looking for help, book a time. We’ll review the environment and recommend a fit."
-        primary={{ label: CTA.primary, href: "/book" }}
-      />
+      {null}
     </PageTemplate>
   );
 }

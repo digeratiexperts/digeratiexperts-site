@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
+import { BuyScope } from "@/approved/BuyScope";
 import { MegaMenu } from "@/components/MegaMenu";
 import { DigeratiEnhancedFooterSection } from "@/pages/sections/DigeratiEnhancedFooterSection";
 import NotFound from "@/pages/not-found";
@@ -48,10 +49,10 @@ const PRIMARY_ADDED = "Added ✓ · Review Your Solution";
 const SECONDARY_ADD = "Add and keep browsing";
 const SECONDARY_REMOVE = "Remove from Your Solution";
 
-const COMPARE_HEADING = "Two ways to have it. Same package, different hands on it.";
+const COMPARE_HEADING = "Compare who runs the service.";
 const NO_SUGGESTION_LINE = "Not sure? Help me choose is a real option on the next step.";
 const DELIVERY_HEADING = "Delivery & Setup for this package";
-const DELIVERY_RULE = "DE's rule: remote first, shipped second, on-site only when nothing else will do.";
+const DELIVERY_RULE = "We start with remote setup. If that will not work, we look at shipping and then an on-site visit.";
 const FIRST_CHOICE_TAG = "DE's first choice";
 const COVERAGE_HEADING = "Where this sits in DE's eight security blocks";
 const HONESTY_LINE =
@@ -178,9 +179,9 @@ export default function BusinessNeedsFamily() {
   const installModes = sortInstallModes(standaloneView.installModes);
 
   return (
-    <Door2Frame intensity={0.28} jelly>
+    <Door2Frame intensity={0} jelly>
         <MegaMenu />
-        <main id="main-content" tabIndex={-1} className="d2-main de-nav-clear pb-24">
+        <main id="main-content" tabIndex={-1} className="d2-main de-nav-clear pb-24 buy-family" data-package={family.id}>
           <div className="d2-layout">
             <div className="min-w-0">
               <header className="d2-chapter d2-chapter--first" data-testid="family-header">
@@ -190,18 +191,23 @@ export default function BusinessNeedsFamily() {
 
                 <div className="mt-6">
                   <StepLabel n="02" srText={STORE_STEPS[1].sr}>
-                    Pain or need · {family.label}
+                    Service package
                   </StepLabel>
                   <h1 className="d2-h2 d2-measure" data-testid="heading-family">
                     {family.label}
                   </h1>
                   <p className="d2-lede d2-ink d2-measure mt-4">{family.description}</p>
-                  <div className="mt-4 lg:hidden">
+                  <div className="mt-4 buy-family-jump">
                     <StoreAction variant="quiet" href="#compare" external testId="jump-compare">
-                      Compare<span aria-hidden="true"> ↓</span>
+                      Compare service options
                     </StoreAction>
                   </div>
                 </div>
+
+                <section className="buy-brief" aria-label="Planning example">
+                  <p className="buy-brief-note">Planning example</p>
+                  <BuyScope family={family.id} key={family.id} />
+                </section>
 
                 {outcomes.length > 0 ? (
                   <ul className="d2-rows d2-measure mt-8" data-testid="family-outcomes">

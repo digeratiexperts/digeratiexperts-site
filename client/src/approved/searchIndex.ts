@@ -81,6 +81,8 @@ const pages = [
     ["/store/solutions/technology-strategy", "Technology strategy and advisory"],
   ]),
   ...group("Resources", [
+    ["/resources/checklists", "Checklists for your team", "security readiness continuity"],
+    ["/resources/reports", "Sample reports", "assessment compliance quarterly review"],
     ["/resources", "Resource library", "downloads tools guides"],
     ["/resources/downtime-calculator", "Downtime cost calculator", "estimate outage"],
     ["/resources/security-checklist", "Security checklist"],
@@ -108,6 +110,7 @@ const pages = [
     section: "Resources", title: b.title, href: "/resources/blog/" + b.slug, keywords: "journal article " + b.category,
   })),
   ...group("Company", [
+    ["/locations", "Greater Phoenix service areas", "city map locations service area"],
     ["/", "Digerati Experts home", "homepage"],
     ["/contact", "Contact Digerati Experts", "call phone hours location address email"],
     ["/about/team", "Meet the team", "founder joe joseph petro"],

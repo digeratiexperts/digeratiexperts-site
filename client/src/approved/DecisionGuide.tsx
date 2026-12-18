@@ -69,21 +69,19 @@ export function DecisionGuide() {
 export function Founder() {
   return <>
     <section className="de-founder de-frame" aria-labelledby="founder-title">
-      <figure>
-        <img src="/images/founder/joe-petro-studio-blazer-white.webp" width="768" height="1024" loading="lazy" alt={TEAM_OWNER.name + ", founder of Digerati Experts"} />
-        <figcaption><strong>{TEAM_OWNER.name}</strong><span>{TEAM_OWNER.role}{TEAM_OWNER.title && " & " + TEAM_OWNER.title}</span></figcaption>
-      </figure>
       <div>
-        <div className="de-overline">Chandler, Arizona</div>
-        <h2 id="founder-title">Work directly with Joe Petro.</h2>
-        <p>{TEAM_OWNER.name} works directly on your assessment, infrastructure design and key decisions. If a new system is recommended, you can ask him what problem it solves and what can wait.</p>
-        <a href="/about/team" className="de-inline">Joe’s background <ArrowRight /></a>
-        <div className="de-founder-links">
-          <a href="/about/client-bill-of-rights">Your rights as a client <ArrowUpRight /></a>
-          <a href="/about/guarantee">Managed services guarantee <ArrowUpRight /></a>
-          <a href="/trust/trust-center">How DE handles security <ArrowUpRight /></a>
-        </div>
+        <div className="de-overline">Your point of contact</div>
+        <h2 id="founder-title">Work directly with {TEAM_OWNER.name}.</h2>
+        <p>Joe leads your assessment and helps you decide which fixes need attention now, which can wait and what each one will cost.</p>
+        <a href="/about/team" className="de-inline">Meet the founder</a>
         <ReviewChip />
+      </div>
+      <div className="de-founder-links">
+        <h3>Before you choose a provider</h3>
+        <a href="/about/21-questions">21 questions to ask an IT provider <ArrowUpRight /></a>
+        <a href="/about/client-bill-of-rights">Your rights as a client <ArrowUpRight /></a>
+        <a href="/about/guarantee">Managed services guarantee <ArrowUpRight /></a>
+        <a href="/trust/trust-center">How DE handles security <ArrowUpRight /></a>
       </div>
     </section>
     <div className="de-testimony de-frame"><ReviewsList /></div>
@@ -91,6 +89,7 @@ export function Founder() {
       <img loading="lazy" src="/de-studio/valley.webp" alt="" width="764" height="508"/>
       <div className="de-frame">
         <h2 id="de-local">Based in Chandler.<br/>Serving the Valley.</h2>
+        <a className="valley-index" href="/locations">View our service area map</a>
         <nav aria-label="Arizona service areas">
           {["Chandler","Phoenix","Mesa","Gilbert","Tempe","Scottsdale"].map(name=><a key={name} href={"/locations/"+name.toLowerCase()+"-az"}>{name}<ArrowUpRight/></a>)}
         </nav>

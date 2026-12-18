@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "wouter";
 import {
-  ArrowRight,
   BarChart3,
   BookOpen,
   ClipboardCheck,
@@ -12,13 +11,25 @@ import {
   X,
   TrendingUp,
 } from "lucide-react";
-import { PageTemplate } from "@/components/PageTemplate";
-import { Chapter, ClosingCta, Container, HeroActions } from "@/components/site/chapters";
+import { ResourceFrame } from "./ResourceFrame";
+import { Chapter, Container } from "@/components/site/chapters";
 import { useSEO } from "@/hooks/useSEO";
 import { CTA } from "@/lib/ctaCopy";
 import { DocumentFlipbook } from "@/pages/resources/DocumentFlipbook";
 
 const resources = [
+  {
+    name: "Defending the Digital Realm",
+    href: "/resources/ebook/defending-digital-realm",
+    description: "Read Joe Petro’s ebook on assessing business cyber risk.",
+    icon: BookOpen,
+  },
+  {
+    name: "Event calendar",
+    href: "/events",
+    description: "Look up upcoming live sessions in Arizona time.",
+    icon: Monitor,
+  },
   {
     name: "DE Journal",
     href: "/resources/blog",
@@ -44,9 +55,9 @@ const resources = [
     icon: FileCheck,
   },
   {
-    name: "Videos & Webinars",
+    name: "Training topics & webinars",
     href: "/resources/videos",
-    description: "Educational sessions for owners, operators, and IT partners.",
+    description: "Topic guides, related reading and live sessions for your team.",
     icon: Monitor,
   },
   {
@@ -97,6 +108,8 @@ const groups: { title: string; lede: string; hrefs: string[] }[] = [
       "/resources/cyber-facts",
       "/resources/security-updates",
       "/resources/videos",
+      "/resources/ebook/defending-digital-realm",
+      "/events",
     ],
   },
   {
@@ -120,7 +133,7 @@ function ResourceRow({ resource }: { resource: (typeof resources)[number] }) {
         <strong>{resource.name}</strong>
         <span>{resource.description}</span>
       </span>
-      <ArrowRight aria-hidden="true" />
+
     </Link>
   );
 }
@@ -129,7 +142,8 @@ export default function ResourcesIndex() {
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
   const words = query.trim().toLowerCase().split(/\s+/);
-  const matches = groups.map((group) => ({
+  const [scope, setScope] = useState("");
+  const matches = groups.filter(group => !scope || group.title === scope).map((group) => ({
     title: group.title,
     lede: group.lede,
     items: group.hrefs.flatMap((href) => {
@@ -142,6 +156,7 @@ export default function ResourcesIndex() {
   const count = matches.reduce((sum, group) => sum + group.items.length, 0);
   const clear = () => {
     setQuery("");
+    setScope("");
     search.current?.focus();
   };
 
@@ -153,18 +168,12 @@ export default function ResourcesIndex() {
   });
 
   return (
-    <PageTemplate
-      title="Resources"
-      eyebrow="Journal, tools and documents"
-      subtitle="Check your security, estimate the cost of downtime or see what a risk assessment covers."
-      breadcrumbs={[{ label: "Resources" }]}
-      layout="chapters"
-      actions={<HeroActions primary={{ label: "Browse resources", href: "#library" }} secondary={{ label: CTA.primary, href: "/book" }} />}
-    >
-      <Chapter tone="paper" seam={false} pattern="none" id="library" className="studio-library">
-        <Container>
-          <div className="library-head">
-            <h2>Find a resource</h2>
+    <ResourceFrame page="Resources">
+      <Container>
+        <div className="resource-finder">
+          <div>
+            <h1>Resource library</h1>
+            <p>Find a guide to share, run a cost estimate or work through a security question.</p>
             <div className="library-search" role="search" aria-label="Resource library">
               <Search aria-hidden="true" />
               <input
@@ -180,21 +189,45 @@ export default function ResourcesIndex() {
                   if (event.key === "Escape") clear();
                 }}
               />
-              {query && (
+              {(query || scope) && (
                 <button type="button" onClick={clear} aria-label="Clear resource search">
                   <X aria-hidden="true" />
                 </button>
               )}
             </div>
+            <div className="find-by-task" role="group" aria-label="Filter by resource type">
+              {["", ...groups.map(group => group.title)].map(value => (
+                <button key={value} type="button" onClick={() => setScope(value)} aria-pressed={scope === value}>
+                  {value || "All"}
+                </button>
+              ))}
+            </div>
           </div>
-          <p role="status" className={query.trim() ? "library-feedback" : "sr-only"}>
+          <Link className="resource-worksheet" href="/resources/security-checklist">
+            <div className="worksheet-sample" aria-hidden="true">
+              <b>Security review</b>
+              <span>Account access</span>
+              <span>Device protection</span>
+              <span>Backup testing</span>
+            </div>
+            <div className="worksheet-link">
+              <span>Interactive tool</span>
+              <strong>Start the security checklist</strong>
+              <span>25 checks across five areas</span>
+            </div>
+          </Link>
+        </div>
+      </Container>
+      <section aria-label="Resource directory" id="library" className="studio-library resource-directory">
+        <Container>
+          <p role="status" className={query.trim() || scope ? "library-feedback" : "sr-only"}>
             {count ? count + (count === 1 ? " resource" : " resources") : "No resources found. Try a different topic or clear your search."}
           </p>
           <div id="resource-results">
             {matches.map((group) => (
               <div className="library-shelf" key={group.title}>
                 <div>
-                  <h3>{group.title}</h3>
+                  <h2>{group.title}</h2>
                   <p>{group.lede}</p>
                 </div>
                 <div className="library-links">
@@ -204,7 +237,7 @@ export default function ResourcesIndex() {
             ))}
           </div>
         </Container>
-      </Chapter>
+      </section>
 
       <Chapter tone="surface">
         <Container>
@@ -212,13 +245,9 @@ export default function ResourcesIndex() {
         </Container>
       </Chapter>
 
-      <ClosingCta
-        tone="paper"
-        eyebrow="Need a recommendation?"
-        title="Where should you start?"
-        lede="Talk with us about your current IT setup and which risks to review first."
-        primary={{ label: CTA.primary, href: "/book", testId: "button-conversion-assessment" }}
-      />
-    </PageTemplate>
+      <Container>
+        <p className="resource-ask">Need a recommendation? <Link href="/book" data-testid="button-conversion-assessment">{CTA.primary}</Link></p>
+      </Container>
+    </ResourceFrame>
   );
 }

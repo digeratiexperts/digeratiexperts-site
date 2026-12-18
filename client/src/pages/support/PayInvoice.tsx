@@ -2,17 +2,14 @@ import { useEffect, useState } from "react";
 import { PageTemplate } from "@/components/PageTemplate";
 import { CreditCard, Lock, Download, Zap, Shield } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
-import { PRIMARY_PHONE, phoneAction } from "@/data/companyContact";
+import { phoneAction } from "@/data/companyContact";
 import { COMPANY } from "@/data/companyContact";
 import { loadCardCheckoutAvailable } from "@/lib/invoicePaymentAvailability";
 import {
   Chapter,
   Container,
-  ChapterHeader,
   ClosingCta,
-  CheckList,
   FactStrip,
-  FeatureGrid,
   HeroActions,
 } from "@/components/site/chapters";
 
@@ -87,52 +84,39 @@ export default function PayInvoice() {
           />
         </div>
       }
+      heroAsideOnMobile
+      heroAside={
+        <section className="action-billing">
+          <h2>Payment options</h2>
+          <dl>
+            {methods.map(({ title, features, icon: Icon }) => (
+              <div key={title}>
+                <dt><Icon aria-hidden="true" size={20}/>{title}</dt>
+                <dd><ul>{features.map(feature => <li key={feature}>{feature}</li>)}</ul></dd>
+              </div>
+            ))}
+          </dl>
+          <a href={`mailto:${COMPANY.billingEmail}`}>Email billing</a>
+          <p>Include your invoice number. Leave out card and bank details.</p>
+        </section>
+      }
     >
-      <Chapter tone="paper" seam={false}>
-        <Container>
-          <div className="grid gap-8 border-b border-[var(--de-paper-hairline)] pb-12 lg:grid-cols-12 lg:gap-14">
-            <h2 className="font-heading text-3xl font-semibold leading-tight tracking-[-0.02em] text-[#1A1228] lg:col-span-5">
-              Pay invoices in the Client Portal
-            </h2>
-            <div className="lg:col-span-7">
-              <p className="max-w-[60ch] text-lg leading-relaxed text-[#3A3448]">
-                This page does not process payments. Sign in to the Client Portal to view open invoices.
-                {cardCheckout
-                  ? " Card checkout is available after you sign in."
-                  : " Card checkout is not connected yet, so billing takes those payments another way."}
-              </p>
-              <p className="mt-4 text-sm text-black/60">Portal login: portal.digeratiexperts.com/portal/login</p>
-            </div>
-          </div>
-
-          <div className="pt-12">
-            <ChapterHeader
-              tone="paper"
-              eyebrow="Payment options"
-              title="How to pay an invoice"
-              lede={
-                cardCheckout
-                  ? "Card checkout runs in the Client Portal after you sign in. Bank transfers are arranged with billing, not on this page."
-                  : "The portal shows your invoices. Card checkout is not connected on the site yet, and bank transfers are arranged with billing rather than collected here."
-              }
-            />
-            <ul className="grid gap-4 md:grid-cols-2 md:gap-5">
-              {methods.map((method) => (
-                <li key={method.title} className="rounded-xl border border-[var(--de-paper-hairline)] bg-white p-6">
-                  <method.icon className="mb-4 h-5 w-5 text-de-magenta-paper-ink" aria-hidden="true" />
-                  <h3 className="mb-4 font-heading text-lg font-semibold text-[#1A1228]">{method.title}</h3>
-                  <CheckList tone="paper" columns={1} items={method.features} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Container>
-      </Chapter>
-
-      <Chapter tone="well">
-        <Container>
-          <ChapterHeader tone="well" eyebrow="In the portal" title="Payment Portal Features" />
-          <FeatureGrid tone="well" columns={4} items={features.map((f) => ({ icon: f.icon, title: f.title, text: f.desc }))} />
+      <Chapter tone="paper" seam={false} pattern="none">
+        <Container className="action-ledger">
+          <section>
+            <h2>Pay invoices in the Client Portal</h2>
+            <p>This page does not process payments. Sign in to the Client Portal to view open invoices.
+              {cardCheckout
+                ? " Card checkout is available after you sign in."
+                : " Card checkout is not connected yet. Contact billing for payment instructions."}
+            </p>
+            <a href={PORTAL_LOGIN}>portal.digeratiexperts.com/portal/login</a>
+          </section>
+          <dl>
+            {features.map(({ icon: Icon, title, desc }) => (
+              <div key={title}><dt><Icon aria-hidden="true" size={18} />{title}</dt><dd>{desc}</dd></div>
+            ))}
+          </dl>
         </Container>
       </Chapter>
 

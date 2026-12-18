@@ -45,8 +45,35 @@ STUDIO_REVIEW=1 STUDIO_LOCAL=http://127.0.0.1:4861 node scripts/qa/studio-respon
 
 Open `artifacts/studio-check/review.html` to compare full pages by width and route. Add `STUDIO_ALL=1` for desktop sitemap coverage. The local `repeated-artwork.json` identifies repeated asset paths in main content and CSS backgrounds. Review each match in context. A legitimate book cover or portrait may recur. Manually check similar compositions with different filenames. The report omits site navigation and the DE wordmarks.
 
-## Verification for PR 1105
+## Earlier verification for PR 1105
 
 On the isolated production client build, 129 routes were checked at 1440 px and 36 routes at 390, 768 and 1024 px. The 237 checks covered missing or fallback headings, horizontal overflow, visible failed images and header clearance. The audit found a description mismatch on Standalone Services. The correction was verified against the final source, server metadata and review HTML. A second browser batch was blocked by a frame restriction. The browser pass used the artwork collector in a temporary local test page. The separate Playwright full-page gallery still needs a browser-equipped run.
 
 The owner review build blocks backend submissions, external calendars and transactions. A release still requires repository checks, authenticated and transaction testing, and confirmation of the deployed revision on the public domain.
+
+## Page-by-page redesign
+
+Give the visitor a useful first decision. On the homepage, let them identify their industry. On the industry guide, show a situation the reader recognizes. On a service page, show what the provider will do. In a buying flow, let the reader compare scope, estimate costs or start an order. Preserve the shared route navigation, focus affordances, logo files, footer, typography and action colors.
+
+- Keep the glass server on the homepage and the founder portrait on the team page. The seven photos in the homepage gallery have independent sources from the industry guides. These are illustrations of workplaces and sectors. They do not identify DE clients, staff or offices.
+- The service area index uses an illustrative map. Each city has a separate example, from Mesa restore points to Phoenix support responsibilities.
+- Guide readers to the actual PDF through the Reports or Checklists directory. Redirect old shopping links to a usable start when no order reference is supplied. Never create a confirmation for a missing order.
+- For structural references, see the [Cohere gallery](https://mobbin.com/sites/sections/67216acf-375e-430d-b218-a463f7a2613d?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) and [Craft Agency directory](https://mobbin.com/sites/sections/b9f10246-c8f9-47a1-9b5b-777dd981534e?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp). The layouts use DE content and controls.
+
+### Gallery source images
+
+The optimized WebP copies live in `client/public/de-studio/practices/`.
+
+- [finance.webp](https://images.unsplash.com/photo-1554224155-6726b3ff858f)
+- [health.webp](https://images.unsplash.com/photo-1576091160399-112ba8d25d1d)
+- [law.webp](https://images.unsplash.com/photo-1505664194779-8beaceb93744)
+- [office.webp](https://images.unsplash.com/photo-1497366811353-6870744d04b2)
+- [realty.webp](https://images.unsplash.com/photo-1600585154340-be6161a56a0c)
+- [veterinary.webp](https://images.unsplash.com/photo-1552053831-71594a27632d)
+- [volunteers.webp](https://images.unsplash.com/photo-1559027615-cd4628902d4a)
+
+### Review coverage
+
+The static review included 178 paths at widths of 390, 768 and 1440 pixels. Browser checks looked for a page heading, horizontal overflow and visible failed images. After six routes needed attention, a second pass checked those six at each width. For a full document redirect, check the destination document directly. The initial document can disappear before its heading loads. Checks at all three widths verified the resulting Store page for `/solutions/business-needs`.
+
+This pass covers public pages and public entry points. It excludes authenticated tools, private records, the design system, earlier concepts and live submissions. Test transactions, scheduling and authenticated workflows separately before production.

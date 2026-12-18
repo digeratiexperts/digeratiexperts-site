@@ -1,9 +1,10 @@
-import { useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronRight, ClipboardList, Copy, Printer } from "lucide-react";
+import { Fragment, useState } from "react";
+import { ArrowUpRight, Check, ChevronRight, Copy, Printer } from "lucide-react";
 import { PageTemplate } from "@/components/PageTemplate";
 import { ClosingCta, Container, FaqChapter, HeroActions } from "@/components/site/chapters";
 import { PRIMARY_PHONE, phoneAction } from "@/data/companyContact";
 import { useSEO } from "@/hooks/useSEO";
+import IndustryIntro, { SectorPhoto } from "./IndustryIntro";
 import "./industries.css";
 
 const services = {
@@ -51,41 +52,124 @@ export type Sector = {
   invitation: string;
 };
 
-function Walkthrough({ sector }: { sector: Sector }) {
-  const [current, select] = useState(0);
+type SectorProps = { sector: Sector };
+type StepProps = SectorProps & { current: number; select: (step: number) => void };
+
+function Walkthrough({ sector, current, select }: StepProps) {
   const stage = sector.steps[current];
   const last = current === sector.steps.length - 1;
   return (
     <section id="scenario" className="sector-story sector-band" aria-labelledby="sector-story-title">
-      <Container className="sector-split">
-        <div>
-          <p className="sector-eyebrow">An example from daily work</p>
+      <Container className="sector-walk">
+        <div className="sector-setup">
           <h2 id="sector-story-title">{sector.scenario}</h2>
           <p className="sector-standfirst">{sector.situation}</p>
-          <div className="sector-stages" role="group" aria-label="Example steps">
-            {sector.steps.map(({ action }, i) => (
-              <button type="button" key={action} aria-controls="sector-record" aria-pressed={current === i} onClick={() => select(i)}>
-                <span>0{i + 1}</span>{action}<ChevronRight size={19} aria-hidden="true" />
-              </button>
-            ))}
-          </div>
         </div>
-        <div className="sector-desk">
-          <div className="sector-record">
-            <div className="sector-record-head"><ClipboardList size={23} aria-hidden="true" />{sector.document}<span>Example</span></div>
-            <div id="sector-record" aria-live="polite" aria-atomic="true">
-              <p className="sector-eyebrow">Step {current + 1} of 3 · {stage.owner}</p>
-              <h3>{stage.task}</h3>
-              <div className="sector-entry" key={stage.action}>
-                <strong>Sample note</strong>
-                <p>“{stage.entry}”</p>
-              </div>
-              <p className="sector-why">{stage.reason}</p>
-            </div>
-            <button type="button" className="sector-link" onClick={() => select(last ? 0 : current + 1)}>
-              {last ? "Start again" : "Next step"} <ArrowRight size={18} aria-hidden="true" />
+        <div className="sector-stages" role="group" aria-label="Example steps">
+          {sector.steps.map(({ action, owner }, i) => (
+            <button type="button" key={action} aria-controls="sector-record" aria-pressed={current === i} onClick={() => select(i)}>
+              <span>{i + 1}</span>
+              <span>{action}<small>{owner}</small></span>
+              <ChevronRight size={19} aria-hidden="true" />
             </button>
+          ))}
+        </div>
+        <div className="sector-record">
+          <div className="sector-record-head">{sector.document}<span>Example</span></div>
+          <div id="sector-record" aria-live="polite" aria-atomic="true">
+            <p className="sector-owner">Step {current + 1} of 3 · {stage.owner}</p>
+            <h3>{stage.task}</h3>
+            <div className="sector-entry" key={stage.action}>
+              <strong>Sample note</strong>
+              <p>“{stage.entry}”</p>
+            </div>
+            <p className="sector-why">{stage.reason}</p>
           </div>
+          <button type="button" className="sector-link" onClick={() => select(last ? 0 : current + 1)}>
+            {last ? "Start again" : "Next step"}
+          </button>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+function ServiceScope({ sector }: SectorProps) {
+  return (
+    <section id="services" className="sector-work sector-band" aria-labelledby="sector-work-title" data-testid="section-services">
+      <Container className="sector-scope">
+        <div>
+          <h2 id="sector-work-title">{sector.work}</h2>
+          <a href={"/pricing?industry=" + sector.id} className="sector-link">Compare plans and pricing</a>
+          {sector.id === "veterinary" && <SectorPhoto id={sector.id} />}
+        </div>
+        <div className="sector-offerings">
+          {sector.services.map(([slug, title, detail]) => (
+            <article key={slug}>
+              <h3>{title}</h3><p>{detail}</p>
+              <a href={"/solutions/" + slug} className="sector-link">{services[slug]}</a>
+            </article>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+const discussions = {
+  law: {
+    title: "Review one matter from intake to settlement.",
+    review: "Ask the matter lead and bookkeeper which controls they could demonstrate with a fictional case.",
+    scope: "Choose a restricted folder, a payment approval or a filing deadline to examine.",
+    takeaway: "Identify who can change payment instructions and where the firm keeps its callback record.",
+  },
+  accounting: {
+    title: "Plan around your filing calendar.",
+    review: "Check these items with the people who manage seasonal staff, tax software and client records.",
+    scope: "Start with the busiest week and identify the accounts, file transfers and backups it depends on.",
+    takeaway: "Pick a test date for restoring a workpaper or reviewing the seasonal access list.",
+  },
+  healthcare: {
+    title: "Rehearse a morning without scheduling.",
+    review: "Ask the practice manager what the front desk, clinical staff and vendors can demonstrate without using patient records.",
+    scope: "Choose one interruption to trace from a staff report through vendor contact and recovery.",
+    takeaway: "Name the person who can confirm a test appointment opens and reconcile any changes made during downtime.",
+  },
+  property: {
+    title: "Review the closing process with your broker.",
+    review: "Walk through a fictional sale with an agent and a transaction coordinator. Ask how they verify changes to payment instructions.",
+    scope: "Choose a document handoff or payment change and trace the independent way to verify it.",
+    takeaway: "Decide who calls escrow, which number they use and where the result belongs in the transaction file.",
+  },
+  nonprofits: {
+    title: "Make a plan for your next event.",
+    review: "Review this list with a coordinator and the person who manages donor records.",
+    scope: "Trace how the guest list moves between volunteers, development staff and finance.",
+    takeaway: "Assign an end date and an owner to each temporary account and invitation link.",
+  },
+  veterinary: {
+    title: "Trace an image from capture to the exam room.",
+    review: "Compare answers from the opening and closing shifts. Include the people who call the imaging and practice software vendors.",
+    scope: "Choose one workstation, transfer queue or application connection to review.",
+    takeaway: "Establish who owns the vendor ticket and who can verify a test image in the treatment room.",
+  },
+};
+
+function Assessment({ sector }: SectorProps) {
+  const discussion = discussions[sector.id];
+  return (
+    <section id="assessment" className="sector-start sector-band" data-testid="section-assessment" aria-labelledby="sector-start-title">
+      <Container className="sector-briefing">
+        <div>
+          <h2 id="sector-start-title">{discussion.title}</h2>
+          <p className="sector-standfirst">{sector.firstCall}</p>
+        </div>
+        <div>
+          <h3>Agree on the scope</h3>
+          <p>{discussion.scope} Before a paid assessment, we agree on access, timing and cost. Your current provider can participate.</p>
+          <h3>Decide what to fix first</h3>
+          <p>{discussion.takeaway} The assessment ranks findings by risk. You choose who does the work.</p>
+          <a className="sector-link" href="/resources/reports/cyber-risk-assessment-sample">View a sample risk assessment</a>
         </div>
       </Container>
     </section>
@@ -117,11 +201,12 @@ function Checklist({ sector }: { sector: Sector }) {
     <section id="checklist" aria-labelledby="sector-check-title" className="sector-check sector-band">
       <Container className="sector-split">
         <div>
-          <p className="sector-eyebrow">Digerati Experts · {sector.name}</p>
+          <p className="sector-print-title">Digerati Experts · {sector.name}</p>
           <h2 id="sector-check-title">{sector.checklist}</h2>
-          <p className="sector-standfirst">Check the items you can confirm. Bring the open questions to a team meeting or your first call with us.</p>
-          <p className="sector-disclaimer">This guide helps you prepare for a review. Selections stay in this browser tab.</p>
+          <p className="sector-standfirst">{discussions[sector.id].review}</p>
+          <p className="sector-disclaimer">Mark what you can confirm. Your selections stay in this browser tab.</p>
           <a className="sector-source" href={href} target="_blank" rel="noopener noreferrer">{resource}<ArrowUpRight aria-hidden="true" size={17} /></a>
+          {sector.id === "accounting" && <SectorPhoto id={sector.id} />}
         </div>
         <div className="sector-sheet">
           <div className="sector-meter"><span aria-live="polite">{count} of {checked.length} confirmed</span>
@@ -151,15 +236,32 @@ function Checklist({ sector }: { sector: Sector }) {
   );
 }
 
-export function IndustryPage({ sector }: { sector: Sector }) {
+// The first useful next step varies by practice. Keep primary navigation and
+// the actual chapter order in sync for keyboard and screen reader users.
+const chapters = {
+  law: ["scenario", "services", "checklist", "assessment"],
+  accounting: ["checklist", "scenario", "services", "assessment"],
+  healthcare: ["scenario", "checklist", "services", "assessment"],
+  property: ["services", "scenario", "assessment", "checklist"],
+  nonprofits: ["services", "checklist", "scenario", "assessment"],
+  veterinary: ["scenario", "services", "assessment", "checklist"],
+} as const;
+
+export function IndustryPage({ sector }: SectorProps) {
   useSEO({ title: sector.seo, description: sector.subtitle, canonical: sector.canonical,
     ogImage: "https://digeratiexperts.com/de-studio/sector-" + sector.id + ".webp" });
   const booking = "/book?industry=" + sector.id;
+  const [current, select] = useState(0);
+  const sections = {
+    scenario: { name: sector.document, element: <Walkthrough sector={sector} current={current} select={select} /> },
+    services: { name: "Services", element: <ServiceScope sector={sector} /> },
+    checklist: { name: "Checklist", element: <Checklist sector={sector} /> },
+    assessment: { name: "Getting started", element: <Assessment sector={sector} /> },
+  };
   return (
     <PageTemplate
       layout="chapters"
       title={sector.title}
-      eyebrow="Chandler, Arizona"
       subtitle={sector.subtitle}
       breadcrumbs={[{ label: "Industries", href: "/industries" }, { label: sector.name }]}
       actions={
@@ -169,50 +271,16 @@ export function IndustryPage({ sector }: { sector: Sector }) {
         />
       }
       heroAsideOnMobile
-      heroAside={<figure className="sector-hero"><img src={"/de-studio/sector-" + sector.id + ".webp"} width={1200} height={800} alt="" /></figure>}
+      heroAside={<IndustryIntro sector={sector} selectStep={select} />}
     >
-      <div className="sector-content">
+      <div className="sector-content" data-practice={sector.id}>
         <nav aria-label="On this page" className="sector-jump">
           <Container>
-            <strong><ArrowDown aria-hidden="true" size={18} />On this page</strong>
-            <a href="#scenario">Example</a>
-            <a href="#services">Services</a>
-            <a href="#checklist">Checklist</a>
-            <a href="#assessment">Getting started</a>
+            {chapters[sector.id].map(id => <a key={id} href={"#" + id}>{sections[id].name}</a>)}
             <a href="#questions">Questions</a>
           </Container>
         </nav>
-        <Walkthrough key={sector.id} sector={sector} />
-        <section id="services" className="sector-work sector-band" aria-labelledby="sector-work-title" data-testid="section-services">
-          <Container className="sector-split">
-            <div>
-              <p className="sector-eyebrow">What we manage</p>
-              <h2 id="sector-work-title">{sector.work}</h2>
-              <a href={"/pricing?industry=" + sector.id} className="sector-link">Compare plans and pricing <ArrowRight size={18} aria-hidden="true" /></a>
-            </div>
-            <div>
-              {sector.services.map(([slug, title, detail]) => (
-                <article key={slug}>
-                  <h3>{title}</h3><p>{detail}</p>
-                  <a href={"/solutions/" + slug} className="sector-link">{services[slug]} <ArrowRight size={16} aria-hidden="true" /></a>
-                </article>
-              ))}
-            </div>
-          </Container>
-        </section>
-        <Checklist sector={sector} key={"check-" + sector.id} />
-        <section id="assessment" className="sector-start sector-band" data-testid="section-assessment" aria-labelledby="sector-start-title">
-          <Container>
-            <p className="sector-eyebrow">Getting started</p>
-            <h2 id="sector-start-title">What happens after you call?</h2>
-            <ol>
-              <li><h3>Talk through one concern</h3><p>{sector.firstCall}</p></li>
-              <li><h3>Agree on the scope</h3><p>If a paid assessment makes sense, we agree on systems, access, price and timing before work begins. Your current provider can participate.</p></li>
-              <li><h3>Decide what to fix first</h3><p>After the assessment, you get prioritized findings and next actions to share with your team. You choose who does the work.</p></li>
-            </ol>
-            <a className="sector-link" href="/resources/reports/cyber-risk-assessment-sample">View a sample risk assessment <ArrowRight aria-hidden="true" size={18} /></a>
-          </Container>
-        </section>
+        {chapters[sector.id].map(id => <Fragment key={sector.id + id}>{sections[id].element}</Fragment>)}
       </div>
       <div id="questions" className="sector-questions" data-testid="section-faq">
         <FaqChapter title={sector.questions} faqs={sector.faqs} />

@@ -1,6 +1,6 @@
-import { PageTemplate } from "@/components/PageTemplate";
+import { ResourceFrame } from "./ResourceFrame";
 import { Badge } from "@/components/ui/badge";
-import { Chapter, ChapterHeader, ClosingCta, Container, cardPaper } from "@/components/site/chapters";
+import { Chapter, ChapterHeader, ClosingCta, Container } from "@/components/site/chapters";
 import { CTA } from "@/lib/ctaCopy";
 import { Calendar, Search, AlertCircle, Shield, Lock, Bug, ExternalLink } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -74,24 +74,14 @@ export default function SecurityUpdates() {
   });
 
   return (
-    <PageTemplate
-      title="Security Updates"
-      eyebrow="Threat intelligence"
-      subtitle="A scored stream of actively exploited vulnerabilities, CISA advisories, and Microsoft security updates — not a generic CVE ticker."
-      breadcrumbs={[{ label: "Resources", href: "/resources" }, { label: "Security Updates" }]}
-      layout="chapters"
-    >
-      <Chapter tone="paper" seam={false}>
-        <Container>
-          <div className="mb-10 flex items-start gap-4 border-b border-[var(--de-paper-hairline)] pb-8">
-            <AlertCircle className="mt-1 h-6 w-6 shrink-0 text-de-magenta-paper-ink" aria-hidden="true" />
-            <div>
-              <h2 className="font-heading text-xl font-semibold text-[#1A1228]">Authoritative sources, scored for SMBs</h2>
-              <p className="mt-2 max-w-3xl text-base leading-relaxed text-[#3A3448]">{THREAT_ATTRIBUTION}</p>
-            </div>
-          </div>
-
-          <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-start">
+    <ResourceFrame page="Security updates">
+      <Container>
+        <section className="resource-bulletins">
+          <header>
+            <h1>Security updates</h1>
+            <p>{THREAT_ATTRIBUTION}</p>
+          </header>
+          <div className="bulletin-filter">
             <div className="relative lg:w-80 lg:shrink-0">
               <Search className="pointer-events-none absolute left-3 top-3 h-5 w-5 text-[#6B6478]" aria-hidden="true" />
               <Input
@@ -123,50 +113,31 @@ export default function SecurityUpdates() {
             </div>
           </div>
 
+          {!loading && <p role="status" className="bulletin-count">{filteredUpdates.length} of {payload.items.length} updates</p>}
           {loading ? (
             <p className="py-12 text-center text-[#3A3448]" role="status">Loading the live threat stream…</p>
           ) : (
-            <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <ul className="bulletin-list">
               {filteredUpdates.map((update) => (
-                <li key={update.id} className="flex">
-                  <article
-                    className={`${cardPaper} flex w-full flex-col overflow-hidden`}
-                    data-testid={`security-update-${update.id}`}
-                  >
-                    <div className="h-1 bg-[#D3126A]" aria-hidden="true" />
-                    <div className="flex flex-1 flex-col p-6">
-                      <div className="mb-3 flex items-center justify-between gap-2">
-                        <Badge className={`${badgeClass(update)} border`}>
-                          <span className="flex items-center gap-1">
-                            {getCategoryIcon(update.category)}
-                            {update.category}
-                          </span>
-                        </Badge>
-                        <span className="flex items-center gap-1 whitespace-nowrap text-xs text-[#3A3448]">
-                          <Calendar className="h-3 w-3" aria-hidden="true" />
-                          {formatThreatDate(update.publishedAt, "short")}
-                        </span>
-                      </div>
-                      <p className="mb-2 text-sm font-semibold uppercase tracking-[0.14em] text-de-magenta-paper-ink">
-                        {update.kicker}
-                      </p>
-                      <h3 className="line-clamp-2 font-heading text-lg font-semibold leading-snug text-[#1A1228]">
-                        {update.title}
-                      </h3>
-                      <p className="mt-3 line-clamp-3 flex-1 text-[0.95rem] leading-relaxed text-[#3A3448]">
-                        {update.excerpt}
-                      </p>
-                      <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--de-paper-hairline)] pt-2">
-                        <span className="truncate text-xs text-[#3A3448]">
-                          {update.sourceName}
-                          {update.cve ? ` · ${update.cve}` : ""}
-                        </span>
-                        <a href={update.sourceUrl} target="_blank" rel="noopener noreferrer" className={sourceLinkClass}>
-                          Source
-                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                          <span className="sr-only">(opens in a new tab)</span>
-                        </a>
-                      </div>
+                <li key={update.id}>
+                  <article data-testid={`security-update-${update.id}`}>
+                    <div>
+                      <time dateTime={update.publishedAt}>{formatThreatDate(update.publishedAt, "short")}</time>
+                      <Badge className={`${badgeClass(update)} border`}>
+                        <span className="flex items-center gap-1">{getCategoryIcon(update.category)}{update.category}</span>
+                      </Badge>
+                    </div>
+                    <div>
+                      <p className="bulletin-kicker">{update.kicker}</p>
+                      <h2>{update.title}</h2>
+                      <p>{update.excerpt}</p>
+                    </div>
+                    <div>
+                      <span>{update.sourceName}{update.cve ? ` · ${update.cve}` : ""}</span>
+                      <a href={update.sourceUrl} target="_blank" rel="noopener noreferrer" className={sourceLinkClass}>
+                        Source <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                        <span className="sr-only">for {update.title} (opens in a new tab)</span>
+                      </a>
                     </div>
                   </article>
                 </li>
@@ -176,11 +147,12 @@ export default function SecurityUpdates() {
 
           {!loading && filteredUpdates.length === 0 && (
             <div className="py-12 text-center">
-              <p className="text-lg text-[#3A3448]">No security updates match your search criteria.</p>
+              <p className="text-lg text-[#3A3448]">{payload.items.length ? "No updates match this search." : "No security updates are available right now."}</p>
+              {payload.items.length > 0 && <button className="min-h-11 underline" onClick={() => { setSearchQuery(""); setActiveCategory("All"); }}>Clear filters</button>}
             </div>
           )}
-        </Container>
-      </Chapter>
+        </section>
+      </Container>
 
       {complianceArchive.length > 0 && (
         <Chapter tone="surface">
@@ -236,6 +208,6 @@ export default function SecurityUpdates() {
         lede="We can map these items against your stack and tell you what actually needs attention this week."
         primary={{ label: CTA.primary, href: "/book", testId: "button-conversion-assessment" }}
       />
-    </PageTemplate>
+    </ResourceFrame>
   );
 }

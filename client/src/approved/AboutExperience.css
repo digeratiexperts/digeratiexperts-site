@@ -1,0 +1,393 @@
+/* These rules load with the company, legal and trust routes. Keep the path
+   guard even when the stylesheet is cached after a navigation. */
+:is([data-studio-path^="/about/"],[data-studio-path^="/trust/"],[data-studio-path^="/legal/"],[data-studio-path^="/resources/case-studies"]) {
+  --company-ink:var(--studio-ink);
+  --company-copy:#313036;
+  --company-link:var(--de-magenta-paper-ink);
+  --company-page:#faf6f1;
+  --company-muted:color-mix(in srgb,var(--company-copy) 74%,var(--company-page));
+  --company-outline:color-mix(in srgb,var(--company-copy) 58%,var(--company-page));
+  --company-label:1.125rem;
+  --company-caption:.9375rem;
+  --company-section:clamp(1.5rem,2.2vw,2rem);
+  --company-heading:clamp(2.2rem,4.1vw,4.3rem);
+  --company-deck:clamp(1.125rem,1.4vw,1.375rem);
+  --company-display:clamp(2.75rem,6.8vw,6rem);
+}
+:is([data-studio-path^="/about/"],[data-studio-path^="/trust/"],[data-studio-path^="/legal/"]) .studio-hero :is(.studio-hero-aside,.studio-columns,.studio-hero-copy) {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+:is(.de-press-kit,.de-meeting-guide,.de-legal-index,.de-help-paths,.de-trust-directory,.de-renewal,.de-evidence-example,.de-provider-sheet,.de-rights-actions) {
+  overflow-wrap:anywhere;
+  font-size:1rem;
+  line-height:1.5;
+}
+:is(.de-renewal,.de-legal-index,.de-provider-sheet) :is(input,select):focus-visible {outline:3px solid var(--company-link);outline-offset:3px}
+:is(.de-press-kit,.de-help-paths,.de-trust-directory,.de-rights-actions,.de-legal-index) :is(a,button):hover {text-decoration:underline;text-underline-offset:.27em}
+:is(.de-legal-index,.de-rights-actions) :is(a,button),
+.de-press-kit > a:last-child,.de-sheet-jump {
+  display:inline-flex;
+  align-items:center;
+  gap:.6rem;
+  width:fit-content;
+  min-height:2.85rem;
+  color:var(--company-link);
+  font-weight:650;
+}
+:is([data-studio-path="/about/support"],[data-studio-path="/about/compliance"],[data-studio-path="/about/insurance"]) .de-case-nav {display:none}
+
+/* Our mission. One panoramic Arizona scene replaces a split banner. */
+[data-studio-path="/about/mission-values"] .studio-columns {
+  grid-template-columns:minmax(0,1fr);
+  gap:clamp(1.6rem,3vw,3rem);
+}
+[data-studio-path="/about/mission-values"] .studio-hero-copy {text-align:center}
+[data-studio-path="/about/mission-values"] .studio-hero-copy > * {margin-inline:auto;justify-content:center}
+[data-studio-path="/about/mission-values"] .studio-hero-copy h1 {
+  font-size:var(--company-display);
+  max-width:none;
+}
+[data-studio-path="/about/mission-values"] .studio-hero-copy .studio-summary {max-width:38ch}
+[data-studio-path="/about/mission-values"] .studio-hero-aside {display:block}
+[data-studio-path="/about/mission-values"] .studio-hero-aside > div {
+  aspect-ratio:auto;
+  min-height:clamp(15rem,29vw,28rem);
+  border:0;
+  border-radius:.48em;
+}
+[data-studio-path="/about/mission-values"] .studio-hero-aside p:last-child {font-size:1rem;color:var(--company-page)}
+[data-studio-path="/about/mission-values"] .studio-interior {padding-bottom:0}
+[data-studio-path="/about/mission-values"] .studio-hero {border:0}
+[data-studio-path="/about/mission-values"] #say-it {scroll-margin-top:var(--de-nav-offset)}
+[data-studio-path="/about/mission-values"] main .de-signal-chapter ul > li > div,
+:is([data-studio-path="/about/insurance"],[data-studio-path="/about/compliance"],[data-studio-path="/about/support"]) #included ul.grid > li > div {
+  background:none;
+  border:none;
+  box-shadow:none;
+  border-top:1px solid var(--studio-rule);
+  border-radius:0;
+  padding:1.4rem 0;
+}
+[data-studio-path="/about/mission-values"] main .de-signal-chapter ul > li > div > :first-child,
+:is([data-studio-path="/about/insurance"],[data-studio-path="/about/compliance"],[data-studio-path="/about/support"]) #included ul.grid > li > div > :first-child {display:none}
+[data-studio-path="/about/mission-values"] main .de-signal-chapter ul {gap:0 3rem}
+[data-studio-path="/about/mission-values"] main .de-signal-chapter ul > li p {font-size:1rem;max-width:55ch}
+
+/* Founder portrait with its own caption, separate from the credentials list. */
+[data-studio-path="/about/team"] .studio-columns {gap:clamp(2rem,5.4vw,6.5rem)}
+[data-studio-path="/about/team"] .studio-summary {font-size:var(--company-deck);line-height:1.6}
+[data-studio-path="/about/team"] [data-testid="founder-spotlight"] {
+  max-width:24rem;
+  margin-inline:auto;
+  display:block;
+  position:relative;
+  border-radius:.48em;
+  background:var(--company-ink);
+  box-shadow:none;
+}
+[data-studio-path="/about/team"] [data-testid="founder-spotlight"] picture {aspect-ratio:.95;min-height:0}
+[data-studio-path="/about/team"] [data-testid="founder-spotlight"] > div {min-height:auto;padding:1.25rem 1.5rem}
+[data-studio-path="/about/team"] [data-testid="founder-spotlight"] h2 {margin-block:.15rem .4rem}
+[data-studio-path="/about/team"] [data-testid="founder-spotlight"] p {font-size:1rem}
+[data-studio-path="/about/team"] [data-testid="founder-spotlight"] p:first-child {letter-spacing:.08em;font-size:var(--company-caption)}
+[data-studio-path="/about/team"] [aria-label="Team coverage"] ul {grid-template-columns:1fr}
+[data-studio-path="/about/team"] [aria-label="Team coverage"] li {border:0;border-top:1px solid var(--studio-rule);padding:1.25rem 0}
+[data-studio-path="/about/team"] [aria-label="Team coverage"] li > div {display:grid;gap:.35rem;width:100%}
+[data-studio-path="/about/team"] [aria-label="Team coverage"] p {margin:0;font-size:1rem;max-width:74ch}
+@media(min-width:58rem){
+  [data-studio-path="/about/team"] .studio-columns {grid-template-columns:minmax(17rem,.7fr) minmax(0,1.22fr)}
+  [data-studio-path="/about/team"] .studio-hero-aside {grid-column:1;grid-row:1}
+  [data-studio-path="/about/team"] [aria-label="Team coverage"] li > div {grid-template-columns:minmax(13rem,.52fr) 1fr}
+}
+
+/* Rights read side by side with DE’s corresponding pledge. */
+[data-studio-path="/about/client-bill-of-rights"] .studio-columns {grid-template-columns:minmax(0,1fr);gap:1.2rem}
+.de-rights-actions {display:flex;align-items:center;gap:.25rem 2rem;flex-wrap:wrap}
+.de-rights-actions button {background:var(--company-ink);color:var(--company-page);padding:.7rem 1.25rem;border-radius:.48em}
+[data-studio-path="/about/client-bill-of-rights"] [data-testid^="card-right-"] {break-inside:avoid}
+[data-studio-path="/about/client-bill-of-rights"] [data-testid^="card-right-"] > div:last-child {max-width:none;display:grid;gap:1.25rem}
+[data-studio-path="/about/client-bill-of-rights"] [data-testid^="card-right-"] p {border:none;padding:0;margin:0;font-size:1rem}
+@media(min-width:48rem){
+  [data-studio-path="/about/client-bill-of-rights"] [data-testid^="card-right-"] > div:last-child {grid-template-columns:1fr 1fr;gap:2rem}
+}
+[data-studio-path="/about/guarantee"] [data-testid="guarantee-badge"] {
+  background:none;
+  border:0;
+  box-shadow:none;
+  padding:0;
+  text-align:left;
+  align-items:start;
+  max-width:32rem;
+  margin-inline:auto;
+}
+[data-studio-path="/about/guarantee"] [data-testid="guarantee-badge"] > div:first-child {
+  color:var(--studio-berry);
+  letter-spacing:-.055em;
+  font-size:var(--company-display);
+}
+[data-studio-path="/about/guarantee"] [data-testid="guarantee-badge"] > div:nth-child(2) {color:var(--company-ink);letter-spacing:.07em}
+[data-studio-path="/about/guarantee"] [data-testid="guarantee-badge"] p {font-size:1rem;color:var(--company-copy);border-top:1px solid var(--studio-rule);padding-top:1rem}
+[data-studio-path="/about/guarantee"] .studio-wide-aside {display:block}
+[data-studio-path="/about/guarantee"] main .border-l-4 {box-shadow:none;border-width:0;border-radius:.48em}
+#app-canvas[data-studio-path="/about/guarantee"] [aria-label="The guarantee at a glance"] {background:var(--company-ink);color:var(--company-page)}
+[data-studio-path="/about/guarantee"] [aria-label="The guarantee at a glance"] li {border-color:var(--company-copy)}
+[data-studio-path="/about/guarantee"] [aria-label="The guarantee at a glance"] p {color:inherit;font-size:1rem}
+[data-studio-path="/about/guarantee"] [aria-label="The guarantee at a glance"] p:first-child {font-size:var(--company-label)}
+
+/* Press artwork is downloadable in the exact formats supplied by DE. */
+.de-press-kit {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.de-press-kit > a:not(:last-child) {display:grid;align-content:start;gap:.5rem;font-size:1rem}
+.de-press-kit a > span:first-child {display:grid;place-items:center;aspect-ratio:1.7;padding:11%;background:var(--company-page);border:1px solid var(--studio-rule);border-radius:.48em;margin-bottom:.4rem}
+.de-press-kit a:nth-child(2) > span:first-child {background:var(--company-ink);border-color:var(--company-ink)}
+.de-press-kit a img {width:100%;height:auto}
+.de-press-kit a > span:last-child {display:flex;align-items:center;gap:.35rem;color:var(--company-link);font-size:var(--company-caption)}
+.de-press-kit > a:last-child {grid-column:1/-1;justify-self:start;border-bottom:1px solid var(--company-link)}
+[data-studio-path="/about/press"] .de-paper-chapter section:first-child > p {padding:0;border:0;border-radius:0;background:none;font-size:var(--company-deck);line-height:1.5}
+@media(min-width:64rem){
+  [data-studio-path="/about/press"] .studio-columns {grid-template-columns:1fr 1.05fr}
+  [data-studio-path="/about/press"] .de-paper-chapter > div:last-child > div {display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(2.5rem,6vw,7rem)}
+  [data-studio-path="/about/press"] .de-paper-chapter section {display:block;border:0}
+  [data-studio-path="/about/press"] .de-paper-chapter h2 {margin-bottom:1rem}
+}
+@media(max-width:23rem){.de-press-kit {grid-template-columns:1fr}}
+
+/* Evidence, renewal checklist, client support and framework index. */
+.de-evidence-example {
+  background:var(--company-page);
+  padding:clamp(1.2rem,3vw,2.4rem);
+  border:1px solid var(--studio-rule);
+  box-shadow:.58rem .58rem 0 var(--studio-rule);
+}
+.de-evidence-example figcaption {display:flex;gap:.5rem;align-items:center;color:var(--company-link);font-weight:600}
+.de-evidence-example h2,.de-help-paths h2,.de-meeting-guide h2 {font-size:var(--company-section);line-height:1.12;margin-block:1rem}
+.de-evidence-example dl > div {padding-block:.9rem;display:grid;grid-template-columns:minmax(5rem,.35fr) 1fr;gap:1rem;border-top:1px solid var(--studio-rule)}
+.de-evidence-example dt {color:var(--company-copy)}
+.de-evidence-example dd {font-weight:550}
+.de-evidence-example dl > div:last-child dd {color:var(--company-link)}
+.de-renewal {min-width:0;display:block;padding:0;margin:0}
+.de-renewal legend {display:block;font-size:var(--company-section);font-weight:700;letter-spacing:-.038em;line-height:1.2;margin-bottom:1rem}
+.de-renewal label {display:flex;align-items:center;gap:.9rem;padding-block:1rem;border-top:1px solid var(--studio-rule);cursor:pointer}
+.de-renewal label:has(input:checked) {color:var(--company-link)}
+.de-renewal label input {height:1.25rem;width:1.25rem;flex:none;accent-color:var(--company-link)}
+.de-renewal > div {display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--studio-rule)}
+.de-renewal output {font-weight:700;color:var(--company-link)}
+.de-renewal button,.de-sheet-tools button {min-height:2.8rem;text-decoration:underline;text-underline-offset:.24em;font-weight:550}
+.de-renewal button:disabled,.de-sheet-tools button:disabled {color:var(--company-muted);cursor:default;text-decoration:none}
+.de-renewal p {font-size:var(--company-caption);color:var(--company-copy)}
+.de-help-paths {padding:clamp(1.25rem,3vw,2.6rem);background:var(--company-ink);color:var(--company-page);border-radius:.48em}
+.de-help-paths h2 {margin:0 0 1.1rem}
+.de-help-paths a {display:flex;align-items:center;gap:1.1rem;border-top:1px solid var(--company-copy);padding:1rem 0}
+.de-help-paths svg,.de-trust-directory svg {flex:none;color:var(--de-magenta-ink)}
+.de-help-paths strong {display:block;font-size:var(--company-label);margin-bottom:.15rem}
+.de-help-paths a span {color:var(--de-muted)}
+.de-help-paths a strong {color:var(--company-page)}
+:is([data-studio-path="/about/compliance-certifications"],[data-studio-path="/trust/accessibility"],[data-studio-path="/trust/vulnerability-disclosure"]) .studio-wide-aside {display:block}
+[data-studio-path="/about/compliance-certifications"] .studio-hero-aside .studio-facts {padding:0;background:none;box-shadow:none;color:var(--company-ink)}
+[data-studio-path="/about/compliance-certifications"] .studio-facts :is(p,dd) {color:var(--company-ink)}
+[data-studio-path="/about/compliance-certifications"] .studio-facts p:last-child {color:var(--company-copy);font-size:var(--company-caption)}
+[data-studio-path="/about/compliance-certifications"] .studio-facts dt {color:var(--company-link);font-weight:700}
+[data-studio-path="/about/compliance-certifications"] .studio-facts dl > div {border-top:1px solid var(--studio-rule);padding-block:1rem;grid-template-columns:minmax(5rem,.4fr) 1fr}
+[data-studio-path="/about/compliance-certifications"] .studio-facts a {text-decoration:underline;text-underline-offset:.28rem;text-decoration-color:currentColor}
+@media(min-width:64rem){
+  [data-studio-path="/about/insurance"] .studio-columns {grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:7vw}
+  [data-studio-path="/about/insurance"] .de-renewal {border-inline-start:1px solid var(--studio-rule);padding-inline-start:clamp(2.4rem,4.5vw,5rem)}
+  [data-studio-path="/about/compliance"] #included ul.grid {grid-template-columns:1fr 1fr;gap:0 4rem}
+  [data-studio-path="/about/support"] #included ul.grid {grid-template-columns:1fr;gap:0}
+  [data-studio-path="/about/support"] #included ul.grid > li > div {display:grid;grid-template-columns:minmax(14rem,.55fr) 1fr;gap:2rem}
+  [data-studio-path="/about/support"] #included ul.grid p {margin:0}
+}
+
+/* Comparison is an editable worksheet. On small screens each question keeps
+   all four providers visible, even without a horizontally scrolling table. */
+[data-studio-path="/about/21-questions"] .studio-columns {grid-template-columns:minmax(0,1fr)}
+[data-studio-path="/about/21-questions"] .studio-hero .studio-interior {padding-bottom:clamp(1.75rem,3vw,3.25rem)}
+[data-studio-path="/about/21-questions"] .studio-hero-copy h1 {max-width:25ch;font-size:var(--company-heading)}
+[data-studio-path="/about/21-questions"] .studio-hero-copy :is(p,.studio-buttons) {margin-top:1rem}
+[data-studio-path="/about/21-questions"] .studio-hero-copy .studio-summary {font-size:var(--company-deck);max-width:60ch}
+[data-studio-path="/about/21-questions"] .de-print-sheet {
+  background:var(--studio-berry);
+  color:#fff;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.7rem;
+  padding:.85rem 1.2rem;
+  border-radius:.48em;
+  font-weight:650;
+}
+[data-studio-path="/about/21-questions"] .de-print-sheet:hover {background:var(--company-link)}
+[data-studio-path="/about/21-questions"] .de-sheet-jump {text-decoration:underline;text-underline-offset:.3rem;justify-content:center}
+.de-provider-sheet {padding-block:clamp(1.8rem,3vw,3rem);scroll-margin-top:var(--de-nav-offset)}
+.de-provider-sheet .de-print-sheet {margin-top:1.7rem}
+.de-sheet-tools,.de-sheet-tools > div:last-child {display:flex;align-items:center;gap:.5rem 1.5rem;flex-wrap:wrap}
+.de-sheet-tools {justify-content:space-between}
+.de-sheet-tools h2 {font-size:var(--company-section)}
+.de-sheet-tools p {color:var(--company-copy);margin-top:.25rem}
+.de-sheet-tools output {font-weight:650;color:var(--company-link)}
+.de-provider-names {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-block:1.4rem 2.2rem}
+.de-provider-names label {font-weight:600}
+.de-provider-names input,.de-answer select,.de-legal-index select {
+  margin-top:.45rem;
+  border:1px solid var(--company-outline);
+  border-radius:.48em;
+  padding:.65rem .8rem;
+  font:inherit;
+  font-weight:500;
+  color:var(--company-ink);
+  background:var(--company-page);
+  min-height:2.9rem;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+.de-provider-names input::placeholder {color:var(--company-muted)}
+.de-answer {position:relative;min-width:0}
+.de-answer select,.de-legal-index select {appearance:none;cursor:pointer;padding-right:1.75rem}
+.de-answer select {margin:0;padding-left:.55rem}
+.de-answer > svg {position:absolute;top:50%;transform:translateY(-50%);right:.45rem;pointer-events:none}
+.de-provider-sheet table {
+  width:100%;
+  border-spacing:0;
+  border-collapse:separate;
+  text-align:center;
+  table-layout:fixed;
+  color:var(--company-ink);
+  background:var(--company-page);
+}
+.de-provider-sheet th,.de-provider-sheet td {padding:1.1rem clamp(.4rem,1vw,1rem);border-bottom:1px solid var(--studio-rule)}
+.de-provider-sheet th:first-child {text-align:left;width:44%;padding-inline:clamp(.6rem,1.55vw,1.8rem)}
+.de-provider-sheet thead th {color:var(--company-page);background:var(--company-ink)}
+.de-provider-sheet tbody tr:hover {background:var(--studio-paper)}
+.de-provider-sheet tbody th {font-weight:550}
+.de-provider-sheet tbody th > span {font-variant-numeric:tabular-nums;color:var(--company-link);font-weight:700;margin-inline-end:.6em}
+.de-provider-sheet tbody td:last-child {color:var(--company-link);font-weight:650;background:color-mix(in srgb,var(--studio-berry) 7%,var(--company-page))}
+.de-provider-sheet thead th:last-child {background:var(--company-link)}
+.de-print-answer,.de-mobile-provider {display:none}
+@media screen and (min-width:60rem){
+  .de-provider-sheet thead th {position:sticky;top:var(--de-nav-offset);z-index:1}
+  [data-studio-path="/about/21-questions"] .studio-hero-copy {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(18rem,.9fr);column-gap:6vw}
+  [data-studio-path="/about/21-questions"] .studio-hero-copy > :first-child {grid-column:1}
+  [data-studio-path="/about/21-questions"] .studio-hero-copy h1 {grid-column:1;grid-row:2/4}
+  [data-studio-path="/about/21-questions"] .studio-hero-copy .studio-summary {grid-column:2;grid-row:2;margin-top:0}
+  [data-studio-path="/about/21-questions"] .studio-hero-copy .studio-buttons {grid-column:2;grid-row:3}
+}
+@media screen and (max-width:59.99rem){
+  .de-provider-sheet :is(table,tbody,tr) {display:block;background:none}
+  .de-provider-sheet thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .de-provider-sheet th:first-child {display:block;width:100%;padding:1.1rem 0;font-size:var(--company-label);line-height:1.45;font-weight:650}
+  .de-provider-sheet td {display:flex;justify-content:space-between;gap:1rem;align-items:center;text-align:left;padding:.42rem .65rem}
+  .de-provider-sheet tr + tr {margin-top:1rem}
+  .de-mobile-provider {display:block;font-weight:600}
+  .de-provider-sheet td:last-child {min-height:3.2rem}
+  .de-provider-sheet td:last-child > span:last-child {text-align:right}
+  .de-answer {flex:0 0 7rem}
+}
+@media(max-width:39.99rem){
+  .de-provider-names {grid-template-columns:1fr;margin-bottom:.8rem}
+  .de-provider-names label {display:grid;align-items:center;grid-template-columns:6rem minmax(0,1fr);gap:1rem}
+  .de-provider-names input {margin:0}
+}
+
+/* The trust center is a document directory. The disclosure page puts
+   reporting first. Accessibility leads with the conformance statement. */
+[data-studio-path="/trust/trust-center"] .studio-columns {grid-template-columns:1fr;align-items:start;gap:2.65rem}
+[data-studio-path="/trust/trust-center"] .studio-hero {border-bottom:none}
+.de-trust-directory {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1rem,2.4vw,3rem)}
+.de-trust-directory a {display:grid;align-content:start;gap:.35rem;border-top:1px solid var(--studio-rule);padding-block:1.3rem .2rem;color:var(--company-copy)}
+.de-trust-directory a:hover {text-decoration:none}
+.de-trust-directory svg {color:var(--company-link);margin-bottom:.6rem}
+.de-trust-directory strong {color:var(--company-ink);font-size:var(--company-deck);font-weight:650;letter-spacing:-.03em}
+.de-trust-directory a:hover strong {color:var(--company-link);text-decoration:underline;text-underline-offset:.23em}
+@media(min-width:64rem){
+  [data-studio-path="/trust/trust-center"] .studio-hero-copy {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 1rem}
+  [data-studio-path="/trust/trust-center"] .studio-hero-copy > * {grid-column:1}
+  [data-studio-path="/trust/trust-center"] .studio-hero-copy .studio-buttons {grid-column:2;grid-row:2/4;justify-content:flex-end}
+}
+@media(max-width:56rem){.de-trust-directory {grid-template-columns:1fr 1fr}}
+@media(max-width:32rem){
+  .de-trust-directory {grid-template-columns:1fr;gap:.85rem}
+  .de-trust-directory a {grid-template-columns:auto 1fr;gap:.1rem 1rem;padding-top:1rem}
+  .de-trust-directory svg {grid-row:1/3}
+}
+[data-studio-path="/trust/vulnerability-disclosure"] .studio-facts dl > div {grid-template-columns:minmax(6rem,.55fr) 1fr}
+[data-studio-path="/trust/vulnerability-disclosure"] .studio-facts dd a {text-decoration:underline;text-underline-offset:.3em}
+[data-studio-path="/trust/vulnerability-disclosure"] #safe-harbor {scroll-margin-top:var(--de-nav-offset)}
+[data-studio-path="/trust/accessibility"] .studio-columns {grid-template-columns:1fr;gap:2.2rem}
+[data-studio-path="/trust/accessibility"] .studio-facts {
+  background:transparent;
+  color:var(--company-ink);
+  padding:0;
+  box-shadow:none;
+  border-radius:0;
+}
+[data-studio-path="/trust/accessibility"] .studio-facts p {color:var(--company-ink)}
+[data-studio-path="/trust/accessibility"] .studio-facts dl {display:grid;gap:1rem}
+[data-studio-path="/trust/accessibility"] .studio-facts dl > div {border-top:1px solid var(--studio-rule);display:block;padding-top:1rem}
+[data-studio-path="/trust/accessibility"] .studio-facts dt {font-size:1rem;color:var(--company-copy)}
+[data-studio-path="/trust/accessibility"] .studio-facts dd {font-size:var(--company-label);color:var(--company-ink);font-weight:650;margin-top:.3rem}
+[data-studio-path="/trust/accessibility"] .studio-facts a {color:var(--company-link);text-decoration:underline;text-underline-offset:.25em}
+@media(min-width:56rem){
+  [data-studio-path="/trust/accessibility"] .studio-facts dl {grid-template-columns:.8fr 1fr 1.3fr;gap:2.5rem}
+}
+[data-studio-path="/trust/accessibility"] #known-limitations {scroll-margin-top:var(--de-nav-offset)}
+.de-meeting-guide {margin-inline:auto;width:100%;max-width:32rem}
+.de-meeting-guide h2 {margin-top:0}
+.de-meeting-guide li {display:grid;align-items:baseline;gap:1rem;grid-template-columns:4rem 1fr;padding:1.05rem 0;border-top:1px solid var(--studio-rule)}
+.de-meeting-guide li strong {font-variant-numeric:tabular-nums;color:var(--company-link)}
+
+/* Legal reading desk. Let the document establish its own hierarchy. */
+[data-studio-path^="/legal/"] .studio-hero .studio-interior {padding-block:calc(var(--de-nav-offset) + 1.35rem) 2rem}
+[data-studio-path^="/legal/"] .studio-hero .studio-interior > nav {margin-bottom:1.3rem}
+[data-studio-path^="/legal/"] .studio-columns {align-items:end;gap:1.25rem 3rem}
+[data-studio-path^="/legal/"] .studio-hero-copy h1 {font-size:var(--company-heading)}
+[data-studio-path^="/legal/"] .studio-hero-copy .studio-summary {font-size:1rem;margin-top:1rem;color:var(--company-copy)}
+[data-studio-path^="/legal/"] .de-paper-chapter:has([data-testid="legal-document"]) {padding-top:clamp(2rem,4vw,4rem)}
+[data-studio-path^="/legal/"] [data-testid="legal-document"] > div.border-l-4 {border-width:0;border-top:1px solid var(--studio-rule);background:none;box-shadow:none;border-radius:0;padding:1.35rem 0}
+[data-studio-path^="/legal/"] [data-testid="legal-document"] :is(h2,h3) {scroll-margin-top:calc(var(--de-nav-offset) + 1.5rem)}
+[data-studio-path^="/legal/"] [data-testid="legal-document"] :is(a,button) {overflow-wrap:anywhere;white-space:normal;min-width:0;height:auto;min-height:2.75rem}
+[data-studio-path^="/legal/"] nav[aria-label="On this page"] ol {font-size:1rem}
+[data-studio-path^="/legal/"] nav[aria-label="On this page"] a {font-size:var(--company-caption)}
+[data-studio-path^="/legal/"] [data-testid$="-downloads"] a {font-weight:600;color:var(--company-link)}
+[data-studio-path="/legal/sla"] [data-testid="legal-document"] .justify-between {gap:1.35rem;padding-block:1rem;align-items:baseline}
+[data-studio-path="/legal/sla"] [data-testid="legal-document"] .justify-between span:last-child {font-size:var(--company-label);line-height:1.25;font-variant-numeric:tabular-nums;text-align:right}
+[data-studio-path="/legal/archive"] [data-testid="legal-document"] table tr th {background:var(--company-ink);color:var(--company-page)}
+[data-studio-path="/legal/archive"] [data-testid="legal-document"] tr :is(th,td) {padding:1rem}
+[data-studio-path="/legal/aup"] [data-testid="legal-document"] > div:has(>h3) {background:none;border-radius:0;border-width:0;border-top:1px solid var(--studio-rule);padding:1.4rem 0}
+.de-legal-index {width:min(100%,22rem);display:grid;justify-items:start;align-content:end;gap:.5rem}
+.de-legal-index label {display:block;position:relative;width:100%;min-width:0;font-weight:650;letter-spacing:-.015em}
+.de-legal-index label::after {content:"";position:absolute;inset:auto 1.1rem 1.3rem auto;width:.55rem;height:.55rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);pointer-events:none}
+.de-legal-index select {padding-right:2.5rem}
+.de-legal-jumps {grid-column:1/-1;display:flex;align-items:center;gap:.35rem 2rem;flex-wrap:wrap;border-top:1px solid var(--studio-rule);padding-top:.6rem}
+.de-legal-jumps a {min-height:2.8rem;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:.27em;color:var(--company-link);font-weight:600}
+.de-legal-jumps a:hover {text-decoration-thickness:2px}
+[data-studio-path^="/legal/"] .studio-interior:has(.de-legal-jumps) {padding-bottom:.65rem}
+.de-legal-index :is(button,a) {font-size:1rem}
+@media(min-width:64rem){
+  [data-studio-path^="/legal/"] .studio-columns {grid-template-columns:minmax(0,1fr) minmax(16rem,22rem)}
+  [data-studio-path^="/legal/"] .de-legal-index {justify-self:end}
+  [data-studio-path^="/legal/"] main :has(>nav[aria-label="On this page"]):has(+article) {top:calc(var(--de-nav-offset) + 1.5rem);max-height:calc(100dvh - var(--de-nav-offset) - 3.5rem)}
+  [data-studio-path^="/legal/"] .hidden:not(:has(>nav)) + [data-testid="legal-document"] {max-width:75ch}
+  [data-studio-path="/legal/dpa"] .hidden + [data-testid="legal-document"],
+  [data-studio-path="/legal/aup"] .hidden + [data-testid="legal-document"] {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 3rem;max-width:65rem;
+  }
+  :is([data-studio-path="/legal/dpa"],[data-studio-path="/legal/aup"]) [data-testid="legal-document"] > :not(div:has(>h3)) {grid-column:1/-1}
+  [data-studio-path="/legal/sample-sow"] .hidden + [data-testid="legal-document"] {max-width:60rem}
+  [data-studio-path="/legal/archive"] .hidden + [data-testid="legal-document"] {max-width:68rem}
+}
+@media(max-width:63.99rem){
+  [data-studio-path^="/legal/"] div:has(>nav[aria-label="On this page"]):has(+article) {min-width:0;order:0}
+}
+@media(max-width:33rem){
+  .de-evidence-example dl > div,[data-studio-path="/trust/vulnerability-disclosure"] .studio-facts dl > div {grid-template-columns:1fr;gap:.35rem}
+}
+@media print {
+  :is([data-studio-path^="/legal/"],[data-studio-path="/about/21-questions"],[data-studio-path="/about/client-bill-of-rights"]) main :is(nav,.de-pattern,.studio-buttons,.de-sheet-tools,.de-provider-names,.de-answer select,.de-answer svg,.de-print-sheet,.de-mobile-provider) {display:none}
+  :is([data-studio-path^="/legal/"],[data-studio-path="/about/21-questions"],[data-studio-path="/about/client-bill-of-rights"]) .studio-hero .studio-interior {padding:0 0 1rem}
+  [data-studio-path="/about/21-questions"] main > :not(.studio-hero,.de-provider-sheet) {display:none}
+  [data-studio-path="/about/21-questions"] .de-provider-sheet {padding-block:0}
+  [data-studio-path="/about/21-questions"] .de-provider-sheet tr {break-inside:avoid}
+  [data-studio-path="/about/21-questions"] .de-provider-sheet :is(th,td) {padding:.6rem .3rem;border:1px solid var(--company-outline);color:var(--company-ink);font-size:10pt;background:none}
+  .de-print-answer {display:block}
+}

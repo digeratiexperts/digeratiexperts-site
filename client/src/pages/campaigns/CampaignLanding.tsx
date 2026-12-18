@@ -1,211 +1,122 @@
 import { Link, useParams } from "wouter";
 import { Download } from "lucide-react";
 import { PageTemplate } from "@/components/PageTemplate";
-import { Button } from "@/components/ui/button";
 import { useSEO } from "@/hooks/useSEO";
-import { CTA } from "@/lib/ctaCopy";
 import { PRIMARY_PHONE, hasPublicPhone } from "@/data/companyContact";
-import { campaignBySlug } from "@/data/campaigns";
+import { campaignBySlug, type CampaignSlug, type CampaignPage } from "@/data/campaigns";
 import { RESOURCE_TYPE_LABEL, resourceBySlug, resourceLandingMeta } from "@/data/resourceRegistry";
 import { briefBySlug } from "@/data/executiveBriefs";
-// The plain 404: the default export re-dispatches marketing paths back here (infinite loop on an unknown slug).
 import { NotFoundPage as NotFound } from "@/pages/not-found";
-import {
-  Chapter,
-  ChapterHeader,
-  CheckList,
-  ClosingCta,
-  Container,
-  FaqChapter,
-  HeroActions,
-  HeroFacts,
-  IndexedList,
-  StepRail,
-  cardDark,
-} from "@/components/site/chapters";
+import { Container, FaqChapter, buttonPrimary } from "@/components/site/chapters";
 import { PhoneLink } from "@/components/PhoneLink";
+import { CampaignExercise } from "./CampaignExercise";
 
-export default function CampaignLanding() {
-  const params = useParams<{ slug?: string }>();
-  const campaign = campaignBySlug(params.slug ?? "");
+const playbooks = {
+  "cyber-risk-assessment": ["What the assessment covers", "includes", "stakes", "process"],
+  "managed-it": ["What each plan includes", "includes", "process", "stakes"],
+  "ransomware-readiness": ["What to test before an outage", "stakes", "process", "includes"],
+  "co-managed-it": ["Agree on the handoff", "process", "includes", "stakes"],
+  "healthcare-it": ["Where a missed control affects care", "stakes", "includes", "process"],
+  "cyber-insurance": ["From questionnaire to evidence", "process", "stakes", "includes"],
+  "email-security": ["Where a payment request can go wrong", "stakes", "includes", "process"],
+  "proactive-business": ["Inside ProActive Business", "includes", "process", "stakes"],
+} as const satisfies Record<CampaignSlug, readonly [string, ...("includes" | "stakes" | "process")[]]>;
 
-  if (!campaign) {
-    return <NotFound />;
-  }
+function Playbook({ campaign }: { campaign: CampaignPage }) {
+  const [title, ...order] = playbooks[campaign.slug];
+  return (
+    <section className="action-playbook">
+      <Container>
+        <div className="action-audience">
+          <h2>Who this is for</h2><p>{campaign.audience}</p>
+          {hasPublicPhone() && <PhoneLink>Call {PRIMARY_PHONE.display}</PhoneLink>}
+        </div>
+        <div className="action-details">
+          {order.map((kind, i) => (
+            <section key={kind} className={`action-details-${kind}`}>
+              <h2>{i === 0 ? title : kind === "includes" ? "What you leave with" : kind === "process" ? "How it works" : "Why it matters"}</h2>
+              {kind === "includes" ? (
+                <ul>{campaign.includes.map(line => <li key={line}>{line}</li>)}</ul>
+              ) : (
+                <ol>{campaign[kind].map(step => <li key={step.title}><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol>
+              )}
+            </section>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
 
+function Offer({ campaign }: { campaign: CampaignPage }) {
   const asset = campaign.relatedAssetSlug ? resourceBySlug(campaign.relatedAssetSlug) : undefined;
   const assetMeta = asset ? resourceLandingMeta[asset.slug] : undefined;
   const brief = campaign.relatedBriefSlug ? briefBySlug(campaign.relatedBriefSlug) : undefined;
-
-  useSEO({
-    title: campaign.seoTitle,
-    description: campaign.seoDescription,
-    canonical: `/go/${campaign.slug}`,
-  });
+  useSEO({ title: campaign.seoTitle, description: campaign.seoDescription, canonical: `/go/${campaign.slug}` });
 
   return (
     <PageTemplate
       title={campaign.headline}
-      eyebrow={campaign.eyebrow}
       subtitle={campaign.lede}
+      breadcrumbs={[{ label: "Business priorities", href: "/go" }, { label: campaign.offerName }]}
       layout="chapters"
       showBackButton={false}
       actions={
-        <>
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <HeroActions
-              primary={{ label: CTA.primary, href: "/book", testId: "campaign-primary-cta" }}
-              secondary={{ label: campaign.deeperLabel, href: campaign.deeperHref, testId: "campaign-secondary-cta" }}
-            />
-          </div>
-          <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/60">{campaign.pricingNote}</p>
-        </>
+        <div className="action-offer-buttons">
+          <Link href="/book" className={buttonPrimary("paper")} data-testid="campaign-primary-cta">Book a consultation</Link>
+          <Link href={campaign.deeperHref} data-testid="campaign-secondary-cta">{campaign.deeperLabel}</Link>
+          <p>{campaign.pricingNote}</p>
+        </div>
       }
-      heroAside={
-        <HeroFacts
-          title="Who this is for"
-          rows={[
-            { label: "Audience", value: campaign.audience },
-            ...(hasPublicPhone()
-              ? [
-                  {
-                    label: "Call",
-                    value: (
-                    <PhoneLink
-                      className="inline-flex min-h-11 items-center hover:text-de-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899]"
-                    >
-                      {PRIMARY_PHONE.display}
-                    </PhoneLink>
-                  ),
-                  },
-                ]
-              : []),
-          ]}
-        />
-      }
+      heroAsideOnMobile
+      heroAside={<div className="action-exercise"><CampaignExercise slug={campaign.slug} /></div>}
     >
-      <Chapter tone="surface" seam={false}>
-        <Container>
-          <ChapterHeader
-            tone="surface"
-            eyebrow="The stakes"
-            title="What is actually at stake"
-            lede="These are the operating failures the conversation is built to surface — not scare statistics."
-          />
-          <IndexedList tone="surface" columns={campaign.stakes.length === 2 ? 2 : 3} items={campaign.stakes.map((s) => ({ title: s.title, text: s.body }))} />
-        </Container>
-      </Chapter>
-
-      <Chapter tone="paper">
-        <Container>
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-5">
-              <ChapterHeader
-                tone="paper"
-                eyebrow="The deliverable"
-                title="What you leave with"
-                lede="Specific enough to act on. Honest about what is not included until it is scoped."
-                layout="stack"
-                className="mb-0 md:mb-0"
-              />
-            </div>
-            <div className="lg:col-span-7">
-              <CheckList tone="paper" columns={1} items={campaign.includes} />
-            </div>
-          </div>
-        </Container>
-      </Chapter>
-
-      <Chapter tone="well">
-        <Container>
-          <ChapterHeader tone="well" eyebrow="The process" title="How the engagement runs" layout="stack" />
-          <StepRail tone="well" steps={campaign.process.map((p) => ({ title: p.title, text: p.body }))} />
-        </Container>
-      </Chapter>
-
-      <Chapter tone="surface">
-        <Container>
-          <div className="grid gap-12 md:grid-cols-2 md:gap-14">
-            <div>
-              <h2 className="font-heading text-2xl font-semibold text-white">
-                A fit
-                <span className="text-de-accent-ink" aria-hidden="true">
-                  :
-                </span>
-              </h2>
-              <div className="mt-6">
-                <CheckList tone="surface" columns={1} items={campaign.fitFor} />
-              </div>
-            </div>
-            <div>
-              <h2 className="font-heading text-2xl font-semibold text-white">
-                Not a fit
-                <span className="text-de-accent-ink" aria-hidden="true">
-                  :
-                </span>
-              </h2>
-              <ul className="mt-6 space-y-4">
-                {campaign.fitNot.map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-base leading-relaxed text-white/70">
-                    <span aria-hidden="true" className="mt-[0.7rem] h-px w-3 shrink-0 bg-white/50" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </Container>
-      </Chapter>
-
-      {(asset || brief) && (
-        <Chapter tone="well">
+      <div className="action-offer" data-offer={campaign.slug}>
+        <Playbook campaign={campaign} />
+        <section className="action-fit">
           <Container>
-            <ChapterHeader tone="well" eyebrow="Documents" title="Take the briefing with you" layout="stack" />
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div><h2>When it fits</h2><ul>{campaign.fitFor.map(item => <li key={item}>{item}</li>)}</ul></div>
+            <div><h2>When to explore another option</h2><ul>{campaign.fitNot.map(item => <li key={item}>{item}</li>)}</ul></div>
+          </Container>
+        </section>
+        {(asset || brief) && (
+          <section className="action-documents">
+            <Container>
+              <h2>Take the briefing with you</h2>
               {asset && (
-                <article className={`${cardDark} p-6 md:p-8`}>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/60">
-                    {RESOURCE_TYPE_LABEL[asset.type]}
-                  </p>
-                  <h3 className="mt-2 font-heading text-xl font-semibold text-white">{asset.title}</h3>
-                  {assetMeta && <p className="mt-3 text-base leading-relaxed text-white/70">{assetMeta.tagline}</p>}
-                  <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                    <Button asChild variant="brand" className="min-h-11">
-                      <a href={asset.file} target="_blank" rel="noopener noreferrer">
-                        <Download className="mr-2 h-4 w-4" aria-hidden="true" />
-                        {asset.cta}
-                        <span className="sr-only"> (opens in a new tab)</span>
-                      </a>
-                    </Button>
-                    <Button asChild variant="outline" className="min-h-11 border-white/25 text-white hover:bg-white/10 hover:text-white">
-                      <Link href={asset.route}>Open {RESOURCE_TYPE_LABEL[asset.type].toLowerCase()} page</Link>
-                    </Button>
+                <article>
+                  <div><h3>{asset.title}</h3>{assetMeta && <p>{assetMeta.tagline}</p>}</div>
+                  <div>
+                    <a href={asset.file} target="_blank" rel="noopener noreferrer">
+                      <Download size={18} aria-hidden="true" />{asset.cta}<span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                    <Link href={asset.route}>Open {RESOURCE_TYPE_LABEL[asset.type].toLowerCase()} page</Link>
                   </div>
                 </article>
               )}
               {brief && (
-                <article className={`${cardDark} p-6 md:p-8`}>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/60">Executive brief</p>
-                  <h3 className="mt-2 font-heading text-xl font-semibold text-white">{brief.title}</h3>
-                  <p className="mt-3 text-base leading-relaxed text-white/70">{brief.dek}</p>
-                  <Button asChild variant="outline" className="mt-6 min-h-11 border-white/25 text-white hover:bg-white/10 hover:text-white">
-                    <Link href={`/resources/briefs/${brief.slug}`}>Read the brief</Link>
-                  </Button>
+                <article>
+                  <div><h3>{brief.title}</h3><p>{brief.dek}</p></div>
+                  <Link href={`/resources/briefs/${brief.slug}`}>Read the brief</Link>
                 </article>
               )}
-            </div>
+            </Container>
+          </section>
+        )}
+        <FaqChapter faqs={campaign.faqs} title={`${campaign.offerName} questions`} eyebrow="Before you book" />
+        <section className="action-start">
+          <Container>
+            <div><h2>Discuss {campaign.offerName}</h2><p>Bring your priorities to a working session. We’ll outline the next steps and who owns each one.</p></div>
+            <Link className={buttonPrimary("well")} href="/book" data-testid="button-conversion-assessment">Book a consultation</Link>
           </Container>
-        </Chapter>
-      )}
-
-      <FaqChapter faqs={campaign.faqs} title="Questions buyers actually ask" eyebrow="Before you book" />
-
-      <ClosingCta
-        tone="surface"
-        title="Get My Cyber Risk Assessment"
-        lede="A working session on your Arizona environment — then a recommended path with ownership named."
-        primary={{ label: CTA.primary, href: "/book", testId: "button-conversion-assessment" }}
-      />
+        </section>
+      </div>
     </PageTemplate>
   );
+}
+
+export default function CampaignLanding() {
+  const params = useParams<{ slug?: string }>();
+  const campaign = campaignBySlug(params.slug ?? "");
+  return campaign ? <Offer key={campaign.slug} campaign={campaign} /> : <NotFound />;
 }

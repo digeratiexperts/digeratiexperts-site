@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { ArrowDownRight, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { MegaMenu } from "@/components/MegaMenu";
 import { DigeratiEnhancedFooterSection } from "@/pages/sections/DigeratiEnhancedFooterSection";
 import { useAnnouncer } from "@/components/AccessibleAnnouncer";
@@ -463,6 +463,20 @@ export default function BusinessNeedsIndex() {
               <p className="d2-flag-hero__lede">
                 Choose services for your team and request a quote. DE confirms scope and pricing before you commit.
               </p>
+              <form className="buy-finder" role="search" aria-label="Store services" onSubmit={event => {
+                event.preventDefault();
+                const target = document.getElementById("families");
+                target?.focus({ preventScroll: true });
+                target?.scrollIntoView({ block: "start", behavior: reducedMotion ? "instant" : "smooth" });
+              }}>
+                <label htmlFor="buy-find">Find a service</label>
+                <div>
+                  <Search size={20} aria-hidden="true" />
+                  <input id="buy-find" type="search" autoComplete="off" placeholder="Try email or backup" value={query}
+                    onChange={event => { setQuery(event.currentTarget.value); setGoalFilter("all"); }} />
+                  <button type="submit">Search</button>
+                </div>
+              </form>
               <div className="d2-flag-hero__ctas">
                 <a href="#families" className="d2-action d2-action--primary" onClick={showAll}>Browse all services</a>
                 <a href="#profile" className="d2-flag-more" onClick={() => setExpandKey((key) => key + 1)}>Enter team size</a>
@@ -477,6 +491,17 @@ export default function BusinessNeedsIndex() {
                 </LiveLine>
               ) : null}
             </div>
+            {searching ? (
+              <nav className="shop-start buy-matches" aria-label="Matching services">
+                <h2>{countText}</h2>
+                {families.slice(0, 4).map(family =>
+                  <Link key={family.id} href={familyPath(family.id)}>{family.label}</Link>
+                )}
+                {total > 4 && <a href="#families">See all {total} matches</a>}
+                {total === 0 && <p>Try a shorter term or browse all services.</p>}
+                <button type="button" onClick={() => { showAll(); document.getElementById("buy-find")?.focus(); }}>Clear search</button>
+              </nav>
+            ) : (
             <nav aria-label="Start from a situation" className="shop-start">
               <h2>Start from a situation</h2>
               {SCENARIO_GROUPS.map((group) => (
@@ -484,10 +509,11 @@ export default function BusinessNeedsIndex() {
                   <span>{group.id === "prove" ? "We need help with a review" : group.heading}
                     <small>{group.id === "prove" ? "Insurance renewals, audits and IT coverage." : group.line}</small>
                   </span>
-                  <ArrowDownRight aria-hidden="true" />
+                  <ChevronDown aria-hidden="true" />
                 </a>
               ))}
             </nav>
+            )}
           </div>
         </header>
 
@@ -576,7 +602,7 @@ export default function BusinessNeedsIndex() {
           </div>
         </section>
 
-        <section id="families" className="d2-flag-sec d2-flag-sec--mist d2-light" aria-labelledby="families-heading" data-testid="business-needs-families">
+        <section id="families" tabIndex={-1} className="d2-flag-sec d2-flag-sec--mist d2-light" aria-labelledby="families-heading" data-testid="business-needs-families">
           <div className="d2-flag-wrap">
             <div className="d2-flag-head" data-d2-reveal="">
               <h2 id="families-heading" className="d2-flag-head__title">

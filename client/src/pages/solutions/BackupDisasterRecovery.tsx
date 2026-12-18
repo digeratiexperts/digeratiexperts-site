@@ -1,3 +1,4 @@
+import { RecoveryTargets } from "./ServiceTools";
 import { ServiceWalkthrough, ServiceNext } from "../ServiceWalkthrough";
 import { useState } from "react";
 import { PageTemplate } from "@/components/PageTemplate";
@@ -34,7 +35,6 @@ import {
   FaqChapter,
   FeatureGrid,
   HeroActions,
-  HeroFacts,
   IndexedList,
   StepRail,
   buttonPrimary,
@@ -229,7 +229,7 @@ function RPOPickerComponent() {
         </div>
 
         <div>
-          <label htmlFor="picker-rto" className={paperLabel}>Target RTO</label>
+          <label htmlFor="picker-rto" className={paperLabel}>Time to recover (RTO)</label>
           <select id="picker-rto" value={targetRTO} onChange={(e) => setTargetRTO(e.target.value)} className={paperField} data-testid="picker-rto">
             <option value="72h">72 hours</option>
             <option value="24h">24 hours</option>
@@ -239,7 +239,7 @@ function RPOPickerComponent() {
         </div>
 
         <div>
-          <label htmlFor="picker-rpo" className={paperLabel}>Target RPO</label>
+          <label htmlFor="picker-rpo" className={paperLabel}>Data loss limit (RPO)</label>
           <select id="picker-rpo" value={targetRPO} onChange={(e) => setTargetRPO(e.target.value)} className={paperField} data-testid="picker-rpo">
             <option value="24h">24 hours</option>
             <option value="8h">8 hours</option>
@@ -266,12 +266,12 @@ function RPOPickerComponent() {
       <div className="rounded-xl border border-[var(--de-paper-hairline)] bg-[#F3EEE8] p-6">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
-            <p className="mb-1 text-sm text-[#3A3448]">Recommended tier based on your selections:</p>
+            <p className="mb-1 text-sm text-[#3A3448]">Suggested starting point</p>
             <p className="font-heading text-2xl font-semibold text-[#1A1228]">BCDR {recommendation.tier}</p>
             <p className="mt-2 text-sm text-[#3A3448]">{recommendation.notes}</p>
           </div>
           <a href="/book?topic=backup-disaster-recovery" className={buttonPrimary("paper")} data-testid="btn-picker-quote">
-            Get Exact Scope + Quote
+            Request a recovery quote
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
@@ -307,16 +307,7 @@ export default function BackupDisasterRecovery() {
         </div>
       }
       heroAsideOnMobile
-      heroAside={
-        <HeroFacts
-          title="Recovery targets by tier"
-          rows={bcdrData.packages.map((pkg) => ({
-            label: pkg.name.replace("BCDR ", ""),
-            value: `RPO ${pkg.rpo} · RTO ${pkg.rto}`,
-          }))}
-          footnote="Targets are documented in your agreement and proven by scheduled restore tests."
-        />
-      }
+      heroAside={<RecoveryTargets items={bcdrData.packages} />}
     >
       <ServiceJsonLd
         name="Backup & Disaster Recovery (BCDR)"
@@ -328,6 +319,18 @@ export default function BackupDisasterRecovery() {
         { name: "Solutions", url: "/solutions" },
         { name: "Backup & Disaster Recovery", url: "/solutions/backup-disaster-recovery" }
       ]} />
+
+      <Chapter tone="paper" id="picker" className="scroll-mt-28">
+        <Container>
+          <ChapterHeader
+            tone="paper"
+            eyebrow="Tier finder"
+            title="Find Your Recovery Targets"
+            lede="Answer a few questions to get a recommended tier and implementation notes"
+          />
+          <RPOPickerComponent />
+        </Container>
+      </Chapter>
 
       <FactStrip
         label="Backup and recovery at a glance"
@@ -386,21 +389,21 @@ export default function BackupDisasterRecovery() {
             <div className="space-y-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="rounded-lg border border-white/10 bg-black/40 p-3">
-                  <p className="font-mono text-[10px] uppercase text-white/50">Tested Target</p>
+                  <p className="font-mono text-sm uppercase text-white/80">Tested Target</p>
                   <p className="mt-0.5 font-mono text-sm font-bold text-white">Primary Domain Controller & ERP</p>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-black/40 p-3">
-                  <p className="font-mono text-[10px] uppercase text-white/50">Achieved RTO</p>
+                  <p className="font-mono text-sm uppercase text-white/80">Achieved RTO</p>
                   <p className="mt-0.5 font-mono text-sm font-bold text-emerald-400">2h 14m (SLA: 4h)</p>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-black/40 p-3">
-                  <p className="font-mono text-[10px] uppercase text-white/50">Data Integrity Check</p>
+                  <p className="font-mono text-sm uppercase text-white/80">Data Integrity Check</p>
                   <p className="mt-0.5 font-mono text-sm font-bold text-emerald-400">100% Checksum Verified</p>
                 </div>
               </div>
 
               <div className="space-y-2 rounded-lg border border-white/5 bg-[#0e0b14] p-4 font-mono text-xs text-white/80">
-                <p className="border-b border-white/5 pb-1 text-[11px] uppercase tracking-wider text-white/65">
+                <p className="border-b border-white/5 pb-1 text-sm uppercase tracking-wider text-white/65">
                   EXECUTED RESTORE SEQUENCE
                 </p>
                 <div className="flex items-center justify-between gap-3 pt-1 text-xs">
@@ -421,17 +424,7 @@ export default function BackupDisasterRecovery() {
         </Container>
       </Chapter>
 
-      <Chapter tone="paper" id="picker" className="scroll-mt-28">
-        <Container>
-          <ChapterHeader
-            tone="paper"
-            eyebrow="Tier finder"
-            title="Find Your Recovery Targets"
-            lede="Answer a few questions to get a recommended tier and implementation notes"
-          />
-          <RPOPickerComponent />
-        </Container>
-      </Chapter>
+
 
       <Chapter plate="backup" tone="ink">
         <Container>

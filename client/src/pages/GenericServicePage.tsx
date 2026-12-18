@@ -1,3 +1,4 @@
+import { ServiceBrief, ServiceScope, scopeHeadings } from "./solutions/ServiceBrief";
 import { PageTemplate } from "@/components/PageTemplate";
 import { useSEO } from "@/hooks/useSEO";
 import { ServiceMatrix } from "@/components/ServiceMatrix";
@@ -12,7 +13,6 @@ import {
   CheckList,
   ClosingCta,
   FaqChapter,
-  FeatureGrid,
   HeroActions,
   StepRail,
   inkClass,
@@ -121,13 +121,17 @@ export default function GenericServicePage({
     ? { label: "Open the Trust Center", href: "/trust/trust-center", testId: "button-hero-assessment" }
     : { label: "Book a 30-minute call", href: booking, testId: "button-hero-assessment" };
 
+  const startWithScope = ["compliance-reports","security-awareness","unified-security"].includes(topic);
+  const walkthrough = story && <ServiceWalkthrough key={topic} topic={topic} />;
   return (
     <PageTemplate
       layout="chapters"
       title={title}
       subtitle={isSupport ? "For a current interruption, tell the Service Desk what stopped working and how many people are affected." : subtitle}
       variant="dark"
-      eyebrow={eyebrowFromCanonical(canonical)}
+      eyebrow={!breadcrumbs ? eyebrowFromCanonical(canonical) : undefined}
+      heroAsideOnMobile
+      heroAside={scopeHeadings[topic] ? <ServiceBrief topic={topic}/> : undefined}
       breadcrumbs={breadcrumbs}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -147,28 +151,28 @@ export default function GenericServicePage({
           phoneTestId="button-call"
         />
       ) : (
-        <>
+        <div data-service={topic}>
           <div className="de-case-nav"><Container><nav aria-label="On this page">
-            {story && <a href="#example">Example</a>}
+            {story && !startWithScope && <a href="#example">{story.record}</a>}
             {features.length > 0 && <a href="#included">Scope</a>}
+            {story && startWithScope && <a href="#example">{story.record}</a>}
             {process.length > 0 && <a href="#how-it-works">Getting started</a>}
             {recommendedTier && <a href="#coverage">Plan coverage</a>}
             {faqs.length > 0 && <a href="#questions">Questions</a>}
-            {topic === "managed-it-support" && <a href="/support/submit-ticket">Get support now</a>}
           </nav></Container></div>
 
-          {story && <ServiceWalkthrough key={topic} topic={topic} />}
+          {!startWithScope && walkthrough}
 
           <Chapter tone="paper" id="included" className="de-case-content">
             <Container>
               <ChapterHeader
                 tone="paper"
                 eyebrow="Service scope"
-                title="What’s included?"
+                title={scopeHeadings[topic] || "What’s included?"}
                 lede={narrative?.whoFor || description}
               />
               {features.length > 0 && (
-                <FeatureGrid tone="paper" items={features.map((f) => ({ title: f.title, text: f.description }))} />
+                <ServiceScope topic={topic} features={features} />
               )}
               {painPoints.length > 0 && (
                 <details data-testid="section-pain-points">
@@ -185,10 +189,11 @@ export default function GenericServicePage({
             </Container>
           </Chapter>
 
+          {startWithScope && walkthrough}
           {process.length > 0 && (
             <Chapter id="how-it-works" className="de-case-content" tone="ink" data-testid="section-process">
               <Container>
-                <ChapterHeader tone="well" eyebrow="Getting started" title="What happens after the first call?" lede={story ? story.handoff : undefined} />
+                <ChapterHeader tone="well" eyebrow="Getting started" title="What happens after the first call?" />
                 <StepRail tone="well" steps={process} />
               </Container>
             </Chapter>
@@ -222,12 +227,12 @@ export default function GenericServicePage({
           <ServiceNext topic={topic} />
 
           <ClosingCta
-            title="What would you like to solve first?"
-            lede="Talk with us in Chandler for 30 minutes at no charge. If a documented assessment makes sense, we’ll review its scope and cost with you before you decide."
+            title={story ? "Plan your first conversation" : "What would you like to solve first?"}
+            lede={(story ? story.handoff + " " : "") + "The 30-minute call is free. We’ll review the scope and cost of any assessment with you before you decide."}
             primary={{ ...mainAction, testId: "button-contact" }}
             phoneTestId="button-call"
           />
-        </>
+        </div>
       )}
     </PageTemplate>
   );

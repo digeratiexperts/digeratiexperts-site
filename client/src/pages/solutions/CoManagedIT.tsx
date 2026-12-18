@@ -1,3 +1,4 @@
+import { ResponsibilityPlanner } from "./ServiceTools";
 import { ServiceWalkthrough, ServiceNext } from "../ServiceWalkthrough";
 import { Handshake, Layers3, Network, PackageCheck, ShieldCheck, Wrench } from "lucide-react";
 import { PageTemplate } from "@/components/PageTemplate";
@@ -9,7 +10,6 @@ import {
   ClosingCta,
   FeatureGrid,
   HeroActions,
-  HeroFacts,
   cardDark,
 } from "@/components/site/chapters";
 import { SolutionsRelationshipTable } from "@/components/site/SolutionsRelationshipTable";
@@ -67,7 +67,7 @@ export default function CoManagedIT() {
       layout="chapters"
       eyebrow="Co-Managed Solutions"
       title="Keep your IT team. Add DE where it helps."
-      subtitle="Keep the work your team knows best. Choose where you need additional support, monitoring or specialist help. We start with a required Cyber Risk Assessment."
+      subtitle="Assign the work your team wants to keep and the tasks you want to share. A Cyber Risk Assessment is required before we finalize responsibilities."
       breadcrumbs={[{ label: "Solutions", href: "/solutions" }, { label: "Co-Managed IT" }]}
       actions={
         <div>
@@ -83,32 +83,8 @@ export default function CoManagedIT() {
         </div>
       }
       heroAsideOnMobile
-      heroAside={
-        <HeroFacts
-          title="Co-Managed at a glance"
-          rows={comparisons.slice(1).map(([dimension, , coManaged]) => ({ label: dimension, value: coManaged }))}
-          footnote="Co-Managed changes the responsibility and pricing relationship, not the package catalog."
-        />
-      }
+      heroAside={<ResponsibilityPlanner />}
     >
-      <ServiceWalkthrough topic="co-managed-it" />
-
-      <Chapter tone="well" seam={false} aria-labelledby="co-managed-means">
-        <Container>
-          <ChapterHeader
-            tone="well"
-            eyebrow="Shared support"
-            title="What Co-Managed means at DE"
-            titleId="co-managed-means"
-          />
-          <FeatureGrid
-            tone="well"
-            columns={4}
-            items={principles.map((p) => ({ icon: p.icon, title: p.title, text: p.body }))}
-          />
-        </Container>
-      </Chapter>
-
       <Chapter tone="paper" aria-labelledby="responsibility-model">
         <Container>
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
@@ -140,6 +116,24 @@ export default function CoManagedIT() {
               </dl>
             </div>
           </div>
+        </Container>
+      </Chapter>
+
+      <ServiceWalkthrough topic="co-managed-it" />
+
+      <Chapter tone="well" seam={false} aria-labelledby="co-managed-means">
+        <Container>
+          <ChapterHeader
+            tone="well"
+            eyebrow="Shared support"
+            title="What Co-Managed means at DE"
+            titleId="co-managed-means"
+          />
+          <FeatureGrid
+            tone="well"
+            columns={4}
+            items={principles.map((p) => ({ icon: p.icon, title: p.title, text: p.body }))}
+          />
         </Container>
       </Chapter>
 

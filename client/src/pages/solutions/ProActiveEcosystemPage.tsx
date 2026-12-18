@@ -1,3 +1,4 @@
+import { PlanSelector } from "./ServiceTools";
 import { ServiceWalkthrough, ServiceNext } from "../ServiceWalkthrough";
 import { Layers, Shield, Users, ClipboardCheck, GitBranch } from "lucide-react";
 import { EcosystemProgression } from "@/components/EcosystemProgression";
@@ -9,7 +10,6 @@ import {
   FactStrip,
   FeatureGrid,
   HeroActions,
-  HeroFacts,
   IndexedList,
   StepRail,
 } from "@/components/site/chapters";
@@ -88,9 +88,8 @@ export default function ProActiveEcosystemPage() {
     <PageTemplate
       layout="chapters"
       readable
-      eyebrow="Managed IT & security"
       title="The ProActive Ecosystem"
-      subtitle="Choose how much support, monitoring and recovery planning your team needs. Compare IT, Office, Business and Enterprise."
+      subtitle="Select a plan to check who it suits, the per-user rate and the monthly minimum."
       breadcrumbs={[{ label: "Solutions", href: "/solutions" }, { label: "ProActive Ecosystem" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -101,16 +100,7 @@ export default function ProActiveEcosystemPage() {
         </div>
       }
       heroAsideOnMobile
-      heroAside={
-        <HeroFacts
-          title="Starting rates"
-          rows={pricingTiers.map((t) => ({
-            label: t.label,
-            value: `${formatUserPrice(t.id)} · ${formatPrice(t.monthlyMinimum)}/mo min`,
-          }))}
-          footnote="We confirm the scope for your sites and team after a Cyber Risk Assessment."
-        />
-      }
+      heroAside={<PlanSelector />}
     >
       <ServiceJsonLd
         name="ProActive Ecosystem"
@@ -124,8 +114,6 @@ export default function ProActiveEcosystemPage() {
           { name: "ProActive Ecosystem", url: "/solutions/proactive-ecosystem" },
         ]}
       />
-
-      <ServiceWalkthrough topic="proactive-ecosystem" />
 
       <ScrollStory chapters={CHAPTERS}>
         <FactStrip
@@ -269,6 +257,8 @@ export default function ProActiveEcosystemPage() {
           />
         </div>
       </ScrollStory>
+
+      <ServiceWalkthrough topic="proactive-ecosystem" />
       <ServiceNext topic="proactive-ecosystem" />
     </PageTemplate>
   );

@@ -1,0 +1,39 @@
+.session-calendar {background:var(--studio-paper);color:var(--studio-ink);padding-bottom:4.5rem}
+.session-calendar nav {padding-top:1.25rem}
+.session-calendar header,.session-enquiry {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem 2rem}
+.session-calendar header {margin-block:2.3rem 3rem}
+.session-calendar h1 {font-size:clamp(2.7rem,5.5vw,5.7rem);line-height:1}
+.session-calendar header p {max-width:38ch;font-size:clamp(1.1rem,1.4vw,1.45rem);line-height:1.45}
+.session-calendar h2 {font-size:clamp(1.5rem,2.5vw,2.45rem);margin:3rem 0 1rem}
+.session-enquiry {background:var(--de-bg);color:#fff;padding:1.6rem 2rem;gap:.6rem 1.8rem;border-radius:.5rem}
+.session-enquiry p {margin-right:auto;font-size:1.15rem}
+.session-enquiry a,.session-calendar li a > span {display:inline-flex;min-height:2.75rem;align-items:center;font-weight:600;color:var(--de-magenta-ink);text-decoration:underline;text-underline-offset:.3em}
+.session-enquiry a:hover {color:white}
+.session-calendar li a {display:grid;grid-template-columns:1fr 3fr minmax(8rem,1fr);align-items:start;gap:1rem 4vw;padding-block:2rem;border-block-start:1px solid var(--studio-rule)}
+.session-calendar li a > span {color:#a6004c;justify-self:end}
+.session-calendar time strong {display:block;font-size:clamp(1.9rem,3.2vw,3.35rem);letter-spacing:-.05em;line-height:1.16}
+.session-calendar li p,.session-calendar time span {font-size:1rem;color:#313036;line-height:1.6}
+.session-calendar li h3 {font-size:clamp(1.4rem,2vw,2rem);line-height:1.18;margin-block:.5rem}
+.session-calendar li a:hover h3 {color:#a6004c}
+.session-schedule {color:#fff;background:var(--de-bg);padding:clamp(2.5rem,5vw,5rem) 5vw}
+.session-details {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(22rem,1fr);align-items:center;gap:clamp(2rem,6vw,6rem);max-width:72rem;margin-inline:auto}
+.session-introduction a {font-size:.92rem;color:var(--de-magenta-ink)}
+.session-schedule .session-introduction h1 {font-size:clamp(2rem,3.65vw,3.65rem);line-height:1.09}
+.session-summary {font-size:1.15rem;line-height:1.6;color:var(--studio-paper);margin-top:1.3rem}
+.session-clock {text-align:center}
+.session-clock > div:first-child {margin-top:0}
+.session-clock > div:last-child {margin-top:1rem}
+.session-clock svg {max-width:100%}
+.session-clock label,.session-clock select {max-width:100%;min-width:0}
+@media(max-width:57rem){
+  .session-details {grid-template-columns:minmax(0,1fr)}
+  .session-calendar li a {grid-template-columns:minmax(0,1fr);gap:.5rem}
+  .session-calendar li a > span {justify-self:start}
+  .session-calendar time {display:flex;gap:1rem;align-items:baseline;flex-wrap:wrap}
+  .session-enquiry {align-items:flex-start;flex-direction:column;gap:.2rem;padding:1.4rem}
+}
+@media(max-width:28rem){
+  .session-clock > div:first-child {display:flex;flex-direction:column;align-items:center}
+  .session-clock > div:first-child > div:first-child {flex-direction:row;gap:.6rem;width:100%}
+  .session-clock > div:last-child > div {flex-wrap:wrap}
+}

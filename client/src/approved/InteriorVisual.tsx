@@ -1,4 +1,7 @@
+import { lazy } from "react";
 import { useLocation } from "wouter";
+
+const AboutExperience = lazy(() => import("./AboutExperience").then(module => ({ default: module.AboutExperience })));
 
 // An illustration belongs to one specific service. Other pages use their own
 // content or the single-column intro, including future routes.
@@ -12,7 +15,9 @@ const art = new Map([
 
 export function InteriorVisual() {
   const [path] = useLocation();
-  const image = art.get(path.split(/[?#]/)[0].replace(/\/$/, ""));
+  const route = path.split(/[?#]/)[0].replace(/\/+$/, "");
+  if (/^\/(about|legal|trust|resources\/case-studies)(?:\/|$)/.test(route)) return <AboutExperience path={route} />;
+  const image = art.get(route);
   if (!image) return null;
   return (
     <figure className="studio-illustration" aria-hidden="true">
