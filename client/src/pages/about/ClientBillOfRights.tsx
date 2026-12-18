@@ -84,7 +84,7 @@ export default function ClientBillOfRights() {
       layout="chapters"
       eyebrow="About · Our promise"
       title="Client Bill of Rights"
-      subtitle="We greatly appreciate the trust and confidence our clients have placed in Digerati Experts. Your security is our mission, and exceptional service is our standard."
+      subtitle="Here’s what you can expect from us when you ask for help, review a bill or raise a concern."
       breadcrumbs={[{ label: "About" }, { label: "Client Bill of Rights" }]}
     >
       <Chapter tone="paper" seam={false}>

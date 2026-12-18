@@ -3,7 +3,7 @@ import { getCyberFact, toDisplayStat } from "@/data/cyberAwarenessFacts";
 export const servicePageData = {
   'ProActive-Ecosystem-Packages': {
     title: "ProActive Ecosystem Packages",
-    subtitle: "Four fit-based operating models — IT, Office, Business, Enterprise",
+    subtitle: "Compare support, security and planning across four ProActive plans.",
     description: "The ProActive Ecosystem is the umbrella operating model, not a single Office package. IT, Office, Business, and Enterprise are matched to how your environment actually runs. Final scope is confirmed after a Cyber Risk Assessment.",
     features: [
       { title: "Managed Helpdesk & Support", description: "DE ticketing + remote/onsite support with response SLAs and vendor coordination" },
@@ -28,7 +28,7 @@ export const servicePageData = {
     title: "Managed IT Support",
     seoTitle: "Managed IT Support for Small Businesses",
     metaDescription: "Managed IT support for small businesses: service desk, remote troubleshooting, onboarding and device support, with a 15-minute SLA for critical incidents.",
-    subtitle: "Fast, proactive help anchored to the DE stack",
+    subtitle: "Get help with everyday IT issues, from a locked account to a laptop that won't start.",
     description: "Managed IT Support is not generic helpdesk—it's support built on our proven DE stack. We handle remote troubleshooting, endpoint remediation, user onboarding, SaaS provisioning, and device basics. Support for everything you've deployed with DE; out-of-scope items are escalated or handled via education.",
     features: [
       { title: "Service Desk Coverage", description: "Fast response to user issues with clear resolution pathways and SLAs" },
@@ -51,7 +51,7 @@ export const servicePageData = {
   },
   'managed-workplace': {
     title: "Managed Workplace",
-    subtitle: "End-to-end employee digital experience management",
+    subtitle: "Give each new hire the right device, email and access on day one.",
     description: "Managed Workplace is your digital employee lifecycle engine. We manage identity, apps, devices, email, voice, and workflow automation—everything employees need to work productively and securely. New hires productive in one day, not a week. Your environment stays standardized, secure, and compliant.",
     features: [
       { title: "Identity Lifecycle Management", description: "DE cloud directory with SSO, MFA, conditional access, and automated provisioning to all SaaS" },
@@ -74,7 +74,7 @@ export const servicePageData = {
   },
   'cloud-backup': {
     title: "Cloud Backup",
-    subtitle: "Baseline data protection with verified recovery",
+    subtitle: "See which files are backed up and when a restore last worked.",
     description: "Cloud Backup is your minimum continuity layer. Automated encryption-at-rest and in-transit protection for endpoints, servers, and cloud data (M365/Google). We verify monthly that restores actually work—because a backup that doesn't restore is worthless.",
     features: [
       { title: "Automated Encrypted Backups", description: "DE continuous backup of endpoints, servers, and M365/Google data with AES-256 encryption" },
@@ -98,7 +98,7 @@ export const servicePageData = {
   },
   'security-awareness': {
     title: "Security Awareness Training",
-    subtitle: "Turn staff into a security layer, not a liability",
+    subtitle: "Give your team practice spotting suspicious emails and reporting them quickly.",
     description: "Security Awareness is human-risk hardening. Your employees are your first line of defense—or your biggest vulnerability. We train, test, and coach your team so people stop being the weakest link. Phishing simulations, targeted campaigns, and ongoing coaching reduce incidents and change culture.",
     features: [
       { title: "Video Training Campaigns", description: "Engaging micro-learning lessons on phishing, malware, data handling, and real threats your org faces" },
@@ -122,7 +122,7 @@ export const servicePageData = {
   },
   'co-managed-it': {
     title: "Co-Managed IT",
-    subtitle: "Augment your internal IT team with DE expertise and stack",
+    subtitle: "Keep your IT team in charge. Choose the support, monitoring and projects you want us to handle.",
     description: "Already have internal IT? Co-Managed IT partners with your team to fill skill gaps, add after-hours emergency incident response and specialized muscle. You keep control; we provide stack, automation, security maturity, and Tier 2/3 escalation. Avoid burnout and tap into deep expertise.",
     features: [
       { title: "Shared Tooling Platform", description: "Access to DE security and management platform with full visibility into your environment" },
@@ -169,7 +169,7 @@ export const servicePageData = {
   },
   'security-operations': {
     title: "Security Operations (SOC-as-a-Service)",
-    subtitle: "Full SOC without hiring a SOC team",
+    subtitle: "Know who reviews security alerts, investigates suspicious activity and contacts your team.",
     description: "Security Operations is Threat Detection & Response plus threat hunting, policy tuning, and continuous optimization. We run the security room. Includes detection, triage, response, plus proactive hunting, policy refinement, log correlation, and longer retention. Enterprise-grade security maturity.",
     features: [
       { title: "Threat Hunting Cycles", description: "Proactive investigation for advanced threats, unusual patterns, and insider risk" },
@@ -192,7 +192,7 @@ export const servicePageData = {
   },
   'backup-disaster-recovery': {
     title: "Backup & Disaster Recovery (BCDR)",
-    subtitle: "Tested recovery with agreed targets—business won't stay down",
+    subtitle: "Decide what has to come back first, set recovery targets and test the plan.",
     description: "BCDR is tested continuity, not just 'we have backups.' Agreed RPO/RTO targets, image-based backups, scheduled restore tests, and DR runbooks. Your business comes back up on a timeline you define—not when backups finally work.",
     stat: { value: "$1.53M", label: "average ransomware recovery cost (excluding ransom)", source: "Sophos 2025" },
     features: [
@@ -218,7 +218,7 @@ export const servicePageData = {
     title: "vCIO & Strategy",
     seoTitle: "IT Consulting & vCIO Strategy",
     metaDescription: "IT consulting and vCIO leadership: quarterly technology reviews, risk registers, budget forecasting, vendor rationalization and roadmap planning.",
-    subtitle: "Executive IT guidance aligned to business and compliance",
+    subtitle: "Plan your next IT budget around business priorities, upcoming renewals and risk.",
     description: "vCIO & Strategy is where we become your IT leadership function. Quarterly Technology Business Reviews, risk registers, budget forecasting, vendor rationalization, and roadmap planning. We align technology to your business goals and compliance requirements.",
     features: [
       { title: "Quarterly Technology Business Reviews", description: "Executive-level reviews of IT performance, spend, and strategic priorities" },
@@ -241,7 +241,7 @@ export const servicePageData = {
   },
   'data-encryption': {
     title: "Data Encryption & Control",
-    subtitle: "Stop data leakage and risky browsing at the source",
+    subtitle: "Control who can open sensitive files and where those files can go.",
     description: "Data Encryption & Control uses browser-layer security to protect data even if endpoints are compromised. DLP policies, anti-phishing, DNS filtering, and secure browsing controls at the gateway. Data governance happens inside the browser—the last place hackers look.",
     features: [
       { title: "Browser-Layer DLP", description: "Stop mass downloads, clipboard theft, and data exfiltration at the browser boundary" },
@@ -264,7 +264,7 @@ export const servicePageData = {
   },
   'compliance-reports': {
     title: "Compliance & Risk Reports",
-    subtitle: "Audit-grade reporting and proof mapped to your framework",
+    subtitle: "See what evidence you have, what's missing and who owns each follow-up.",
     description: "Compliance & Risk Reports is where DE becomes audit-ready. We map our stack to your framework (HIPAA, GDPR, FTC Safeguards, CIS, Cyber-Insurance), retain evidence (training logs, access reviews, baselines, incident trails), and produce board-ready compliance posture reports.",
     features: [
       { title: "Framework Mapping", description: "Control mapping of DE stack to HIPAA, GDPR, FTC, CIS, and insurance control sets" },
@@ -287,7 +287,7 @@ export const servicePageData = {
   },
   'unified-security': {
     title: "Unified Security Posture",
-    subtitle: "Comprehensive managed security—not a pile of tools",
+    subtitle: "Review the protection on accounts, devices and networks in one place.",
     description: "Unified Security Posture is DE's highest security promise: identity, endpoint, cloud, email, network, and incident response fully integrated and continuously governed. Single pane of glass. One cohesive security strategy, not a collection of disconnected tools.",
     features: [
       { title: "IAM Spine + Zero Trust", description: "DE Prime identity with Zero Trust enforcement across all access" },
@@ -320,7 +320,7 @@ export const servicePageData = {
 export const industryPageData = {
   'professional-services': {
     title: "IT Solutions for Professional Services",
-    subtitle: "Secure client data and streamline operations",
+    subtitle: "Protect client files while keeping them accessible to the people working on each matter.",
     description: "Professional services firms—consultants, architects, engineers, and advisors—handle sensitive client data and intellectual property. Our tailored IT solutions protect confidential information while enabling seamless collaboration and mobile productivity.",
     features: [
       { title: "Client Data Protection", description: "Encrypt and secure sensitive client files and communications" },

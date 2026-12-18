@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AnalyticsHelmet as Helmet } from "@/components/AnalyticsHelmet";
 import { Link } from "wouter";
 import { pricing } from "@/data/pricing";
+import { DE_LOGO_PRIMARY, DE_LOGO_REVERSE } from "@/lib/brandAssets";
 import { CTA } from "@/lib/ctaCopy";
 import { 
   Search, 
@@ -43,6 +44,27 @@ interface Section {
   title: string;
   features: FeatureRow[];
 }
+
+const explanations: Record<string, string> = {
+  "Help Desk & SLA": "Where staff ask for help and the service agreement that sets response expectations.",
+  "Remote Monitoring & Alerting": "Checks that flag issues such as a server running out of disk space.",
+  "Patch & App Management": "Coordinating updates to operating systems and business applications.",
+  "Remote Support & Quick Assist": "Helping someone troubleshoot a device through a remote session.",
+  "IT Documentation & KB": "A record of settings, procedures and fixes. KB stands for knowledge base.",
+  "Client Portal & Ticketing": "A place to open requests and follow their status.",
+  "Asset & Warranty": "Tracking equipment owners, replacement dates and warranty status.",
+  "Executive Reporting & QBRs": "Technology reports and scheduled business reviews with leadership.",
+  "IT Governance & Roadmaps": "Deciding who approves technology changes and when to fund them.",
+  "vCIO": "A virtual chief information officer advises leadership on technology priorities.",
+  "Baseline Threat Protection": "Foundational controls for detecting or blocking common threats.",
+  "Data Safeguards & Identity": "Protection for files and the accounts that can open them.",
+  "Email Security & MFA": "Mailbox protection and additional sign-in checks beyond a password.",
+  "Endpoint Detection & Response (EDR)": "Software that looks for suspicious activity on computers and helps investigate it.",
+  "Security Awareness & Phishing": "Practice recognizing deceptive requests and reporting them safely.",
+  "SaaS App Security Monitoring": "Watching cloud applications for unusual activity or risky changes.",
+  "Dark Web Monitoring": "Checking whether work credentials have surfaced in known data leaks.",
+  "Vulnerability Management": "Finding software or configuration weaknesses and prioritizing fixes.",
+};
 
 const matrixData: Section[] = [
   {
@@ -93,8 +115,8 @@ export default function EcosystemMatrixOfficial() {
   };
 
   const renderBadge = (value: string | boolean) => {
-    if (value === true) return <Badge className="border-de-hairline bg-de-bg text-de-accent-ink hover:bg-de-bg"><Check className="w-3 h-3" /></Badge>;
-    if (value === false || value === "—") return <span className="text-white/55">—</span>;
+    if (value === true) return <Badge className="border-de-hairline bg-de-bg text-de-accent-ink hover:bg-de-bg"><Check className="w-3 h-3" aria-hidden="true" /><span className="sr-only">Included</span></Badge>;
+    if (value === false || value === "—") return <span className="text-white/55"><span aria-hidden="true">—</span><span className="sr-only">Not included</span></span>;
     
     const isPro = typeof value === 'string' && (value.includes("VIP") || value.includes("MDR") || value.includes("Full"));
     
@@ -113,7 +135,7 @@ export default function EcosystemMatrixOfficial() {
   })).filter(section => section.features.length > 0);
 
   return (
-    <main id="main-content" tabIndex={-1} className={`min-h-screen transition-colors duration-300 ${isDark ? "bg-[#0a0a0f] text-white" : "bg-slate-50 text-slate-900"}`}>
+    <main data-matrix-theme={isDark ? "dark" : "light"} id="main-content" tabIndex={-1} className={`min-h-screen transition-colors duration-300 ${isDark ? "bg-[#0a0a0f] text-white" : "bg-slate-50 text-slate-900"}`}>
       <Helmet>
         <title>Service Matrix | Digerati Experts</title>
         <meta name="description" content="Compare Digerati Experts IT service tiers: IT Essentials, Office, Business, and Enterprise. Interactive service matrix with feature comparison across managed IT and cybersecurity offerings." />
@@ -124,13 +146,16 @@ export default function EcosystemMatrixOfficial() {
       </Helmet>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* HERO */}
+        <div className="buy-matrix-top">
+          <Link href="/" aria-label="Digerati Experts home"><img src={isDark ? DE_LOGO_REVERSE : DE_LOGO_PRIMARY} alt="Digerati Experts" width={155}/></Link>
+          <Link href="/pricing">Estimate monthly cost</Link>
+        </div>
         <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <h1 className="text-4xl font-black tracking-tight mb-2 text-de-magenta-ink">
-              Digerati Experts — Service Matrix
+              Compare IT and security coverage
             </h1>
-            <p className="text-white/60 text-lg">Security-First IT bundles · Compare tiers · Explore add-ons</p>
+            <p className="text-white/60 text-lg">Search for a service to compare it across four plans.</p>
             <div className="flex gap-4 mt-4 text-sm font-medium">
               <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#D3126A]"></span> Included</span>
               <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-de-magenta"></span> Premium</span>
@@ -142,7 +167,7 @@ export default function EcosystemMatrixOfficial() {
             <div className="relative w-full md:w-80">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/55" />
               <Input 
-                placeholder="Search features..." 
+                placeholder="Try email or support" aria-label="Search features"
                 className="pl-10 border-de-hairline bg-de-raised focus:border-[#D3126A]"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -220,6 +245,7 @@ export default function EcosystemMatrixOfficial() {
 
         {/* MATRIX BODY */}
         <div className="space-y-8">
+          {!filteredData.length && <p role="status">No matching service. <button className="underline min-h-11" onClick={() => setSearchQuery("")}>Clear search</button></p>}
           {filteredData.map((section) => (
             <div key={section.id} className="overflow-hidden rounded-2xl border border-de-hairline bg-de-raised">
               <button 
@@ -240,21 +266,21 @@ export default function EcosystemMatrixOfficial() {
                   {section.features.map((feature, idx) => (
                     <div 
                       key={idx} 
-                      className={`grid grid-cols-5 gap-4 items-center transition-all ${density === "compact" ? "py-2 px-4" : "py-4 px-4"} ${showUpgrades && feature.isUpgrade ? "bg-de-raised ring-1 ring-inset ring-de-accent" : "hover:bg-white/[0.01]"}`}
+                      className={`buy-matrix-line grid grid-cols-5 gap-4 items-center transition-all ${density === "compact" ? "py-2 px-4" : "py-4 px-4"} ${showUpgrades && feature.isUpgrade ? "bg-de-raised ring-1 ring-inset ring-de-accent" : "hover:bg-white/[0.01]"}`}
                     >
                       <div className="flex items-center gap-2 group">
                         <span className="text-sm font-medium text-white/80 group-hover:text-white transition-colors">{feature.name}</span>
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger aria-label={`About ${feature.name}`} className="-m-3.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-de-magenta-ink"><Info className="w-3.5 h-3.5 text-white/55 hover:text-white" aria-hidden="true" /></TooltipTrigger>
-                            <TooltipContent><p className="max-w-xs text-xs">Standard industry definition for {feature.name}.</p></TooltipContent>
+                            <TooltipContent><p className="max-w-xs text-xs">{explanations[feature.name]}</p></TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
                       </div>
-                      <div className="text-center">{renderBadge(feature.tiers.essentials)}</div>
-                      <div className="text-center">{renderBadge(feature.tiers.office)}</div>
-                      <div className="text-center">{renderBadge(feature.tiers.business)}</div>
-                      <div className="text-center">{renderBadge(feature.tiers.enterprise)}</div>
+                      <div className="text-center"><span className="buy-tier-name">IT</span>{renderBadge(feature.tiers.essentials)}</div>
+                      <div className="text-center"><span className="buy-tier-name">Office</span>{renderBadge(feature.tiers.office)}</div>
+                      <div className="text-center"><span className="buy-tier-name">Business</span>{renderBadge(feature.tiers.business)}</div>
+                      <div className="text-center"><span className="buy-tier-name">Enterprise</span>{renderBadge(feature.tiers.enterprise)}</div>
                     </div>
                   ))}
                 </div>

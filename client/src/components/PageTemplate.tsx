@@ -9,7 +9,7 @@ interface PageTemplateProps {
   subtitle?: string;
   children: React.ReactNode;
   showBackButton?: boolean;
-  /** Ignored. Inner heroes stay charcoal so page-family accent can pop. */
+  /** Ignored. Interior heroes share the approved light background. */
   gradientColors?: string;
   /** Ignored since the 2026-10 site chapter pass: an icon tile beside the h1 read as clip-art. */
   icon?: React.ReactNode;
@@ -83,7 +83,7 @@ export const PageTemplate = ({
           title={<StatementTitle text={title} />}
           lede={subtitle}
           breadcrumbs={hasCrumbs ? breadcrumbs : undefined}
-          actions={actions ? <div className="w-full">{actions}</div> : undefined}
+          actions={actions}
           aside={heroAside}
           asideOnMobile={heroAsideOnMobile}
           note={

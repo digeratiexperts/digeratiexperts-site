@@ -10,9 +10,9 @@ const config: TierPageConfig = {
   seoDescription:
     `Entry managed IT package from Digerati Experts. Starts at ${formatUserPrice("it")} with a ${formatPrice(pricing.it.monthlyMin)}/mo minimum. Includes the DE Security Foundation across identity, endpoint, email, awareness, and managed security monitoring. Backup is not included by default.`,
   heroBadge: "Entry managed IT",
-  tagline: "Foundational managed IT with managed cybersecurity included from day one.",
+  tagline: "Give a small team one place to call for help with accounts, devices and email.",
   positioning:
-    "ProActive IT Ecosystem is the operating floor for DE, and that floor includes managed cybersecurity. It is built for Arizona SMBs that need dependable identity, endpoint, email, security awareness, monitoring, network, and help-desk coverage with predictable per-user pricing. ProActive Office, Business, and Enterprise deepen detection, response, backup, compliance, and governance; security itself is never something we wait to add later.",
+    "Start here if you need help managing Microsoft 365, work computers and employee access. We document your setup, handle day-to-day issues and monitor security. If you need managed networking or backup, check what Office adds.",
   whoFor: [
     "Small teams (typically 5–25 users) replacing a break-fix or in-house IT person",
     "Companies that have not yet been through a Cyber Risk Assessment and want a clean baseline first",

@@ -1,3 +1,5 @@
+import { ResponsibilityPlanner } from "./ServiceTools";
+import { ServiceWalkthrough, ServiceNext } from "../ServiceWalkthrough";
 import { Handshake, Layers3, Network, PackageCheck, ShieldCheck, Wrench } from "lucide-react";
 import { PageTemplate } from "@/components/PageTemplate";
 import {
@@ -8,12 +10,10 @@ import {
   ClosingCta,
   FeatureGrid,
   HeroActions,
-  HeroFacts,
   cardDark,
 } from "@/components/site/chapters";
 import { SolutionsRelationshipTable } from "@/components/site/SolutionsRelationshipTable";
 import { useSEO } from "@/hooks/useSEO";
-import { CTA } from "@/lib/ctaCopy";
 
 const principles = [
   {
@@ -23,13 +23,13 @@ const principles = [
   },
   {
     icon: PackageCheck,
-    title: "The same preconfigured packages",
-    body: "Co-Managed uses the same customer-readable package engine as Standalone. The relationship changes; DE does not maintain a second hidden mini-catalog for it.",
+    title: "One service catalog",
+    body: "Compare the same services available to standalone customers, then decide how much ongoing help you want.",
   },
   {
     icon: ShieldCheck,
-    title: "Preferred pricing position",
-    body: "Co-Managed can receive preferred pricing where the ongoing relationship legitimately reduces delivery effort or creates shared operating value. It is not a blanket percentage discount.",
+    title: "Pricing based on shared work",
+    body: "Where your team handles part of the work, reduced delivery costs may qualify you for preferred pricing. Discounts vary by scope.",
   },
   {
     icon: Wrench,
@@ -67,45 +67,24 @@ export default function CoManagedIT() {
       layout="chapters"
       eyebrow="Co-Managed Solutions"
       title="Keep your IT team. Add DE where it helps."
-      subtitle="Co-Managed is a shared operating relationship for selected solutions. Your team stays in the picture; DE adds package design, implementation capacity, specialist support, monitoring, or escalation where the agreed responsibility model calls for it. It starts with a required Cyber Risk Assessment."
+      subtitle="Assign the work your team wants to keep and the tasks you want to share. A Cyber Risk Assessment is required before we finalize responsibilities."
       breadcrumbs={[{ label: "Solutions", href: "/solutions" }, { label: "Co-Managed IT" }]}
       actions={
         <div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <HeroActions
-              primary={{ label: CTA.primary, href: "/book" }}
+              primary={{ label: "Book a 30-minute call", href: "/book?topic=co-managed-it" }}
               secondary={{ label: "Build a co-managed solution", href: "/store" }}
             />
           </div>
-          <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/60">
-            Preferred pricing is a commercial position, not a promise of a fixed percentage discount on every product or service.
+          <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#423b42]">
+            We agree on responsibilities and pricing before any work begins.
           </p>
         </div>
       }
-      heroAside={
-        <HeroFacts
-          title="Co-Managed at a glance"
-          rows={comparisons.slice(1).map(([dimension, , coManaged]) => ({ label: dimension, value: coManaged }))}
-          footnote="Co-Managed changes the responsibility and pricing relationship, not the package catalog."
-        />
-      }
+      heroAsideOnMobile
+      heroAside={<ResponsibilityPlanner />}
     >
-      <Chapter tone="well" seam={false} aria-labelledby="co-managed-means">
-        <Container>
-          <ChapterHeader
-            tone="well"
-            eyebrow="One definition everywhere"
-            title="What Co-Managed means at DE"
-            titleId="co-managed-means"
-          />
-          <FeatureGrid
-            tone="well"
-            columns={4}
-            items={principles.map((p) => ({ icon: p.icon, title: p.title, text: p.body }))}
-          />
-        </Container>
-      </Chapter>
-
       <Chapter tone="paper" aria-labelledby="responsibility-model">
         <Container>
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
@@ -114,9 +93,9 @@ export default function CoManagedIT() {
                 tone="paper"
                 layout="stack"
                 eyebrow="Responsibility"
-                title="The responsibility matrix is part of the solution"
+                title="Who makes the call?"
                 titleId="responsibility-model"
-                lede="Co-Managed should remove ambiguity, not add it. The package and scope identify which activities belong to DE, which stay with your team, and which require both sides."
+                lede="Agree on who can authorize work, who carries it out and who follows up. These examples are a starting point for that discussion."
                 className="mb-0"
               />
             </div>
@@ -140,6 +119,24 @@ export default function CoManagedIT() {
         </Container>
       </Chapter>
 
+      <ServiceWalkthrough topic="co-managed-it" />
+
+      <Chapter tone="well" seam={false} aria-labelledby="co-managed-means">
+        <Container>
+          <ChapterHeader
+            tone="well"
+            eyebrow="Shared support"
+            title="What Co-Managed means at DE"
+            titleId="co-managed-means"
+          />
+          <FeatureGrid
+            tone="well"
+            columns={4}
+            items={principles.map((p) => ({ icon: p.icon, title: p.title, text: p.body }))}
+          />
+        </Container>
+      </Chapter>
+
       <Chapter plate="comanaged" tone="surface" aria-labelledby="same-engine">
         <Container>
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
@@ -147,10 +144,10 @@ export default function CoManagedIT() {
               <ChapterHeader
                 tone="surface"
                 layout="stack"
-                eyebrow="Same engine"
-                title="No separate “kits” store or parallel package system"
+                eyebrow="Planning your project"
+                title="Start with a project you already have in mind."
                 titleId="same-engine"
-                lede="Hardware, identity, backup, network, security, communications, and other needs all flow through the same Solve a Business Need path. Your business profile sizes the package once; Co-Managed changes the responsibility and pricing relationship rather than creating a competing catalog."
+                lede="Choose what you need in the store. For a new office, that might be networking equipment and laptops. We’ll work out what you can install and maintain yourself, and where you want DE involved."
               />
               <CheckList
                 tone="surface"
@@ -180,7 +177,7 @@ export default function CoManagedIT() {
           <ChapterHeader
             tone="paper"
             eyebrow="Compare"
-            title="Three relationships. One clear boundary between them."
+            title="How much work should you share?"
             titleId="relationship-choice"
             layout="stack"
           />
@@ -188,11 +185,13 @@ export default function CoManagedIT() {
         </Container>
       </Chapter>
 
+      <ServiceNext topic="co-managed-it" />
+
       <ClosingCta
         tone="well"
         eyebrow="Next step"
-        title="Build the need first. Define the shared model second."
-        lede="Start with users, devices, and sites, select the business pain, and let the Store generate the package. Then choose Co-Managed so the same solution is scoped around shared responsibilities and the appropriate commercial position."
+        title="Which project needs another pair of hands?"
+        lede="Choose a business need and tell us how many people, devices and locations you support. Select Co-Managed to discuss shared responsibilities."
         primary={{ label: "Open the Solution Builder", href: "/store" }}
       />
     </PageTemplate>

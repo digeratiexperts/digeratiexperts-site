@@ -1,3 +1,5 @@
+import { RecoveryTargets } from "./ServiceTools";
+import { ServiceWalkthrough, ServiceNext } from "../ServiceWalkthrough";
 import { useState } from "react";
 import { PageTemplate } from "@/components/PageTemplate";
 import { useSEO } from "@/hooks/useSEO";
@@ -21,7 +23,6 @@ import {
   BarChart3,
   ArrowRight,
 } from "lucide-react";
-import { CTA } from "@/lib/ctaCopy";
 import { EvidenceFrame } from "@/components/evidence/EvidenceFrame";
 import { IconWell } from "@/components/visual/IconWell";
 import {
@@ -34,7 +35,6 @@ import {
   FaqChapter,
   FeatureGrid,
   HeroActions,
-  HeroFacts,
   IndexedList,
   StepRail,
   buttonPrimary,
@@ -229,7 +229,7 @@ function RPOPickerComponent() {
         </div>
 
         <div>
-          <label htmlFor="picker-rto" className={paperLabel}>Target RTO</label>
+          <label htmlFor="picker-rto" className={paperLabel}>Time to recover (RTO)</label>
           <select id="picker-rto" value={targetRTO} onChange={(e) => setTargetRTO(e.target.value)} className={paperField} data-testid="picker-rto">
             <option value="72h">72 hours</option>
             <option value="24h">24 hours</option>
@@ -239,7 +239,7 @@ function RPOPickerComponent() {
         </div>
 
         <div>
-          <label htmlFor="picker-rpo" className={paperLabel}>Target RPO</label>
+          <label htmlFor="picker-rpo" className={paperLabel}>Data loss limit (RPO)</label>
           <select id="picker-rpo" value={targetRPO} onChange={(e) => setTargetRPO(e.target.value)} className={paperField} data-testid="picker-rpo">
             <option value="24h">24 hours</option>
             <option value="8h">8 hours</option>
@@ -266,12 +266,12 @@ function RPOPickerComponent() {
       <div className="rounded-xl border border-[var(--de-paper-hairline)] bg-[#F3EEE8] p-6">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
-            <p className="mb-1 text-sm text-[#3A3448]">Recommended tier based on your selections:</p>
+            <p className="mb-1 text-sm text-[#3A3448]">Suggested starting point</p>
             <p className="font-heading text-2xl font-semibold text-[#1A1228]">BCDR {recommendation.tier}</p>
             <p className="mt-2 text-sm text-[#3A3448]">{recommendation.notes}</p>
           </div>
-          <a href="/book" className={buttonPrimary("paper")} data-testid="btn-picker-quote">
-            Get Exact Scope + Quote
+          <a href="/book?topic=backup-disaster-recovery" className={buttonPrimary("paper")} data-testid="btn-picker-quote">
+            Request a recovery quote
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
@@ -285,7 +285,7 @@ const tierName = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 export default function BackupDisasterRecovery() {
   useSEO({
     title: "Backup & Disaster Recovery (BCDR) | Digerati Experts",
-    description: "Recover in hours, not days. BCDR with documented RPO/RTO targets, scheduled restore testing, and DR runbooks. Your business comes back up on a timeline you define.",
+    description: "Plan recovery times and data loss limits, schedule restore tests and document recovery steps.",
     canonical: "/solutions/backup-disaster-recovery"
   });
 
@@ -296,30 +296,22 @@ export default function BackupDisasterRecovery() {
       layout="chapters"
       eyebrow="Solutions · Business continuity"
       title="Backup & Disaster Recovery"
-      subtitle="Documented RPO/RTO targets, scheduled restore testing, and runbooks your team can follow. Your business comes back up on a timeline you define."
+      subtitle="Choose how quickly you need to be back at work and how much recent data you could lose. Then test the recovery plan."
       breadcrumbs={[{ label: "Solutions", href: "/solutions" }, { label: "Backup & Disaster Recovery" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
           <HeroActions
-            primary={{ label: CTA.primary, href: "/book", testId: "btn-hero-assessment" }}
-            secondary={{ label: "Get a BCDR Quote", href: "#packages", testId: "btn-hero-quote" }}
+            primary={{ label: "Book a 30-minute call", href: "/book?topic=backup-disaster-recovery", testId: "btn-hero-assessment" }}
+            secondary={{ label: "Compare recovery plans", href: "#packages", testId: "btn-hero-quote" }}
           />
         </div>
       }
-      heroAside={
-        <HeroFacts
-          title="Recovery targets by tier"
-          rows={bcdrData.packages.map((pkg) => ({
-            label: pkg.name.replace("BCDR ", ""),
-            value: `RPO ${pkg.rpo} · RTO ${pkg.rto}`,
-          }))}
-          footnote="Targets are documented in your agreement and proven by scheduled restore tests."
-        />
-      }
+      heroAsideOnMobile
+      heroAside={<RecoveryTargets items={bcdrData.packages} />}
     >
       <ServiceJsonLd
         name="Backup & Disaster Recovery (BCDR)"
-        description="Recover in hours, not days. BCDR with documented RPO/RTO targets, scheduled restore testing, and DR runbooks."
+        description="Plan recovery times and data loss limits, schedule restore tests and document recovery steps."
         url="/solutions/backup-disaster-recovery"
       />
       <BreadcrumbJsonLd items={[
@@ -328,10 +320,22 @@ export default function BackupDisasterRecovery() {
         { name: "Backup & Disaster Recovery", url: "/solutions/backup-disaster-recovery" }
       ]} />
 
+      <Chapter tone="paper" id="picker" className="scroll-mt-28">
+        <Container>
+          <ChapterHeader
+            tone="paper"
+            eyebrow="Tier finder"
+            title="Find Your Recovery Targets"
+            lede="Answer a few questions to get a recommended tier and implementation notes"
+          />
+          <RPOPickerComponent />
+        </Container>
+      </Chapter>
+
       <FactStrip
         label="Backup and recovery at a glance"
         facts={[
-          { icon: AlertTriangle, title: "$1.53M average ransomware recovery cost", text: "Sophos 2025" },
+          { icon: AlertTriangle, title: "Recovery priorities", text: "Which applications come back first" },
           { icon: HardDrive, title: "Immutable, air-gapped copies", text: "Protection against ransomware" },
           { icon: RefreshCw, title: "Tested on a verified cadence", text: "Annual, quarterly or monthly by tier" },
           { icon: Users, title: "Arizona recovery team", text: "Local engineers who run your restores" },
@@ -339,9 +343,11 @@ export default function BackupDisasterRecovery() {
       />
 
       {/* Section fields follow the Homepage v2 role pattern (signal = how it works, ink = proof/decision). */}
+      <ServiceWalkthrough topic="backup-disaster-recovery" />
+
       <Chapter tone="signal" seam={false}>
         <Container>
-          <ChapterHeader tone="paper" eyebrow="Plain English" title="BCDR in 30 Seconds" />
+          <ChapterHeader tone="paper" eyebrow="Plain English" title="Three decisions to make before an outage" />
           <FeatureGrid
             tone="paper"
             items={[
@@ -372,7 +378,7 @@ export default function BackupDisasterRecovery() {
           <EvidenceFrame
             classification="EXAMPLE"
             title="Quarterly BCDR Restore Verification Runbook"
-            subtitle="How Digerati Experts verifies recovery integrity in isolated sandboxes to guarantee RTO/RPO SLAs."
+            subtitle="How Digerati Experts verifies recovery integrity in isolated sandboxes to compare results with agreed recovery targets."
             status="verified"
             statusLabel="RESTORE DRILL COMPLETE"
             timestamp="Cadence: Quarterly"
@@ -383,21 +389,21 @@ export default function BackupDisasterRecovery() {
             <div className="space-y-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="rounded-lg border border-white/10 bg-black/40 p-3">
-                  <p className="font-mono text-[10px] uppercase text-white/50">Tested Target</p>
+                  <p className="font-mono text-sm uppercase text-white/80">Tested Target</p>
                   <p className="mt-0.5 font-mono text-sm font-bold text-white">Primary Domain Controller & ERP</p>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-black/40 p-3">
-                  <p className="font-mono text-[10px] uppercase text-white/50">Achieved RTO</p>
+                  <p className="font-mono text-sm uppercase text-white/80">Achieved RTO</p>
                   <p className="mt-0.5 font-mono text-sm font-bold text-emerald-400">2h 14m (SLA: 4h)</p>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-black/40 p-3">
-                  <p className="font-mono text-[10px] uppercase text-white/50">Data Integrity Check</p>
+                  <p className="font-mono text-sm uppercase text-white/80">Data Integrity Check</p>
                   <p className="mt-0.5 font-mono text-sm font-bold text-emerald-400">100% Checksum Verified</p>
                 </div>
               </div>
 
               <div className="space-y-2 rounded-lg border border-white/5 bg-[#0e0b14] p-4 font-mono text-xs text-white/80">
-                <p className="border-b border-white/5 pb-1 text-[11px] uppercase tracking-wider text-white/65">
+                <p className="border-b border-white/5 pb-1 text-sm uppercase tracking-wider text-white/65">
                   EXECUTED RESTORE SEQUENCE
                 </p>
                 <div className="flex items-center justify-between gap-3 pt-1 text-xs">
@@ -418,17 +424,7 @@ export default function BackupDisasterRecovery() {
         </Container>
       </Chapter>
 
-      <Chapter tone="paper" id="picker" className="scroll-mt-28">
-        <Container>
-          <ChapterHeader
-            tone="paper"
-            eyebrow="Tier finder"
-            title="Find Your Recovery Targets"
-            lede="Answer a few questions to get a recommended tier and implementation notes"
-          />
-          <RPOPickerComponent />
-        </Container>
-      </Chapter>
+
 
       <Chapter plate="backup" tone="ink">
         <Container>
@@ -505,7 +501,7 @@ export default function BackupDisasterRecovery() {
                     <p className="font-heading text-xl font-semibold text-white">{pkg.starting_price}</p>
                     <p className="text-xs text-white/60">{pkg.price_note}</p>
                   </div>
-                  <a href="/book" className={`${buttonPrimary("surface")} w-full`} data-testid={`btn-package-${pkg.sku}`}>
+                  <a href="/book?topic=backup-disaster-recovery" className={`${buttonPrimary("surface")} w-full`} data-testid={`btn-package-${pkg.sku}`}>
                     Get Started
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </a>
@@ -547,10 +543,12 @@ export default function BackupDisasterRecovery() {
         </Container>
       </Chapter>
 
+      <ServiceNext topic="backup-disaster-recovery" />
+
       <ClosingCta
         title="Ready to Know You Can Recover?"
         lede="Schedule a BCDR assessment. We'll scope your environment and provide a quote within one business day."
-        primary={{ label: CTA.primary, href: "/book", testId: "btn-final-assessment" }}
+        primary={{ label: "Book a 30-minute call", href: "/book?topic=backup-disaster-recovery", testId: "btn-final-assessment" }}
         phoneTestId="btn-final-call"
       />
     </PageTemplate>

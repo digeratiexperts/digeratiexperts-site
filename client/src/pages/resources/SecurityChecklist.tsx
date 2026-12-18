@@ -1,9 +1,9 @@
-import { PageTemplate } from "@/components/PageTemplate";
+import { ResourceFrame } from "./ResourceFrame";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Shield, Lock, Server, Users, AlertTriangle, CheckCircle2 } from "lucide-react";
-import { Chapter, ClosingCta, Container, HeroActions, cardPaper } from "@/components/site/chapters";
+import { Container } from "@/components/site/chapters";
 import { useState } from "react";
 import { CTA } from "@/lib/ctaCopy";
 import { useSEO } from "@/hooks/useSEO";
@@ -117,24 +117,20 @@ export default function SecurityChecklist() {
   });
 
   return (
-    <PageTemplate
-      title="Business Security Checklist"
-      eyebrow="Interactive checklist"
-      subtitle="Use this interactive checklist to assess your organization's security posture. Complete these essential items to strengthen your defenses."
-      breadcrumbs={[{ label: "Resources", href: "/resources" }, { label: "Security Checklist" }]}
-      layout="chapters"
-      actions={
-        <HeroActions primary={{ label: CTA.primary, href: "/book", testId: "button-get-assessment" }} />
-      }
-    >
-      <Chapter tone="paper" seam={false}>
-        <Container>
+    <ResourceFrame page="Security checklist">
+      <Container>
+        <div className="resource-audit">
+          <header>
+            <h1>Business security checklist</h1>
+            <p>Mark what you can verify. Keep the remaining items for your IT review. Closing this page clears your checks.</p>
+            <a className="audit-action" href="/book" data-testid="button-get-assessment">{CTA.primary}</a>
+          </header>
           <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-14">
             <aside className="lg:col-span-4 lg:sticky lg:top-[calc(var(--de-nav-offset)+1rem)]">
-              <div className={`${cardPaper} p-6`}>
+              <div className="audit-index">
                 <div className="mb-4 flex items-end justify-between gap-4">
                   <div>
-                    <h2 className="font-heading text-xl font-semibold text-[#1A1228]">Your Progress</h2>
+                    <h2 className="font-heading text-xl font-semibold text-[#1A1228]">Progress</h2>
                     <p className="mt-1 text-base text-[#3A3448]" aria-live="polite">
                       {completedItems} of {totalItems} items completed
                     </p>
@@ -154,6 +150,13 @@ export default function SecurityChecklist() {
                     style={{ width: `${percentComplete}%` }}
                   />
                 </div>
+                <nav aria-label="Checklist sections">
+                  {checklistData.map(({name,items}) => (
+                    <a key={name} href={`#check-${items[0].id}`}>
+                      {name}<span>{items.filter(item => checkedItems.has(item.id)).length}/{items.length}</span>
+                    </a>
+                  ))}
+                </nav>
                 <div className="mt-5">
                   <Button
                     asChild
@@ -171,6 +174,7 @@ export default function SecurityChecklist() {
               {checklistData.map((category) => (
                 <section
                   key={category.name}
+                  id={`check-${category.items[0].id}`}
                   data-testid={`card-category-${category.name.toLowerCase().replace(/\s+/g, "-")}`}
                 >
                   <h2 className="mb-2 flex items-center gap-3 font-heading text-xl font-semibold text-[#1A1228] md:text-2xl">
@@ -216,15 +220,9 @@ export default function SecurityChecklist() {
               ))}
             </div>
           </div>
-        </Container>
-      </Chapter>
-
-      <ClosingCta
-        tone="surface"
-        title="Need help completing your checklist?"
-        lede="Our security experts can help you implement these controls. Start with a Cyber Risk Assessment."
-        primary={{ label: CTA.primary, href: "/book", testId: "button-schedule-consultation" }}
-      />
-    </PageTemplate>
+          <p className="resource-ask">Need help verifying a control? <a href="/book" data-testid="button-schedule-consultation">{CTA.primary}</a></p>
+        </div>
+      </Container>
+    </ResourceFrame>
   );
 }

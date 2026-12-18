@@ -125,8 +125,8 @@ export default function EfficiencyBeforeAI() {
     <PageTemplate
       layout="chapters"
       eyebrow="Efficiency before AI"
-      title="Focus on your team’s efficiency, not just AI readiness."
-      subtitle="AI marketing sells fear: adopt now or fall behind. The businesses that keep serving clients through outages, attacks and staff changes are the ones whose everyday IT works. Get that right first. AI goes on top of a strong foundation, not in place of one."
+      title="Where would AI actually save your team time?"
+      subtitle="Start with a task that slows people down. Check the tools, access and data it depends on before spending money on automation."
       breadcrumbs={[{ label: "Solutions", href: "/solutions" }, { label: "Efficiency before AI" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -139,19 +139,6 @@ export default function EfficiencyBeforeAI() {
       heroAside={<StackTower />}
       heroAsideOnMobile
     >
-      <Chapter tone="well" seam={false} aria-labelledby="fear-pitch">
-        <Container>
-          <ChapterHeader
-            tone="well"
-            eyebrow="The pitch"
-            title="The AI hype runs on fear"
-            titleId="fear-pitch"
-            lede="Fear sells fast decisions. Fast decisions about technology tend to skip the questions that matter: what problem this solves, what it can reach, and what gets cut to pay for it."
-          />
-          <HypeBento items={pitches} />
-        </Container>
-      </Chapter>
-
       <Chapter tone="paper" aria-labelledby="what-ai-cant-fix">
         <Container>
           <ChapterHeader
@@ -162,6 +149,19 @@ export default function EfficiencyBeforeAI() {
             lede="When service delivery breaks, it is rarely because a business lacked AI. It is because something underneath failed. None of these are fixed by adding an AI tool. Tick the ones that sound familiar."
           />
           <FoundationCheck />
+        </Container>
+      </Chapter>
+
+      <Chapter tone="well" seam={false} aria-labelledby="fear-pitch">
+        <Container>
+          <ChapterHeader
+            tone="well"
+            eyebrow="The pitch"
+            title="Questions to ask before buying licenses"
+            titleId="fear-pitch"
+            lede="Fear sells fast decisions. Fast decisions about technology tend to skip the questions that matter: what problem this solves, what it can reach, and what gets cut to pay for it."
+          />
+          <HypeBento items={pitches} />
         </Container>
       </Chapter>
 

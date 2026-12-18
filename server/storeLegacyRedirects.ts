@@ -1,6 +1,9 @@
 /** Public destage map for legacy /store URLs. Server-only — no vendor/SKU catalog dump. */
 
 export const PUBLIC_STORE_PATH_REDIRECTS: Record<string, string> = {
+  "/store/solutions": "/store",
+  "/store/order": "/store",
+  "/store/solution/submitted": "/store/solution",
   "/store/managed": "/solutions/proactive-ecosystem",
   "/store/co-managed": "/store",
   "/store/quote-request": "/solutions/request",

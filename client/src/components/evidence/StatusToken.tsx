@@ -35,7 +35,7 @@ const statusConfig: Record<
     defaultLabel: "TELEMETRY",
     dotClass: "bg-[#D3126A]",
     containerClass: "bg-[#D3126A]/10 border-[#D3126A]/30",
-    textClass: "text-[#F04C97]",
+    textClass: "text-[#FF92C4]",
   },
 };
 

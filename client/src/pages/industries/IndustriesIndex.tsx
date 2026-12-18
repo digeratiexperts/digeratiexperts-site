@@ -1,111 +1,76 @@
+import { useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { Link } from "wouter";
-import { ArrowRight, Building2, Calculator, Heart, Home, PawPrint, Scale, Stethoscope } from "lucide-react";
 import { PageTemplate } from "@/components/PageTemplate";
 import { useSEO } from "@/hooks/useSEO";
-import { CTA } from "@/lib/ctaCopy";
-import { Chapter, Container, ChapterHeader, ClosingCta, HeroActions } from "@/components/site/chapters";
-import { IconWell } from "@/components/visual/IconWell";
+import { ClosingCta } from "@/components/site/chapters";
+import "./directory.css";
 
-const industries = [
-  {
-    name: "Healthcare",
-    href: "/industries/healthcare",
-    description: "HIPAA-aligned operations, patient data protection, and insurance-ready controls.",
-    icon: Stethoscope,
-  },
-  {
-    name: "Law Firms",
-    href: "/industries/law-firms",
-    description: "Client privilege, ABA expectations, and secure collaboration for matters.",
-    icon: Scale,
-  },
-  {
-    name: "Accounting & Finance",
-    href: "/industries/accounting-finance",
-    description: "Tax-season resilience, IRS/FTC readiness, and locked-down financial data.",
-    icon: Calculator,
-  },
-  {
-    name: "Real Estate",
-    href: "/industries/real-estate",
-    description: "Wire-fraud defenses and transaction security for brokerages and teams.",
-    icon: Home,
-  },
-  {
-    name: "Nonprofits",
-    href: "/industries/nonprofits",
-    description: "Right-sized IT and security for mission-driven organizations.",
-    icon: Heart,
-  },
-  {
-    name: "Professional Services",
-    href: "/industries/professional-services",
-    description: "Client data protection and reliable operations for service firms.",
-    icon: Building2,
-  },
-  {
-    name: "Animal Hospitals",
-    href: "/industries/animal-hospitals",
-    description: "Practice systems, client records, and veterinary workflow continuity.",
-    icon: PawPrint,
-  },
-];
+const sectors = [
+  ["accounting-finance", "Accounting and finance", "Tax portals, seasonal access and client workpapers", "Who closes a preparer’s accounts after their final return?"],
+  ["healthcare", "Healthcare practices", "Patient records, scheduling and downtime plans", "How does check-in continue when the schedule disappears?"],
+  ["law-firms", "Law firms", "Matter files, remote access and settlement wires", "Who verifies a last-minute change to a settlement wire?"],
+  ["nonprofits", "Nonprofits", "Donor records, volunteers and event check-in", "Can volunteers still open a donor list after the event?"],
+  ["professional-services", "Professional services", "Project files and access across client sites", "Can a contractor see only the project they joined?"],
+  ["real-estate", "Real estate", "Listings, closing documents and payment changes", "What if a buyer receives a second closing link?"],
+  ["animal-hospitals", "Veterinary practices", "Imaging, practice software and vendor support", "Who follows a missing image from capture to exam room?"],
+] as const;
+
+const focusAreas = [
+  { label: "All industries", show: sectors.map(([slug]) => slug) },
+  { label: "Account access", show: ["accounting-finance", "nonprofits", "professional-services"] },
+  { label: "Payment changes", show: ["law-firms", "real-estate"] },
+  { label: "System outages", show: ["healthcare", "animal-hospitals"] },
+] as const;
 
 export default function IndustriesIndex() {
+  const [filter, setFilter] = useState(0);
+  const visible = sectors.filter(([slug]) => focusAreas[filter].show.some(item => item === slug));
   useSEO({
     title: "Industries We Serve",
-    description:
-      "Industry-specific managed IT and cybersecurity for Arizona healthcare, law, accounting, real estate, nonprofits, and professional services.",
+    description: "Explore managed IT and cybersecurity for Arizona law, healthcare, veterinary, finance, real estate, nonprofit and professional services teams.",
     canonical: "/industries",
   });
-
   return (
     <PageTemplate
       layout="chapters"
-      eyebrow="Industries · Arizona"
-      title="Industries We Serve"
-      subtitle="Security-first IT shaped around how your practice, firm, or organization actually works."
+      title="IT by industry"
+      subtitle="Choose the kind of work you do, or find a guide by the problem you need to solve."
       breadcrumbs={[{ label: "Industries" }]}
-      actions={<HeroActions primary={{ label: CTA.primary, href: "/book" }} />}
-    >
-      <Chapter plate="industries" tone="paper" seam={false} data-testid="section-industries">
-        <Container>
-          <ChapterHeader
-            tone="paper"
-            eyebrow="Choose your field"
-            title="Seven industries, one operating model"
-            lede="Each page covers the risks, controls, and evidence that matter for that kind of organization."
-          />
-          <ul className="grid gap-x-14 border-t border-[var(--de-paper-hairline)] md:grid-cols-2">
-            {industries.map((industry) => {
-              const Icon = industry.icon;
-              return (
-                <li key={industry.href} className="border-b border-[var(--de-paper-hairline)]">
-                  <Link
-                    href={industry.href}
-                    className="group -mx-3 flex items-start gap-5 rounded-lg px-3 py-6 transition-colors hover:bg-[#D3126A]/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899] md:py-7"
-                  >
-                    <IconWell icon={Icon} surface="light" className="shrink-0" />
-                    <span className="min-w-0 flex-1">
-                      <h2 className="font-heading text-xl font-semibold leading-snug text-[#1A1228]">{industry.name}</h2>
-                      <span className="mt-1.5 block text-base leading-relaxed text-[#3A3448]">{industry.description}</span>
-                      <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-de-magenta-paper-ink">
-                        View industry
-                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
+      actions={
+        <div className="fields-filter">
+          <h2>Find a guide</h2>
+          <div role="group" aria-label="Find examples by topic">
+            {focusAreas.map(({ label }, i) => (
+              <button type="button" key={label} aria-controls="fields" aria-pressed={filter === i}
+                onClick={() => setFilter(i)}>{label}<span aria-hidden="true">{focusAreas[i].show.length}</span></button>
+            ))}
+          </div>
+          <span role="status" className="sr-only">Showing {visible.length} industry guides.</span>
+        </div>
+      }
+      heroAsideOnMobile
+      heroAside={
+        <nav className="industry-directory" id="fields" aria-label="Industries" data-testid="section-industries">
+          <ul>
+            {visible.map(([slug, title, detail, example]) => (
+              <li key={slug}>
+                <Link href={"/industries/" + slug}>
+                  <strong>{title}</strong>
+                  <span>{filter === 0 ? example : detail}</span>
+                  <ChevronRight aria-hidden="true" size={22} />
+                </Link>
+              </li>
+            ))}
           </ul>
-        </Container>
-      </Chapter>
-
+          <Link className="industry-plans" href="/pricing">Compare plans and pricing</Link>
+        </nav>
+      }
+    >
       <ClosingCta
-        title="Not sure where you fit?"
-        lede="Start with a cyber risk assessment. We match the operating model to your environment before you buy."
-        primary={{ label: CTA.primary, href: "/book" }}
+        title="Work in another field?"
+        lede="Bring a question about your own business to a free, 30-minute call."
+        primary={{ label: "Book a 30-minute call", href: "/book" }}
       />
     </PageTemplate>
   );

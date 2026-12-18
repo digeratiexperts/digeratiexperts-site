@@ -1,21 +1,18 @@
+import { ServiceHeading } from "./ServiceHeading";
+import { ServiceDirectory } from "./ServiceTools";
 import { PageTemplate } from "@/components/PageTemplate";
 import {
   Chapter,
   Container,
-  ChapterHeader,
   ClosingCta,
-  FactStrip,
   FeatureGrid,
   HeroActions,
-  IndexedList,
-  buttonSecondary,
-  cardDark,
   textLinkClass,
 } from "@/components/site/chapters";
 import { 
-  CheckCircle, ArrowRight, Shield, Headphones, Wifi, Monitor, 
-  Activity, RefreshCw, Lock, Users, Cloud, FileCheck, Zap, 
-  BarChart3, Clock, Phone, Award, MapPin
+  ArrowRight, Shield, Headphones, Wifi, Monitor,
+  Activity, RefreshCw, Lock, Users, Cloud, FileCheck, Zap,
+  BarChart3, Award
 } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
 import { THIRD_LANE_NAME } from "@/data/offering";
@@ -44,32 +41,32 @@ const SolutionsIndex = () => {
     {
       icon: Headphones,
       title: "Service Desk & Support",
-      description: "Fast help for day-to-day issues, questions, and requests—plus escalation when it's more complex. Response targets are defined in your service agreement."
+      description: "The Service Desk tracks your request and coordinates follow-up. Your agreement sets response targets."
     },
     {
       icon: Wifi,
       title: "DE CoreStack Network",
-      description: "We review your router/firewall, Wi-Fi, and switches. Identify risks, provide upgrade timelines, and handle ongoing monitoring, updates, and security settings."
+      description: "Starting with Office, we manage your firewall, Wi-Fi and switches and identify equipment due for replacement."
     },
     {
       icon: Monitor,
       title: "Device & User Management",
-      description: "We manage users, devices, access, and standard configurations. Onboarding and offboarding handled securely and consistently."
+      description: "We set up devices and access for new employees, then update or remove permissions as roles change."
     },
     {
       icon: Activity,
       title: "Monitoring & Maintenance",
-      description: "Automated monitoring and alerting, plus proactive maintenance, to reduce downtime. We catch issues before they become problems."
+      description: "We monitor covered systems and investigate alerts according to your service agreement."
     },
     {
       icon: RefreshCw,
       title: "Updates & Patch Management",
-      description: "Operating systems and core apps kept current. Security patches deployed promptly to reduce vulnerability windows."
+      description: "We schedule operating system and application updates and check for missed patches."
     },
     {
       icon: Shield,
       title: "Security Settings Management",
-      description: "Baseline hardening and secure configuration management. Consistent security posture maintained over time."
+      description: "We review device settings against your agreed configuration and flag exceptions."
     }
   ];
 
@@ -83,13 +80,13 @@ const SolutionsIndex = () => {
     {
       icon: Zap,
       title: "Threat Detection & Response",
-      description: "Advanced EDR with behavioral analysis. We detect, contain, and remediate threats before damage occurs.",
+      description: "Advanced EDR with behavioral analysis. We investigate alerts and coordinate actions to limit disruption.",
       tier: "Business+"
     },
     {
       icon: Users,
       title: "Security Awareness Training",
-      description: "Ongoing phishing simulations and training to turn your staff into your first line of defense.",
+      description: "Staff practice spotting suspicious messages and reporting them to the right person.",
       tier: "Business+"
     },
     {
@@ -116,7 +113,7 @@ const SolutionsIndex = () => {
     {
       icon: Award,
       title: "Cyber Insurance Readiness",
-      description: "Documentation and controls that satisfy carrier requirements. Lower premiums, better coverage.",
+      description: "Organize documentation and answer questions from your insurance carrier. The carrier determines coverage and pricing.",
       tier: "Business+"
     },
     {
@@ -127,100 +124,59 @@ const SolutionsIndex = () => {
     }
   ];
 
-  const trustFacts = [
-    { icon: Lock, title: "Security alert monitoring", text: "24/7 MDR on Enterprise or as a paid add-on" },
-    { icon: MapPin, title: "Arizona local engineering team", text: "Chandler / East Valley operator" },
-    { icon: Shield, title: "8 blocks", text: "Assessed & protected" },
-    { icon: Activity, title: "RTO / RPO defined", text: "SLA commitments set in your agreement" },
-  ];
-
-  const whyFacts = [
-    { icon: Clock, value: "Assessment-led", label: "Engagement", description: "Prioritize before you buy" },
-    { icon: Shield, value: "Client-owned", label: "Access model", description: "Credentials & tenants stay yours" },
-    { icon: Phone, value: "Human support", label: "Service desk", description: "Accountable issue ownership" },
-    { icon: Award, value: "Security-first", label: "Operating model", description: "IT + cyber together" },
-  ];
-
-  const doorLink =
-    "group block rounded-xl border border-de-hairline bg-de-raised p-5 transition-colors hover:border-[#D3126A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899] md:p-6";
-
   return (
     <PageTemplate
       layout="chapters"
-      eyebrow="Complete IT & Security Solutions"
-      title="The ProActive Ecosystem"
-      subtitle="Everything your business needs to stay secure, productive, and compliant—all in one monthly subscription. No surprise bills. No nickel-and-diming. Just predictable, professional IT."
+      title="IT and cybersecurity services"
+      subtitle="Put us in charge of day-to-day IT, get extra help for your existing team or start with one project."
       showBackButton={false}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
           <HeroActions
-            primary={{ label: CTA.primary, href: "/book" }}
+            primary={{ label: "Book a 30-minute call", href: "/book?topic=proactive-ecosystem" }}
             secondary={{ label: CTA.secondary, href: CTA.secondaryHref }}
           />
         </div>
       }
+      heroAsideOnMobile
       heroAside={
-        <div className="space-y-4" data-testid="solutions-two-doors">
-          <a href="/solutions/proactive-ecosystem" className={doorLink}>
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-de-accent-ink">Door 1</p>
-            <h2 className="mt-2 font-heading text-xl font-semibold text-white">Handle Our IT</h2>
-            <p className="mt-2 text-sm leading-relaxed text-white/70">
-              Fully managed or co-managed. Starts with a required Cyber Risk Assessment.
-            </p>
+        <nav className="svc-doors" aria-label="Choose a relationship" data-testid="solutions-two-doors">
+          <a href="/solutions/proactive-ecosystem">
+            <strong>Ongoing support</strong>
+            Fully managed or co-managed IT starts with a Cyber Risk Assessment.
           </a>
-          <a href="/store" className={doorLink}>
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-de-accent-ink">Door 2</p>
-            <h2 className="mt-2 font-heading text-xl font-semibold text-white">Solve a Business Need</h2>
-            <p className="mt-2 text-sm leading-relaxed text-white/70">
-              Thirteen solution families, plus {THIRD_LANE_NAME} devices and licenses for teams under 30 users.
-            </p>
+          <a href="/store">
+            <strong>One project or purchase</strong>
+            Browse one-time projects and {THIRD_LANE_NAME} devices and licenses for teams under 30 users.
           </a>
-        </div>
+        </nav>
       }
     >
-      <FactStrip facts={trustFacts} label="Why businesses choose the ProActive Ecosystem" />
+      <section id="choose-service" className="bg-[#171721]">
+        <Container><ServiceDirectory /></Container>
+      </section>
 
       {/* Section fields follow the Homepage v2 role pattern (ink = decision, signal = how it works). */}
       <Chapter tone="ink" seam={false} data-testid="solutions-pricing">
         <Container>
-          <ChapterHeader
+          <ServiceHeading
             tone="well"
-            eyebrow="Operating models"
-            title="Four operating models. One matched to your environment"
-            lede="Baseline capabilities are shared. Network, backup, SOC, BCDR, and governance depth increase by fit — not because ProActive Office, Business, or Enterprise is universally “better.”"
+            title="Compare the four ProActive plans"
+            lede="Select a plan to see its services. The monthly minimum applies when the per-user total falls below that amount."
           />
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">
+          <ul className="svc-plans">
             {plans.map((plan) => (
-              <li
-                key={plan.name}
-                className={`${cardDark} flex flex-col p-6 transition-colors duration-200 hover:border-[#D3126A]/50`}
-                data-testid={`plan-${plan.name.toLowerCase()}`}
-              >
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-de-magenta-ink">
-                  {plan.name}
-                </p>
-                <h3 className="mt-2 font-heading text-xl font-semibold leading-tight text-white">{plan.tier}</h3>
-                <p className="mt-5 flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-mono text-4xl font-black tracking-tight text-white">${plan.price}</span>
-                  <span className="text-sm text-white/65">/ user / mo</span>
-                </p>
-                <p className="mt-4 text-sm leading-relaxed text-white/70">{plan.description}</p>
-                <ul className="mb-6 mt-5 flex-1 space-y-3 border-t border-[var(--de-hairline)] pt-5">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5">
-                      <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-de-accent-ink" aria-hidden="true" />
-                      <span className="text-sm text-white/80">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-                <a
-                  href="/book"
-                  className={`${buttonSecondary("well")} w-full`}
-                  data-testid={`button-get-${plan.name.toLowerCase()}`}
-                >
-                  {CTA.primaryShort}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
+              <li key={plan.name} data-testid={`plan-${plan.name.toLowerCase()}`}>
+                <div><h3>{plan.tier}</h3><a href={plan.learnMoreUrl}>Explore {plan.name}</a></div>
+                <div><strong>${plan.price}</strong> / user / mo<small className="mt-2 block">${plan.monthlyMinimum.toLocaleString("en-US")} monthly minimum</small></div>
+                <div>
+                  <p>{plan.description}</p>
+                  <details>
+                    <summary>Included services</summary>
+                    <ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
+                  </details>
+                </div>
+                <a href="/book?topic=proactive-ecosystem" data-testid={`button-get-${plan.name.toLowerCase()}`}>{CTA.primaryShort}</a>
               </li>
             ))}
           </ul>
@@ -232,16 +188,19 @@ const SolutionsIndex = () => {
 
       <Chapter tone="signal" data-testid="solutions-foundation">
         <Container>
-          <ChapterHeader
+          <ServiceHeading
             tone="paper"
-            eyebrow="Baseline vs depth"
-            title="What every model starts from"
-            lede="Service desk, endpoint foundation, identity guidance, and a documented environment are the baseline. DE CoreStack Network and endpoint backup typically arrive at Office. Security operations, awareness training, and BCDR posture typically arrive at Business. Unified posture reporting and deeper governance typically arrive at Enterprise."
+            title="Who looks after the office?"
+            lede="Every plan includes the Service Desk and managed security. Office adds managed networking and endpoint backup. Open a task to see what the work involves."
           />
-          <FeatureGrid
-            tone="paper"
-            items={foundationServices.map((s) => ({ icon: s.icon, title: s.title, text: s.description }))}
-          />
+          <div className="svc-responsibilities">
+            {foundationServices.map(({title,description}) => (
+              <details key={title}>
+                <summary>{title}</summary>
+                <p>{description}</p>
+              </details>
+            ))}
+          </div>
           <p className="mt-8 max-w-3xl text-base text-[#3A3448]">
             Weighing an AI budget against these basics?{" "}
             <a href="/solutions/efficiency-before-ai" className={textLinkClass("paper")} data-testid="link-efficiency-before-ai">
@@ -254,10 +213,9 @@ const SolutionsIndex = () => {
 
       <Chapter plate="ring" tone="well" data-testid="solutions-security">
         <Container>
-          <ChapterHeader
+          <ServiceHeading
             tone="well"
-            eyebrow="Security"
-            title="Security & Threat Containment"
+            title="What happens when an alert arrives?"
             lede="Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it. 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans."
           />
           <div className="mb-12">
@@ -273,36 +231,35 @@ const SolutionsIndex = () => {
 
       <Chapter tone="paper" data-testid="solutions-compliance">
         <Container>
-          <ChapterHeader
+          <ServiceHeading
             tone="paper"
-            eyebrow="Governance"
-            title="Compliance & Strategy"
-            lede="Governance, audit readiness, and executive IT guidance for regulated industries."
+            title="Preparing for a review"
+            lede="Start with the request from your insurer, auditor or leadership team. Identify the evidence you already have and what you need to collect."
           />
-          <FeatureGrid
-            tone="paper"
-            columns={2}
-            items={complianceServices.map((s) => ({ icon: s.icon, title: s.title, text: s.description, tag: s.tier }))}
-          />
+          <dl className="svc-review-list">
+            {complianceServices.map(({title, description, tier}) => (
+              <div key={title}><dt>{title}</dt><dd>{description}</dd><dd>{tier}</dd></div>
+            ))}
+          </dl>
         </Container>
       </Chapter>
-
       <Chapter tone="signal" data-testid="solutions-why">
         <Container>
-          <ChapterHeader tone="paper" eyebrow="Why DE" title="Why Arizona Businesses Choose Us" layout="stack" />
-          <IndexedList
-            tone="paper"
-            columns={2}
-            items={whyFacts.map((f) => ({ title: f.value, text: `${f.label}. ${f.description}` }))}
-          />
+          <div className="svc-foundation">
+            <h2>Who controls your accounts?</h2>
+            <div>
+              <p>Your company keeps ownership of its accounts and credentials. Our team in Chandler manages the work you approve and records response and recovery targets in your agreement.</p>
+              <a href="/about/client-bill-of-rights">Read your rights as a client</a>
+            </div>
+          </div>
         </Container>
       </Chapter>
 
       <ClosingCta
         tone="well"
-        title="Ready to get protected"
-        lede="Schedule a Cyber Risk Assessment to discuss your needs. No pressure, no obligation — honest advice about what your business actually needs."
-        primary={{ label: CTA.primary, href: "/book", testId: "button-conversion-assessment" }}
+        title="Which service should come first?"
+        lede="Bring your most pressing IT problem to a 30-minute conversation. We’ll discuss options and explain when an assessment is required."
+        primary={{ label: "Book a 30-minute call", href: "/book?topic=proactive-ecosystem", testId: "button-conversion-assessment" }}
       />
     </PageTemplate>
   );

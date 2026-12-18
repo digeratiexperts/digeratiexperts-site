@@ -1,3 +1,4 @@
+import { ServiceTier } from "@/pages/solutions/ServiceTier";
 import { PageTemplate } from "@/components/PageTemplate";
 import { useSEO } from "@/hooks/useSEO";
 import { XCircle } from "lucide-react";
@@ -9,12 +10,11 @@ import {
   ClosingCta,
   FeatureGrid,
   HeroActions,
-  HeroFacts,
   IndexedList,
   bodyClass,
 } from "@/components/site/chapters";
 import { CTA } from "@/lib/ctaCopy";
-import { pricing, formatPrice, formatUserPrice, type ProActiveTierKey } from "@/data/pricing";
+import { pricing, pricingTiers, formatPrice, formatUserPrice, type ProActiveTierKey } from "@/data/pricing";
 
 export interface TierPageConfig {
   id: string;
@@ -53,39 +53,15 @@ export function TierDetailTemplate({ config }: { config: TierPageConfig }) {
 
   const tier = (config.id in pricing ? pricing[config.id as ProActiveTierKey] : undefined) ?? undefined;
 
-  return (
-    <PageTemplate
-      layout="chapters"
-      eyebrow={config.heroBadge}
-      title={config.fullName}
-      subtitle={config.tagline}
-      breadcrumbs={[
-        { label: "Solutions", href: "/solutions" },
-        { label: config.fullName },
-      ]}
-      actions={
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <HeroActions
-            primary={{ label: CTA.primary, href: "/book" }}
-            secondary={{ label: CTA.secondary, href: "/pricing" }}
-          />
-        </div>
-      }
-      heroAside={
-        tier ? (
-          <HeroFacts
-            title="At a glance"
-            rows={[
-              { label: "Starts at", value: formatUserPrice(tier.id) },
-              { label: "Monthly minimum", value: `${formatPrice(tier.monthlyMinimum)}/mo` },
-              { label: "Best fit", value: tier.idealBuyer },
-            ]}
-            footnote="A fit-based operating model, not a ranking. Final pricing is confirmed after an assessment."
-          />
-        ) : undefined
-      }
-    >
-      <Chapter tone="well" seam={false}>
+  const outcomeTitles:Record<string,string> = {
+    it:"Day-to-day support for a smaller team",
+    office:"How the office stays connected",
+    business:"Keeping operations running through an incident",
+    enterprise:"Decisions your leadership can document",
+  };
+  const sections = {
+    overview: (
+      <Chapter key="overview" tone="well" seam={false}>
         <Container>
           <SplitRow
             lead={
@@ -104,7 +80,7 @@ export function TierDetailTemplate({ config }: { config: TierPageConfig }) {
           <div className="mt-14 border-t border-[var(--de-hairline)] pt-14">
             <SplitRow
               lead={
-                <ChapterHeader tone="well" layout="stack" eyebrow="Fit" title="Who It's For" className="mb-0" />
+                <ChapterHeader tone="well" layout="stack" eyebrow="Fit" title="Who this plan suits" className="mb-0" />
               }
             >
               <CheckList tone="well" columns={1} items={config.whoFor} />
@@ -112,17 +88,19 @@ export function TierDetailTemplate({ config }: { config: TierPageConfig }) {
           </div>
         </Container>
       </Chapter>
-
-      <Chapter tone="paper">
+    ),
+    outcomes: (
+      <Chapter key="outcomes" tone="paper">
         <Container>
-          <ChapterHeader tone="paper" eyebrow="Outcomes" title="What You Get" layout="stack" />
+          <ChapterHeader tone="paper" eyebrow="Outcomes" title={outcomeTitles[config.id] ?? "What you get"} layout="stack" />
           <IndexedList tone="paper" columns={2} items={config.outcomes.map((t) => ({ title: t }))} />
         </Container>
       </Chapter>
-
-      <Chapter tone="surface">
+    ),
+    scope: (
+      <Chapter key="scope" tone="surface">
         <Container>
-          <ChapterHeader tone="surface" eyebrow="Scope" title="What's Included" layout="stack" />
+          <ChapterHeader tone="surface" eyebrow="Scope" title={`What ProActive ${config.shortName} covers`} layout="stack" />
           <CheckList tone="surface" items={config.included} />
 
           {config.notIncluded && config.notIncluded.length > 0 && (
@@ -133,7 +111,7 @@ export function TierDetailTemplate({ config }: { config: TierPageConfig }) {
                     tone="surface"
                     layout="stack"
                     eyebrow="Boundaries"
-                    title="Not Included at This Level"
+                    title="What needs additional scope"
                     className="mb-0"
                   />
                 }
@@ -151,18 +129,20 @@ export function TierDetailTemplate({ config }: { config: TierPageConfig }) {
           )}
         </Container>
       </Chapter>
-
-      <Chapter tone="well">
+    ),
+    options: (
+      <Chapter key="options" tone="well">
         <Container>
-          <ChapterHeader tone="well" eyebrow="Options" title="Add-Ons & Upgrades" layout="stack" />
+          <ChapterHeader tone="well" eyebrow="Options" title="Options to discuss" layout="stack" />
           <FeatureGrid
             tone="well"
             items={config.addOnsOrUpgrades.map((a) => ({ title: a.label, text: a.desc }))}
           />
         </Container>
       </Chapter>
-
-      <Chapter tone="paper">
+    ),
+    reviews: (
+      <Chapter key="reviews" tone="paper">
         <Container>
           <SplitRow
             lead={
@@ -170,13 +150,61 @@ export function TierDetailTemplate({ config }: { config: TierPageConfig }) {
                 tone="paper"
                 layout="stack"
                 eyebrow="Cadence"
-                title="Reporting & Review Cadence"
+                title="When you review progress"
                 className="mb-0"
               />
             }
           >
             <p className="max-w-[62ch] text-lg leading-relaxed text-[#3A3448]">{config.reviewCadence}</p>
           </SplitRow>
+        </Container>
+      </Chapter>
+    ),
+  };
+  const readingOrders:Record<string,(keyof typeof sections)[]>={
+    it:["overview","outcomes","scope","options","reviews"],
+    office:["scope","outcomes","overview","reviews","options"],
+    business:["outcomes","scope","reviews","overview","options"],
+    enterprise:["reviews","scope","overview","outcomes","options"],
+  };
+  const order=readingOrders[config.id] ?? readingOrders.it;
+
+  return (
+    <PageTemplate
+      layout="chapters"
+      title={config.fullName}
+      subtitle={config.tagline}
+      breadcrumbs={[
+        { label: "Solutions", href: "/solutions" },
+        { label: config.fullName },
+      ]}
+      actions={
+        <div>
+          {tier && <p className="svc-tier-cost">
+            From <b>{formatUserPrice(tier.id)}</b> · {formatPrice(tier.monthlyMinimum)} monthly minimum
+            <small>Final pricing follows a Cyber Risk Assessment.</small>
+          </p>}
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+            <HeroActions
+              primary={{ label: CTA.primary, href: "/book" }}
+              secondary={{ label: CTA.secondary, href: "/pricing" }}
+            />
+          </div>
+        </div>
+      }
+      heroAsideOnMobile
+      heroAside={tier && <ServiceTier tier={tier}/>}
+    >
+      {tier && <section className="bg-[#191923]"><Container>
+        <div className="svc-tier-fit"><h2>{config.heroBadge}</h2><p>{tier.idealBuyer}</p></div>
+      </Container></section>}
+      {order.map(section => sections[section])}
+      <Chapter tone="paper">
+        <Container>
+          <h2 className="text-2xl font-bold text-[#191923]">Compare other plans</h2>
+          <nav className="svc-tier-links" aria-label="Other ProActive plans">
+            {pricingTiers.filter(other=>other.id!==config.id).map(other=><a key={other.id} href={other.learnMoreUrl}>{other.label}</a>)}
+          </nav>
         </Container>
       </Chapter>
 

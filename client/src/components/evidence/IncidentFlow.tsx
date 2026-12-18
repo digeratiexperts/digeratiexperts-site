@@ -125,7 +125,7 @@ export const IncidentFlow: React.FC<{ scenarios?: ScenarioDefinition[] }> = ({ s
           <div className="flex items-start gap-3 rounded-lg border border-[#D3126A]/25 bg-[#D3126A]/[0.06] p-4">
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#F04C97]" aria-hidden="true" />
             <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#F04C97]">Illustrative resolution</span>
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#FF92C4]">Illustrative resolution</span>
               <p className="mt-1 text-sm leading-relaxed text-white/85">{activeScenario.outcome}</p>
             </div>
           </div>

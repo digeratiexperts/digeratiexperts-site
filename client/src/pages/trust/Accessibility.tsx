@@ -5,10 +5,8 @@ import { PRIMARY_PHONE, formatAddressOneLine, hasPublicPhone, COMPANY } from "@/
 import {
   Chapter,
   Container,
-  ChapterHeader,
   ClosingCta,
   CheckList,
-  FeatureGrid,
   HeroActions,
   HeroFacts,
   Eyebrow,
@@ -57,7 +55,7 @@ export default function Accessibility() {
       layout="chapters"
       eyebrow="Trust · Accessibility"
       title="Accessibility Statement"
-      subtitle="Our Commitment to Digital Accessibility"
+      subtitle="If a page or form gets in your way, tell us what you were trying to do and where you got stuck."
       breadcrumbs={[{ label: "Trust", href: "/trust/trust-center" }, { label: "Accessibility" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -90,8 +88,7 @@ export default function Accessibility() {
         <Container>
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-5">
-              <Eyebrow tone="paper" className="mb-4">Our commitment</Eyebrow>
-              <h2 className="font-heading text-3xl font-semibold leading-tight tracking-[-0.02em] text-[#1A1228] md:text-4xl">Our Commitment</h2>
+              <h2 className="font-heading text-3xl font-semibold leading-tight tracking-[-0.02em] text-[#1A1228] md:text-4xl">Access to this site</h2>
               <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-[#3A3448]">
                 Digerati Experts is committed to ensuring digital accessibility for people with disabilities. We are
                 continually improving the user experience for everyone and applying the relevant accessibility standards.
@@ -111,7 +108,7 @@ export default function Accessibility() {
                 {supportedUsers.map((user) => {
                   const Icon = user.icon;
                   return (
-                    <li key={user.text} className="flex items-center gap-3 rounded-xl border border-[var(--de-paper-hairline)] bg-white p-4 text-[#1A1228]">
+                    <li key={user.text} className="flex items-center gap-3 py-1">
                       <Icon className="h-5 w-5 shrink-0 text-de-magenta-paper-ink" aria-hidden="true" />
                       <span className="text-sm">{user.text}</span>
                     </li>
@@ -127,15 +124,19 @@ export default function Accessibility() {
         <Container>
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
             <section className="lg:col-span-6">
-              <Eyebrow tone="well" className="mb-4">In the build</Eyebrow>
+              <Eyebrow tone="well" className="mb-4">Using this site</Eyebrow>
               <h2 className="font-heading text-2xl font-semibold text-white md:text-3xl">Accessibility Features</h2>
               <p className="mb-6 mt-4 text-base text-white/70">Our website includes the following accessibility features:</p>
               <CheckList tone="well" columns={1} items={accessibilityFeatures} />
             </section>
             <section className="lg:col-span-6">
               <Eyebrow tone="well" className="mb-4">Assistive technology</Eyebrow>
-              <h2 className="mb-6 font-heading text-2xl font-semibold text-white md:text-3xl">Compatible Assistive Technologies</h2>
-              <FeatureGrid tone="well" columns={2} items={assistiveTech.map((t) => ({ icon: t.icon, title: t.name }))} />
+              <h2 className="mb-6 font-heading text-2xl font-semibold text-white md:text-3xl">Ways to navigate</h2>
+              <ul className="de-assistive-list">
+                {assistiveTech.map(({ icon: Icon, name }) => (
+                  <li key={name}><Icon size={20} aria-hidden />{name}</li>
+                ))}
+              </ul>
             </section>
           </div>
         </Container>

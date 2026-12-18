@@ -1,15 +1,14 @@
 import { PageTemplate } from "@/components/PageTemplate";
-import { Shield, Clock, RefreshCw, Zap, Phone } from "lucide-react";
+import { Shield, Monitor, Phone } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
 import { PRIMARY_PHONE } from "@/data/companyContact";
+import { REMOTE_SUPPORT_HREF } from "@/lib/portalUrls";
 import {
   Chapter,
   Container,
   ChapterHeader,
   ClosingCta,
   CheckList,
-  FactStrip,
-  FeatureGrid,
   HeroActions,
   HeroFacts,
   StepRail,
@@ -25,62 +24,60 @@ export default function RemoteSupport() {
   });
 
   const features = [
-    { icon: Clock, title: "Instant Connection", points: ["Connect in under 2 minutes", "No software required", "Windows, Mac, Linux"] },
-    { icon: Shield, title: "Secure & Encrypted", points: ["End-to-end encryption", "Session recording", "HIPAA-aligned session controls"] },
-    { icon: RefreshCw, title: "Screen Sharing", points: ["Full control capability", "Multi-monitor support", "File transfer included"] },
-    { icon: Zap, title: "Emergency Incident Response", points: ["Emergency incident response for active clients, as stated in your signed agreement", "15-minute response for critical issues, per our SLA", "Senior engineer escalation"] },
+    { icon: Shield, title: "Check the invitation", points: [
+      "Use the session code or link from the technician you contacted.",
+      "If someone called unexpectedly, stop and call Digerati Experts directly.",
+      "Keep passwords and one-time verification codes private.",
+    ] },
+    { icon: Monitor, title: "Prepare your screen", points: [
+      "Close private records, inboxes and unrelated applications.",
+      "Keep the affected device nearby and describe what you were trying to do.",
+      "Ask the technician to explain each permission before you approve it.",
+    ] },
   ];
 
   const steps = [
-    { title: "Request Support", text: "Submit ticket or call our MSP team", meta: "< 1 min" },
-    { title: "Share Access", text: "Secure connection established instantly", meta: "< 2 mins" },
-    { title: "We Fix It", text: "Expert technicians resolve your issue", meta: "Fast" },
+    { title: "Contact support", text: "Open a ticket or call our team to arrange a session." },
+    { title: "Confirm your technician", text: "Use the session details from the technician you contacted. Never grant access to an unexpected caller." },
+    { title: "Review the fix", text: "Test the affected task together and disconnect when you’re finished." },
   ];
 
   return (
     <PageTemplate
       layout="chapters"
       eyebrow="Support · Remote Support"
-      title="Remote Support"
-      subtitle="Instant, secure remote assistance from our expert MSP technicians"
+      title="Join a remote session."
+      subtitle="Only join a session you arranged with a Digerati Experts technician. If you received an unexpected invitation, call us first."
       breadcrumbs={[{ label: "Support", href: "/about/support" }, { label: "Remote Support" }]}
       actions={
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="flex flex-col flex-wrap gap-3 sm:flex-row">
           <HeroActions
-            primary={{ label: "Start remote support (opens Zoho)", href: "https://assist.zoho.com/", testId: "button-zoho-assist-hero" }}
-            secondary={{ label: "Submit Support Request", href: "/support/submit-ticket" }}
+            primary={{ label: "Join in Zoho Assist", href: REMOTE_SUPPORT_HREF, testId: "button-zoho-assist-hero" }}
+            secondary={{ label: "Open a ticket", href: "/support/submit-ticket" }}
           />
+          <PhoneLink className="inline-flex min-h-11 items-center justify-center font-semibold text-[#a00049] underline underline-offset-4 lg:hidden">
+            Call {PRIMARY_PHONE.display}
+          </PhoneLink>
         </div>
       }
       heroAside={
         <HeroFacts
-          title="Session facts"
+          title="Which option should I use?"
           rows={[
-            { label: "Connection", value: "2 mins typical" },
-            { label: "Critical response", value: "15 min (SLA)" },
-            { label: "Emergency incident response", value: "Active clients, per signed agreement" },
-            { label: "Sessions", value: "Encrypted" },
+            { label: "Have a code", value: "Join the session in Zoho Assist" },
+            { label: "No appointment", value: "Open a support ticket first" },
+            { label: "Urgent outage", value: <PhoneLink className="underline underline-offset-4">Call {PRIMARY_PHONE.display}</PhoneLink> },
           ]}
         />
       }
     >
-      <FactStrip
-        label="Remote support at a glance"
-        facts={[
-          { title: "2 mins", text: "Typical connection time" },
-          { title: "15 min", text: "Critical response (SLA)" },
-          { title: "Active clients", text: "Emergency incident response, as stated in your signed agreement" },
-          { title: "Encrypted", text: "Remote support sessions" },
-        ]}
-      />
-
       <Chapter tone="well" seam={false}>
         <Container>
           <ChapterHeader
             tone="well"
-            eyebrow="How it works"
-            title="How Remote Support Works"
-            lede="When issues arise, our MSP technicians can securely access your systems to diagnose and resolve problems in minutes. No downtime, no delays."
+            eyebrow="Before connecting"
+            title="Stay in control of what you share."
+            lede="Check who you’re speaking with and what will be visible on your screen."
           />
           <ul className="grid gap-4 md:grid-cols-2 md:gap-5">
             {features.map((feature) => (
@@ -96,19 +93,19 @@ export default function RemoteSupport() {
 
       <Chapter tone="paper">
         <Container>
-          <ChapterHeader tone="paper" eyebrow="Process" title="Simple 3-Step Process" />
+          <ChapterHeader tone="paper" eyebrow="Process" title="From request to disconnect" />
           <StepRail tone="paper" steps={steps} />
         </Container>
       </Chapter>
 
       <ClosingCta
         tone="well"
-        eyebrow="Right now"
-        title="Need Immediate Help?"
-        lede="Join a secure remote support session with our MSP technicians, or open a ticket if you need us to reach out."
+        eyebrow="Remote support"
+        title="Ready to connect?"
+        lede="Use the code your technician provided. If you have trouble joining, call us or open a ticket."
         showPhone={false}
-        primary={{ label: "Start remote support (opens Zoho)", href: "https://assist.zoho.com/", testId: "button-zoho-assist-remote" }}
-        secondary={{ label: "Submit Support Request", href: "/support/submit-ticket", testId: "button-submit-ticket-remote" }}
+        primary={{ label: "Join in Zoho Assist", href: REMOTE_SUPPORT_HREF, testId: "button-zoho-assist-remote" }}
+        secondary={{ label: "Open a ticket", href: "/support/submit-ticket", testId: "button-submit-ticket-remote" }}
       />
       <Chapter tone="well" compact seam={false}>
         <Container>
@@ -117,7 +114,7 @@ export default function RemoteSupport() {
             data-testid="button-call-remote"
           >
             <Phone className="h-5 w-5" aria-hidden="true" />
-            Call Support
+            Call {PRIMARY_PHONE.display}
           </PhoneLink>
         </Container>
       </Chapter>

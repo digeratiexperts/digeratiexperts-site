@@ -1,7 +1,7 @@
 import { PageTemplate } from "@/components/PageTemplate";
 import { Chapter, Container, ClosingCta, CheckList, Eyebrow, FactStrip, HeroActions } from "@/components/site/chapters";
 import { useSEO } from "@/hooks/useSEO";
-import { PRIMARY_PHONE, phoneAction, hasPublicPhone } from "@/data/companyContact";
+import { PRIMARY_PHONE, phoneAction } from "@/data/companyContact";
 import { CTA } from "@/lib/ctaCopy";
 import {
   PUBLIC_GUARANTEE_BADGE,
@@ -75,7 +75,7 @@ export default function Guarantee() {
                 <span className={em}>MSA Section 6.5</span>.
               </p>
 
-              <div className="mt-8 max-w-[68ch] rounded-xl border border-[var(--de-paper-hairline)] border-l-4 border-l-[#D3126A] bg-white p-6 md:p-8">
+              <div className="mt-8 max-w-[68ch] rounded-lg border border-[var(--de-paper-hairline)] bg-white p-6 md:p-8">
                 <p className="leading-relaxed text-[#1A1228]">{PUBLIC_GUARANTEE_FULL}</p>
                 <p className="mt-5 leading-relaxed text-[#3A3448]">
                   We put our <span className={strong}>own managed-service fees</span> on the line in writing
@@ -103,7 +103,7 @@ export default function Guarantee() {
       <ClosingCta
         tone="well"
         eyebrow="Talk to us"
-        title={`${hasPublicPhone() ? "Call" : "Talk to"} us today to see what Elite IT & Cybersecurity is all about`}
+        title="Does the guarantee cover your order?"
         showPhone={false}
         primary={phoneAction(PRIMARY_PHONE.display, "link-phone") ?? { label: "Contact us", href: "/contact", testId: "link-contact" }}
         secondary={{ label: "Client Bill of Rights", href: "/about/client-bill-of-rights", testId: "link-bill-of-rights" }}

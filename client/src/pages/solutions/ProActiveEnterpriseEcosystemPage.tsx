@@ -11,9 +11,9 @@ const config: TierPageConfig = {
   seoDescription:
     `Governance-grade managed security for Arizona organizations. Starts at ${formatUserPrice("enterprise")} with a ${formatPrice(pricing.enterprise.monthlyMin)}/mo minimum. Unified Security Posture, advanced compliance/risk reporting, custom BCDR, and quarterly executive reviews. Custom after assessment.`,
   heroBadge: "Governance & mature security",
-  tagline: "Governance-grade managed security — for organizations where risk reports go to the board.",
+  tagline: "Bring incident response, recovery planning and security reporting to the board each quarter.",
   positioning:
-    "ProActive Enterprise is the package we deploy when an organization has outgrown standard managed security and needs a unified, governed, and reportable security operating model. We extend the Business stack with cross-tool posture correlation, advanced compliance and risk reporting against the frameworks you actually have to defend, custom backup and BCDR architecture, and a quarterly executive review cadence with vCIO and vCISO involvement. Engagements are scoped, documented, and tied to specific outcomes — not packaged feature counts.",
+    "Enterprise adds reporting across your security tools, custom recovery planning and quarterly reviews with your vCIO and vCISO. Leadership can see where the organization needs to test a recovery plan, address a compliance finding or make a budget decision.",
   whoFor: [
     "Organizations with regulated data and active framework exposure (HIPAA, CMMC L2, PCI, SOC 2, NIST CSF, cyber insurance attestation regimes)",
     "Companies with internal IT or compliance staff that need a managed security partner operating at their level",

@@ -58,7 +58,7 @@ export default function Press() {
         <Container>
           <div className="border-t border-[var(--de-paper-hairline)]">
             <section className="grid gap-5 border-b border-[var(--de-paper-hairline)] py-8 lg:grid-cols-12 lg:gap-14 lg:py-10">
-              <h2 className="font-heading text-2xl font-semibold text-[#1A1228] lg:col-span-4">Boilerplate</h2>
+              <h2 className="font-heading text-2xl font-semibold text-[#1A1228] lg:col-span-4">Company description</h2>
               <p className="max-w-[68ch] rounded-xl border border-[var(--de-paper-hairline)] bg-white p-6 leading-relaxed text-[#3A3448] lg:col-span-8">
                 Digerati Experts is an Arizona-based managed IT and managed security provider helping
                 small and mid-size organizations protect operations, patient and client data, and
@@ -103,7 +103,7 @@ export default function Press() {
         <Container>
           <div className="border-t border-[var(--de-hairline)]">
             <section className="grid gap-5 border-b border-[var(--de-hairline)] py-8 lg:grid-cols-12 lg:gap-14 lg:py-10">
-              <h2 className="font-heading text-2xl font-semibold text-white lg:col-span-4">Linkable resources</h2>
+              <h2 className="font-heading text-2xl font-semibold text-white lg:col-span-4">Sources for your story</h2>
               <ul className="list-disc space-y-2 pl-5 text-white/80 lg:col-span-8">
                 <li>
                   <Link href="/resources/case-studies" className="text-de-magenta-ink underline decoration-de-magenta-ink/50 underline-offset-4 hover:decoration-de-magenta-ink">

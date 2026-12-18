@@ -1,6 +1,7 @@
-import { Check } from "lucide-react";
+import { useState } from "react";
+import { Check, ChevronDown, Printer } from "lucide-react";
 import { PageTemplate } from "@/components/PageTemplate";
-import { Chapter, Container, ClosingCta, HeroActions } from "@/components/site/chapters";
+import { Chapter, Container, ClosingCta } from "@/components/site/chapters";
 import { useSEO } from "@/hooks/useSEO";
 import { CTA } from "@/lib/ctaCopy";
 import { COMPANY, PRIMARY_PHONE, phoneAction, hasPublicPhone } from "@/data/companyContact";
@@ -29,6 +30,8 @@ const questions = [
   "Are they experienced with your line-of-business apps and own vendor coordination end-to-end?"
 ];
 
+const labels = ["Company A", "Company B", "Company C"];
+
 export default function TwentyOneQuestions() {
   useSEO({
     title: "21 Questions Before Hiring an IT Company",
@@ -37,97 +40,118 @@ export default function TwentyOneQuestions() {
     canonical: "/about/21-questions",
   });
 
-  const th = "border border-[var(--de-paper-hairline)] p-4 text-center text-sm font-semibold text-[#1A1228]";
+  const [names, setNames] = useState(labels.map(() => ""));
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [confirmReset, setConfirmReset] = useState(false);
+  const reviewed = questions.filter((_, row) => labels.some((_, col) => !!answers[`${row}-${col}`])).length;
+  const provider = (col: number) => names[col].trim() || labels[col];
 
   return (
     <PageTemplate
       layout="chapters"
-      eyebrow="Elite IT & Cybersecurity for Phoenix Businesses"
-      title="21 Questions You MUST Ask Before Hiring An IT Support Company"
-      subtitle="A modern MSP is identity-first, security-led, and business-aligned. Use this chart to compare the real difference."
+      eyebrow="Provider comparison worksheet"
+      title="21 questions to ask an IT provider"
+      subtitle="Compare up to three providers with Digerati Experts. Record what each company confirms and flag anything you still need in writing."
       breadcrumbs={[{ label: "About" }, { label: "21 Questions" }]}
       actions={
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <HeroActions
-            primary={{ label: CTA.primary, href: "/book" }}
-            secondary={phoneAction(`Call ${PRIMARY_PHONE.display}`)}
-          />
-        </div>
+        <>
+          <button type="button" className="de-print-sheet" onClick={() => window.print()}>
+            <Printer size={19} aria-hidden />Print comparison
+          </button>
+          <a href="#provider-checklist" className="de-sheet-jump">Start comparing</a>
+        </>
       }
     >
-      <Chapter tone="paper" seam={false}>
+      <Chapter tone="paper" seam={false} id="provider-checklist" className="de-provider-sheet">
         <Container>
-          <p className="mb-3 text-sm text-black/60 md:hidden">Swipe sideways to compare companies.</p>
-          <div
-            className="overflow-x-auto rounded-xl border border-[var(--de-paper-hairline)] bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899]"
-            tabIndex={0}
-            role="region"
-            aria-label="21 questions comparison table"
-          >
-            <table className="w-full min-w-[800px] border-collapse" data-testid="comparison-table">
-              <thead>
-                <tr>
-                  <th className={`${th} w-[45%] bg-[#F4F1EA] text-left`}>Critical Question</th>
-                  <th className={`${th} w-[13.75%]`}>
-                    Company A<br />
-                    <span className="text-black/45">_______</span>
-                  </th>
-                  <th className={`${th} w-[13.75%]`}>
-                    Company B<br />
-                    <span className="text-black/45">_______</span>
-                  </th>
-                  <th className={`${th} w-[13.75%]`}>
-                    Company C<br />
-                    <span className="text-black/45">_______</span>
-                  </th>
-                  <th className={`${th} w-[13.75%] border-b-2 border-b-[#D3126A] bg-[#FBEAF2] text-de-magenta-paper-ink`}>
-                    DIGERATI
-                    <br />
-                    EXPERTS
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {questions.map((question, index) => (
-                  <tr key={question} className={index % 2 === 0 ? "bg-white" : "bg-[#FAF8F4]"}>
-                    <td
-                      className="border border-[var(--de-paper-hairline)] p-4 text-sm font-medium leading-relaxed text-[#1A1228]"
-                      data-testid={`question-${index}`}
-                    >
-                      <span className="mr-2 font-mono text-xs text-black/50">{String(index + 1).padStart(2, "0")}</span>
-                      {question}
-                    </td>
-                    <td className="border border-[var(--de-paper-hairline)] p-4" />
-                    <td className="border border-[var(--de-paper-hairline)] p-4" />
-                    <td className="border border-[var(--de-paper-hairline)] p-4" />
-                    <td className="border border-[var(--de-paper-hairline)] bg-[#FBEAF2]/60 p-4 text-center">
-                      {index === 17 ? (
-                        <span className="block text-xs font-bold leading-tight text-de-magenta-paper-ink" data-testid="special-note">
-                          Chandler-based<br />& US Only!
-                        </span>
-                      ) : (
-                        <Check className="mx-auto h-6 w-6 text-de-magenta-paper-ink" strokeWidth={3} data-testid={`check-${index}`} />
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="de-sheet-tools">
+            <div>
+              <h2>Who are you comparing?</h2>
+              <p>Entries stay on this page. Print a copy before leaving.</p>
+            </div>
+            <div>
+              <output>{reviewed} of {questions.length} questions reviewed</output>
+              {confirmReset ? (
+                <>
+                  <button type="button" onClick={() => {
+                    setNames(labels.map(() => ""));
+                    setAnswers({});
+                    setConfirmReset(false);
+                  }}>Clear all entries</button>
+                  <button type="button" onClick={() => setConfirmReset(false)}>Cancel</button>
+                </>
+              ) : (
+                <button type="button" disabled={!reviewed && !names.some(Boolean)} onClick={() => setConfirmReset(true)}>Reset</button>
+              )}
+            </div>
           </div>
+          <div className="de-provider-names">
+            {labels.map((name, col) => (
+              <label key={name}>
+                {name}
+                <input type="text" autoComplete="off" value={names[col]} placeholder="Provider name" maxLength={38}
+                  onChange={({ target }) => setNames((current) => current.map((value, i) => i === col ? target.value : value))} />
+              </label>
+            ))}
+          </div>
+          <table data-testid="comparison-table" aria-label="21 questions comparison table">
+            <thead>
+              <tr>
+                <th scope="col">Question</th>
+                {labels.map((label, col) => <th key={label} scope="col">{provider(col)}</th>)}
+                <th scope="col">Digerati Experts</th>
+              </tr>
+            </thead>
+            <tbody>
+              {questions.map((question, index) => (
+                <tr key={question}>
+                  <th scope="row" data-testid={`question-${index}`}>
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    {question}
+                  </th>
+                  {labels.map((label, col) => {
+                    const key = `${index}-${col}`;
+                    const answer = answers[key] ?? "";
+                    return (
+                      <td key={label}>
+                        <span className="de-mobile-provider">{provider(col)}</span>
+                        <div className="de-answer">
+                          <select value={answer} aria-label={`${provider(col)}, question ${index + 1}`}
+                            onChange={({ target }) => setAnswers((current) => ({ ...current, [key]: target.value }))}>
+                            <option value="">—</option>
+                            <option>Yes</option>
+                            <option>No</option>
+                            <option>Verify</option>
+                          </select>
+                          <ChevronDown size={16} aria-hidden />
+                          <span className="de-print-answer">{answer}</span>
+                        </div>
+                      </td>
+                    );
+                  })}
+                  <td>
+                    <span className="de-mobile-provider">Digerati Experts</span>
+                    {index === 17 ? (
+                      <span data-testid="special-note">Chandler-based &amp; US only</span>
+                    ) : (
+                      <span><Check className="mx-auto" strokeWidth={3} aria-hidden data-testid={`check-${index}`} /><span className="sr-only">Yes</span></span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <button type="button" className="de-print-sheet" onClick={() => window.print()}>
+            <Printer size={19} aria-hidden />Print comparison
+          </button>
         </Container>
       </Chapter>
 
       <div data-testid="heading-cta">
         <ClosingCta
           tone="well"
-          title="Ready to experience the Digerati Experts difference?"
-          lede={
-            <>
-              Call now for your FREE 30-Day Risk-Free Pilot.
-              <br />
-              Serving Phoenix, Scottsdale, Tempe, Chandler, Mesa &amp; Surrounding Areas
-            </>
-          }
+          title="What still needs an answer?"
+          lede="Bring your comparison to a 30-minute call. We’ll walk through your open questions and show you where to check the terms in writing."
           primary={{ label: CTA.primary, href: "/book", testId: "button-schedule" }}
           secondary={phoneAction(PRIMARY_PHONE.display, "link-phone")}
         />
