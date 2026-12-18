@@ -44,6 +44,7 @@ import { useStoreAuth } from "@/hooks/useStoreAuth";
 import { StoreClientBar } from "@/components/store/StoreClientBar";
 import { StorePageAtmosphere } from "@/components/store/StorePageAtmosphere";
 import { ProductMedia } from "@/components/store/ProductMedia";
+import { HubAvailabilityStatus } from "@/components/store/HubAvailabilityStatus";
 import {
   ConfigureProductDrawer,
   type ConfigureConfirmPayload,
@@ -266,6 +267,7 @@ const ProductDetail = () => {
               <p className="mb-3 text-lg font-medium leading-relaxed text-white/85">
                 {getOutcomeLead(product)}
               </p>
+              <HubAvailabilityStatus siteSku={product.sku} className="mb-3 text-sm text-white/70" testId="product-availability" />
               {solutionChips.length > 0 && (
                 <div className="mb-4 flex flex-wrap gap-2" aria-label="Solution status">
                   {solutionChips.map((chip) => (
