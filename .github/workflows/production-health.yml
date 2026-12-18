@@ -13,12 +13,11 @@
 # the server's own token; this probe reads it so a dead token opens an issue
 # the same way a dropped database does.
 #
-# Cost note: every scheduled run bills at least one Actions minute, and the
-# account's Actions budget has "stop usage" enabled — an over-run would block
-# production deploys, so the interval is deliberately conservative. Hourly is
-# ~720 billed minutes a month (it was every 30 minutes, ~1,440, until
-# 2026-10-14). Halve the interval and you double that; change the cron below
-# if the trade-off should be different.
+# This probe runs on the de-pc self-hosted runner (SITE_CI_RUNS_ON), so the
+# hourly schedule no longer consumes GitHub-hosted Actions minutes. The interval
+# was set to hourly on 2026-10-14 (it was every 30 minutes before that) when
+# every run billed at least one hosted minute and an over-run could block
+# production deploys. Revisit the cron below if a tighter interval is useful.
 name: Production health
 
 on:
@@ -38,7 +37,7 @@ concurrency:
 jobs:
   probe:
     name: Probe production runtime health
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.SITE_CI_RUNS_ON) }}
     permissions:
       contents: read
       issues: write
