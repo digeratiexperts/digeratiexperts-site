@@ -616,7 +616,7 @@ function PricingView({ search }: { search: string }) {
       </Chapter>
 
       {/* Relocated from homepage — keep tools, deepen pricing page */}
-      <Chapter plate="pricing" tone="well" aria-label="Pricing calculators">
+      <Chapter tone="well" aria-label="Pricing calculators">
         <Container>
           <ChapterHeader
             tone="well"

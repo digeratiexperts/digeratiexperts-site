@@ -21,18 +21,10 @@ export default function Homepage() {
       <OrganizationJsonLd />
       <WebSiteJsonLd />
       <svg xmlns="http://www.w3.org/2000/svg" className="definitions" aria-hidden="true" width="0" height="0">
-        <symbol id="down" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></symbol>
         <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
         <symbol id="laptop" viewBox="0 0 48 48"><rect x="7" y="8" width="34" height="23" rx="2.5"/><path d="M3 35h42a4.5 4.5 0 0 1-4.5 4.5h-33A4.5 4.5 0 0 1 3 35Z M20 35h8"/></symbol>
         <symbol id="shield" viewBox="0 0 48 48"><path d="M24 3Q15 9 7 10v13q0 12 17 21 17-9 17-21V10Q32 9 24 3Z M16 23l6 6 11-12"/></symbol>
         <symbol id="arizona" viewBox="0 0 48 48"><path d="m12 4 27 1-1 39h-7L5 34l3-4-1-4 4-5-3-5 1-7 3 1Z"/></symbol>
-        <symbol id="monitor" viewBox="0 0 48 48"><rect x="3" y="6" width="42" height="28" rx="3"/><path d="M24 34v8m-9 0h18"/></symbol>
-        <symbol id="people" viewBox="0 0 48 48"><circle cx="24" cy="13" r="6.5"/><circle cx="9" cy="19" r="4.6"/><circle cx="39" cy="19" r="4.6"/><path d="M12 40v-3a12 12 0 0 1 24 0v3M2 36v-2q0-7 8-7m36 9v-2q0-7-8-7"/></symbol>
-        <symbol id="layers" viewBox="0 0 48 48"><path d="m24 4 21 10-21 10L3 14 24 4Z M8 21l-5 3 21 10 21-10-5-3m-32 10-5 3 21 10 21-10-5-3"/></symbol>
-        <symbol id="law" viewBox="0 0 48 48"><path d="M24 3v39M6 10h36M14 42h20M10 10 2 28h16Zm28 0-8 18h16ZM2 28q8 12 16 0M30 28q8 12 16 0"/></symbol>
-        <symbol id="calculator" viewBox="0 0 48 48"><rect x="9" y="3" width="30" height="42" rx="4"/><path d="M15 9h18v7H15zM16 23h1m7 0h1m7 0h1M16 30h1m7 0h1m7 0h1M16 37h1m7 0h1m7-7v7"/></symbol>
-        <symbol id="health" viewBox="0 0 48 48"><path d="M18 4h12v14h14v12H30v14H18V30H4V18h14z"/></symbol>
-        <symbol id="house" viewBox="0 0 48 48"><path d="m3 22 21-18 21 18M9 18v25h10V29h10v14h10V18"/></symbol>
       </svg>
       <main id="main-content" tabIndex={-1}>
         <section aria-labelledby="title" className="hero">
@@ -55,27 +47,7 @@ export default function Homepage() {
             <div><svg aria-hidden="true"><use href="#arizona"/></svg><div><h2>Arizona-focused support</h2><p>Speak directly with our founder in Chandler, Arizona.</p></div></div>
           </div>
         </section>
-        <section className="services wrap" id="services" aria-labelledby="help">
-          <h2 id="help">How can we help?</h2>
-          <div className="offers">
-            <a href="/solutions/managed-it-support">
-              <svg aria-hidden="true"><use href="#monitor"/></svg>
-              <div><h3>Fully managed IT</h3><p>One team for your help desk, network and security.</p>
-                <span className="route">Explore managed IT <svg aria-hidden="true"><use href="#right"/></svg></span></div>
-            </a>
-            <a href="/solutions/co-managed-it">
-              <svg aria-hidden="true"><use href="#people"/></svg>
-              <div><h3>Co-managed IT</h3><p>Add security expertise to your in&#8209;house IT team.</p>
-                <span className="route">Explore co-managed IT <svg aria-hidden="true"><use href="#right"/></svg></span></div>
-            </a>
-            <a href="/store/solutions/endpoint-devices">
-              <svg aria-hidden="true"><use href="#layers"/></svg>
-              <div><h3>Ready-to-Work IT</h3><p>Get laptops configured before a new hire starts.</p>
-                <span className="route">Visit the store <svg aria-hidden="true"><use href="#right"/></svg></span></div>
-            </a>
-          </div>
-        </section>
-        <DecisionGuide />
+        <div id="services"><DecisionGuide /></div>
         <section className="assessment" id="assessment" aria-labelledby="sample-heading">
           <div className="report-picture" role="img" aria-label="Sample Digerati Experts Cyber Risk Assessment report">
             <div className="book"><div className="imprint"><img src={DE_LOGO_REVERSE} alt="" width="2048" height="776" /></div></div>
@@ -86,20 +58,26 @@ export default function Homepage() {
             <a className="route" data-testid="link-hero-sample-report" href="/resources/reports/cyber-risk-assessment-sample">View a sample report <svg aria-hidden="true"><use href="#right"/></svg></a>
           </div>
         </section>
-        <section className="sectors wrap" id="industries" aria-labelledby="sector-heading">
-          <header className="de-sector-index"><h2 id="sector-heading">Who we serve</h2><a href="/industries">All industries <svg aria-hidden="true"><use href="#right"/></svg></a></header>
-          <div>
-            <a href="/industries/law-firms"><svg aria-hidden="true"><use href="#law"/></svg>Law firms</a>
-            <a href="/industries/accounting-finance"><svg aria-hidden="true"><use href="#calculator"/></svg>Accounting firms</a>
-            <a href="/industries/healthcare"><svg aria-hidden="true"><use href="#health"/></svg>Healthcare<br />practices</a>
-            <a href="/industries/real-estate"><svg aria-hidden="true"><use href="#house"/></svg>Real estate<br />firms</a>
+        <section className="de-practices" id="industries" aria-labelledby="sector-heading">
+          <div className="de-frame">
+            <div>
+              <h2 id="sector-heading">Who we serve</h2>
+              <a href="/industries">Explore all industries <svg aria-hidden="true"><use href="#right"/></svg></a>
+            </div>
+            <nav aria-label="Industry guides">
+              <a href="/industries/law-firms">Law firms</a>
+              <a href="/industries/accounting-finance">Accounting firms</a>
+              <a href="/industries/healthcare">Healthcare practices</a>
+              <a href="/industries/animal-hospitals">Animal hospitals</a>
+              <a href="/industries/real-estate">Real estate firms</a>
+              <a href="/industries/nonprofits">Nonprofits</a>
+            </nav>
           </div>
         </section>
         <Founder />
         <section className="closing" aria-labelledby="talk">
-          <div className="ribbons" aria-hidden="true"></div>
           <div className="wrap">
-            <h2 id="talk">Let’s talk about<br />your IT.</h2>
+            <h2 id="talk">Let’s talk about your IT.</h2>
             <a className="btn" href="/book">Get an assessment</a>
           </div>
         </section>

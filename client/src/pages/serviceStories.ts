@@ -74,9 +74,9 @@ export const stories: Record<string, ServiceStory> = {
     opener: "A team can practice this decision without moving any money. The exercise follows the request from the inbox to the person authorized to approve it.",
     record: "Training exercise",
     phases: [
-      ["Spot the decision", "Ask the accounts team which part of the message would make them pause before changing a payment record.", "Scenario · New payment instructions"],
-      ["Practice reporting", "Walk through the firm’s existing reporting process and identify the person responsible for verifying the request.", "Payment change held · Verification requested"],
-      ["Review the friction", "Discuss where the process was unclear. Agree on one improvement and run a short follow-up exercise.", "Next exercise · Practice coverage when the approver is away"],
+      ["Spot the decision", "The supplier’s name is familiar, but the destination account is new. In this exercise the bookkeeper pauses the change and flags the message for review.", "Scenario · New payment instructions"],
+      ["Practice reporting", "The accounts lead calls the supplier using the number already on file and records who confirmed the request.", "Payment change held · Verification requested"],
+      ["Review the friction", "The backup approver checks the verification record. If nobody is authorized to cover the absence, the payment stays on hold.", "Next exercise · Practice coverage when the approver is away"],
     ],
     handoff: "Bring one high-risk decision your staff makes by email.",
     related: ["Threat detection", "/solutions/threat-detection", "See how a reported message can become a technical investigation."],

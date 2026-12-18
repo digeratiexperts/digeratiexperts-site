@@ -17,7 +17,6 @@ import {
   StepRail,
   inkClass,
 } from "@/components/site/chapters";
-import { plateForServiceKey } from "@/components/site/PlateBand";
 
 interface ServiceFeature {
   title: string;
@@ -187,7 +186,7 @@ export default function GenericServicePage({
           </Chapter>
 
           {process.length > 0 && (
-            <Chapter id="how-it-works" className="de-case-content" plate={plateForServiceKey(serviceKey)} tone="ink" data-testid="section-process">
+            <Chapter id="how-it-works" className="de-case-content" tone="ink" data-testid="section-process">
               <Container>
                 <ChapterHeader tone="well" eyebrow="Getting started" title="What happens after the first call?" lede={story ? story.handoff : undefined} />
                 <StepRail tone="well" steps={process} />

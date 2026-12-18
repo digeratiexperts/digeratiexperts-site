@@ -1,32 +1,36 @@
 import { PageTemplate } from "@/components/PageTemplate";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Printer } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
 import { Link } from "wouter";
 import { allCaseStudiesForListing, type CaseStudy } from "@/data/caseStudies";
 import { CTA } from "@/lib/ctaCopy";
 import { Chapter, ClosingCta, Container, FactStrip, HeroActions } from "@/components/site/chapters";
+import "./discussion.css";
 
 const examples = [
   {
     sector: "Law firms",
-    title: "A last-minute change to a settlement wire",
-    detail: "Follow the bookkeeper, matter lead and approving partner as they check new bank details and log the decision.",
-    image: "/de-studio/sector-law.webp",
+    title: "A settlement wire is due this afternoon.",
+    detail: "A reply in a familiar email thread gives your bookkeeper new bank details for the transfer. The approving partner has already signed off on the original payment.",
+    prompt: "Who can put the wire on hold, and how would you reach the recipient?",
+    record: "trust account review",
     href: "/industries/law-firms#scenario",
   },
   {
     sector: "Healthcare",
-    title: "A scheduling outage at opening time",
-    detail: "Walk through a front desk drill, from the first failed sign-in to checking appointments after service returns.",
-    image: "/de-studio/sector-healthcare.webp",
+    title: "The schedule disappears at opening time.",
+    detail: "Patients have arrived. Neither front desk computer can open the schedule, but the phones still work.",
+    prompt: "Where would the receptionist find your downtime plan?",
+    record: "downtime drill",
     href: "/industries/healthcare#scenario",
   },
   {
     sector: "Accounting",
-    title: "A seasonal tax preparer’s last day",
-    detail: "Trace the handoff of unfinished returns, the removal of account access and the return of the firm’s equipment.",
-    image: "/de-studio/sector-accounting.webp",
+    title: "A seasonal preparer is leaving today.",
+    detail: "Two folders of workpapers still need a reviewer. The preparer is about to turn in the laptop.",
+    prompt: "Who takes over the files before IT closes the account?",
+    record: "seasonal access log",
     href: "/industries/accounting-finance#scenario",
   },
 ];
@@ -64,52 +68,43 @@ export default function CaseStudies() {
       eyebrow={hasPublished ? "Client stories" : "Worked examples"}
       subtitle={hasPublished
         ? "Real Arizona engagements, published only with the client’s sign-off."
-        : "Pick a decision your team could face. Follow the people involved and see the record they keep at each step."}
+        : "Bring one of these fictional situations to your next staff meeting. Agree on the first call you’d make, then compare your answer with the sample record."}
       breadcrumbs={[{ label: "Resources", href: "/resources" }, { label: "Case Studies" }]}
       layout="chapters"
       actions={hasPublished
         ? <HeroActions primary={{ label: CTA.primary, href: "/book" }} />
-        : <HeroActions primary={{ label: "Explore the examples", href: "#examples" }}
-            secondary={{ label: "View a sample report", href: "/resources/reports/cyber-risk-assessment-sample" }} />}
+        : <>
+            <HeroActions primary={{ label: "Choose a scenario", href: "#examples" }} />
+            <button className="print-discussion" type="button" onClick={() => window.print()}>
+              <Printer size={18} aria-hidden="true" />Print discussion guide
+            </button>
+          </>}
     >
       {hasPublished && <FactStrip facts={focusAreas} label="Industries covered" />}
 
-      <Chapter tone="well" seam={false}>
+      <Chapter tone="well" seam={false} pattern="none">
         <Container>
           {!hasPublished && (
-            <section id="examples" aria-labelledby="examples-title" className="scroll-mt-4" data-testid="case-studies-empty">
-              <h2 id="examples-title" className="text-3xl font-semibold text-white md:text-4xl">Three worked examples</h2>
-              <p className="mt-3 max-w-3xl text-base leading-relaxed text-white/80">
-                These fictional exercises use illustrative images. We publish client stories only with written permission.
-              </p>
-              <ul className="mt-8 grid gap-x-7 gap-y-10 md:grid-cols-3">
-                {examples.map(({ sector, title, detail, image, href }) => (
-                  <li key={href}>
-                    <Link href={href} className="group flex h-full flex-col rounded-lg focus-visible:outline-offset-4">
-                      <div className="aspect-[3/2] overflow-hidden rounded-lg">
-                        <img src={image} width={768} height={512} loading="lazy" alt=""
-                          className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />
-                      </div>
-                      <span className="mt-5 text-sm font-semibold text-de-magenta-ink">{sector}</span>
-                      <h3 className="mt-2 text-2xl font-semibold leading-tight text-white lg:text-3xl">{title}</h3>
-                      <p className="mb-3 mt-3 leading-relaxed text-white/80">{detail}</p>
-                      <span className="mt-auto inline-flex min-h-11 items-center gap-2 font-semibold text-de-magenta-ink group-hover:underline">
-                        Walk through the example <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                    </Link>
-                  </li>
+            <section id="examples" aria-labelledby="examples-title" className="case-discussion" data-testid="case-studies-empty">
+              <header>
+                <h2 id="examples-title">Team discussion guide</h2>
+                <p>These examples are fictional. We publish client stories only with written permission.</p>
+              </header>
+              <div className="case-prompts">
+                {examples.map(({ sector, title, detail, prompt, record, href }) => (
+                  <article key={href}>
+                    <p className="case-field">{sector}</p>
+                    <h3>{title}</h3>
+                    <p>{detail}</p>
+                    <p className="case-question">{prompt}</p>
+                    <Link href={href}>View the {record} <ArrowRight size={18} aria-hidden="true" /></Link>
+                  </article>
                 ))}
-              </ul>
-              <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-[var(--de-hairline)] pt-5">
-                  <Link href="/industries" className="inline-flex min-h-11 items-center gap-2 font-semibold text-de-magenta-ink hover:underline">
-                    Industries we serve <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Link href="/about/client-bill-of-rights" className="inline-flex min-h-11 items-center gap-2 font-semibold text-de-magenta-ink hover:underline">
-                    Client Bill of Rights <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Link href="/resources/reports/cyber-risk-assessment-sample" className="inline-flex min-h-11 items-center gap-2 font-semibold text-de-magenta-ink hover:underline">
-                    See a sample assessment report <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
+              </div>
+              <div className="case-links">
+                <Link href="/industries">Industries we serve</Link>
+                <Link href="/about/client-bill-of-rights">Client Bill of Rights</Link>
+                <Link href="/resources/reports/cyber-risk-assessment-sample">Sample assessment report</Link>
               </div>
             </section>
           )}

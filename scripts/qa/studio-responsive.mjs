@@ -3,7 +3,10 @@ import { chromium } from "playwright";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
+import { collectArtwork, repeatedArtwork } from "./studio-review.mjs";
 
+// STUDIO_REVIEW=1 adds a local review.html gallery. Combine with STUDIO_ALL=1 for the sitemap.
+const review = process.env.STUDIO_REVIEW === "1";
 const base = new URL(process.env.STUDIO_LOCAL || "http://127.0.0.1:4861");
 assert(["127.0.0.1", "localhost"].includes(base.hostname));
 const dest = resolve(process.env.STUDIO_OUTPUT || "artifacts/studio-check");
@@ -49,6 +52,17 @@ try {
             }
             await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
           });
+          if (review) {
+            await page.evaluate(async () => {
+              const photos = [...document.querySelectorAll('main img[loading="lazy"]')];
+              for (const img of photos) img.loading = "eager";
+              await Promise.allSettled(photos.map(img => img.decode()));
+            });
+            result.images = await page.evaluate(collectArtwork);
+            const file = `review-${width}-${paths.indexOf(path)}.jpg`;
+            await page.screenshot({ path: resolve(dest, file), type: "jpeg", quality: 85, animations: "disabled", fullPage: true });
+            result.screenshot = file;
+          }
           const metrics=await page.evaluate(()=>({
             title:document.querySelector("h1")?.innerText,
             theme:document.querySelector('#app-canvas')?.getAttribute("data-studio"),
@@ -113,5 +127,38 @@ try {
     await writeFile(resolve(dest,"results.json"),JSON.stringify(records,null,2));
   }
 } finally { await browser.close(); }
+if (review) {
+  const repeats = repeatedArtwork(records);
+  const escape = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  const shots = records.filter(r => r.screenshot).sort((a,b) => a.path.localeCompare(b.path) || b.width - a.width);
+  await writeFile(resolve(dest, "repeated-artwork.json"), JSON.stringify(repeats, null, 2));
+  await writeFile(resolve(dest, "review.html"), `<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>DE page comparison</title>
+<style>
+body{background:#f7f5f2;color:#191820;font:16px/1.5 system-ui;margin:2vw} label,summary{font-weight:600}
+form{position:sticky;top:0;padding:1rem 0;background:#f7f5f2}select,input{font:inherit;margin-right:1rem}
+main{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(295px,100%),1fr))}
+figure{margin:0}figcaption{font-size:.9rem;overflow-wrap:anywhere}img{width:100%;margin-top:.5rem}
+</style><h1>DE page comparison</h1>
+<details><summary>Repeated artwork (${repeats.length})</summary>
+Counts show the most placements per page at any one width. Select a screenshot to see it at full size.
+<ul>${repeats.map(({image, routes}) => `<li><strong>${escape(image)}</strong> — ${routes.map(r => escape(r.path) + (r.count > 1 ? " × " + r.count : "")).join(", ")}</li>`).join("")}</ul></details>
+<form onsubmit="return false"><label>Width <select id="size">${widths.map(w => `<option>${w}</option>`).join("")}<option value="">All</option></select></label>
+<label>Find a page <input id="filter" type="search"></label></form>
+<main>${shots.map(r => `<figure data-width="${r.width}"><figcaption>${escape(r.path)} · ${r.width}px</figcaption>
+<a href="${r.screenshot}"><img loading="lazy" alt="Full page for ${escape(r.path)}" src="${r.screenshot}"></a></figure>`).join("")}</main>
+<script>
+const size = document.querySelector("#size"), query = document.querySelector("#filter");
+function update() {
+  for (const el of document.querySelectorAll("figure")) {
+    el.hidden = (size.value && el.dataset.width !== size.value) || !el.textContent.toLowerCase().includes(query.value.toLowerCase());
+  }
+}
+document.querySelector("form").addEventListener("input", update);
+update();
+</script></html>`);
+  console.log(shots.length, "full pages,", repeats.length, "repeated images. See", resolve(dest, "review.html"));
+}
 console.log(records.length,"checks",records.filter(r=>r.errors.length).length,"failures");
 if(records.some(r=>r.errors.length))process.exitCode=1;

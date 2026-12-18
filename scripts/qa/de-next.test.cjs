@@ -104,3 +104,15 @@ test('each page family receives its intended presentation, including deep links'
     assert.equal(studioFor(url + '?from=preview#details'), expected, url);
   }
 });
+
+test('a generic heading and the store do not load the decorative tile library', () => {
+  const surfaces = [
+    'client/src/components/home/HomeChapter.tsx',
+    'client/src/pages/GenericServicePage.tsx',
+    'client/src/pages/solutions/BusinessNeedsIndex.tsx',
+    'client/src/pages/solutions/StandaloneServices.tsx',
+  ];
+  for (const file of surfaces) assert.doesNotMatch(read(file), /(?:PlateBand|assets\/flagship\/|plateForServiceKey)/, file);
+  assert.equal((home.match(/id="services"/g) || []).length, 1);
+  assert.equal((read('client/src/approved/home.css').match(/assessment-studio\.webp/g) || []).length, 1);
+});

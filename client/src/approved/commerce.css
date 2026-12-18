@@ -40,7 +40,7 @@
     --d2-accent-ink: var(--shop-berry);
   }
 
-  /* The flagship store uses its original glass hardware on a dark ground.
+  /* The Store starts with task shortcuts on a dark ground.
      The selection tools move to warm paper for comparison and data entry. */
   [data-studio="store"] .d2-flag {
     --f-black: var(--shop-dark);

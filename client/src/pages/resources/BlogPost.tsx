@@ -374,16 +374,6 @@ export default function BlogPost() {
       <section className="relative de-nav-clear pb-12 overflow-hidden">
         <div
           aria-hidden
-          className="absolute inset-0 opacity-20"
-          style={{
-            backgroundImage: `url(${toWebImageUrl(post.coverImage)})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            filter: "blur(60px) saturate(1.2)",
-          }}
-        />
-        <div
-          aria-hidden
           className="absolute inset-0"
           style={{
             background:
@@ -1066,44 +1056,17 @@ export default function BlogPost() {
                   <ArrowRight className="ml-1 h-4 w-4" />
                 </Link>
               </div>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <ul className="journal-reading-list">
                 {relatedPosts.map((rp) => (
-                  <Link key={rp.slug} href={`/resources/blog/${rp.slug}`}>
-                    <Card
-                      className="group h-full overflow-hidden border-white/10 bg-white/[0.02] hover:border-de-hairline transition-all cursor-pointer"
-                      data-testid={`card-related-${rp.slug}`}
-                    >
-                      <div className="relative aspect-[16/9] overflow-hidden">
-                        <img
-                          src={toWebImageUrl(rp.coverImage)}
-                          alt={rp.title}
-                          loading="lazy"
-                          decoding="async"
-                          width={960}
-                          height={540}
-                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/90 via-transparent to-transparent" />
-                        <Badge className="absolute top-3 left-3 bg-black/60 text-white border-white/10 backdrop-blur">
-                          {rp.category}
-                        </Badge>
-                      </div>
-                      <CardContent className="p-5">
-                        <h4 className="text-base font-semibold text-white mb-2 leading-snug group-hover:text-de-accent-ink transition-colors line-clamp-2">
-                          {rp.title}
-                        </h4>
-                        <p className="text-sm text-white/55 line-clamp-2 mb-4 leading-relaxed">
-                          {rp.excerpt}
-                        </p>
-                        <span className="text-de-accent-ink text-sm inline-flex items-center font-medium">
-                          Read article
-                          <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                        </span>
-                      </CardContent>
-                    </Card>
-                  </Link>
+                  <li key={rp.slug}>
+                    <Link href={`/resources/blog/${rp.slug}`} data-testid={`card-related-${rp.slug}`}>
+                      <span>{rp.category}</span>
+                      <div><h4>{rp.title}</h4><p>{rp.excerpt}</p></div>
+                      <ArrowRight size={22} aria-hidden="true" />
+                    </Link>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           )}
         </div>

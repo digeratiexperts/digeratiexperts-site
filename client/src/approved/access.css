@@ -128,7 +128,7 @@
   padding-top: 1.5rem;
 }
 
-/* Same framing as the home installation. Never position artwork behind a
+/* A dedicated identity illustration. Never position artwork behind a
    credential input. Narrow windows and enhanced contrast stay single-column. */
 @media (min-width: 64rem) and (min-height: 36rem) and (forced-colors: none) {
   :where(html[data-contrast="none"]) [data-studio="portal"] .pt-auth:not([data-theme="console"]) {
@@ -155,15 +155,10 @@
     background: #f6f0ea;
   }
   :where(html[data-contrast="none"]) [data-studio="portal"] .pt-auth:not([data-theme="console"])::after {
-    width: min(78vw, 155vh);
-    top: 50%;
-    transform: translateY(-54%);
-    aspect-ratio: 1487/865;
-    background: url("/de-studio/glass-studio.webp") center top / 100% auto no-repeat;
-    clip-path: polygon(54% 9%,100% 9%,100% 100%,39% 100%,39% 64%,47.8% 64%,47.8% 50%,54% 50%);
-    mask-image: url("/de-studio/studio-fade.svg"),linear-gradient(to right,transparent 39%,black 45%),linear-gradient(to top,transparent,black 11%);
-    mask-size: 100% 100%;
-    mask-composite: intersect;
+    width: 48%;
+    top: 0;
+    bottom: 0;
+    background: url("/de-studio/identity.webp") center / cover no-repeat;
   }
 }
 

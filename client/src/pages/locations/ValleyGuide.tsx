@@ -9,40 +9,46 @@ export const cityGuide = {
     x: 66, y: 83, headline: "A new hire starts on Monday.",
     lead: "Our home base is Chandler. We help local teams set up computers, protect business accounts and get help when work stops.",
     situation: "A practice in Downtown Chandler needs a workstation ready before its first appointment. Start with the role, the apps the employee needs and who can approve access.",
+    plan: ["First-day checklist", "Confirm the start date and manager.", "List the scheduling and billing apps.", "Test sign-in before the first appointment."],
     action: "Plan a new workstation", href: "/solutions/managed-workplace",
   },
   "phoenix-az": {
     x: 15, y: 32, headline: "Two offices share one IT team.",
     lead: "Get a single point of contact for IT support across Phoenix, from a downtown office to a second site in North Phoenix.",
     situation: "A downtown firm adds a North Phoenix branch. Decide which requests stay with the internal IT lead and which go to DE, then test that staff at both offices know where to ask for help.",
+    plan: ["Support responsibilities", "The local office reports the interruption.", "The internal IT lead approves changes.", "DE coordinates the agreed vendor work."],
     action: "Explore co-managed IT", href: "/solutions/co-managed-it",
   },
   "mesa-az": {
     x: 79, y: 40, headline: "An office needs its files back.",
     lead: "Keep staff connected across Downtown and East Mesa. We help manage devices, review access and test how files can be restored.",
     situation: "An East Mesa office has a damaged project folder and a deadline. Which copy is usable? A recovery plan names the person who can authorize a restore and how the team will check the result.",
+    plan: ["Restore request", "Which folder and version do you need?", "Who can authorize the restore?", "Who can check the files afterward?"],
     action: "Review recovery planning", href: "/solutions/backup-disaster-recovery",
   },
   "gilbert-az": {
     x: 83, y: 61, headline: "A practice adds a second location.",
     lead: "Growing a team in Gilbert? Get help setting up each hire, connecting another office and keeping access current as people change roles.",
     situation: "A Gilbert practice is opening a second site near Queen Creek. Before moving day, identify the staff who need access at both locations, the devices they use and the applications that have to work on day one.",
+    plan: ["Opening day test", "Open the schedule at the new office.", "Check the phones and the front desk printer.", "Confirm staff can reach shared files at both sites."],
     action: "Explore managed IT", href: "/solutions/managed-it-support",
   },
   "tempe-az": {
     x: 48, y: 43, headline: "A contractor finishes a project.",
     lead: "From Downtown Tempe to offices near ASU, give employees and contractors the tools they need and retire access when work ends.",
     situation: "A Tempe firm brings in a consultant for a short project. Define a handoff date, assign an owner for shared files and schedule a review of account access before the contract closes.",
+    plan: ["Contract handoff", "Review outstanding work with the project lead.", "Transfer ownership of shared documents.", "Confirm the end date for contractor access."],
     action: "See how we manage access", href: "/solutions/managed-workplace",
   },
   "scottsdale-az": {
     x: 54, y: 15, headline: "A payment request looks unusual.",
     lead: "Get help with email, devices and security concerns in Scottsdale. Our Chandler team supports your staff remotely and schedules visits under your plan.",
     situation: "An Old Town firm receives a last-minute change to a payment request. A written process tells staff where to report it, who reviews the message and who can approve the payment.",
+    plan: ["Payment approval", "Who received the change request?", "Who can confirm it with the supplier?", "Who is authorized to release the payment?"],
     action: "Explore security operations", href: "/solutions/security-operations",
   },
 } as const satisfies Record<GreaterPhoenixCity["slug"], {
-  x: number; y: number; headline: string; lead: string; situation: string; action: string; href: string;
+  x: number; y: number; headline: string; lead: string; situation: string; plan: readonly string[]; action: string; href: string;
 }>;
 
 export function ValleyGuide({ slug }: { slug: string }) {
@@ -97,10 +103,10 @@ export function CityExample({ slug, city }: { slug: string; city: string }) {
         <p>{example.situation}</p>
         <Link href={example.href}>{example.action}<ArrowUpRight size={19} aria-hidden="true" /></Link>
       </div>
-      <figure data-classification="ILLUSTRATIVE">
-        <img src="/de-studio/valley.webp" alt="" loading="lazy" decoding="async" width={900} height={590} />
-        <figcaption>Greater Phoenix · Landscape illustration</figcaption>
-      </figure>
+      <div className="valley-notes">
+        <h3>{example.plan[0]}</h3>
+        <ol>{example.plan.slice(1).map(item => <li key={item}>{item}</li>)}</ol>
+      </div>
     </div>
   );
 }

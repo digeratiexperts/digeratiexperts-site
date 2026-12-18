@@ -7,21 +7,22 @@
 .de-home a.de-inline{color:#aa004e;border-bottom:2px solid #c7005d;padding-bottom:.26rem}
 .de-home :is(a.de-inline,.de-founder-links a,.de-place a) svg{transition:transform .22s}
 .de-home :is(a.de-inline,.de-founder-links a,.de-place a):hover svg{transform:translate(3px,-2px)}
-.de-home .de-choice{background:#15151f;color:white;position:relative;isolation:isolate}
-.de-home .de-choice:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 48%,#a4095936,transparent 54%),linear-gradient(108deg,transparent 66%,#b3adc60b 66%, transparent 90%);z-index:-1}
-.de-home .de-choice .de-overline,.de-home .de-choice .de-inline{color:#ff95c6}
-.de-home .de-choice p{color:#e6e4ea}
-.de-home .de-switch{display:flex;gap:clamp(1rem,3vw,3rem);border-bottom:1px solid #ffffff38;margin-block:clamp(1.5rem,3.4vw,3rem)}
-.de-home .de-switch button{padding:.8rem 0 1rem;border-bottom:3px solid transparent;color:#cecbd5;text-align:left;font-size:clamp(1rem,1.5vw,1.45rem);line-height:1.26}
-.de-home .de-switch button:is([aria-pressed=true],:hover){color:white;border-color:#ff479a}
+.de-home .de-choice{background:var(--surface)}
+.de-home .de-switch{margin-top:clamp(1.4rem,2.3vw,2.8rem);max-width:30rem}
+.de-home .de-switch button{display:flex;align-items:center;justify-content:space-between;width:100%;gap:.8rem;padding:1.1rem 0;border-bottom:1px solid var(--line);color:#524c51;text-align:left;font-weight:500;letter-spacing:-.03em;font-size:clamp(1.12rem,1.55vw,1.55rem);line-height:1.26}
+.de-home .de-switch button svg{opacity:0}
+.de-home .de-switch button:is([aria-pressed=true],:hover){color:#ad004e;border-color:#c7005d}
+.de-home .de-switch button[aria-pressed=true]{font-weight:700}
+.de-home .de-switch button[aria-pressed=true] svg{opacity:1}
 .de-home :is(.de-scene,.de-founder,.de-begin){display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(2.3rem,6vw,7rem)}
-.de-home .de-scene figure{border-radius:1rem;overflow:hidden;aspect-ratio:1.5;background:#f8efe7}
-.de-home .de-scene img{height:100%;width:100%;object-fit:cover}
-.de-home .de-scene h3{font-size:clamp(1.9rem,2.77vw,3rem)}
-.de-home .de-scene .de-ownership{font-size:clamp(1rem,1.17vw,1.17rem);border-left:2px solid #ef4694;padding-left:1.2rem;margin-bottom:1.65rem;color:white}
-.de-home .de-compare{margin-top:clamp(1.7rem,3.5vw,3.4rem);border-top:1px solid #ffffff40}
-.de-home .de-compare summary{display:flex;align-items:center;justify-content:space-between;font-size:clamp(1.1rem,1.6vw,1.65rem);font-weight:600;padding:1.6rem 0 .4rem;gap:1rem}
-.de-home .de-compare summary:after{content:"+";font-size:1.65rem;color:#ff91c2}
+.de-home .de-scene{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}
+.de-home .de-scene h3{font-size:clamp(1.8rem,2.62vw,2.9rem)}
+.de-home .de-way{display:flex;align-items:baseline;flex-wrap:wrap;gap:.8rem 1.65rem}
+.de-home .de-way a:last-child{font-weight:600;letter-spacing:-.022em;text-decoration:underline;text-underline-offset:.38em;text-decoration-color:#ae9e99}
+.de-home .de-way a:last-child:hover{color:var(--berry)}
+.de-home .de-compare{margin-top:clamp(2.5rem,4.3vw,4.8rem);border-top:1px solid var(--line)}
+.de-home .de-compare summary{display:flex;align-items:center;cursor:pointer;justify-content:space-between;font-size:clamp(1rem,1.36vw,1.45rem);font-weight:600;padding:1.6rem 0 .4rem;gap:1rem}
+.de-home .de-compare summary:after{content:"+";font-size:1.65rem;color:#a5004c}
 .de-home .de-compare[open] summary:after{content:"−"}
 .de-home .de-options{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;padding:2.5rem 0 1rem}
 .de-home .de-options p{font-size:1.05rem}
@@ -54,21 +55,26 @@
 .de-home .de-help-now strong{margin-right:auto;font-size:clamp(1.36rem,2.1vw,2rem);letter-spacing:-.045em}
 .de-home .de-help-now a:is(:focus,:hover){color:#ac004c}
 .de-home .de-help-now a svg{color:#be0059}
-.de-home .de-sector-index{display:flex;align-items:center;gap:1.8rem}
-.de-home .de-sector-index a{color:#ad0051;font-size:1rem;font-weight:600;display:flex;gap:.45rem;align-items:center}
-.de-home .sectors .de-sector-index{display:grid;gap:1rem}
-.de-home .sectors .de-sector-index svg{width:1.1em;height:1.1em}
+.de-home .de-practices{background:#14141e;color:white}
+.de-home .de-practices .de-frame{display:grid;grid-template-columns:2fr 3fr;gap:2rem;align-items:center;padding-block:clamp(2.75rem,5vw,5rem)}
+.de-home .de-practices h2+a{display:inline-flex;align-items:center;gap:.6em;color:#ff92bf;font-size:1.05rem;margin-top:1rem;font-weight:600;min-height:44px}
+.de-home .de-practices nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2.25rem}
+.de-home .de-practices nav a{font-size:clamp(1.1rem,1.6vw,1.65rem);line-height:1.3;letter-spacing:-.035em;font-weight:500;padding:1rem 0;border-bottom:1px solid #ffffff40}
+.de-home .de-practices a:hover{color:#ff92bf;text-decoration:underline;text-underline-offset:.28em}
+.de-home .de-practices a:focus-visible{outline-color:white}
 @media(max-width:52rem){
   .de-home :is(.de-scene,.de-founder,.de-begin,.de-options){grid-template-columns:1fr;gap:2rem}
   .de-home .de-founder figure{max-width:27rem;width:94%;margin-inline:auto}
-  .de-home .de-switch{justify-content:space-between}
+  .de-home .de-switch{display:flex;justify-content:space-between;gap:.8rem;max-width:100%}
+  .de-home .de-switch button{width:auto;flex:1;justify-content:center;font-size:1rem;text-align:center;padding:.7rem .1rem 1rem}
+  .de-home .de-switch button svg{display:none}
+  .de-home .de-switch button[aria-pressed=true]{box-shadow:inset 0 -2px #c7005d}
+  .de-home .de-practices .de-frame{grid-template-columns:1fr;gap:.6rem}
+  .de-home .de-practices nav{gap:0 1rem}
+  .de-home .de-practices nav a{display:flex;align-items:center;font-size:1.04rem}
   .de-home .de-options{padding-top:1.5rem;gap:.6rem}
   .de-home .de-place nav{grid-template-columns:repeat(2,minmax(0,1fr));max-width:25rem}
   .de-home .de-place img{width:100%}
   .de-home .de-place:before{background:linear-gradient(90deg,#10101cda,#1612226e),linear-gradient(0deg,#151421aa,transparent)}
   .de-home .de-help-now>div{align-items:flex-start;flex-direction:column}
-}
-@media(prefers-reduced-motion:no-preference){
- .de-home .de-scene img{animation:de-art-in .38s ease-out}
- @keyframes de-art-in{from{transform:translateY(6px);opacity:.7}}
 }

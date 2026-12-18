@@ -28,8 +28,25 @@ The same navigation and site search serve the homepage, services, industry guide
 
 Route-specific styles load with the relevant page through PageStyles. Keep the bundle checks in place. The default 1200 × 630 link preview is rendered by running `node scripts/qa/build-de-social.cjs` with Inter installed. The six industry images have their own social metadata.
 
+## Art direction and visual review
+
+The glass server belongs on the homepage. Keep the original pair of wordmarks. The sample report and founder portrait are useful because visitors can open the report or read about the person they see. Give other artwork a specific home. A city, service or article can lead with a decision, checklist or document when that will teach more than an illustration.
+
+- Keep industry photos inside their individual guides. The industry index is a directory. The case studies fallback is a discussion guide.
+- Use the Store to help a visitor choose and size a service. Use the standalone page for a worked order. The decorative tile series, including `close-white.jpg`, interrupted both journeys. Keep it out of public chapters.
+- Check nearby sections for duplicate questions, consecutive icon grids and repeated calls to action. Preserve familiar navigation, accessibility, consistent controls and the link between each publication and its cover.
+- For new visuals, compare an example from the approved gallery with two structurally different approaches. When using an external reference, take the interaction idea and implement it with DE's own content and assets. Keep client documents, account screens and visitor data out of third-party tools.
+
+For side-by-side review, run against a local production build with Playwright Chromium available. Use the port of that build.
+
+```sh
+STUDIO_REVIEW=1 STUDIO_LOCAL=http://127.0.0.1:4861 node scripts/qa/studio-responsive.mjs
+```
+
+Open `artifacts/studio-check/review.html` to compare full pages by width and route. Add `STUDIO_ALL=1` for desktop sitemap coverage. The local `repeated-artwork.json` identifies repeated asset paths in main content and CSS backgrounds. Review each match in context. A legitimate book cover or portrait may recur. Manually check similar compositions with different filenames. The report omits site navigation and the DE wordmarks.
+
 ## Verification for PR 1105
 
-On the isolated production client build, 129 routes were checked at 1440 px. A 25-route subset was repeated at 390, 768 and 1024 px. These 204 checks cover missing or fallback headings, horizontal overflow, visible failed images and header action clearance. They are separate from manually exercised menu, search, role comparison, checklist, estimate, booking and help interactions. The owner review build blocks backend submissions, external calendars and transactions.
+On the isolated production client build, 129 routes were checked at 1440 px and 36 routes at 390, 768 and 1024 px. The 237 checks covered missing or fallback headings, horizontal overflow, visible failed images and header clearance. The audit found a description mismatch on Standalone Services. The correction was verified against the final source, server metadata and review HTML. A second browser batch was blocked by a frame restriction. The browser pass used the artwork collector in a temporary local test page. The separate Playwright full-page gallery still needs a browser-equipped run.
 
-A release still requires the repository checks and review, authenticated and transaction testing, and confirmation of the deployed revision on the public domain.
+The owner review build blocks backend submissions, external calendars and transactions. A release still requires repository checks, authenticated and transaction testing, and confirmation of the deployed revision on the public domain.

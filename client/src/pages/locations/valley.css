@@ -35,8 +35,6 @@
 .de-valley-story a, .de-local-link {display:inline-flex;gap:.4rem;align-items:center;min-height:44px;color:#9e0049;font-weight:600;line-height:1.35;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.32em}
 .de-valley-story a {margin-top:1rem}
 .de-valley-story a:hover, .de-local-link:hover {text-decoration-thickness:2px}
-.de-valley-story figure img {width:100%;aspect-ratio:1.6;object-fit:cover;height:auto;border-radius:.8rem}
-.de-valley-story figcaption {color:#635963;font-size:.815rem;margin-top:.6rem;text-align:right}
 #city-assessment {scroll-margin-top: 1rem}
 #city-assessment .de-paper-lift-lg {background:#fff;box-shadow:0 .5rem 2.5rem #39142a0c;border:1px solid #d8cfc9;color:#15151c}
 @media(min-width:55rem){.de-valley-story{grid-template-columns:1fr 1.05fr}}
@@ -48,3 +46,8 @@
 }
 @media(prefers-reduced-motion:reduce){.de-valley__field a span{transition:none}}
 @media print{.de-valley{display:none}.de-valley-story{break-inside:avoid}}
+.valley-notes{border-block:1px solid #b9ada8;padding-block:1.5rem;color:#12111b}
+.valley-notes h3{font-size:clamp(1.3rem,1.9vw,1.8rem);font-weight:650;letter-spacing:-.03em}
+.valley-notes ol{margin:1rem 0 0;list-style:decimal-leading-zero;padding-left:1.75rem}
+.valley-notes li{padding:.5rem 0 .5rem .75rem;line-height:1.45;font-size:clamp(1rem,1.28vw,1.2rem)}
+.valley-notes li::marker{color:#a0004d;font-weight:600;font-size:.9em}

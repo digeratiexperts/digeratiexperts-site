@@ -2,14 +2,112 @@ import { useId, useState } from "react";
 import { ArrowUpRight, ArrowRight, Check, FileText } from "lucide-react";
 import { Container } from "@/components/site/chapters";
 import { DE_LOGO_PRIMARY } from "@/lib/brandAssets";
-import { stories } from "./serviceStories";
+import { stories, type ServiceStory } from "./serviceStories";
 import "./serviceWalkthrough.css";
+
+// Exercises prompt a decision before revealing the sample response. Review
+// records put the evidence beside each action so teams can read across rows.
+const exercises: Partial<Record<string, string[]>> = {
+  "security-awareness": [
+    "What would make you pause before updating the account?",
+    "Who checks the change before a payment goes out?",
+    "What happens if the usual approver is away?",
+  ],
+  "backup-disaster-recovery": [
+    "How long can the order desk wait?",
+    "Which systems does it need first?",
+    "Who can confirm the team can take orders again?",
+  ],
+  "managed-workplace": [
+    "Who approves the new employee’s tools?",
+    "What needs to be ready before Monday?",
+    "How will the employee check their access?",
+  ],
+  "co-managed-it": [
+    "Who sets the priority while the IT lead is away?",
+    "Who calls the application vendor?",
+    "What should the IT lead see on return?",
+  ],
+};
+
+const registers = new Set([
+  "compliance-reports", "security-operations", "unified-security",
+  "vcio-strategy", "proactive-ecosystem", "data-encryption",
+]);
+
+type ExampleProps = { id: string; story: ServiceStory };
+
+function TeamExercise({ id, story, questions }: ExampleProps & { questions: string[] }) {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <section className="de-case de-exercise" id="example" aria-labelledby={id} data-testid="service-example">
+      <Container>
+        <div className="de-exercise-inner">
+          <div>
+            <div className="de-case-label">Team exercise</div>
+            <h2 id={id}>{story.headline}</h2>
+            <p>{story.opener}</p>
+          </div>
+          <div>
+            <p className="de-exercise-prompt">Discuss each question, then open it to compare your answer.</p>
+            {story.phases.map(([title, body, note], i) => (
+              <div className="de-exercise-item" key={title}>
+                <h3>
+                  <button type="button" aria-expanded={open === i} aria-controls={id + "-response-" + i}
+                    onClick={() => setOpen(open === i ? null : i)}>
+                    {questions[i] ?? title}<span aria-hidden="true">{open === i ? "−" : "+"}</span>
+                  </button>
+                </h3>
+                <div className="de-exercise-answer" id={id + "-response-" + i} data-expanded={open === i}>
+                  <strong>{title}</strong>
+                  <p>{body}</p>
+                  <p className="de-exercise-note">{note}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+function SampleRegister({ id, story }: ExampleProps) {
+  return (
+    <section className="de-case de-register" id="example" aria-labelledby={id} data-testid="service-example">
+      <Container>
+        <div className="de-register-intro">
+          <div>
+            <div className="de-case-label">Example · {story.record}</div>
+            <h2 id={id}>{story.headline}</h2>
+          </div>
+          <p>{story.opener}</p>
+        </div>
+        <ol className="de-register-rows" role="list">
+          {story.phases.map(([title, body, note]) => {
+            const [field, value] = note.split(" · ");
+            return (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{body}</p>
+                <p className="de-register-value">{value ? <><strong>{field}</strong>{value}</> : note}</p>
+              </li>
+            );
+          })}
+        </ol>
+      </Container>
+    </section>
+  );
+}
 
 export function ServiceWalkthrough({ topic }: { topic: string }) {
   const story = stories[topic];
   const [step, setStep] = useState(0);
   const id = useId();
   if (!story) return null;
+  const questions = exercises[topic];
+  if (questions) return <TeamExercise id={id} story={story} questions={questions} />;
+  if (registers.has(topic)) return <SampleRegister id={id} story={story} />;
   const selected = story.phases[step] ?? story.phases[0];
   return (
     <section className="de-case" id="example" aria-labelledby={id} data-testid="service-example">

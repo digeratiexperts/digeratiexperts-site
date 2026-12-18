@@ -206,7 +206,7 @@ export default function ResourcesIndex() {
         </Container>
       </Chapter>
 
-      <Chapter plate="resources" tone="surface">
+      <Chapter tone="surface">
         <Container>
           <DocumentFlipbook />
         </Container>

@@ -7,22 +7,25 @@ import "./decision.css";
 
 const paths = [
   {
-    label: "I own the business", heading: "One call when work stops.",
-    description: "When email fails, your employees need someone to take ownership. With managed IT, DE handles support, follows up with vendors and plans the replacements you need to budget for.",
-    line: "You approve priorities and spending. We coordinate the day-to-day work.",
-    image: "managed", href: "/solutions/managed-it-support", action: "Explore managed IT",
+    label: "I own the business", heading: "Fully managed IT",
+    description: "If email stops working on payroll day, who takes the call? Your staff contacts our help desk. We track down the issue, work with the vendor and follow up with the person who reported it.",
+    line: "You approve spending and priorities. We manage day-to-day support, devices and security.",
+    href: "/solutions/managed-it-support", action: "Explore managed IT",
+    other: "/pricing", more: "Estimate monthly cost",
   },
   {
-    label: "I run the office", heading: "Ready for the next hire.",
-    description: "Your new bookkeeper starts Monday. Who sets up the laptop, creates the mailbox and checks that only the right folders open? Put those handoffs into a repeatable process.",
-    line: "You confirm the employee’s role. We prepare the device and check access.",
-    image: "workplace", href: "/solutions/managed-workplace", action: "See workplace services",
+    label: "I run the office", heading: "A workstation ready for Monday",
+    description: "Your new bookkeeper needs a laptop, email and access to payroll. Tell us the start date, the software and who can approve access. We prepare the equipment and walk through the first sign-in.",
+    line: "Order a configured device once or have us manage employee setup and departures.",
+    href: "/store/solutions/endpoint-devices", action: "Shop Ready-to-Work IT",
+    other: "/solutions/managed-workplace", more: "Workplace services",
   },
   {
-    label: "I lead IT", heading: "Choose what to hand off.",
-    description: "Keep your team’s relationship with employees. Bring in DE for a defined responsibility such as monitoring, escalation or testing whether a critical system can be restored.",
-    line: "Together we name a lead, a backup and an escalation path for each task.",
-    image: "continuity", href: "/solutions/co-managed-it", action: "Explore co-managed IT",
+    label: "I lead IT", heading: "Co-managed IT",
+    description: "Your team knows the business. If the person who handles recovery is away, we can cover that part of the work. We agree on who can request a restore and how your team will verify the result.",
+    line: "Keep your internal help desk and choose the responsibilities you want DE to take on.",
+    href: "/solutions/co-managed-it", action: "Explore co-managed IT",
+    other: "/solutions/security-operations", more: "Security operations",
   },
 ] as const;
 
@@ -31,16 +34,23 @@ export function DecisionGuide() {
   const selected = paths[choice];
   return <section className="de-choice" aria-labelledby="choose-title">
     <div className="de-frame">
-      <div className="de-overline">Ways to work together</div>
-      <h2 id="choose-title">Where do you need a hand?</h2>
-      <div className="de-switch" role="group" aria-label="Choose your role">
-        {paths.map((item, i) => <button key={item.label} aria-pressed={choice === i} aria-controls="de-role" type="button" onClick={() => choose(i)}>{item.label}</button>)}
-      </div>
-      <div className="de-scene" id="de-role">
-        <figure><img key={selected.image} loading="lazy" width="764" height="508" alt="" src={"/de-studio/" + selected.image + ".webp"}/></figure>
-        <div aria-live="polite" aria-atomic="true">
-          <h3>{selected.heading}</h3><p>{selected.description}</p><p className="de-ownership">{selected.line}</p>
-          <a className="de-inline" href={selected.href}>{selected.action} <ArrowRight /></a>
+      <div className="de-scene">
+        <div>
+          <h2 id="choose-title">How can we help?</h2>
+          <div className="de-switch" role="group" aria-label="Choose your role">
+            {paths.map((item, i) => <button key={item.label} aria-pressed={choice === i} aria-controls="de-role" type="button" onClick={() => choose(i)}>
+              {item.label}<ArrowRight aria-hidden="true" />
+            </button>)}
+          </div>
+        </div>
+        <div id="de-role" aria-live="polite" aria-atomic="true">
+          <h3>{selected.heading}</h3>
+          <p>{selected.description}</p>
+          <p>{selected.line}</p>
+          <div className="de-way">
+            <a className="de-inline" href={selected.href}>{selected.action} <ArrowRight aria-hidden="true" /></a>
+            <a href={selected.other}>{selected.more}</a>
+          </div>
         </div>
       </div>
       <details className="de-compare">
@@ -65,9 +75,9 @@ export function Founder() {
       </figure>
       <div>
         <div className="de-overline">Chandler, Arizona</div>
-        <h2 id="founder-title">Meet the person behind your IT plan.</h2>
+        <h2 id="founder-title">Work directly with Joe Petro.</h2>
         <p>{TEAM_OWNER.name} works directly on your assessment, infrastructure design and key decisions. If a new system is recommended, you can ask him what problem it solves and what can wait.</p>
-        <a href="/about/team" className="de-inline">Meet Joe <ArrowRight /></a>
+        <a href="/about/team" className="de-inline">Joe’s background <ArrowRight /></a>
         <div className="de-founder-links">
           <a href="/about/client-bill-of-rights">Your rights as a client <ArrowUpRight /></a>
           <a href="/about/guarantee">Managed services guarantee <ArrowUpRight /></a>

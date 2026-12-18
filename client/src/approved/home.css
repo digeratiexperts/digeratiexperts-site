@@ -87,29 +87,19 @@
   .de-home .stage{mask-image:linear-gradient(to left,transparent,black 5%)}
 }
 .de-home .highlights{background:#11111b;color:#fff}
-.de-home .strip,.de-home .offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.de-home .strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .de-home .strip{padding-block:clamp(1.9rem,3.2vw,3.6rem)}
-.de-home .strip>div,.de-home .offers>a{display:flex;gap:clamp(.85rem,1.75vw,2rem);padding-inline:clamp(1rem,2.6vw,3.2rem)}
+.de-home .strip>div{display:flex;gap:clamp(.85rem,1.75vw,2rem);padding-inline:clamp(1rem,2.6vw,3.2rem)}
 .de-home .strip>div+div{border-left:1px solid #ffffff52}
-.de-home .strip>div:first-child,.de-home .offers>a:first-child{padding-left:0}
-.de-home .strip>div:last-child,.de-home .offers>a:last-child{padding-right:0}
-.de-home .strip svg,.de-home .offers>a>svg{width:clamp(2.55rem,4.4vw,4.7rem);height:auto;aspect-ratio:1;align-self:start;color:#f20a77;stroke-width:2.2}
+.de-home .strip>div:first-child{padding-left:0}
+.de-home .strip>div:last-child{padding-right:0}
+.de-home .strip svg{width:clamp(2.55rem,4.4vw,4.7rem);height:auto;aspect-ratio:1;align-self:start;color:#f20a77;stroke-width:2.2}
 .de-home .strip h2{font-size:clamp(1.22rem,1.77vw,2rem);line-height:1.14;letter-spacing:-.036em}
 .de-home .strip p{color:#ecebf0;font-size:clamp(1rem,1.32vw,1.41rem);margin-top:.45em;max-width:29ch}
-.de-home .services{padding-block:clamp(2.7rem,3.65vw,4.15rem)}
-.de-home .offers{margin-top:clamp(1.8rem,2.75vw,3.2rem)}
-.de-home .offers>a{gap:clamp(.85rem,1.43vw,1.65rem);padding-inline:clamp(1rem,2.5vw,3rem)}
-.de-home .offers>a+a{border-left:1px solid var(--line)}
-.de-home .offers>a>svg,.de-home .sectors svg{color:var(--icon);transition:transform .26s}
-.de-home .offers>a>div{display:flex;flex-direction:column;align-items:start}
-.de-home .offers h3{font-size:clamp(1.35rem,1.95vw,2.1rem);letter-spacing:-.043em;line-height:1.2}
-.de-home .offers p{font-size:clamp(1rem,1.225vw,1.31rem);margin:.65em 0 1.25em;max-width:29ch}
 .de-home .route{color:var(--berry);display:inline-flex;align-items:center;gap:.45em;text-decoration:underline;text-decoration-color:#c7005d55;text-underline-offset:.39em;text-decoration-thickness:1px;transition:text-decoration-color .2s}
-.de-home .offers .route{font-size:clamp(1rem,1.18vw,1.3rem);margin-top:auto}
 .de-home .route svg{width:1.2em;height:1.2em;stroke-width:1.9;transition:transform .22s}
-.de-home .offers a:hover .route,.de-home .route:hover{text-decoration-color:currentColor}
-.de-home .offers a:hover .route svg,.de-home .route:hover svg{transform:translateX(4px)}
-.de-home .offers>a:hover>svg,.de-home .sectors a:hover svg{transform:translateY(-4px)}
+.de-home .route:hover{text-decoration-color:currentColor}
+.de-home .route:hover svg{transform:translateX(4px)}
 .de-home .assessment{display:grid;grid-template-columns:56% 44%;align-items:stretch;background:var(--surface);max-width:var(--max);margin-inline:auto}
 .de-home .report-picture{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:585/287;align-self:center;width:100%}
 .de-home .book{position:absolute;inset:0;background:url(/de-studio/assessment-studio.webp) left 69.49%/175.04% auto no-repeat}
@@ -119,15 +109,9 @@
 .de-home .assessment-text{padding:clamp(2rem,4vw,5rem) var(--pad) clamp(2rem,4vw,5rem) clamp(2.4rem,5vw,5.7rem);align-self:center}
 .de-home .assessment-text h2{max-width:9.4em}
 .de-home .assessment-text p{font-size:clamp(1.14rem,1.7vw,1.85rem);line-height:1.4;margin:.72em 0 1.15em;max-width:31ch}
-.de-home .sectors{display:grid;grid-template-columns:31% 69%;align-items:center;padding-block:clamp(2.3rem,3.65vw,4.5rem)}
-.de-home .sectors h2{font-size:clamp(2rem,3.45vw,3.95rem)}
-.de-home .sectors>div{display:grid;grid-template-columns:repeat(4,1fr)}
-.de-home .sectors a{display:flex;align-items:center;flex-direction:column;text-align:center;border-left:1px solid var(--line);padding-inline:.6rem;gap:.65em;font-size:clamp(1rem,1.32vw,1.45rem);line-height:1.21;font-weight:700;letter-spacing:-.035em;transition:color .2s}
-.de-home .sectors a:hover{color:var(--berry)}
-.de-home .sectors svg{width:clamp(2rem,3.1vw,3.35rem);height:auto;aspect-ratio:1;stroke-width:2.6}
 .de-home .closing{position:relative;isolation:isolate;overflow:hidden;background:#16151d;color:#fff}
-.de-home .closing>.wrap{padding-block:clamp(2.3rem,3.25vw,4.25rem)}
-.de-home .closing .btn{margin-top:1.32em}
+.de-home .closing>.wrap{display:flex;align-items:center;flex-wrap:wrap;gap:1.6rem;justify-content:space-between;padding-block:clamp(2.3rem,3.25vw,4.25rem)}
+.de-home .closing .btn{margin:0}
 .de-home footer{background:#232428;color:white;border-top:1px solid #ffffff4a}
 .de-home .foot{gap:2.25vw;padding-block:.7rem;font-size:clamp(.94rem,1.19vw,1.3rem)}
 .de-home .foot .brand{width:clamp(10rem,14.8vw,16.5rem);margin-left:clamp(-1rem,-.9vw,-.6rem)}
@@ -137,13 +121,10 @@
 @media(max-width:68rem){
   .de-home .top{gap:2rem}
   .de-home .paths{gap:1.4rem}
-  .de-home .strip>div,.de-home .offers>a{padding-inline:1.4rem;gap:.85rem}
-  .de-home .strip svg,.de-home .offers>a>svg{width:2.6rem}
-  .de-home .offers .route{font-size:.97rem}
+  .de-home .strip>div{padding-inline:1.4rem;gap:.85rem}
+  .de-home .strip svg{width:2.6rem}
   .de-home .assessment-text{padding:2rem}
 }
-.de-home .ribbons{position:absolute;right:0;top:0;bottom:0;width:62%;overflow:hidden;z-index:-1;container-type:size;mask-image:linear-gradient(to right,transparent,#000 16%)}
-.de-home .ribbons:before{content:"";position:absolute;width:max(100%,339cqh);right:0;aspect-ratio:632/187;top:50%;transform:translateY(-50%);background:url(/de-studio/assessment-studio.webp) right 95.85%/162.03% auto no-repeat}
 .de-home .report-picture{container-type:size;align-self:stretch;aspect-ratio:auto;min-height:min(27.46vw,30.76rem)}
 .de-home .book{inset:auto;left:40%;top:50%;width:max(100%,204cqh);aspect-ratio:585/287;transform:translate(-40%,-50%)}
 @media(max-width:61.25rem){
@@ -166,15 +147,11 @@
   .de-home .hero-actions{gap:1.35rem;margin-top:1.65rem}
   .de-home .hero-actions .btn,.de-home .hero-actions .explore{font-size:.96rem}
   .de-home .hero-actions .btn{padding-inline:1.1em}
-  .de-home .strip>div,.de-home .offers>a{flex-direction:column;align-items:stretch;padding-inline:1.25rem;gap:1rem}
+  .de-home .strip>div{flex-direction:column;align-items:stretch;padding-inline:1.25rem;gap:1rem}
   .de-home .strip h2{font-size:clamp(1.12rem,2.14vw,1.35rem)}
-  .de-home .offers>a>div{flex-grow:1}
-  .de-home .offers .route{font-size:.96rem;gap:.3em}
   .de-home .assessment{grid-template-columns:51% 49%}
   .de-home .assessment-text{padding:2.2rem var(--pad)}
   .de-home .assessment-text p{font-size:1.08rem}
-  .de-home .sectors{grid-template-columns:1fr;gap:2rem}
-  .de-home .sectors a:first-child{border-left:0}
   .de-home .foot{flex-wrap:wrap;gap:1.6vw}
   .de-home .foot nav{gap:1.85vw}
 }
@@ -184,9 +161,7 @@
   .de-home .hero-row{padding-block:2rem 3rem}
   .de-home .hero-actions{gap:1rem}
   .de-home .hero-actions .btn,.de-home .hero-actions .explore{font-size:.9rem}
-  .de-home .strip>div,.de-home .offers>a{padding-inline:.83rem}
-  .de-home .offers h3{font-size:1.235rem}
-  .de-home .offers .route{font-size:.92rem}
+  .de-home .strip>div{padding-inline:.83rem}
   .de-home .foot{font-size:.88rem}
   .de-home .foot span{padding-left:1rem}
   .de-home .foot .brand{width:9.45rem}
@@ -205,35 +180,22 @@
   .de-home .explore::after{content:"";position:absolute;inset:-.5rem}
   .de-home .stage{position:relative;height:85vw;margin-top:.75rem}
   .de-home .installation{width:165%;bottom:-1.5vw;mask-image:url(/de-studio/studio-fade.svg),linear-gradient(to right,transparent 37%,#000 54%);mask-composite:intersect}
-  .de-home .strip,.de-home .offers{display:block}
+  .de-home .strip{display:block}
   .de-home .strip{padding-block:.65rem}
-  .de-home .strip>div,.de-home .offers>a{flex-direction:row;padding:1.55rem 0;gap:1.24rem}
-  .de-home .strip>div+div,.de-home .offers>a+a{border-left:0;border-top:1px solid}
+  .de-home .strip>div{flex-direction:row;padding:1.55rem 0;gap:1.24rem}
+  .de-home .strip>div+div{border-left:0;border-top:1px solid}
   .de-home .strip>div+div{border-color:#ffffff3d}
   .de-home .strip h2{font-size:1.265rem}
-  .de-home .strip p,.de-home .offers p{max-width:37ch;margin-top:.4em}
-  .de-home .strip svg,.de-home .offers>a>svg{width:clamp(2.35rem,10.5vw,3rem)}
-  .de-home h2,.de-home .sectors h2{font-size:clamp(1.96rem,8vw,2.55rem);letter-spacing:-.054em}
-  .de-home .services{padding-block:2.85rem 1.35rem}
-  .de-home .offers{margin-top:.45rem}
-  .de-home .offers>a{padding-block:1.8rem}
-  .de-home .offers>a+a{border-color:var(--line)}
-  .de-home .offers h3{font-size:1.35rem}
-  .de-home .offers p{margin-bottom:.83em}
-  .de-home .offers .route{font-size:1rem}
+  .de-home .strip p{max-width:37ch;margin-top:.4em}
+  .de-home .strip svg{width:clamp(2.35rem,10.5vw,3rem)}
+  .de-home h2{font-size:clamp(1.96rem,8vw,2.55rem);letter-spacing:-.054em}
   .de-home .assessment{grid-template-columns:100%}
   .de-home .report-picture{min-height:0;aspect-ratio:585/315;align-self:center}
   .de-home .assessment-text{padding-block:2.2rem 2.6rem}
   .de-home .assessment-text h2{max-width:11em}
   .de-home .assessment-text p{max-width:32em}
   .de-home .assessment-text a{min-height:44px}
-  .de-home .sectors{gap:1.75rem;padding-block:2.65rem}
-  .de-home .sectors>div{grid-template-columns:repeat(2,1fr);row-gap:1.8rem}
-  .de-home .sectors a:nth-child(odd){border-left:0}
-  .de-home .sectors a{font-size:1rem}
-  .de-home .sectors svg{width:2.5rem}
   .de-home .closing>.wrap{padding-block:2.75rem}
-  .de-home .ribbons{width:60%;mask-image:linear-gradient(to right,transparent 1%,#000 95%)}
   .de-home .closing h2{font-size:clamp(1.96rem,7.6vw,2.5rem)}
   .de-home .foot{display:grid;grid-template-columns:auto 1fr;column-gap:1.1rem;row-gap:.7rem;padding-block:1.35rem}
   .de-home .foot span{font-size:.91rem;padding-left:1rem}
@@ -244,7 +206,7 @@
   .de-home .hero-actions{gap:.95rem}
   .de-home .hero-actions .btn,.de-home .hero-actions .explore{font-size:.89rem}
   .de-home .hero-actions .btn{padding-inline:.86em}
-  .de-home .strip>div,.de-home .offers>a{gap:1rem}
+  .de-home .strip>div{gap:1rem}
   .de-home .foot span{padding:0;border:0}
   .de-home .foot{grid-template-columns:1fr;gap:.5rem}
   .de-home .foot nav{font-size:.88rem}
