@@ -72,21 +72,20 @@ export default function QuoteConfirmation() {
       <PageTemplate
         layout="chapters"
         eyebrow="Quote"
-        title="Quote match not found"
-        subtitle="We couldn’t find a saved quote in this session. Run the wizard again, or book a Cyber Risk Assessment."
+        title="Need to start a new quote?"
+        subtitle="There’s no saved plan in this browser session. Start with your team size or book a call to talk it through."
         breadcrumbs={[{ label: "Quote", href: "/quote-wizard" }, { label: "Confirmation" }]}
         showBackButton={false}
       >
         <Chapter tone="paper" seam={false}>
           <Container>
             <div className="max-w-xl">
-              <p className="text-lg text-[#3A3448]">We couldn&apos;t find a saved quote in this session.</p>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <div className="flex flex-col gap-3 sm:flex-row">
                 <button type="button" className={buttonPrimary("paper")} onClick={() => setLocation("/quote-wizard")}>
                   Start the quote wizard
                 </button>
-                <button type="button" className={buttonSecondary("paper")} onClick={() => setLocation("/")}>
-                  Back to Home
+                <button type="button" className={buttonSecondary("paper")} onClick={() => setLocation("/book")}>
+                  Book a call
                 </button>
               </div>
             </div>

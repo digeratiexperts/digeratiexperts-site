@@ -6,7 +6,7 @@ import { Phone } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
 import { ZohoBookingWidget } from "@/components/ZohoBookingWidget";
 import { PRIMARY_PHONE, phoneAction, hasPublicPhone } from "@/data/companyContact";
-import { Chapter, Container, Eyebrow, HeroActions } from "@/components/site/chapters";
+import { Chapter, Container, HeroActions } from "@/components/site/chapters";
 import { CANONICAL_CSRA_ONE_TIME } from "@shared/canonicalCsra";
 import { normalizeSolutionReference } from "@shared/solutionReference";
 import { SituationContinuityStrip } from "@/components/SituationContinuityStrip";
@@ -20,9 +20,9 @@ import { BookingStateGate } from "@/components/store/StoreStateBlocklistNotice";
 const CSRA_PRICE = `$${CANONICAL_CSRA_ONE_TIME.toLocaleString("en-US")}`;
 
 const expectations = [
-  { title: "Your priorities", text: "Tell us what is slowing your team down or keeping you up at night." },
-  { title: "Your existing IT", text: "We’ll discuss the people, locations and systems you need us to support." },
-  { title: "The next decision", text: "We’ll explain the scope, fees and timing so you can decide whether to go ahead." },
+  { title: "Your priorities", text: "Which problem would you like to solve first?" },
+  { title: "Your existing IT", text: "How many people, locations and systems need support?" },
+  { title: "The next decision", text: "We’ll explain the work, cost and timing so you can decide what to do." },
 ];
 
 export default function BookingPage() {
@@ -55,14 +55,14 @@ export default function BookingPage() {
             />
           </div>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#504d55]">
-            No obligation. Booking the call does not purchase the separate {CSRA_PRICE} Cyber Risk Assessment.
+            The call is free. You decide whether to go ahead with a paid assessment.
           </p>
         </div>
       }
     >
       <Chapter tone="paper" seam={false} id="schedule" className="scroll-mt-24">
         <Container>
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="booking-layout grid gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-8">
               {estimate && <BookingEstimate value={estimate} context={context.query} />}
               {situation ? (
@@ -77,19 +77,19 @@ export default function BookingPage() {
                   you book.
                 </p>
               ) : null}
-              <BookingStateGate tone="paper">
+              <div className="booking-picker">
+                <h2>Where does your team work?</h2>
+                <BookingStateGate tone="paper">
                 <ZohoBookingWidget
                   instanceId="page"
                   className="overflow-hidden rounded-xl border border-[var(--de-paper-hairline)] bg-white"
                 />
               </BookingStateGate>
+              </div>
             </div>
 
-            <aside className="space-y-10 lg:col-span-4">
+            <aside className="booking-agenda lg:col-span-4">
               <section>
-                <Eyebrow tone="paper" className="mb-3">
-                  The call
-                </Eyebrow>
                 <h2 className="font-heading text-xl font-semibold text-[#1A1228]">What we’ll cover</h2>
                 <ol className="mt-4 border-t border-[var(--de-paper-hairline)]">
                   {expectations.map((item, i) => (
@@ -104,6 +104,7 @@ export default function BookingPage() {
                 </ol>
               </section>
 
+              <div className="booking-followup">
               {hasPublicPhone() && (
                 <section className="border-t border-[var(--de-paper-hairline)] pt-8">
                   <h2 className="font-heading text-xl font-semibold text-[#1A1228]">Prefer to call?</h2>
@@ -118,9 +119,9 @@ export default function BookingPage() {
               )}
 
               <section className="border-t border-[var(--de-paper-hairline)] pt-8">
-                <h2 className="font-heading text-xl font-semibold text-[#1A1228]">What costs money?</h2>
+                <h2 className="font-heading text-xl font-semibold text-[#1A1228]">What does the assessment cost?</h2>
                 <p className="mt-3 text-sm leading-relaxed text-[#3A3448]">
-                  The first call is free and carries no obligation. The documented Cyber Security Risk Assessment
+                  The documented Cyber Risk Assessment
                   is a separate, one-time {CSRA_PRICE} service. You decide whether to proceed.
                   Managed plans require an assessment before final pricing.
                 </p>
@@ -129,6 +130,7 @@ export default function BookingPage() {
                   Preview a sample assessment
                 </a>
               </section>
+              </div>
             </aside>
           </div>
         </Container>

@@ -99,3 +99,37 @@
   .svc-plan-browser [role=group] {grid-template-columns:repeat(2,1fr)}
   .svc-hire [role=group] {gap:.3rem .8rem}
 }
+
+.svc-ecosystem [id^=ch-] {scroll-margin-top:calc(var(--de-nav-offset,6rem) + 1rem)}
+.svc-ecosystem nav {background:var(--studio-ink,#0e0d12)}
+.svc-topic-links {display:flex;align-items:center;flex-wrap:wrap;gap:0 2rem;padding-block:.7rem}
+.svc-topic-links a,.svc-foundation a {display:inline-flex;align-items:center;min-height:44px;color:white;text-decoration:underline;text-decoration-color:#ff93c6;text-underline-offset:.3em;font-size:1rem;font-weight:600}
+.svc-foundation a {color:#a6004c;text-decoration-color:currentColor}
+.svc-topic-links a:hover{color:#ff93c6}
+.svc-foundation a:hover{color:var(--studio-ink,#0e0d12)}
+.svc-foundation {display:grid;gap:1.7rem 7%;color:var(--studio-ink,#0e0d12)}
+.svc-foundation h2 {max-width:18ch;font-size:clamp(1.95rem,3.5vw,3.85rem);letter-spacing:-.035em;line-height:1.07;color:inherit}
+.svc-foundation p {font-size:clamp(1.06rem,1.4vw,1.35rem);line-height:1.5;max-width:52ch;margin-bottom:1rem}
+@media(min-width:48rem) {.svc-foundation{grid-template-columns:1fr 1.2fr}}
+@media(max-width:40rem) {.svc-topic-links{gap:0 1.25rem}}
+
+.svc-directory button,.svc-directory a {justify-content:space-between;gap:.75rem}
+.svc-directory svg {flex:none}
+.svc-directory button[aria-pressed=false] svg {visibility:hidden}
+.svc-directory button:hover svg {visibility:visible}
+.svc-directory #service-options {padding:0 1.5rem;background:#23222d}
+.svc-directory #service-options li+li {border-top:1px solid #45434e}
+.svc-responsibilities,.svc-review-list {color:var(--studio-ink,#0e0d12);font-size:1rem;line-height:1.5}
+.svc-responsibilities {display:grid;gap:0 3rem;align-items:start}
+.svc-responsibilities details,.svc-review-list>div {border-top:1px solid var(--studio-rule,#d8cfc9)}
+.svc-responsibilities summary,.svc-review-list dt {font-size:clamp(1.18rem,1.65vw,1.6rem);line-height:1.22;letter-spacing:-.03em;font-weight:650}
+.svc-responsibilities summary {cursor:pointer;padding-block:1.4rem}
+.svc-responsibilities summary::marker,.svc-responsibilities summary:hover,.svc-review-list dd:last-child{color:#a6004c}
+.svc-responsibilities p {margin-bottom:1.4rem;max-width:53ch}
+.svc-review-list>div {display:grid;gap:.75rem 2rem;padding-block:1.5rem;align-items:baseline}
+.svc-review-list dd:last-child {font-weight:600}
+@media (min-width:48rem) {
+  .svc-responsibilities {grid-template-columns:1fr 1fr}
+  .svc-review-list>div {grid-template-columns:1fr 1.55fr 8rem}
+}
+@media (max-width:40rem) {.svc-directory #service-options {padding:0 1rem}}

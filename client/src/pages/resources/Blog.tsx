@@ -4,7 +4,6 @@ import { Link } from "wouter";
 import { AnalyticsHelmet as Helmet } from "@/components/AnalyticsHelmet";
 import { MegaMenu } from "@/components/MegaMenu";
 import { DigeratiEnhancedFooterSection } from "@/pages/sections/DigeratiEnhancedFooterSection";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -264,7 +263,7 @@ export default function Blog() {
           </nav>
           <div className="flex items-end justify-between gap-4 mb-10 flex-wrap">
             <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
-              {pageTitle}
+              {showLead ? "Latest articles" : pageTitle}
             </h2>
             <span className="text-sm text-white/55" role="status">
               {filtered.length} {filtered.length === 1 ? "article" : "articles"}
@@ -338,6 +337,7 @@ export default function Blog() {
                     <span className="inline-flex items-center gap-1.5">
                       <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                       {new Date(lead.date).toLocaleDateString("en-US", {
+                        timeZone: "UTC",
                         month: "long",
                         day: "numeric",
                         year: "numeric",
@@ -360,63 +360,26 @@ export default function Blog() {
             </Link>
           )}
 
-          {/* Magazine grid — equal cards, dense */}
           {rest.length > 0 && (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-7">
-              {rest.map((post) => (
-                <Link
-                  href={post.href}
-                  key={post.slug}
-                  className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
-                >
-                  <Card
-                    className="h-full overflow-hidden border-white/10 bg-white/[0.02] group-hover:border-de-accent/40 transition-colors cursor-pointer flex flex-col"
-                    data-testid={`card-post-${post.slug}`}
-                  >
-                    <div className="relative aspect-[16/9] overflow-hidden">
-                      <img
-                        src={post.image}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        width={500}
-                        height={281}
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/70 via-transparent to-transparent" />
-                      <div className="absolute top-3 left-3">
-                        <Badge className="bg-black/60 text-white border-white/15 backdrop-blur uppercase text-xs tracking-wider font-semibold">
-                          {post.category}
-                        </Badge>
-                      </div>
+            <ol className="journal-index" aria-label="Journal articles">
+              {rest.map(post => (
+                <li key={post.slug}>
+                  <Link href={post.href} data-testid={`card-post-${post.slug}`}>
+                    <div className="journal-entry-meta">
+                      <time dateTime={post.date}>
+                        {new Date(post.date).toLocaleDateString("en-US", {
+                          month: "short", day: "numeric", year: "numeric", timeZone: "UTC"
+                        })}
+                      </time>
+                      <span>{post.readTime}</span>
                     </div>
-                    <CardContent className="p-6 flex flex-col flex-1">
-                      <h3 className="text-lg md:text-xl font-bold text-white mb-3 leading-snug group-hover:text-de-accent-ink transition-colors line-clamp-3">
-                        {post.title}
-                      </h3>
-                      <p className="text-white/65 text-sm mb-5 line-clamp-3 flex-1 leading-relaxed">
-                        {post.excerpt}
-                      </p>
-                      <div className="flex items-center gap-3 text-xs text-white/65 pt-4 border-t border-white/10">
-                        <span className="inline-flex items-center gap-1">
-                          <Calendar className="h-3 w-3" aria-hidden="true" />
-                          {new Date(post.date).toLocaleDateString("en-US", {
-                            month: "long",
-                            day: "numeric",
-                            year: "numeric",
-                          })}
-                        </span>
-                        <span aria-hidden="true" className="text-white/25">/</span>
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3 w-3" aria-hidden="true" />
-                          {post.readTime}
-                        </span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
+                    <h3>{post.title}</h3>
+                    <span className="journal-topic">{post.category}</span>
+                    <ArrowRight aria-hidden="true" size={21} />
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ol>
           )}
 
           {/* Ebook spotlight — editorial bottom feature */}

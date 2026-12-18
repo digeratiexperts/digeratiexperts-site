@@ -81,7 +81,7 @@ export default function SecurityUpdates() {
             <h1>Security updates</h1>
             <p>{THREAT_ATTRIBUTION}</p>
           </header>
-          <div className="bulletin-filter">
+          {payload.items.length > 0 && <div className="bulletin-filter">
             <div className="relative lg:w-80 lg:shrink-0">
               <Search className="pointer-events-none absolute left-3 top-3 h-5 w-5 text-[#6B6478]" aria-hidden="true" />
               <Input
@@ -111,9 +111,9 @@ export default function SecurityUpdates() {
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
 
-          {!loading && <p role="status" className="bulletin-count">{filteredUpdates.length} of {payload.items.length} updates</p>}
+          {!loading && payload.items.length > 0 && <p role="status" className="bulletin-count">{filteredUpdates.length} of {payload.items.length} updates</p>}
           {loading ? (
             <p className="py-12 text-center text-[#3A3448]" role="status">Loading the live threat stream…</p>
           ) : (
@@ -146,8 +146,12 @@ export default function SecurityUpdates() {
           )}
 
           {!loading && filteredUpdates.length === 0 && (
-            <div className="py-12 text-center">
-              <p className="text-lg text-[#3A3448]">{payload.items.length ? "No updates match this search." : "No security updates are available right now."}</p>
+            <div className="bulletin-empty">
+              <p role="status">{payload.items.length ? "No updates match this search." : "The latest updates are unavailable. Check the original sources for current advisories."}</p>
+              {!payload.items.length && <nav aria-label="Security advisory sources">
+                <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA exploited vulnerabilities <ExternalLink aria-hidden size={17}/></a>
+                <a href="https://msrc.microsoft.com/update-guide">Microsoft Security Update Guide <ExternalLink aria-hidden size={17}/></a>
+              </nav>}
               {payload.items.length > 0 && <button className="min-h-11 underline" onClick={() => { setSearchQuery(""); setActiveCategory("All"); }}>Clear filters</button>}
             </div>
           )}

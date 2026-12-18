@@ -236,6 +236,37 @@ function RegistrationForm({ session }: { session: DeEventSession }) {
   );
 }
 
+function WorkshopExercise({ slug }: { slug: string }) {
+  if (slug === "holiday-invoice-fraud-and-phishing") {
+    return (
+      <section className="workshop-email" aria-labelledby="exercise-email-title" data-classification="EXAMPLE">
+        <p>Example email · Accounts payable</p>
+        <h3 id="exercise-email-title">Can you update our bank details?</h3>
+        <blockquote>“I’m away from the office today. Please use the attached details for the payment due this afternoon.”</blockquote>
+        <details>
+          <summary>What would you check first?</summary>
+          <p>The message combines a new account with pressure to pay. Compare your team’s response with the callback process in the email security guide.</p>
+          <Link href="/go/email-security">Review the payment example</Link>
+        </details>
+      </section>
+    );
+  }
+  if (slug === "cyber-insurance-renewal-readiness") {
+    return (
+      <section className="workshop-evidence" aria-labelledby="exercise-renewal-title" data-classification="EXAMPLE">
+        <h3 id="exercise-renewal-title">Match a renewal question to a record</h3>
+        <p>Example discussion for your IT lead</p>
+        <dl>
+          <div><dt>Who signs in with MFA?</dt><dd>Check the sign-in policy and list of exceptions.</dd></div>
+          <div><dt>When did you test recovery?</dt><dd>Look for a dated restore record with the result.</dd></div>
+        </dl>
+        <Link href="/go/cyber-insurance">Try the evidence checklist</Link>
+      </section>
+    );
+  }
+  return <Link href="/events" className="underline">See other sessions</Link>;
+}
+
 export default function EventSession() {
   const [, params] = useRoute("/events/:slug");
   // Planned sessions are not public (Joe, 2026-10-15): they resolve to Not Found.
@@ -277,7 +308,7 @@ export default function EventSession() {
       <MegaMenu />
       <main id="main-content" tabIndex={-1} className="de-nav-clear">
         {/* ------------------------------------------------------------ hero */}
-        <section className="session-schedule" aria-labelledby="session-title">
+        <section className="session-schedule" data-workshop={session.slug} aria-labelledby="session-title">
           <div className="session-details">
             <div className="session-introduction">
             <p className="font-mono text-xs uppercase tracking-[0.18em] text-de-muted-soft">
@@ -421,18 +452,14 @@ export default function EventSession() {
 
             <div className="lg:sticky lg:top-28 lg:self-start">
               {over ? (
-                <div className="rounded-2xl border border-de-hairline bg-de-raised p-6">
-                  <h3 className="text-xl font-semibold text-white">Missed it?</h3>
-                  <p className="mt-2 text-sm text-de-muted-soft">
-                    The next step is the same one the session ends on: a focused look at your own environment.
-                  </p>
-                </div>
+                <WorkshopExercise slug={session.slug} />
               ) : (
                 <RegistrationForm key={session.slug} session={session} />
               )}
               {campaign ? (
                 <div className="mt-4 rounded-2xl border border-de-hairline p-5">
-                  <p className="text-sm text-de-muted-soft">{over ? "Related service" : "Can't wait for the session?"}</p>
+                  {!over && <>
+                  <p className="text-sm text-de-muted-soft">Can’t wait for the session?</p>
                   <Link
                     href={`/go/${campaign.slug}`}
                     className="mt-1 inline-flex min-h-[44px] items-center gap-2 font-semibold text-white hover:underline"
@@ -440,6 +467,7 @@ export default function EventSession() {
                     {campaign.offerName}
                     <ArrowRight className="h-4 w-4 text-[#D3126A]" aria-hidden="true" />
                   </Link>
+                  </>}
                   <Button
                     type="button"
                     className="mt-3 w-full bg-[#D3126A] text-white hover:bg-[#b50f5a]"

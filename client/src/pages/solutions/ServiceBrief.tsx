@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { CalendarDays, CircleCheck, File, FolderClosed, Inbox, KeyRound, LockKeyhole, Mail, Monitor, Network, UserRound } from "lucide-react";
 import { InteriorVisual } from "@/approved/InteriorVisual";
+import { pricingTiers, formatPrice, formatUserPrice, type ProActiveTier } from "@/data/pricing";
 import "./ServiceBrief.css";
 
 // Each scene is a self-contained example. Nothing here sends an email, changes
@@ -151,4 +152,33 @@ export function ServiceScope({topic,features}:{topic:string;features:{title:stri
   const rows = ["security-operations","vcio-strategy","compliance-reports","professional-services"];
   if(rows.includes(topic)) return <dl className="svc-scope-rows">{features.map(f=><div key={f.title}><dt>{f.title}</dt><dd>{f.description}</dd></div>)}</dl>;
   return <div className="svc-scope-answers">{features.map(f=><details key={f.title}><summary>{f.title}</summary><p>{f.description}</p></details>)}</div>;
+}
+
+// The old fixed matrix carried prices and coverage separately from the
+// catalog. Reuse the same source as Pricing for the summary and all choices.
+export function ServiceComparison({initialPlan}:{initialPlan:ProActiveTier}) {
+  const [plan, setPlan] = useState(initialPlan);
+  const id = useId();
+  return <div className="svc-price-summary" data-testid="service-capability-matrix">
+    <div>
+      <h2>Compare plan coverage</h2>
+      <p>Start with {initialPlan.label}, then select another plan to see what changes. The assessment confirms scope and any extra costs.</p>
+      <div role="group" aria-label="Choose a plan to compare">
+        {pricingTiers.map(tier=><button key={tier.id} type="button" aria-pressed={plan.id===tier.id}
+          aria-controls={id} onClick={()=>setPlan(tier)}>
+          <strong>{tier.name}</strong>
+          <span>{formatUserPrice(tier.id)}</span>
+        </button>)}
+      </div>
+      <a href="/pricing">Compare all four plans and estimate costs</a>
+    </div>
+    <div id={id} aria-live="polite" aria-atomic="true" data-testid="service-matrix-full">
+      <div data-testid={`plan-${plan.id}`}>
+        <h3>{plan.label}</h3>
+        <p>From <strong>{formatUserPrice(plan.id)}</strong> with a <strong>{formatPrice(plan.monthlyMinimum)}</strong> monthly minimum.</p>
+        <ul>{plan.inclusions.map(item=><li key={item}>{item}</li>)}</ul>
+        <a href={plan.learnMoreUrl} data-testid={`button-learn-more-${plan.id}`}>Explore {plan.label}</a>
+      </div>
+    </div>
+  </div>;
 }

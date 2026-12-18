@@ -134,13 +134,7 @@
   .journal-questions dl {grid-template-columns:repeat(3,minmax(0,1fr));gap:2.3rem}
   .journal-questions dl div {display:block}
   .journal-intro .journal-questions a {margin-top:.7rem}
-  [data-studio] .studio-journal .journal-feed > div > div.grid:has([data-testid^=card-post-]) {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(2rem,4vw,4rem);row-gap:2rem}
-  [data-studio] .studio-journal .journal-feed div[data-testid^="card-post-"] {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:1.25rem;align-items:start;padding-block:1.5rem;border-top:1px solid var(--read-rule)}
-  [data-studio] .studio-journal .journal-feed div[data-testid^="card-post-"] > div:first-child {aspect-ratio:4/3}
-  [data-studio] .studio-journal .journal-feed div[data-testid^="card-post-"] > div:last-child {padding:0}
-  [data-studio] .studio-journal .journal-feed div[data-testid^="card-post-"] p + div {gap:.5rem;padding-top:.6rem}
-  .studio-journal .journal-feed div[data-testid^="card-post-"] > div:first-child > div:last-child {inset:auto .3rem .4rem .3rem}
-  .studio-journal .journal-feed div[data-testid^="card-post-"] > div:first-child > div:last-child > * {white-space:normal;letter-spacing:0;text-transform:none;line-height:1.25}
+
 }
 @media(max-width:59.99rem) {
   .journal-intro > div {grid-template-columns:minmax(0,1fr)}
@@ -254,4 +248,64 @@
 }
 @media (prefers-reduced-motion:reduce) {
   .worksheet-sample {transition:none}
+}
+
+/* One illustrated lead and a compact, date-ordered edition. */
+.journal-index li {border-top:1px solid var(--read-rule)}
+.journal-index li:last-child {border-bottom:1px solid var(--read-rule)}
+.journal-index a {display:grid;align-items:center;gap:1rem 2rem;grid-template-columns:9rem minmax(0,1fr) minmax(9rem,16%) 1.5rem;padding-block:1.65rem;color:var(--read-ink)}
+.journal-index h3 {font-size:clamp(1.3rem,1.8vw,1.8rem);line-height:1.2;letter-spacing:-.035em;text-wrap:pretty}
+.journal-index a:is(:hover,:focus-visible) h3,.journal-index svg {color:var(--read-link)}
+.journal-index :is(.journal-entry-meta,.journal-topic) {font-size:.95rem;line-height:1.42}
+.journal-topic {font-weight:600;color:var(--read-link)}
+.journal-entry-meta {display:flex;flex-direction:column;gap:.25rem;color:var(--read-muted);font-variant-numeric:tabular-nums}
+.journal-return,.journal-signature {display:flex;align-items:center;gap:.2rem 1rem;flex-wrap:wrap;font-size:.95rem}
+.journal-return {padding-block:1.4rem;color:var(--de-magenta-ink)}
+.journal-return a,.journal-signature a {min-height:2.75rem;display:inline-flex;gap:.5rem;align-items:center;font-weight:600}
+.journal-return a:is(:hover,:focus-visible),.journal-signature a:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:.25rem}
+.journal-signature {border-top:1px solid #ffffff36;padding-top:.75rem;color:#d8d6dd}
+.journal-signature a,.journal-return a {color:#fff}
+.journal-page {padding-block:clamp(2.3rem,5vw,5rem) 2.6rem;background:var(--read-page);color:var(--read-body)}
+.journal-column {max-width:46rem;min-width:0}
+[data-studio="reading"] .journal-column [data-testid="article-content"] {padding:0;border-radius:0}
+[data-studio="reading"] .journal-column [data-testid="article-content"] > p:first-child {font-size:clamp(1.3rem,1.75vw,1.65rem);line-height:1.52;letter-spacing:-.017em;color:var(--read-ink)}
+.journal-followup {margin-top:3rem;padding-block:2rem;border-block:1px solid var(--read-rule)}
+.journal-followup p {font-size:1.2rem;line-height:1.5;margin-bottom:1.25rem;max-width:55ch;text-wrap:pretty}
+.journal-followup [data-testid="button-blog-secondary"] {border:none;background:transparent;color:var(--read-link);text-decoration:underline;text-underline-offset:.26em}
+.journal-share {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.2rem 1rem;padding-top:1.25rem}
+.journal-share > div:first-child,.journal-share button {color:var(--read-muted);border:none}
+.journal-share button {padding-inline:.35rem}
+.journal-share button:is(:hover,:focus-visible) {background:var(--read-paper);color:var(--read-link)}
+.brief-question {font-size:clamp(1.24rem,1.65vw,1.65rem);font-weight:600;line-height:1.28;letter-spacing:-.033em;color:var(--read-ink);margin-block:0 1.25rem;text-wrap:pretty}
+@media(max-width:52rem){
+ .journal-index a {grid-template-columns:minmax(0,1fr) 1.4rem;gap:.65rem .8rem;padding-block:1.35rem}
+ .journal-index .journal-topic {grid-area:1/1}
+ .journal-index h3 {grid-area:2/1}
+ .journal-index svg {grid-area:2/2}
+ .journal-entry-meta {grid-area:3/1;flex-flow:row wrap;gap:.5rem 1.4rem}
+ .journal-return {padding-block:.7rem 1.2rem;line-height:1.4}
+ .journal-signature {padding-top:.3rem}
+ .journal-intro {padding-bottom:2rem}
+ .journal-page .journal-column {margin-inline:auto}
+}
+
+/* Datasheets compare published contents directly, without loading another PDF. */
+.document-desk.desk-packages {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.2rem 3rem}
+.desk-packages .document-for {grid-area:1/2/2/3;align-self:start;margin-top:3.2rem}
+.desk-packages section {grid-area:auto;min-width:0;padding:1.65rem 0;border-top:1px solid var(--read-rule);border-radius:0;background:transparent;box-shadow:none}
+.desk-packages section ul {display:block}
+.desk-packages section h2 {text-wrap:balance}
+.desk-packages section > p:first-child,.compare-plan label {display:flex;align-items:center;min-height:2.8rem;flex-wrap:wrap;gap:.55rem;margin-bottom:1rem;font-weight:650;color:var(--read-link)}
+.compare-plan select {min-width:0;max-width:100%;border:1px solid var(--read-muted);background:var(--read-page);color:var(--read-ink);padding:.5rem;min-height:2.8rem;border-radius:.4rem}
+.compare-plan a,.bulletin-empty a {display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;line-height:1.4;color:var(--read-link);font-weight:600;text-decoration:underline;text-underline-offset:.25rem}
+.desk-neighbors ul {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(20rem,100%),1fr));gap:0 2.25rem}
+.desk-neighbors li {border-top:1px solid var(--read-rule)}
+.desk-neighbors li a {margin:0;min-height:3.75rem;line-height:1.42;padding-block:.7rem;text-decoration:none}
+.desk-neighbors a:hover {text-decoration:underline}
+.bulletin-empty {margin-top:2rem;border-top:1px solid var(--read-rule);padding-top:1.5rem}
+.bulletin-empty p {max-width:50ch;font-size:clamp(1.25rem,2vw,1.75rem);letter-spacing:-.025em;line-height:1.45}
+.bulletin-empty nav {display:flex;gap:.3rem 2rem;flex-wrap:wrap;margin-top:1.2rem}
+@media(max-width:59.99rem) {
+ .document-desk.desk-packages {grid-template-columns:minmax(0,1fr);gap:1.4rem}
+ .desk-packages .document-for {grid-area:auto;margin-top:0}
 }

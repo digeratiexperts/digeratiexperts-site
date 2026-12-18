@@ -96,6 +96,7 @@ export default function Team() {
                 width={768}
                 height={1024}
                 loading="eager"
+                fetchPriority="high"
                 decoding="async"
                 className="absolute inset-0 h-full w-full object-cover object-top"
               />
@@ -146,8 +147,8 @@ export default function Team() {
           <ChapterHeader
             tone="paper"
             eyebrow="Who does the work"
-            title="Four disciplines, one accountable owner"
-            lede="Every discipline answers to the founder, so the person who scoped your environment is the person accountable for it."
+            title="Who handles each part of your IT?"
+            lede="Your Service Desk owns the ticket. Our founder stays responsible for decisions about your systems, security and service plan."
           />
           <ul className="border-t border-[var(--de-paper-hairline)]">
             {team.map((group) => (
@@ -178,7 +179,7 @@ export default function Team() {
             tone="well"
             eyebrow="Credentials"
             title="Credentials you can check"
-            lede="Certifications, partner programs and ratings, each linked to the issuer's own record."
+            lede="If a vendor review calls for proof, ask us for a link to the issuer’s record."
           />
           <VerifiedCredentials />
         </Container>
@@ -186,7 +187,7 @@ export default function Team() {
 
       <ClosingCta
         tone="surface"
-        title="Ready to work with our team?"
+        title="Talk through your IT setup."
         lede="Start with a free 30-minute conversation. We’ll explain what an assessment covers before you decide."
         primary={{
           label: CTA.primary,

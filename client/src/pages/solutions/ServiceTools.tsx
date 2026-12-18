@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { UserPlus, Laptop, KeyRound, UserRoundMinus, Replace, ClipboardCheck } from "lucide-react";
+import { ArrowRight, ChevronRight, UserPlus, Laptop, KeyRound, UserRoundMinus, Replace, ClipboardCheck } from "lucide-react";
 import { pricingTiers, formatPrice, formatUserPrice } from "@/data/pricing";
 import "./ServiceTools.css";
 
@@ -96,7 +96,7 @@ export function PlanSelector(){
 
 const serviceTasks = [
   { name:"Run the office", links:[
-    ["Day-to-day IT support", "managed-it-support"], ["Set up employees", "managed-workplace"], ["Share tasks with DE","co-managed-it"], ["Switch providers","switching-it-providers"],
+    ["Day-to-day IT support", "managed-it-support"], ["Set up employees", "managed-workplace"], ["Share tasks with DE","co-managed-it"], ["Switch providers","switching-it-providers"], ["Route calls and meetings","/services/ucaas"],
   ]},
   { name:"Protect the business", links:[
     ["Train employees","security-awareness"], ["Investigate an alert","threat-detection"], ["Monitor security","security-operations"], ["Review account and device protection","unified-security"],
@@ -115,10 +115,10 @@ export function ServiceDirectory(){
     <h2 id="service-index-title">Find a service by task</h2>
     <div>
       <div role="group" aria-label="Select a goal">
-        {serviceTasks.map(({name},i)=><button type="button" aria-controls="service-options" aria-pressed={selected===i} key={name} onClick={()=>setSelected(i)}>{name}</button>)}
+        {serviceTasks.map(({name},i)=><button type="button" aria-controls="service-options" aria-pressed={selected===i} key={name} onClick={()=>setSelected(i)}>{name}<ChevronRight aria-hidden="true" size={20}/></button>)}
       </div>
       <ul id="service-options" aria-live="polite">
-        {serviceTasks[selected].links.map(([task,slug])=><li key={slug}><a href={"/solutions/"+slug}>{task}</a></li>)}
+        {serviceTasks[selected].links.map(([task,slug])=><li key={slug}><a href={slug.startsWith("/")?slug:"/solutions/"+slug}>{task}<ArrowRight aria-hidden="true" size={19}/></a></li>)}
       </ul>
     </div>
   </section>;

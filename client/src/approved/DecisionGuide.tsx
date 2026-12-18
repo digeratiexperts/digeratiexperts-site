@@ -7,22 +7,22 @@ import "./decision.css";
 
 const paths = [
   {
-    label: "I own the business", heading: "Fully managed IT",
-    description: "If email stops working on payroll day, who takes the call? Your staff contacts our help desk. We track down the issue, work with the vendor and follow up with the person who reported it.",
+    label: "Business owner", heading: "Fully managed IT",
+    description: "When email goes down on payroll day, your staff calls our help desk. We work with the vendor and stay with the person who reported it until they can send mail again.",
     line: "You approve spending and priorities. We manage day-to-day support, devices and security.",
     href: "/solutions/managed-it-support", action: "Explore managed IT",
     other: "/pricing", more: "Estimate monthly cost",
   },
   {
-    label: "I run the office", heading: "A workstation ready for Monday",
+    label: "Office manager", heading: "A workstation ready for Monday",
     description: "Your new bookkeeper needs a laptop, email and access to payroll. Tell us the start date, the software and who can approve access. We prepare the equipment and walk through the first sign-in.",
     line: "Order a configured device once or have us manage employee setup and departures.",
     href: "/store/solutions/endpoint-devices", action: "Shop Ready-to-Work IT",
     other: "/solutions/managed-workplace", more: "Workplace services",
   },
   {
-    label: "I lead IT", heading: "Co-managed IT",
-    description: "Your team knows the business. If the person who handles recovery is away, we can cover that part of the work. We agree on who can request a restore and how your team will verify the result.",
+    label: "IT lead", heading: "Co-managed IT",
+    description: "Your team knows the business. We can cover recovery while your backup specialist is away. We agree on who can request a restore and how your team will verify the result.",
     line: "Keep your internal help desk and choose the responsibilities you want DE to take on.",
     href: "/solutions/co-managed-it", action: "Explore co-managed IT",
     other: "/solutions/security-operations", more: "Security operations",
@@ -36,7 +36,7 @@ export function DecisionGuide() {
     <div className="de-frame">
       <div className="de-scene">
         <div>
-          <h2 id="choose-title">How can we help?</h2>
+          <h2 id="choose-title">What’s your role?</h2>
           <div className="de-switch" role="group" aria-label="Choose your role">
             {paths.map((item, i) => <button key={item.label} aria-pressed={choice === i} aria-controls="de-role" type="button" onClick={() => choose(i)}>
               {item.label}<ArrowRight aria-hidden="true" />
@@ -70,10 +70,10 @@ export function Founder() {
   return <>
     <section className="de-founder de-frame" aria-labelledby="founder-title">
       <div>
-        <div className="de-overline">Your point of contact</div>
-        <h2 id="founder-title">Work directly with {TEAM_OWNER.name}.</h2>
+        <div className="de-overline">Based in Chandler, Arizona</div>
+        <h2 id="founder-title">Meet {TEAM_OWNER.name}.</h2>
         <p>Joe leads your assessment and helps you decide which fixes need attention now, which can wait and what each one will cost.</p>
-        <a href="/about/team" className="de-inline">Meet the founder</a>
+        <a href="/about/team" className="de-inline">How Joe works with clients</a>
         <ReviewChip />
       </div>
       <div className="de-founder-links">
@@ -88,7 +88,7 @@ export function Founder() {
     <section className="de-place" aria-labelledby="de-local">
       <img loading="lazy" src="/de-studio/valley.webp" alt="" width="764" height="508"/>
       <div className="de-frame">
-        <h2 id="de-local">Based in Chandler.<br/>Serving the Valley.</h2>
+        <h2 id="de-local">Where we work<br/>in the Valley.</h2>
         <a className="valley-index" href="/locations">View our service area map</a>
         <nav aria-label="Arizona service areas">
           {["Chandler","Phoenix","Mesa","Gilbert","Tempe","Scottsdale"].map(name=><a key={name} href={"/locations/"+name.toLowerCase()+"-az"}>{name}<ArrowUpRight/></a>)}

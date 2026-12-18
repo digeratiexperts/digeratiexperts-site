@@ -502,3 +502,100 @@
   }
   :where(html[data-contrast="none"]) #app-canvas[data-studio-path="/portal/login"] [data-testid="portal-login"]:not([data-theme="console"])::before { background:none }
 }
+
+/* The state selector is a short step. Give it a compact layout before the full calendar becomes available. */
+#schedule .booking-picker {
+  background: white;
+  border: 1px solid var(--studio-rule);
+  border-radius: .75rem;
+  padding: clamp(1.25rem, 3vw, 2.4rem);
+}
+#schedule .booking-picker h2, #schedule .booking-agenda h2 {
+  font-size: clamp(1.4rem, 2vw, 2rem);
+  line-height: 1.16;
+  letter-spacing: -.035em;
+}
+#schedule .booking-picker [data-testid="booking-state-gate"] { margin-top: 1.3rem }
+#schedule .booking-picker [data-testid="store-state-blocklist-notice"] { border: 0; padding: 0; color: #49444c; line-height: 1.55; font-size: 1rem }
+#schedule .booking-picker :is(select,label) { font-size: 1rem; color: var(--studio-ink) }
+#schedule .booking-picker select { min-height: 3.2rem; border-color: #807a79 }
+#schedule .booking-picker [data-testid="booking-state-needed"] { font-size: 1rem; color: #49444c }
+#schedule .booking-agenda, #schedule .booking-followup { display: grid; gap: 2.2rem; align-content:start }
+#schedule .booking-followup { margin-top: .4rem }
+#schedule .booking-followup h2 { font-size: 1.35rem }
+#schedule .booking-followup p { max-width: 64ch }
+@media (min-width:64rem) {
+  #schedule .booking-layout:has([data-testid="booking-state-needed"]) {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    gap: 2.5rem 6vw;
+    align-items:start;
+  }
+  #schedule .booking-layout:has([data-testid="booking-state-needed"]) > div { grid-column: 1 }
+  #schedule .booking-layout:has([data-testid="booking-state-needed"]) .booking-agenda { display: contents }
+  #schedule .booking-layout:has([data-testid="booking-state-needed"]) .booking-followup {
+    grid-column: 1/-1;
+    grid-template-columns: 1fr 1fr;
+    gap: 6vw;
+  }
+}
+#app-canvas .action-contact [data-testid="homepage-contact-chapter"] div:has(> form [data-testid="input-contact-name"]) > p {
+  color: #49444c;
+  line-height: 1.6;
+}
+#app-canvas .action-contact [data-testid="homepage-contact-chapter"] div:has(> form [data-testid="input-contact-name"]) > h3 {
+  font-size: clamp(1.45rem, 2vw, 2rem);
+  letter-spacing: -.03em;
+}
+#app-canvas .action-contact form :is(input,textarea,[role="combobox"],label) { color: var(--studio-ink) }
+#app-canvas .action-contact form :is(input,[role="combobox"]) { min-height: 2.9rem }
+
+/* Let each offer use the format of the material the buyer is comparing. */
+.action-offer .de-paper-faq-item, .action-offer .de-paper-faq-item.is-open {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-block-start: 1px solid var(--studio-rule);
+  border-radius: 0;
+}
+.action-offer .de-paper-faq-item :is(button, [role=region]) { padding-inline: 0 }
+.action-offer .de-paper-faq-item::before { display:none }
+.action-reference :is(h2,h3), .action-start h2 { text-wrap: balance }
+.action-directory li h2::after { content:" ↗"; color:#a6004c; font-size:.72em; vertical-align:.12em }
+.action-offer:is([data-offer="email-security"],[data-offer="cyber-insurance"],[data-offer="healthcare-it"]) .action-reference {
+  background: var(--studio-ink);
+}
+.action-offer:is([data-offer="email-security"],[data-offer="cyber-insurance"],[data-offer="healthcare-it"]) .action-documents {
+  background:transparent;
+  color:var(--studio-paper);
+}
+.action-offer .action-reference :is(h2,h3) { line-height:1.18 }
+.action-offer:is([data-offer="email-security"],[data-offer="cyber-insurance"],[data-offer="healthcare-it"]) .action-documents :is(a,p) { color:inherit }
+.action-offer:is([data-offer="email-security"],[data-offer="cyber-insurance"],[data-offer="healthcare-it"]) .action-documents a { color:var(--de-magenta-ink) }
+.action-offer:is([data-offer="managed-it"],[data-offer="proactive-business"]) .action-fit {
+  background: var(--studio-paper);
+  color: var(--studio-ink);
+  border-block: 1px solid var(--studio-rule);
+}
+.action-offer:is([data-offer="managed-it"],[data-offer="proactive-business"]) .action-fit li { color:inherit; border-color:var(--studio-rule) }
+@media(min-width:64rem) {
+  .action-offer:is([data-offer="email-security"],[data-offer="cyber-insurance"],[data-offer="healthcare-it"]) .action-reference {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    padding-inline:max(3vw,calc((100vw - 80rem)/2));
+  }
+  .action-offer:is([data-offer="email-security"],[data-offer="cyber-insurance"],[data-offer="healthcare-it"]) .action-fit > div {
+    grid-template-columns:1fr;
+    gap:2rem;
+  }
+  .action-offer:is([data-offer="email-security"],[data-offer="cyber-insurance"],[data-offer="healthcare-it"]) .action-documents h2 { font-size:1.5rem }
+  .action-offer:is([data-offer="co-managed-it"],[data-offer="ransomware-readiness"]) .action-documents > div {
+    display:grid;
+    grid-template-columns:1fr 1.8fr;
+    gap:0 3rem;
+  }
+  .action-offer:is([data-offer="co-managed-it"],[data-offer="ransomware-readiness"]) .action-documents article {grid-column:2}
+  [data-offer="managed-it"] .action-details-includes ul {columns:1}
+  [data-offer="managed-it"] .action-details-includes li {max-width:none}
+  .action-offer[data-offer="proactive-business"] .action-details-includes:first-child {display:block}
+  .action-offer[data-offer="proactive-business"] .action-details-includes ul {display:grid;grid-template-columns:1fr 1fr;gap:0 3rem}
+}

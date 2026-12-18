@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Building2, Globe2, Cloud } from "lucide-react";
 import type { CuratedSolutionFamily } from "@/lib/businessNeeds";
 
 type Family = CuratedSolutionFamily["id"];
@@ -64,7 +65,7 @@ export function BuyScope({ family }: { family: Family }) {
           <span>To</span><strong>accounts@example.com</strong>
           <span>Subject</span><strong>Invoice question</strong>
         </div>
-        <p>Who sees the message, who can reply on behalf of accounting, and where will the next person see the answer?</p>
+        <p>Who should see this message and reply on behalf of accounting?</p>
       </>;
     case "cybersecurity_operations":
       return <>
@@ -77,9 +78,14 @@ export function BuyScope({ family }: { family: Family }) {
       return <>
         <h2>Trace a lost connection</h2>
         <div className="buy-link-map" aria-label="Illustrative connection path">
-          <span>Office</span><i aria-hidden="true"/><span>Internet</span><i aria-hidden="true"/><span>Cloud app</span>
+          <span><Building2 aria-hidden="true"/>Office</span><i aria-hidden="true"/>
+          <span><Globe2 aria-hidden="true"/>Internet</span><i aria-hidden="true"/>
+          <span><Cloud aria-hidden="true"/>Cloud app</span>
         </div>
-        <p>If the primary connection drops, which applications must stay online? Include each location and any backup circuit in the discussion.</p>
+        {choose(["One device is offline", "Everyone is offline"], "Who lost the connection?")}
+        <p aria-live="polite">{choice === 0
+          ? "Check whether another device on the same network can reach the same application."
+          : "Identify the affected locations, which applications must stay online and whether each office has a backup connection."}</p>
       </>;
     case "backup_continuity":
       return <>

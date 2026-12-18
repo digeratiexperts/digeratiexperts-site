@@ -80,9 +80,9 @@
 .de-home .explore{border-bottom:2px solid var(--berry);padding:.42em 0 .22em;transition:color .2s}
 .de-home .explore:hover{color:var(--berry)}
 .de-home .stage{position:absolute;inset:0;max-width:var(--max);margin:auto;z-index:-1;overflow:hidden;pointer-events:none}
-.de-home .installation{position:absolute;right:0;bottom:0;width:94.3%;aspect-ratio:1487/865;background:url(/de-studio/glass-studio.webp) center top/100% auto no-repeat;
+.de-home .installation{--glass-edge:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDg3IDg2NSIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+CiAgPGRlZnM+PGZpbHRlciBpZD0iZmFkZSIgeD0iLTIwJSIgeT0iLTIwJSIgd2lkdGg9IjE0MCUiIGhlaWdodD0iMTQwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iNSIvPjwvZmlsdGVyPjwvZGVmcz4KICA8cGF0aCBmaWxsPSIjZmZmIiBmaWx0ZXI9InVybCgjZmFkZSkiIGQ9Ik0tMjUgNzE1UTI4NSA3MTYgNTA1IDY5M1E1NjggNjkxIDU5NiA2MzdMNjE1IDU3N1E2ODYgNTYyIDcyNSA1MzJMNzQ1IDQ3MFE4MjEgNDUyIDgyMCA0MjhMODA4IDMyMiA4NDMgMTc1IDg4MSA5NkgxNTQwVjkxMEgtMjVaIi8+Cjwvc3ZnPgo=");position:absolute;right:0;bottom:0;width:94.3%;aspect-ratio:1487/865;background:url(/de-studio/glass-studio.webp) center top/100% auto no-repeat;
   clip-path:polygon(54% 9%,100% 9%,100% 100%,0 100%,0 79%,37% 79%,37% 64%,47.8% 64%,47.8% 50%,54% 50%);
-  mask-image:url(/de-studio/studio-fade.svg),linear-gradient(to right,transparent,black 36%);mask-size:100% 100%;mask-composite:intersect}
+  mask-image:var(--glass-edge),linear-gradient(to right,transparent,black 36%);mask-size:100% 100%;mask-composite:intersect}
 @media(min-width:112rem){
   .de-home .stage{mask-image:linear-gradient(to left,transparent,black 5%)}
 }
@@ -179,7 +179,7 @@
   .de-home .explore{position:relative}
   .de-home .explore::after{content:"";position:absolute;inset:-.5rem}
   .de-home .stage{position:relative;height:85vw;margin-top:.75rem}
-  .de-home .installation{width:165%;bottom:-1.5vw;mask-image:url(/de-studio/studio-fade.svg),linear-gradient(to right,transparent 37%,#000 54%);mask-composite:intersect}
+  .de-home .installation{width:165%;bottom:-1.5vw;mask-image:var(--glass-edge),linear-gradient(to right,transparent 37%,#000 54%);mask-composite:intersect}
   .de-home .strip{display:block}
   .de-home .strip{padding-block:.65rem}
   .de-home .strip>div{flex-direction:row;padding:1.55rem 0;gap:1.24rem}

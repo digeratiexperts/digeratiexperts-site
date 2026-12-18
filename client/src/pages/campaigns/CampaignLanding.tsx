@@ -22,6 +22,17 @@ const playbooks = {
   "proactive-business": ["Inside ProActive Business", "includes", "process", "stakes"],
 } as const satisfies Record<CampaignSlug, readonly [string, ...("includes" | "stakes" | "process")[]]>;
 
+const followups = {
+  "cyber-risk-assessment": ["Sample findings and scope", "Set a priority for your assessment", "Bring one concern about your systems. We’ll explain what we can check and what a written report would include."],
+  "managed-it": ["Plan details", "Compare plans for your office", "A headcount, a list of locations and the issues your team calls about are enough to start."],
+  "ransomware-readiness": ["Recovery checklist and guide", "Plan a recovery test", "Choose the one system you need back first. We’ll discuss how to test it and record the result."],
+  "co-managed-it": ["Responsibilities and coverage", "Decide who takes the next ticket", "Bring two or three requests your team would like help handling."],
+  "healthcare-it": ["Practice documentation", "Talk through a shift change", "Describe where access slows down your staff. Leave patient names and records out of the conversation."],
+  "cyber-insurance": ["Renewal documents", "Prepare for your renewal", "Tell us your deadline and which questions are difficult to answer. Keep policy numbers and sensitive records private."],
+  "email-security": ["Mailbox protection", "Review your payment checks", "Walk us through how a vendor changes bank details. We can discuss the process without seeing invoices or account numbers."],
+  "proactive-business": ["Business plan specifications", "Review the cost of changing plans", "We’ll compare your current coverage with what Business would add for recovery and reporting."],
+} as const satisfies Record<CampaignSlug, readonly [string, string, string]>;
+
 function Playbook({ campaign }: { campaign: CampaignPage }) {
   const [title, ...order] = playbooks[campaign.slug];
   return (
@@ -49,6 +60,7 @@ function Playbook({ campaign }: { campaign: CampaignPage }) {
 }
 
 function Offer({ campaign }: { campaign: CampaignPage }) {
+  const [readingTitle, actionTitle, preparation] = followups[campaign.slug];
   const asset = campaign.relatedAssetSlug ? resourceBySlug(campaign.relatedAssetSlug) : undefined;
   const assetMeta = asset ? resourceLandingMeta[asset.slug] : undefined;
   const brief = campaign.relatedBriefSlug ? briefBySlug(campaign.relatedBriefSlug) : undefined;
@@ -73,6 +85,7 @@ function Offer({ campaign }: { campaign: CampaignPage }) {
     >
       <div className="action-offer" data-offer={campaign.slug}>
         <Playbook campaign={campaign} />
+        <div className="action-reference">
         <section className="action-fit">
           <Container>
             <div><h2>When it fits</h2><ul>{campaign.fitFor.map(item => <li key={item}>{item}</li>)}</ul></div>
@@ -82,7 +95,7 @@ function Offer({ campaign }: { campaign: CampaignPage }) {
         {(asset || brief) && (
           <section className="action-documents">
             <Container>
-              <h2>Take the briefing with you</h2>
+              <h2>{readingTitle}</h2>
               {asset && (
                 <article>
                   <div><h3>{asset.title}</h3>{assetMeta && <p>{assetMeta.tagline}</p>}</div>
@@ -103,10 +116,11 @@ function Offer({ campaign }: { campaign: CampaignPage }) {
             </Container>
           </section>
         )}
-        <FaqChapter faqs={campaign.faqs} title={`${campaign.offerName} questions`} eyebrow="Before you book" />
+        </div>
+        <FaqChapter faqs={campaign.faqs} title={campaign.faqs.length > 1 ? "Common questions" : "A question we hear"} eyebrow="" />
         <section className="action-start">
           <Container>
-            <div><h2>Discuss {campaign.offerName}</h2><p>Bring your priorities to a working session. We’ll outline the next steps and who owns each one.</p></div>
+            <div><h2>{actionTitle}</h2><p>{preparation}</p></div>
             <Link className={buttonPrimary("well")} href="/book" data-testid="button-conversion-assessment">Book a consultation</Link>
           </Container>
         </section>

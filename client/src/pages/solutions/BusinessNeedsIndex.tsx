@@ -6,13 +6,13 @@ import { DigeratiEnhancedFooterSection } from "@/pages/sections/DigeratiEnhanced
 import { useAnnouncer } from "@/components/AccessibleAnnouncer";
 import { Door2Frame } from "@/components/store/door2/Door2Frame";
 import { SolutionProfileForm } from "@/components/store/SolutionProfileForm";
-import { LiveLine, StepLabel, UndoRow } from "@/components/store/door2/primitives";
+import { LiveLine, UndoRow } from "@/components/store/door2/primitives";
 import { ScenarioTile } from "@/components/store/door2/ScenarioTile";
 import { SuggestionLine } from "@/components/store/door2/Guidance";
 import { SolutionBar, SolutionRail, type SolutionChromeProps } from "@/components/store/door2/SolutionChrome";
 import { useSEO } from "@/hooks/useSEO";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { useAttention, useStoreReveal } from "@/hooks/useStoreGuidance";
+import { useAttention } from "@/hooks/useStoreGuidance";
 import { useSolutionDraft } from "@/hooks/useSolutionDraft";
 import { curatedSolutionFamilies, type CuratedSolutionFamily } from "@/data/curatedSolutions";
 import { composeScenario, SCENARIO_GROUPS, solutionScenarios, type ScenarioGroupId, type SolutionScenario } from "@/data/solutionScenarios";
@@ -181,7 +181,6 @@ export default function BusinessNeedsIndex() {
   const { announce } = useAnnouncer();
   const [, navigate] = useLocation();
   const reducedMotion = useReducedMotion();
-  useStoreReveal();
 
   const [query, setQuery] = useState("");
   const [goalFilter, setGoalFilter] = useState<BusinessGoalId | "all">("all");
@@ -417,7 +416,7 @@ export default function BusinessNeedsIndex() {
     },
     suggestion: renderScenarioSuggestion("rail-suggestion"),
     pulseKey,
-    emptyText: "Nothing added yet. Start from a situation or add a need.",
+    emptyText: "Choose a situation or add a service to begin.",
     onEditProfile: scrollToProfile,
     compactVariant: "primary",
   };
@@ -456,12 +455,11 @@ export default function BusinessNeedsIndex() {
         <header className="d2-flag-hero" data-testid="store-enter">
           <div className="d2-flag-wrap d2-flag-hero__grid">
             <div className="min-w-0">
-              <StepLabel>BUILD A QUOTE REQUEST</StepLabel>
               <h1 className="d2-flag-hero__title" data-testid="heading-business-needs">
                 What does your <span>team need?</span>
               </h1>
               <p className="d2-flag-hero__lede">
-                Choose services for your team and request a quote. DE confirms scope and pricing before you commit.
+                Choose the work you need. We’ll confirm the scope and price before you commit.
               </p>
               <form className="buy-finder" role="search" aria-label="Store services" onSubmit={event => {
                 event.preventDefault();
@@ -502,8 +500,8 @@ export default function BusinessNeedsIndex() {
                 <button type="button" onClick={() => { showAll(); document.getElementById("buy-find")?.focus(); }}>Clear search</button>
               </nav>
             ) : (
-            <nav aria-label="Start from a situation" className="shop-start">
-              <h2>Start from a situation</h2>
+            <nav aria-label="What brings you here?" className="shop-start">
+              <h2>What brings you here?</h2>
               {SCENARIO_GROUPS.map((group) => (
                 <a key={group.id} href="#situations" onClick={() => filterSituations(group.id)}>
                   <span>{group.id === "prove" ? "We need help with a review" : group.heading}
@@ -519,12 +517,12 @@ export default function BusinessNeedsIndex() {
 
         <section id="situations" tabIndex={-1} className="d2-flag-sec d2-flag-sec--mist d2-light" aria-labelledby="situations-heading" data-testid="store-situations">
           <div className="d2-flag-wrap">
-            <div className="d2-flag-head" data-d2-reveal="">
+            <div className="d2-flag-head">
               <h2 id="situations-heading" className="d2-flag-head__title">
                 <span className="sr-only">{STORE_STEPS[1].sr}: </span>
-                Which sounds familiar?
+                Choose a starting point
               </h2>
-              <p className="d2-flag-head__aside">Choose a situation to add the related services. You can undo any selection.</p>
+              <p className="d2-flag-head__aside">Add the services that fit your situation together, then adjust your selection.</p>
             </div>
             <div className="shop-controls">
               <label>
@@ -579,12 +577,12 @@ export default function BusinessNeedsIndex() {
 
         <section id="profile" className="d2-flag-sec d2-light" aria-labelledby="profile-heading" data-testid="store-profile">
           <div className="d2-flag-wrap d2-flag-config">
-            <div data-d2-reveal="">
+            <div>
               <p className="sr-only">{STORE_STEPS[0].sr}</p>
               <h2 id="profile-heading" className="d2-flag-head__title">
-                Tell us about your team.
+                Size your request
               </h2>
-              <p className="d2-flag-config__lede">Use one business profile for all your selections. You can finish it later, before you request a quote.</p>
+              <p className="d2-flag-config__lede">Enter your team and device counts once. They apply to every service you select.</p>
             </div>
             <div className="d2-flag-config__form">
               <SolutionProfileForm
@@ -604,9 +602,9 @@ export default function BusinessNeedsIndex() {
 
         <section id="families" tabIndex={-1} className="d2-flag-sec d2-flag-sec--mist d2-light" aria-labelledby="families-heading" data-testid="business-needs-families">
           <div className="d2-flag-wrap">
-            <div className="d2-flag-head" data-d2-reveal="">
+            <div className="d2-flag-head">
               <h2 id="families-heading" className="d2-flag-head__title">
-                Browse by business need.
+                Browse services
               </h2>
               <p className="d2-flag-head__aside">Expand a group to see its services. Select a name for package details or add a service here.</p>
             </div>

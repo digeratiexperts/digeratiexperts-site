@@ -21,6 +21,16 @@ const HomepageChallengerApp = lazy(() => import("./pages/HomepageChallengerApp")
 const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
 const isHomepageChallenger = pathname === "/homepage-challenger";
 
+// Start the above-the-fold artwork while the home page chunk is loading.
+if (pathname === "/") {
+  const hero = document.createElement("link");
+  hero.rel = "preload";
+  hero.as = "image";
+  hero.href = "/de-studio/glass-studio.webp";
+  hero.fetchPriority = "high";
+  document.head.appendChild(hero);
+}
+
 if (!isHomepageChallenger) {
   initAnalytics();
 }

@@ -2,16 +2,41 @@ import { Link, useParams } from "wouter";
 import { Download, Printer } from "lucide-react";
 import { MegaMenu } from "@/components/MegaMenu";
 import { DigeratiEnhancedFooterSection } from "@/pages/sections/DigeratiEnhancedFooterSection";
-import { ConversionPathBar } from "@/components/ConversionPathBar";
 import { Button } from "@/components/ui/button";
 import { useSEO } from "@/hooks/useSEO";
 import { CTA } from "@/lib/ctaCopy";
 import { briefBySlug, EXECUTIVE_BRIEFS } from "@/data/executiveBriefs";
 import { resourceBySlug } from "@/data/resourceRegistry";
-import { COMPANY } from "@/data/companyContact";
 import { Breadcrumbs } from "@/components/site/chapters";
 // The plain 404: the default export re-dispatches marketing paths back here (infinite loop on an unknown slug).
 import { NotFoundPage as NotFound } from "@/pages/not-found";
+
+const editions = {
+  "cyber-insurance-brief": {
+    title: "Preparing for a cyber insurance renewal",
+    summary: "Which answers can your IT provider document? See how to separate technical evidence from questions for your broker.",
+    question: "Which answers on the application need supporting records?",
+    action: "Review renewal preparation",
+  },
+  "proactive-operating-brief": {
+    title: "Choosing a ProActive plan",
+    summary: "Compare who handles support, security and recovery under IT, Office, Business and Enterprise.",
+    question: "Who handles the work your team wants to keep in-house?",
+    action: "Compare managed IT options",
+  },
+  "ransomware-readiness-brief": {
+    title: "Can you restore a working day?",
+    summary: "Use a recovery exercise to check how employees would get back into their accounts, devices and files.",
+    question: "When did someone last open and verify a restored file?",
+    action: "Review recovery options",
+  },
+  "cyber-risk-operating-brief": {
+    title: "What to do after a cyber risk assessment",
+    summary: "Decide which issues need a one-time fix, which need ongoing support and which your team can handle.",
+    question: "Who will own the highest-priority finding after the review?",
+    action: "Explore the assessment",
+  },
+} as const;
 
 export function ExecutiveBriefIndex() {
   useSEO({
@@ -43,9 +68,9 @@ export function ExecutiveBriefIndex() {
               >
                 <span className="brief-time">{brief.readingMinutes} min read</span>
                 <h2 className="font-heading text-2xl font-semibold text-[#1A1228] group-hover:text-[#A30E52]">
-                  {brief.title}
+                  {editions[brief.slug].title}
                 </h2>
-                <p className="mt-2 text-base text-black/70">{brief.dek}</p>
+                <p className="mt-2 text-base text-black/70">{editions[brief.slug].summary}</p>
                 <p className="brief-audience">{brief.audience}</p>
               </Link>
             </li>
@@ -88,19 +113,19 @@ export default function ExecutiveBriefPage() {
                 items={[
                   { label: "Resources", href: "/resources" },
                   { label: "Executive briefs", href: "/resources/briefs" },
-                  { label: brief.title },
+                  { label: editions[brief.slug].title },
                 ]}
               />
             </div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#A30E52]">
-              {COMPANY.legalName} · Executive brief
+              Executive brief · {brief.readingMinutes} min read
             </p>
             <h1 className="mt-5 font-heading text-4xl font-semibold tracking-[-0.03em] md:text-5xl">
-              {brief.title}
+              {editions[brief.slug].title}
             </h1>
-            <p className="mt-5 max-w-3xl text-xl leading-relaxed text-black/65">{brief.dek}</p>
+            <p className="mt-5 max-w-3xl text-xl leading-relaxed text-black/65">{editions[brief.slug].summary}</p>
             <p className="mt-6 text-sm text-black/65">
-              Audience: {brief.audience} · {brief.readingMinutes} minute read · Chandler, Arizona
+              For {brief.audience.charAt(0).toLowerCase() + brief.audience.slice(1)}
             </p>
             <button
               type="button"
@@ -114,6 +139,7 @@ export default function ExecutiveBriefPage() {
         </header>
         <div className="brief-body mx-auto max-w-6xl px-4 py-14 sm:px-6">
           <nav className="print:hidden" aria-label="Brief sections">
+            <p className="brief-question">{editions[brief.slug].question}</p>
             {brief.body.map((block, index) => block.kind === "h2" && (
               <a key={index} href={`#brief-${index}`}>{block.text}</a>
             ))}
@@ -151,7 +177,7 @@ export default function ExecutiveBriefPage() {
             </Button>
             {brief.relatedCampaignSlug && (
               <Button asChild variant="outline" className="h-auto min-h-12 whitespace-normal border-black/20 py-2 text-center text-[#1A1228]">
-                <Link href={`/go/${brief.relatedCampaignSlug}`}>Explore this service</Link>
+                <Link href={`/go/${brief.relatedCampaignSlug}`}>{editions[brief.slug].action}</Link>
               </Button>
             )}
             {asset && (
@@ -162,14 +188,6 @@ export default function ExecutiveBriefPage() {
                 </a>
               </Button>
             )}
-          </div>
-        </div>
-        <div className="bg-[#0a0a0a] px-4 py-16 print:hidden">
-          <div className="mx-auto max-w-5xl">
-            <ConversionPathBar
-              headline="Turn the brief into a recommendation"
-              body="Discuss your priorities with DE and identify the next steps for your environment."
-            />
           </div>
         </div>
       </article>

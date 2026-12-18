@@ -43,9 +43,9 @@ export default function Homepage() {
         </section>
         <section className="highlights" aria-label="What we do">
           <div className="wrap strip">
-            <div><svg aria-hidden="true"><use href="#laptop"/></svg><div><h2>Managed IT</h2><p>We handle updates, backups and everyday IT support.</p></div></div>
-            <div><svg aria-hidden="true"><use href="#shield"/></svg><div><h2>Cybersecurity</h2><p>We protect your email, devices and accounts.</p></div></div>
-            <div><svg aria-hidden="true"><use href="#arizona"/></svg><div><h2>Arizona-focused support</h2><p>Speak directly with our founder in Chandler, Arizona.</p></div></div>
+            <div><svg aria-hidden="true"><use href="#laptop"/></svg><div><h2><a href="/solutions/managed-it-support">Managed IT</a></h2><p>We handle updates, backups and everyday IT support.</p></div></div>
+            <div><svg aria-hidden="true"><use href="#shield"/></svg><div><h2><a href="/solutions/security-operations">Cybersecurity</a></h2><p>We protect your email, devices and accounts.</p></div></div>
+            <div><svg aria-hidden="true"><use href="#arizona"/></svg><div><h2><a href="/locations">Arizona-focused support</a></h2><p>Speak directly with our founder in Chandler, Arizona.</p></div></div>
           </div>
         </section>
         <div id="services"><DecisionGuide /></div>
@@ -54,8 +54,8 @@ export default function Homepage() {
             <div className="book"><div className="imprint"><img src={DE_LOGO_REVERSE} alt="" width="2048" height="776" /></div></div>
           </div>
           <div className="assessment-text">
-            <h2 id="sample-heading">What would an assessment uncover?</h2>
-            <p>A former employee still has access to payroll. A backup ran last night, but no one has tried restoring it. See how an assessment turns findings like these into a list of fixes, in priority order.</p>
+            <h2 id="sample-heading">What does a risk report look like?</h2>
+            <p>A former employee can still sign in to payroll. Your backups run every night, but no one has tried restoring a file. See which issue to fix first and who should handle it.</p>
             <a className="route" data-testid="link-hero-sample-report" href="/resources/reports/cyber-risk-assessment-sample">View a sample report <svg aria-hidden="true"><use href="#right"/></svg></a>
           </div>
         </section>
@@ -63,8 +63,8 @@ export default function Homepage() {
         <Founder />
         <section className="closing" aria-labelledby="talk">
           <div className="wrap">
-            <h2 id="talk">Let’s talk about your IT.</h2>
-            <a className="btn" href="/book">Get an assessment</a>
+            <h2 id="talk">Ready for a second opinion?</h2>
+            <a className="btn" href="/book">Book a 30-minute call</a>
           </div>
         </section>
       </main>

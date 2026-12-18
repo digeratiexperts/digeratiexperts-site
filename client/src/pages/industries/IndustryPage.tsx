@@ -55,6 +55,11 @@ export type Sector = {
 type SectorProps = { sector: Sector };
 type StepProps = SectorProps & { current: number; select: (step: number) => void };
 
+const recordLabel = {
+  law: "Matter file", healthcare: "Front desk log", accounting: "Staff access record",
+  property: "Closing file", nonprofits: "Event handoff", veterinary: "Imaging log",
+};
+
 function Walkthrough({ sector, current, select }: StepProps) {
   const stage = sector.steps[current];
   const last = current === sector.steps.length - 1;
@@ -77,16 +82,16 @@ function Walkthrough({ sector, current, select }: StepProps) {
         <div className="sector-record">
           <div className="sector-record-head">{sector.document}<span>Example</span></div>
           <div id="sector-record" aria-live="polite" aria-atomic="true">
-            <p className="sector-owner">Step {current + 1} of 3 · {stage.owner}</p>
+            <p className="sector-owner">{stage.owner}</p>
             <h3>{stage.task}</h3>
             <div className="sector-entry" key={stage.action}>
-              <strong>Sample note</strong>
+              <strong>{recordLabel[sector.id]}</strong>
               <p>“{stage.entry}”</p>
             </div>
             <p className="sector-why">{stage.reason}</p>
           </div>
           <button type="button" className="sector-link" onClick={() => select(last ? 0 : current + 1)}>
-            {last ? "Start again" : "Next step"}
+            {last ? "Start again" : sector.steps[current + 1].action} <ChevronRight aria-hidden="true" size={18} />
           </button>
         </div>
       </Container>
@@ -163,6 +168,7 @@ function Assessment({ sector }: SectorProps) {
         <div>
           <h2 id="sector-start-title">{discussion.title}</h2>
           <p className="sector-standfirst">{sector.firstCall}</p>
+          {sector.id === "healthcare" && <SectorPhoto id="healthcare" />}
         </div>
         <div>
           <h3>Agree on the scope</h3>
@@ -238,6 +244,15 @@ function Checklist({ sector }: { sector: Sector }) {
 
 // The first useful next step varies by practice. Keep primary navigation and
 // the actual chapter order in sync for keyboard and screen reader users.
+const invitationNotes = {
+  law: "Bring a question about matter access or wire verification. Leave client names and case files out of the form.",
+  healthcare: "Tell us which system would stop check-in. Keep patient information out of the booking form.",
+  veterinary: "Tell us where your team loses time between reception and the exam room. No patient records needed.",
+  property: "Describe how your team shares closing instructions. Please leave bank details and transaction records out of the form.",
+  accounting: "Tell us about your tax software and how many people join for filing season. Leave client records out of the form.",
+  nonprofits: "Tell us who runs your next event and how volunteers sign in. Keep donor lists and contact details private.",
+};
+
 const chapters = {
   law: ["scenario", "services", "checklist", "assessment"],
   accounting: ["checklist", "scenario", "services", "assessment"],
@@ -288,8 +303,8 @@ export function IndustryPage({ sector }: SectorProps) {
       <div data-testid="section-final-cta">
         <ClosingCta
           title={sector.invitation}
-          lede="The first 30-minute conversation is free, with no obligation. Bring your questions and leave confidential records out of the booking form."
-          primary={{ label: "Choose a time", href: booking, testId: sector.finalTest }}
+          lede={invitationNotes[sector.id]}
+          primary={{ label: "Book a free 30-minute call", href: booking, testId: sector.finalTest }}
           phoneTestId={"button-call-" + sector.id}
         />
       </div>

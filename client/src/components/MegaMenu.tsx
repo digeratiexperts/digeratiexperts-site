@@ -842,6 +842,7 @@ export function MegaMenu() {
             >
               <img
                 src={DE_LOGO_PRIMARY}
+                fetchPriority="high"
                 alt="Digerati Experts Logo"
                 width={2048}
                 height={776}

@@ -11,7 +11,7 @@ export function LocalWork({slug, plan}:Props) {
   switch (slug) {
     case "chandler-az":
       return <div className="desk-sheet">
-        <div><CalendarCheck aria-hidden /><span>Monday onboarding</span></div>
+        <div><CalendarCheck aria-hidden /><span>Example · Monday onboarding</span></div>
         <h2>{plan[0]}</h2>
         {tasks.map(task=><label key={task}>
           <input type="checkbox" checked={checked.includes(task)} onChange={e=>setChecked(e.target.checked ? [...checked,task] : checked.filter(item=>item!==task))} />
@@ -20,8 +20,8 @@ export function LocalWork({slug, plan}:Props) {
       </div>;
     case "phoenix-az":
       return <div className="desk-branches">
-        <h2>{plan[0]}</h2>
-        <p>Follow a request between two offices.</p>
+        <div><h2>{plan[0]}</h2>
+        <p>Select a team to see its role in a sample phone outage.</p></div>
         <div role="group" aria-label="Who handles the request?">
           {[UsersRound,Network,Headset].map((Icon,i)=><button key={i} aria-pressed={step===i} onClick={()=>setStep(i)}>
             <Icon aria-hidden /><span>{["Local office","Internal IT","Digerati"][i]}</span>
@@ -39,13 +39,22 @@ export function LocalWork({slug, plan}:Props) {
       </div>;
     case "gilbert-az":
       return <div className="desk-move">
-        <p>New office · Test plan</p><h2>{plan[0]}</h2>
+        <svg viewBox="0 0 470 155" fill="none" aria-label="Example floor plan with a reception desk, shared workspace and two exam rooms" role="img">
+          <g stroke="currentColor" strokeWidth="2">
+            <path d="M10 144V10H460V144H110M72 144H10M182 10V72M182 110V144M320 10V77H286M252 77h-70M320 77V10M320 77h48M402 77h58" />
+            <path d="M72 144v-38Q110 106 110 144M182 110h38Q220 72 182 72M252 77V43Q286 43 286 77M402 77V43Q368 43 368 77" strokeWidth="1" opacity=".5"/>
+            <path d="M38 37h66v22H60v18H38ZM128 19h31v28h-31ZM129 104h31v21h-31ZM208 22h66v17h-66ZM358 22h66v17h-66ZM290 102h60v23h-60Z" fill="#fff9f4" />
+          </g>
+          <path d="M90 150V91H270V56H298M90 91V65" stroke="#a5004d" strokeDasharray="5 4" strokeWidth="2" />
+          <g fill="#a5004d"><circle cx="90" cy="65" r="5"/><circle cx="298" cy="61" r="5"/><circle cx="270" cy="91" r="5"/></g>
+        </svg>
+        <h2>{plan[0]}</h2>
         {[CalendarCheck,Printer,FolderOpen].map((Icon,i)=>
           <details key={i} open={i===0}><summary><Icon size={21} aria-hidden />{["Appointments","Front desk","Shared folders"][i]}</summary><p>{tasks[i]}</p></details>)}
       </div>;
     case "tempe-az":
       return <div className="desk-handoff">
-        <div><KeyRound aria-hidden/>Contractor access</div>
+        <div><KeyRound aria-hidden/>Example · Contractor access</div>
         <h2>{plan[0]}</h2>
         <ol>{tasks.map((task,i)=><li key={task}><strong>{["Before the final day","At handoff","When the work ends"][i]}</strong><p>{task}</p></li>)}</ol>
       </div>;

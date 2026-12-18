@@ -173,13 +173,13 @@ const EcosystemPricing = () => {
     if (value === true) {
       return (
         <span className="inline-flex items-center justify-center w-6 h-6 rounded-full border border-de-hairline bg-de-bg text-de-accent-ink">
-          <Check className="w-4 h-4" />
+          <Check className="w-4 h-4" aria-hidden="true" /><span className="sr-only">Included</span>
         </span>
       );
     }
     if (value === false) {
       return (
-        <span className="text-white/55">—</span>
+        <span className="text-white/55"><span aria-hidden="true">—</span><span className="sr-only">Not included</span></span>
       );
     }
     if (value === "Add-on") {
@@ -217,8 +217,8 @@ const EcosystemPricing = () => {
     <PageTemplate
       layout="chapters"
       eyebrow="Security-First IT Bundles"
-      title="Digerati Experts — Service Matrix"
-      subtitle="Compare tiers · Explore capabilities · Find your fit"
+      title="Compare IT services by plan"
+      subtitle="See what each plan includes. Highlight upgrades to spot where coverage changes."
       showBackButton={false}
       actions={
         <div data-testid="heading-ecosystem-pricing">
@@ -329,21 +329,21 @@ const EcosystemPricing = () => {
                           data-testid={`row-${category.id}-${rowIndex}`}
                         >
                           <div className="flex items-center text-sm text-white/85">{row.capability}</div>
-                          <div className="flex items-center justify-center text-center">{renderCellValue(row.essentials, 0)}</div>
-                          <div className="flex items-center justify-center text-center">{renderCellValue(row.office, 1)}</div>
+                          <div className="flex items-center justify-center text-center"><span className="buy-tier-name">{tiers[0].name}</span>{renderCellValue(row.essentials, 0)}</div>
+                          <div className="flex items-center justify-center text-center"><span className="buy-tier-name">{tiers[1].name}</span>{renderCellValue(row.office, 1)}</div>
                           <div
                             className={`flex items-center justify-center text-center ${
                               highlightUpgrades && row.business !== row.office ? "rounded-lg bg-[#D3126A]/15" : ""
                             }`}
                           >
-                            {renderCellValue(row.business, 2)}
+                            <span className="buy-tier-name">{tiers[2].name}</span>{renderCellValue(row.business, 2)}
                           </div>
                           <div
                             className={`flex items-center justify-center text-center ${
                               highlightUpgrades && row.enterprise !== row.business ? "rounded-lg bg-[#D3126A]/15" : ""
                             }`}
                           >
-                            {renderCellValue(row.enterprise, 3)}
+                            <span className="buy-tier-name">{tiers[3].name}</span>{renderCellValue(row.enterprise, 3)}
                           </div>
                         </div>
                       ))}

@@ -3,9 +3,9 @@ import GenericServicePage from "@/pages/GenericServicePage";
 export default function Compliance() {
   return (
     <GenericServicePage
-      title="Audit-Ready Compliance Documentation"
-      subtitle="Enterprise-grade compliance evidence for your business"
-      description="Digerati Experts provides comprehensive compliance documentation that helps you pass audits and meet regulatory requirements. Our documented evidence trails, control mapping, and audit packets are ready when you need them."
+      title="Evidence for your next audit"
+      subtitle="When someone leaves, how do you prove their access ended on time?"
+      description="We match each requirement to a dated record, identify missing evidence and prepare a packet your auditor can review. Your auditor makes the final determination."
       canonical="/about/compliance"
       features={[
         { title: "Framework Mapping", description: "Complete mapping of our controls to HIPAA, GDPR, FTC Safeguards, CIS, and SOC 2" },
@@ -16,7 +16,7 @@ export default function Compliance() {
         { title: "Board-Level Reporting", description: "High-level summaries for board meetings and executive presentations" }
       ]}
       benefits={[
-        "Pass audits with confidence and documented evidence",
+        "Organize the records an auditor may request",
         "Faster audit cycles with pre-compiled compliance packets",
         "Reduced audit findings and unexpected costs",
         "Better insurance premium justification",

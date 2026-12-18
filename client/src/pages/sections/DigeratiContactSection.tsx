@@ -223,6 +223,7 @@ export const DigeratiContactSection = ({
             <p className={`${ledeClass("well")} mb-8 mt-5 max-w-xl`}>
               {situation
                 ? "We already have the environment you started in the Store. This conversation is another way in — or continue that solution if you would rather send the package."
+                : quiet ? "Call our Chandler office or send a message about your business. If something has stopped working, open a support ticket so we can track the issue."
                 : "Located in the heart of Chandler, we're your local cybersecurity experts. Whether you need immediate help or want to explore our services, we're here for you."}
             </p>
 
@@ -304,11 +305,12 @@ export const DigeratiContactSection = ({
           >
             <div className={`${cardPaper} p-6 md:p-8`}>
               <h3 className="font-heading text-xl font-semibold tracking-[-0.02em] text-[#1A1228]">
-                Get in Touch
+                {quiet ? "Send a message" : "Get in Touch"}
               </h3>
               <p className="mb-6 mt-1 text-base text-black/55">
                 {situation
                   ? "Tell us what you want from this conversation. We'll already have the Store environment — no hard sell."
+                  : quiet ? "What prompted you to get in touch? Include your team size and where you work."
                   : "Tell us about the environment. We'll follow up on a Cyber Risk Assessment — no hard sell."}
               </p>
               {situation ? (

@@ -152,15 +152,6 @@
 }
 [data-studio="reading"] .journal-feed a[data-testid^="card-post-"] :is(.text-de-accent-ink,h3:hover),
 [data-studio="reading"] .journal-feed [data-testid="card-featured-ebook"] .text-de-accent-ink {color: #ff80b9}
-[data-studio="reading"] .journal-feed div[data-testid^="card-post-"] {background: transparent; border: 0; border-radius: 0; box-shadow: none}
-[data-studio="reading"] .journal-feed div[data-testid^="card-post-"] > div:first-child {border-radius: .55rem}
-[data-studio="reading"] .journal-feed div[data-testid^="card-post-"] > div:last-child {padding: 1.1rem 0 .8rem}
-[data-studio="reading"] .journal-feed div[data-testid^="card-post-"] h3 {font-size: clamp(1.28rem,1.58vw,1.65rem); letter-spacing: -.035em; color: var(--read-ink)}
-[data-studio="reading"] .journal-feed a:is(:hover,:focus-visible) div[data-testid^="card-post-"] h3 {color: var(--read-link)}
-[data-studio="reading"] .journal-feed div[data-testid^="card-post-"] p {color: var(--read-body); font-size: 1rem}
-[data-studio="reading"] .journal-feed div[data-testid^="card-post-"] p + div {color: var(--read-muted); font-size: .91rem; border-color: var(--read-rule); flex-wrap: wrap}
-[data-studio="reading"] .journal-feed div[data-testid^="card-post-"] p + div span[aria-hidden] {color: var(--read-muted)}
-
 /* Long-form readers. Article callouts retain their tone and audio playback
    still highlights the original live word spans. */
 [data-studio="reading"] main:has([data-testid="article-content"]) {background: var(--read-night); color: white; --de-accent-ink-rgb: 255 128 185}

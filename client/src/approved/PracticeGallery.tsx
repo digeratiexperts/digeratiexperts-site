@@ -1,52 +1,49 @@
-import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 
 const practices = [
-  ["Law firms", "law-firms", "law", "Protecting client files and trust payments"],
-  ["Accounting firms", "accounting-finance", "finance", "Keeping tax season on schedule"],
-  ["Healthcare practices", "healthcare", "health", "Managing access to patient records"],
-  ["Real estate firms", "real-estate", "realty", "Verifying changes to wire instructions"],
-  ["Animal hospitals", "animal-hospitals", "veterinary", "Keeping treatment rooms connected"],
-  ["Nonprofits", "nonprofits", "volunteers", "Managing volunteer and donor access"],
-  ["Professional services", "professional-services", "office", "Sharing files across project teams"],
+  ["Law firms", "law-firms", "law", "A settlement is due. The wire instructions just changed.", "See how a law firm verifies the request"],
+  ["Accounting firms", "accounting-finance", "finance", "Tax season is over. Who still has access to client returns?", "Review a seasonal staff sign-off"],
+  ["Healthcare practices", "healthcare", "health", "The waiting room is full and the schedule won’t open.", "Walk through a scheduling outage"],
+  ["Real estate firms", "real-estate", "realty", "A buyer receives two different links for the same closing.", "Check the closing instructions"],
+  ["Animal hospitals", "animal-hospitals", "veterinary", "The X-ray is ready, but it never reached the exam room.", "Follow the image through the clinic"],
+  ["Nonprofits", "nonprofits", "volunteers", "The fundraiser ended. Volunteers can still open the guest list.", "Review an event closeout"],
+  ["Professional services", "professional-services", "office", "A contractor needs one project folder. What else can they see?", "Check a project team’s access"],
 ] as const;
 
 export function PracticeGallery() {
-  const rail = useRef<HTMLElement>(null);
-  const [edges, setEdges] = useState({ first: true, last: false });
-  useEffect(() => {
-    const el = rail.current!;
-    const measure = () => {
-      const first = el.scrollLeft < 2;
-      const last = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
-      setEdges(prev => prev.first === first && prev.last === last ? prev : { first, last });
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    el.addEventListener("scroll", measure, { passive: true });
-    return () => { observer.disconnect(); el.removeEventListener("scroll", measure); };
-  }, []);
-  function move(direction: number) {
-    const el = rail.current!;
-    const step = (el.children[1] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft;
-    el.scrollBy({ left: step * direction, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-  }
+  const [choice, choose] = useState(0);
+  const [industry, slug, photo, question, link] = practices[choice];
   return <section className="practice-gallery" id="industries" aria-labelledby="sector-heading">
     <div className="de-frame">
       <div className="practice-heading">
         <h2 id="sector-heading">Who we serve</h2>
-        <a href="/industries">Explore all industries</a>
-        <div className="practice-controls">
-          <button aria-label="Previous industries" aria-controls="practice-rail" disabled={edges.first} onClick={() => move(-1)}><ChevronLeft /></button>
-          <button aria-label="Next industries" aria-controls="practice-rail" disabled={edges.last} onClick={() => move(1)}><ChevronRight /></button>
+        <a href="/industries">Explore all industries <ArrowRight size={18} aria-hidden /></a>
+      </div>
+      <div className="practice-spread">
+        <div className="practice-index" role="group" aria-label="Select an industry">
+          {practices.map(([name], index) =>
+            <button key={name} type="button" aria-pressed={choice === index} aria-controls="practice-feature" onClick={() => choose(index)}>
+              {name}<ArrowRight size={21} aria-hidden />
+            </button>)}
+        </div>
+        <label className="practice-picker">
+          <span className="sr-only">Select an industry</span>
+          <select value={choice} aria-controls="practice-feature" onChange={e=>choose(Number(e.target.value))}>
+            {practices.map(([name], index) => <option key={name} value={index}>{name}</option>)}
+          </select>
+          <ChevronDown size={22} aria-hidden />
+        </label>
+        <div id="practice-feature" aria-live="polite" aria-atomic="true">
+          <a href={"/industries/" + slug} aria-label={industry + ". " + question + " " + link}>
+            <img key={photo} alt="" loading="lazy" decoding="async" src={"/de-studio/practices/" + photo + ".webp"}/>
+            <div>
+              <p>{question}</p>
+              <strong>{link} <ArrowRight size={19} aria-hidden /></strong>
+            </div>
+          </a>
         </div>
       </div>
-      <nav ref={rail} id="practice-rail" aria-label="Industry guides">
-        {practices.map(([title, slug, photo, topic]) => <a key={slug} href={"/industries/" + slug}>
-          <img alt="" loading="lazy" decoding="async" src={"/de-studio/practices/" + photo + ".webp"}/>
-          <span>{title}</span><small>{topic}</small>
-        </a>)}
-      </nav>
     </div>
   </section>;
 }

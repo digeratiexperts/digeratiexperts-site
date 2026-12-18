@@ -1,20 +1,18 @@
+import { ServiceHeading } from "./ServiceHeading";
 import { ServiceDirectory } from "./ServiceTools";
 import { PageTemplate } from "@/components/PageTemplate";
 import {
   Chapter,
   Container,
-  ChapterHeader,
   ClosingCta,
-  FactStrip,
   FeatureGrid,
   HeroActions,
-  IndexedList,
   textLinkClass,
 } from "@/components/site/chapters";
 import { 
   ArrowRight, Shield, Headphones, Wifi, Monitor,
-  Activity, RefreshCw, Lock, Users, Cloud, FileCheck, Zap, 
-  BarChart3, Clock, Phone, Award, MapPin
+  Activity, RefreshCw, Lock, Users, Cloud, FileCheck, Zap,
+  BarChart3, Award
 } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
 import { THIRD_LANE_NAME } from "@/data/offering";
@@ -43,32 +41,32 @@ const SolutionsIndex = () => {
     {
       icon: Headphones,
       title: "Service Desk & Support",
-      description: "Fast help for day-to-day issues, questions, and requests—plus escalation when it's more complex. Response targets are defined in your service agreement."
+      description: "The Service Desk tracks your request and coordinates follow-up. Your agreement sets response targets."
     },
     {
       icon: Wifi,
       title: "DE CoreStack Network",
-      description: "We review your router/firewall, Wi-Fi, and switches. Identify risks, provide upgrade timelines, and handle ongoing monitoring, updates, and security settings."
+      description: "Starting with Office, we manage your firewall, Wi-Fi and switches and identify equipment due for replacement."
     },
     {
       icon: Monitor,
       title: "Device & User Management",
-      description: "We manage users, devices, access, and standard configurations. Onboarding and offboarding handled securely and consistently."
+      description: "We set up devices and access for new employees, then update or remove permissions as roles change."
     },
     {
       icon: Activity,
       title: "Monitoring & Maintenance",
-      description: "Automated monitoring and alerting, plus proactive maintenance, to reduce downtime. We catch issues before they become problems."
+      description: "We monitor covered systems and investigate alerts according to your service agreement."
     },
     {
       icon: RefreshCw,
       title: "Updates & Patch Management",
-      description: "Operating systems and core apps kept current. Security patches deployed promptly to reduce vulnerability windows."
+      description: "We schedule operating system and application updates and check for missed patches."
     },
     {
       icon: Shield,
       title: "Security Settings Management",
-      description: "Baseline hardening and secure configuration management. Consistent security posture maintained over time."
+      description: "We review device settings against your agreed configuration and flag exceptions."
     }
   ];
 
@@ -88,7 +86,7 @@ const SolutionsIndex = () => {
     {
       icon: Users,
       title: "Security Awareness Training",
-      description: "Ongoing phishing simulations and training to turn your staff into your first line of defense.",
+      description: "Staff practice spotting suspicious messages and reporting them to the right person.",
       tier: "Business+"
     },
     {
@@ -126,25 +124,10 @@ const SolutionsIndex = () => {
     }
   ];
 
-  const trustFacts = [
-    { icon: Lock, title: "Security alert monitoring", text: "24/7 MDR on Enterprise or as a paid add-on" },
-    { icon: MapPin, title: "Arizona local engineering team", text: "Chandler / East Valley operator" },
-    { icon: Shield, title: "8 blocks", text: "Assessed & protected" },
-    { icon: Activity, title: "RTO / RPO defined", text: "SLA commitments set in your agreement" },
-  ];
-
-  const whyFacts = [
-    { icon: Clock, value: "Assessment-led", label: "Engagement", description: "Prioritize before you buy" },
-    { icon: Shield, value: "Client-owned", label: "Access model", description: "Credentials & tenants stay yours" },
-    { icon: Phone, value: "Human support", label: "Service desk", description: "Accountable issue ownership" },
-    { icon: Award, value: "Security-first", label: "Operating model", description: "IT + cyber together" },
-  ];
-
   return (
     <PageTemplate
       layout="chapters"
-      eyebrow="Managed IT & cybersecurity"
-      title="What do you need from IT?"
+      title="IT and cybersecurity services"
       subtitle="Put us in charge of day-to-day IT, get extra help for your existing team or start with one project."
       showBackButton={false}
       actions={
@@ -164,7 +147,7 @@ const SolutionsIndex = () => {
           </a>
           <a href="/store">
             <strong>One project or purchase</strong>
-            Explore thirteen solution families, plus {THIRD_LANE_NAME} devices and licenses for teams under 30 users.
+            Browse one-time projects and {THIRD_LANE_NAME} devices and licenses for teams under 30 users.
           </a>
         </nav>
       }
@@ -176,11 +159,10 @@ const SolutionsIndex = () => {
       {/* Section fields follow the Homepage v2 role pattern (ink = decision, signal = how it works). */}
       <Chapter tone="ink" seam={false} data-testid="solutions-pricing">
         <Container>
-          <ChapterHeader
+          <ServiceHeading
             tone="well"
-            eyebrow="Operating models"
             title="Compare the four ProActive plans"
-            lede="Compare the included support, backup and security services. We confirm actual scope and site requirements after an assessment."
+            lede="Select a plan to see its services. The monthly minimum applies when the per-user total falls below that amount."
           />
           <ul className="svc-plans">
             {plans.map((plan) => (
@@ -206,16 +188,19 @@ const SolutionsIndex = () => {
 
       <Chapter tone="signal" data-testid="solutions-foundation">
         <Container>
-          <ChapterHeader
+          <ServiceHeading
             tone="paper"
-            eyebrow="Baseline vs depth"
-            title="What every model starts from"
-            lede="Service desk, endpoint foundation, identity guidance, and a documented environment are the baseline. DE CoreStack Network and endpoint backup typically arrive at Office. Security operations, awareness training, and BCDR posture typically arrive at Business. Unified posture reporting and deeper governance typically arrive at Enterprise."
+            title="Who looks after the office?"
+            lede="Every plan includes the Service Desk and managed security. Office adds managed networking and endpoint backup. Open a task to see what the work involves."
           />
-          <FeatureGrid
-            tone="paper"
-            items={foundationServices.map((s) => ({ icon: s.icon, title: s.title, text: s.description }))}
-          />
+          <div className="svc-responsibilities">
+            {foundationServices.map(({title,description}) => (
+              <details key={title}>
+                <summary>{title}</summary>
+                <p>{description}</p>
+              </details>
+            ))}
+          </div>
           <p className="mt-8 max-w-3xl text-base text-[#3A3448]">
             Weighing an AI budget against these basics?{" "}
             <a href="/solutions/efficiency-before-ai" className={textLinkClass("paper")} data-testid="link-efficiency-before-ai">
@@ -228,10 +213,9 @@ const SolutionsIndex = () => {
 
       <Chapter plate="ring" tone="well" data-testid="solutions-security">
         <Container>
-          <ChapterHeader
+          <ServiceHeading
             tone="well"
-            eyebrow="Security"
-            title="Security & Threat Containment"
+            title="What happens when an alert arrives?"
             lede="Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it. 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans."
           />
           <div className="mb-12">
@@ -247,29 +231,27 @@ const SolutionsIndex = () => {
 
       <Chapter tone="paper" data-testid="solutions-compliance">
         <Container>
-          <ChapterHeader
+          <ServiceHeading
             tone="paper"
-            eyebrow="Governance"
-            title="Compliance & Strategy"
-            lede="Governance, audit readiness, and executive IT guidance for regulated industries."
+            title="Preparing for a review"
+            lede="Start with the request from your insurer, auditor or leadership team. Identify the evidence you already have and what you need to collect."
           />
-          <FeatureGrid
-            tone="paper"
-            columns={2}
-            items={complianceServices.map((s) => ({ icon: s.icon, title: s.title, text: s.description, tag: s.tier }))}
-          />
+          <dl className="svc-review-list">
+            {complianceServices.map(({title, description, tier}) => (
+              <div key={title}><dt>{title}</dt><dd>{description}</dd><dd>{tier}</dd></div>
+            ))}
+          </dl>
         </Container>
       </Chapter>
-
-      <FactStrip facts={trustFacts} label="Why businesses choose the ProActive Ecosystem" />
       <Chapter tone="signal" data-testid="solutions-why">
         <Container>
-          <ChapterHeader tone="paper" eyebrow="Why DE" title="Why Arizona Businesses Choose Us" layout="stack" />
-          <IndexedList
-            tone="paper"
-            columns={2}
-            items={whyFacts.map((f) => ({ title: f.value, text: `${f.label}. ${f.description}` }))}
-          />
+          <div className="svc-foundation">
+            <h2>Who controls your accounts?</h2>
+            <div>
+              <p>Your company keeps ownership of its accounts and credentials. Our team in Chandler manages the work you approve and records response and recovery targets in your agreement.</p>
+              <a href="/about/client-bill-of-rights">Read your rights as a client</a>
+            </div>
+          </div>
         </Container>
       </Chapter>
 

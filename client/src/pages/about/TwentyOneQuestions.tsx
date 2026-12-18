@@ -150,14 +150,8 @@ export default function TwentyOneQuestions() {
       <div data-testid="heading-cta">
         <ClosingCta
           tone="well"
-          title="Ready to experience the Digerati Experts difference?"
-          lede={
-            <>
-              Call now for your FREE 30-Day Risk-Free Pilot.
-              <br />
-              Serving Phoenix, Scottsdale, Tempe, Chandler, Mesa &amp; Surrounding Areas
-            </>
-          }
+          title="What still needs an answer?"
+          lede="Bring your comparison to a 30-minute call. We’ll walk through your open questions and show you where to check the terms in writing."
           primary={{ label: CTA.primary, href: "/book", testId: "button-schedule" }}
           secondary={phoneAction(PRIMARY_PHONE.display, "link-phone")}
         />

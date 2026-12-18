@@ -37,3 +37,18 @@
   .session-clock > div:first-child > div:first-child {flex-direction:row;gap:.6rem;width:100%}
   .session-clock > div:last-child > div {flex-wrap:wrap}
 }
+
+/* The material stays useful after the event. Keep a workshop activity beside the agenda. */
+.session-schedule[data-workshop="holiday-invoice-fraud-and-phishing"] { background:var(--studio-paper); color:var(--studio-ink) }
+.session-schedule[data-workshop="holiday-invoice-fraud-and-phishing"] .session-introduction :is(h1,p) { color:inherit }
+.session-schedule[data-workshop="holiday-invoice-fraud-and-phishing"] .session-introduction a { color:#a6004c; text-decoration:underline; text-underline-offset:.2em }
+.session-schedule[data-workshop="holiday-invoice-fraud-and-phishing"] .session-clock { background:var(--de-bg); padding:1.6rem 1rem; border-radius:.7rem }
+.workshop-email,.workshop-evidence { background:var(--studio-paper); color:var(--studio-ink); padding:clamp(1.3rem,3vw,2rem); line-height:1.55 }
+.workshop-email h3,.workshop-evidence h3 { font-size:1.55rem; font-weight:650; line-height:1.13; letter-spacing:-.03em }
+.workshop-email > p,.workshop-evidence > p { font-size:.9rem; color:#a6004c; padding-bottom:1rem; font-weight:600 }
+.workshop-email blockquote { margin:1.4rem 0; font-size:1.1rem }
+.workshop-email summary,.workshop-evidence dt { padding-top:1rem; border-top:1px solid var(--studio-rule); font-weight:650 }
+.workshop-email summary { cursor:pointer; min-height:3rem; color:#a6004c }
+.workshop-email details p,.workshop-evidence > p { margin-block-start:.75rem }
+.workshop-evidence dd { margin:.25rem 0 1rem; color:#49444c }
+.workshop-evidence a,.workshop-email a { display:inline-flex; align-items:center; min-height:2.75rem; margin-top:.5rem; color:#a6004c; text-decoration:underline; text-underline-offset:.25em; font-weight:600 }

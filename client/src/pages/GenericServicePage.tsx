@@ -1,20 +1,18 @@
-import { ServiceBrief, ServiceScope, scopeHeadings } from "./solutions/ServiceBrief";
+import { ServiceHeading } from "./solutions/ServiceHeading";
+import { ServiceBrief, ServiceComparison, ServiceScope, scopeHeadings } from "./solutions/ServiceBrief";
 import { PageTemplate } from "@/components/PageTemplate";
 import { useSEO } from "@/hooks/useSEO";
-import { ServiceMatrix } from "@/components/ServiceMatrix";
-import { ServiceCapabilityMatrix } from "@/components/ServiceCapabilityMatrix";
+import { pricingTiers } from "@/data/pricing";
 import { pageNarratives, type PageNarrative } from "@/pages/routes/pageNarratives";
 import { stories } from "./serviceStories";
 import { ServiceNext, ServiceWalkthrough } from "./ServiceWalkthrough";
 import {
   Chapter,
   Container,
-  ChapterHeader,
   CheckList,
   ClosingCta,
   FaqChapter,
   HeroActions,
-  StepRail,
   inkClass,
 } from "@/components/site/chapters";
 
@@ -87,6 +85,20 @@ const eyebrowFromCanonical = (canonical?: string) =>
               ? "Trust"
               : undefined;
 
+// Frame the work around the decision on this page. Process steps and plan
+// amounts continue to come from the service narrative and pricing catalog.
+const serviceQuestions: Record<string, [string, string, string]> = {
+  "managed-it-support": ["When should I bring in outside help?", "How a request reaches the right person", "What keeps coming back to the help desk?"],
+  "security-awareness": ["Which habits are worth practicing?", "How we build a training program", "Choose a situation your staff faces"],
+  "data-encryption": ["Where can sensitive files slip through?", "From file inventory to sharing rules", "Which files leave your office?"],
+  "threat-detection": ["What could your team miss?", "How we prepare for an alert", "Who can act on an alert?"],
+  "vcio-strategy": ["When does an IT decision need a second look?", "Preparing your technology plan", "What decision has a deadline?"],
+  "unified-security": ["Where do teams lose track of access?", "How we connect the controls", "Which accounts need a closer look?"],
+  "cloud-backup": ["Where could recovery fall short?", "From the first backup to a test restore", "Which file would you need back first?"],
+  "security-operations": ["What is getting in the way of investigation?", "How monitoring gets underway", "Who reviews your alerts?"],
+  "compliance-reports": ["What can delay a review?", "How we assemble your evidence", "When is your next review?"],
+};
+
 export default function GenericServicePage({
   title,
   seoTitle,
@@ -114,8 +126,11 @@ export default function GenericServicePage({
   const faqs = (narrative?.faqs ?? []).map((f) => ({ question: f.q, answer: f.a }));
   const story = serviceKey && stories[serviceKey];
   const topic = serviceKey ?? "";
+  const [reviewQuestion, processTitle, callTitle] = serviceQuestions[topic] ?? [
+    "When should we review our current setup?", "What happens after the first call?", "What would you like to solve first?",
+  ];
+  const plan = pricingTiers.find(tier => tier.id === recommendedTier);
   const booking = "/book?topic=" + encodeURIComponent(topic);
-  const capabilities = ["managed-it-support","cloud-backup","security-awareness","threat-detection","security-operations","compliance-reports"].includes(topic);
   const isSupport = canonical === "/support/system-status";
   const mainAction = isSupport
     ? { label: "Open the Trust Center", href: "/trust/trust-center", testId: "button-hero-assessment" }
@@ -165,9 +180,8 @@ export default function GenericServicePage({
 
           <Chapter tone="paper" id="included" className="de-case-content">
             <Container>
-              <ChapterHeader
+              <ServiceHeading
                 tone="paper"
-                eyebrow="Service scope"
                 title={scopeHeadings[topic] || "What’s included?"}
                 lede={narrative?.whoFor || description}
               />
@@ -176,7 +190,7 @@ export default function GenericServicePage({
               )}
               {painPoints.length > 0 && (
                 <details data-testid="section-pain-points">
-                  <summary>When should we review our current setup?</summary>
+                  <summary>{reviewQuestion}</summary>
                   <CheckList tone="paper" items={painPoints} />
                 </details>
               )}
@@ -193,41 +207,33 @@ export default function GenericServicePage({
           {process.length > 0 && (
             <Chapter id="how-it-works" className="de-case-content" tone="ink" data-testid="section-process">
               <Container>
-                <ChapterHeader tone="well" eyebrow="Getting started" title="What happens after the first call?" />
-                <StepRail tone="well" steps={process} />
+                <div className="svc-sequence">
+                  <h2>{processTitle}</h2>
+                  <ol>{process.map(({title, text}) => (
+                    <li key={title}><h3>{title}</h3><p>{text}</p></li>
+                  ))}</ol>
+                </div>
               </Container>
             </Chapter>
           )}
 
-          {recommendedTier && (
-            <div id="coverage" className="de-case-content">
-              {capabilities && (
-                <Chapter tone="well">
-                  <Container>
-                    <ChapterHeader tone="well" eyebrow="Compare coverage" title="How the plans differ" lede="Check each item against the work your team needs covered." />
-                    <ServiceCapabilityMatrix serviceKey={serviceKey} highlightTier={recommendedTier === "it" ? "essentials" : recommendedTier} />
-                  </Container>
-                </Chapter>
-              )}
-              <Chapter tone="surface">
-                <Container>
-                  <ChapterHeader tone="surface" eyebrow="Plan details" title="A starting point for your team" lede="Your assessment determines the final scope. Compare the suggested plan with the support hours, sites and services you need." />
-                  <ServiceMatrix variant="full" highlightTier={recommendedTier} showOnlyHighlighted />
-                  <a className="mt-6 inline-flex min-h-11 items-center font-semibold text-white underline decoration-pink-400 underline-offset-4" href="/pricing">Compare all four plans and estimate costs</a>
-                </Container>
-              </Chapter>
-            </div>
+          {plan && (
+            <Chapter id="coverage" className="de-case-content" tone="paper">
+              <Container>
+                <ServiceComparison key={topic} initialPlan={plan} />
+              </Container>
+            </Chapter>
           )}
 
           {faqs.length > 0 && (
             <div id="questions" className="de-case-content" data-testid="section-faqs">
-              <FaqChapter faqs={faqs} title="Common questions" />
+              <FaqChapter faqs={faqs} title={`Questions about ${title}`} />
             </div>
           )}
           <ServiceNext topic={topic} />
 
           <ClosingCta
-            title={story ? "Plan your first conversation" : "What would you like to solve first?"}
+            title={callTitle}
             lede={(story ? story.handoff + " " : "") + "The 30-minute call is free. We’ll review the scope and cost of any assessment with you before you decide."}
             primary={{ ...mainAction, testId: "button-contact" }}
             phoneTestId="button-call"

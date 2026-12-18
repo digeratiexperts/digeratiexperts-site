@@ -34,15 +34,16 @@ export default function IndustriesIndex() {
   return (
     <PageTemplate
       layout="chapters"
-      title="IT built around your work."
-      subtitle="Choose your industry or find an example of a problem your team faces. Each guide follows a decision from the first report to the final handoff."
+      title="IT by industry"
+      subtitle="Choose the kind of work you do, or find a guide by the problem you need to solve."
       breadcrumbs={[{ label: "Industries" }]}
       actions={
         <div className="fields-filter">
+          <h2>Find a guide</h2>
           <div role="group" aria-label="Find examples by topic">
             {focusAreas.map(({ label }, i) => (
               <button type="button" key={label} aria-controls="fields" aria-pressed={filter === i}
-                onClick={() => setFilter(i)}>{label}</button>
+                onClick={() => setFilter(i)}>{label}<span aria-hidden="true">{focusAreas[i].show.length}</span></button>
             ))}
           </div>
           <span role="status" className="sr-only">Showing {visible.length} industry guides.</span>
@@ -56,7 +57,7 @@ export default function IndustriesIndex() {
               <li key={slug}>
                 <Link href={"/industries/" + slug}>
                   <strong>{title}</strong>
-                  <span>{filter === 0 ? detail : example}</span>
+                  <span>{filter === 0 ? example : detail}</span>
                   <ChevronRight aria-hidden="true" size={22} />
                 </Link>
               </li>
@@ -68,7 +69,7 @@ export default function IndustriesIndex() {
     >
       <ClosingCta
         title="Work in another field?"
-        lede="Tell us about the work your business depends on. The first 30-minute conversation is free, with no obligation."
+        lede="Bring a question about your own business to a free, 30-minute call."
         primary={{ label: "Book a 30-minute call", href: "/book" }}
       />
     </PageTemplate>

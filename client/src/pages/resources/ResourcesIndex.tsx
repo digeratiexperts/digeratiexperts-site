@@ -39,7 +39,7 @@ const resources = [
   {
     name: "Case Studies",
     href: "/resources/case-studies",
-    description: "How Arizona organizations engage DE for security-first IT.",
+    description: "Walk your team through a realistic incident.",
     icon: TrendingUp,
   },
   {
@@ -69,7 +69,19 @@ const resources = [
   {
     name: "Security Checklist",
     href: "/resources/security-checklist",
-    description: "A practical posture checklist before you talk to any MSP.",
+    description: "Check employee access, backups and device security.",
+    icon: ClipboardCheck,
+  },
+  {
+    name: "Sample reports",
+    href: "/resources/reports",
+    description: "Preview an assessment, compliance report or quarterly review.",
+    icon: FileCheck,
+  },
+  {
+    name: "Printable checklists",
+    href: "/resources/checklists",
+    description: "Take a backup or security checklist into your next meeting.",
     icon: ClipboardCheck,
   },
   {
@@ -93,7 +105,7 @@ const resources = [
   {
     name: "Current offers",
     href: "/go",
-    description: "Offers and assessments available now",
+    description: "Explore assessments and service options.",
     icon: Shield,
   },
 ];
@@ -115,12 +127,12 @@ const groups: { title: string; lede: string; hrefs: string[] }[] = [
   {
     title: "Tools",
     lede: "Estimate downtime costs, review your security or open a document.",
-    hrefs: ["/resources/downtime-calculator", "/resources/security-checklist", "/resources#document-flipbook"],
+    hrefs: ["/resources/downtime-calculator", "/resources/security-checklist", "/resources/checklists", "/resources#document-flipbook"],
   },
   {
     title: "Buyer documents",
     lede: "Compare services, read a brief or download a sample report.",
-    hrefs: ["/resources/datasheets", "/resources/briefs", "/go"],
+    hrefs: ["/resources/datasheets", "/resources/reports", "/resources/briefs", "/go"],
   },
 ];
 

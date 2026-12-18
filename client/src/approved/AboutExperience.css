@@ -391,3 +391,69 @@
   [data-studio-path="/about/21-questions"] .de-provider-sheet :is(th,td) {padding:.6rem .3rem;border:1px solid var(--company-outline);color:var(--company-ink);font-size:10pt;background:none}
   .de-print-answer {display:block}
 }
+
+/* Give every section a complete name at phone widths. */
+@media screen and (max-width:63.99rem) {
+  [data-studio-path^="/legal/"] div:has(+ [data-testid="legal-document"]) > nav[aria-label="On this page"] ol {display:none}
+  .de-contents-mobile summary {padding:1rem 0;border-block:1px solid var(--studio-rule);cursor:pointer;color:var(--company-link);font-weight:650}
+  .de-contents-mobile summary span {color:var(--company-muted);font-weight:400}
+  .de-contents-mobile li {border-bottom:1px solid var(--studio-rule)}
+  .de-contents-mobile ul {padding-left:.65rem}
+  [data-studio-path^="/legal/"] .de-contents-mobile a {display:flex;min-height:2.75rem;align-items:center;padding-block:.5rem}
+}
+@media print {.de-contents-mobile {display:none}}
+@media screen {
+  [data-studio-path^="/legal/"] [data-testid="legal-document"] table :is(td,th) {overflow-wrap:normal;word-break:normal}
+  [data-studio-path^="/legal/"] [data-testid="legal-document"] table th {vertical-align:top}
+  [data-studio-path^="/legal/"] .legal-agreement td.k {min-width:10rem;background:color-mix(in srgb,var(--company-copy) 4%,transparent)}
+  [data-studio-path^="/legal/"] .legal-agreement thead :is(th,td) {min-width:8rem}
+}
+@media screen and (max-width:40rem) {
+  [data-studio-path="/legal/sla"] [data-testid="legal-document"] .justify-between {display:grid;gap:.4rem;margin-top:0}
+  [data-studio-path="/legal/sla"] [data-testid="legal-document"] .justify-between span:last-child {text-align:left}
+  [data-studio-path="/legal/archive"] [data-testid="archive-versions"] {min-width:0}
+  [data-studio-path="/legal/archive"] [data-testid="archive-versions"] thead {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  [data-studio-path="/legal/archive"] [data-testid="archive-versions"] tbody,
+  [data-studio-path="/legal/invoice-terms"] .legal-agreement :is(tbody,caption) {display:block}
+  [data-studio-path="/legal/archive"] [data-testid="archive-versions"] tr {display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--studio-rule);gap:.7rem;padding-block:1rem}
+  [data-studio-path="/legal/archive"] [data-testid="archive-versions"] tbody tr td {padding:0;border:0;display:block;min-width:0}
+  [data-studio-path="/legal/archive"] [data-testid="archive-versions"] tr td:first-child {color:var(--company-link);font-weight:650}
+  [data-studio-path="/legal/archive"] [data-testid="archive-versions"] tr td:last-child {grid-column:1/-1;line-height:1.55}
+  [data-studio-path="/legal/invoice-terms"] .legal-agreement tr {display:grid;gap:.3rem;border-top:1px solid var(--studio-rule);padding:1rem 0}
+  [data-studio-path="/legal/invoice-terms"] .legal-agreement table tr td {display:block;border:none;padding:0;min-width:0;background:none;font-size:1rem;line-height:1.5}
+  [data-studio-path="/legal/invoice-terms"] .legal-agreement table td.k {color:var(--company-link)}
+}
+
+/* Keep the local scene, then show what the principles change for a client. */
+[data-studio-path="/about/mission-values"] .studio-hero-copy h1 {max-width:22ch;text-wrap:balance;font-size:var(--company-heading)}
+[data-studio-path="/about/mission-values"] .studio-hero-copy .studio-summary {max-width:58ch}
+.de-principles {display:grid;gap:clamp(2rem,5vw,6rem);align-items:start}
+.de-principles h2 {font-size:var(--company-section);letter-spacing:-.035em;line-height:1.13;font-weight:650;max-width:24ch;text-wrap:pretty}
+.de-principles p {line-height:1.6;color:var(--company-copy);max-width:55ch}
+.de-principles h2 + p {margin-top:1.25rem}
+.de-principles a {display:inline-flex;min-height:2.75rem;align-items:center;font-weight:600;color:var(--company-link);text-decoration:underline;text-underline-offset:.23em}
+.de-principles a:hover {text-decoration-thickness:2px}
+.de-principles dl > div {display:grid;gap:.65rem;border-top:1px solid var(--studio-rule);padding:1.3rem 0 .8rem}
+.de-principles dt {font-size:var(--company-label);font-weight:650;letter-spacing:-.015em}
+@media(min-width:48rem){.de-principles dl > div {grid-template-columns:10rem 1fr}}
+@media(min-width:62rem){.de-principles {grid-template-columns:2fr 3fr}}
+[data-studio-path="/about/mission-values"] #say-it [data-testid="digerati-pronunciation-card"] {box-shadow:none;border:none;background:none}
+@media(max-width:27rem){#say-it [data-testid="digerati-pronunciation-card"] .justify-between {flex-wrap:wrap}}
+
+/* A reviewer can jump from a requirement directly to its source. */
+.de-review-records,.de-commitments {display:grid;align-items:start;gap:clamp(1.8rem,4vw,4rem);color:var(--company-page)}
+:is(.de-review-records,.de-commitments) h2 {font-size:var(--company-section);line-height:1.14;letter-spacing:-.035em;font-weight:650;max-width:21ch}
+.de-review-records p {line-height:1.6;margin-top:1rem;max-width:45ch;color:color-mix(in srgb,currentColor 84%,transparent)}
+.de-review-records dt,.de-commitments dt {font-size:var(--company-label);font-weight:650;letter-spacing:-.02em}
+.de-review-records dd,.de-commitments dd {line-height:1.6;max-width:60ch}
+.de-review-records dl > div,.de-commitments dl > div {display:grid;gap:.4rem 1.25rem;padding-block:1rem;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+.de-review-records a {display:flex;width:fit-content;align-items:center;min-height:2.75rem;text-decoration:underline;text-underline-offset:.22em;font-weight:600;color:var(--de-magenta-ink)}
+.de-review-records a:hover {text-decoration-thickness:2px}
+.de-assistive-list li {display:flex;align-items:center;gap:1rem;color:var(--company-page);border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-block:1.2rem}
+.de-assistive-list svg {flex-shrink:0;color:var(--de-magenta-ink)}
+@media(min-width:42rem){
+  .de-review-records dl > div,.de-commitments dl > div {grid-template-columns:11rem 1fr}
+}
+@media(min-width:65rem){
+  .de-review-records,.de-commitments {grid-template-columns:4fr 7fr}
+}

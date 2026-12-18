@@ -66,10 +66,10 @@ export default function StorePayComplete() {
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Checking your order
           </div>
         ) : !view ? (
-          <section>
-            <h1 className="text-3xl font-bold">We could not find that order</h1>
+          <section className="buy-order-help">
+            <h1 className="text-3xl font-bold">{orderId && token ? "We couldn’t open this order" : "Looking for a receipt?"}</h1>
             <p className="mt-3 text-white/70">
-              If you completed a payment, your receipt email has the order number. You can also see every order in the Client Portal.
+              If you paid, look for the order number in your receipt email. Sign in to the Client Portal to check the order before trying another payment.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/portal" className={button}>Open the Client Portal</Link>

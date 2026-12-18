@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useParams } from "wouter";
 import { Download } from "lucide-react";
 import { ResourceFrame } from "./ResourceFrame";
@@ -23,6 +24,27 @@ const worksheets: Record<string, string> = {
   "security-readiness-checklist": "Which areas have you reviewed?",
   "backup-bcdr-checklist": "What can you verify about recovery?",
 };
+
+function PlanComparison({ options }: { options: typeof resources }) {
+  const [slug, setSlug] = useState(options[0].slug);
+  const target = options.find(item => item.slug === slug) ?? options[0];
+  const copy = resourceLandingMeta[target.slug];
+  return (
+    <section aria-label="Compare another plan" className="compare-plan">
+      <label>
+        Compare with
+        <select value={target.slug} onChange={event => setSlug(event.target.value)}>
+          {options.map(item => <option key={item.slug} value={item.slug}>{item.title.replace(" Ecosystem Datasheet", "")}</option>)}
+        </select>
+      </label>
+      <div aria-live="polite">
+        <h2>{worksheets[target.slug]}</h2>
+        <ul>{copy.inside.map(item => <li key={item}>{item}</li>)}</ul>
+        <Link href={target.route}>View {target.title}</Link>
+      </div>
+    </section>
+  );
+}
 
 export default function ResourceAssetPage() {
   const params = useParams<{ slug?: string }>();
@@ -57,7 +79,7 @@ function ResourceAssetView({ resource }: { resource: NonNullable<ReturnType<type
   return (
     <ResourceFrame page={typeLabel}>
       <Container>
-        <div className={`document-desk desk-${resource.type}`}>
+        <div className={`document-desk desk-${resource.type}${isPlan ? " desk-packages" : ""}`}>
           <header>
             <Link href={"/resources/" + resource.type + "s"}>{resource.type === "datasheet" ? "All documents" : "All " + resource.type + "s"}</Link>
             <h1>{resource.title}</h1>
@@ -81,15 +103,16 @@ function ResourceAssetView({ resource }: { resource: NonNullable<ReturnType<type
               ))}
             </ul>
           </section>}
+          {isPlan && related.length > 0 && <PlanComparison options={related} />}
           <div className="document-for">
             {meta && <><h2>Who it’s for</h2><p>{meta.forWho}</p></>}
             {meta?.positioning && <p>{meta.positioning}</p>}
             <Link href="/book" data-testid="button-conversion-assessment">{CTA.primary}</Link>
           </div>
         </div>
-        {related.length > 0 && <nav aria-label="Related documents" className="desk-neighbors">
-          <h2>{isPlan ? "Compare the other plans" : "Related documents"}</h2>
-          {related.map(item => <Link key={item.slug} href={item.route}>{item.title}</Link>)}
+        {!isPlan && related.length > 0 && <nav aria-label="Related documents" className="desk-neighbors">
+          <h2>Related documents</h2>
+          <ul>{related.map(item => <li key={item.slug}><Link href={item.route}>{item.title}</Link></li>)}</ul>
         </nav>}
       </Container>
     </ResourceFrame>

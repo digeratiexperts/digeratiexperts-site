@@ -16,9 +16,9 @@ export default function IndustryIntro({ sector, selectStep }: Props) {
           <SectorPhoto id="law" />
           <figcaption>
             <a href="#scenario" onClick={() => selectStep(0)}>
-              <span><Mail size={18} aria-hidden="true" />Example email · Settlement</span>
+              <span><Mail size={18} aria-hidden="true" />Example settlement email</span>
               <q>Please use the revised wire instructions for today’s transfer.</q>
-              <strong>How to verify the request <ChevronRight size={18} aria-hidden="true" /></strong>
+              <strong>Verify the change <ChevronRight size={18} aria-hidden="true" /></strong>
             </a>
           </figcaption>
         </figure>
@@ -26,9 +26,9 @@ export default function IndustryIntro({ sector, selectStep }: Props) {
     case "accounting":
       return (
         <div className="sector-cover sector-roster">
-          <p><FolderClosed aria-hidden="true" /> Example file</p>
+          <p><FolderClosed aria-hidden="true" /> Tax season</p>
           <h2>Seasonal staff sign-off</h2>
-          <p>Open a handoff to review the record.</p>
+          <p>Pick the record you need to close.</p>
           <ul>
             {sector.steps.map((step, i) => (
               <li key={step.owner}>
@@ -45,10 +45,16 @@ export default function IndustryIntro({ sector, selectStep }: Props) {
     case "healthcare":
       return (
         <figure className="sector-cover sector-clinic">
-          <SectorPhoto id="healthcare" />
+          <div className="clinic-agenda">
+            <header><CalendarDays size={21} aria-hidden />Morning appointments <span>Practice drill</span></header>
+            <ol>
+              <li><time>8:00 AM</time><span>Patients arrive</span></li>
+              <li><time>8:05 AM</time><span>Schedule unavailable</span></li>
+              <li><time>8:10 AM</time><span>How does check-in continue?</span></li>
+            </ol>
+          </div>
           <figcaption>
             <a href="#scenario" onClick={() => selectStep(0)}>
-              <CalendarDays aria-hidden="true" />
               <span>Run a scheduling outage drill</span>
               <ChevronRight size={20} aria-hidden="true" />
             </a>

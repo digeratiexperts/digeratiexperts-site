@@ -35,7 +35,7 @@ function Listing({ session, past }: { session: DeEventSession; past: boolean }) 
           <p>{session.summary}</p>
           {campaign && !past && <p>{campaign.offerName}</p>}
         </div>
-        <span>{past ? "Review agenda" : "Details and registration"}</span>
+        <span>{past ? "Agenda and exercise" : "Details and registration"}</span>
       </Link>
     </li>
   );
@@ -62,7 +62,7 @@ export default function EventsIndex() {
           <Breadcrumbs tone="paper" items={[{label:"Live sessions"}]} />
           <header>
             <h1>Live sessions</h1>
-            <p>Free workshops for Arizona businesses. Explore an upcoming session or revisit an earlier agenda.</p>
+            <p>Free workshops for Arizona businesses. Revisit an agenda or try a short exercise with your team.</p>
           </header>
           <section aria-labelledby="events-upcoming">
             <h2 id="events-upcoming">Upcoming sessions</h2>

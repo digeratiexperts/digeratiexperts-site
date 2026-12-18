@@ -1,13 +1,12 @@
 import { PlanSelector } from "./ServiceTools";
 import { ServiceWalkthrough, ServiceNext } from "../ServiceWalkthrough";
-import { Layers, Shield, Users, ClipboardCheck, GitBranch } from "lucide-react";
+import { Users, ClipboardCheck } from "lucide-react";
 import { EcosystemProgression } from "@/components/EcosystemProgression";
 import {
   Chapter,
   Container,
   ChapterHeader,
   ClosingCta,
-  FactStrip,
   FeatureGrid,
   HeroActions,
   IndexedList,
@@ -20,25 +19,11 @@ import { CTA } from "@/lib/ctaCopy";
 import { pricing, pricingTiers, formatUserPrice, formatPrice, PRICING_SCOPE_NOTE } from "@/data/pricing";
 import { ProActiveEcosystemDiagram } from "@/components/visual/ProActiveEcosystemDiagram";
 import { AssessmentReportSample } from "@/components/evidence/AssessmentReportSample";
-import { ScrollStory } from "@/scrollstory/ScrollStory";
-import { EnvironmentAssembly } from "@/scrollstory/EnvironmentAssembly";
-
-/** Folio chapters, labelled with the page's existing heading language. */
-const CHAPTERS = [
-  { id: "ch-model", label: "Cybersecurity-first IT" },
-  { id: "ch-architecture", label: "Operating architecture" },
-  { id: "ch-progression", label: "Ecosystem progression" },
-  { id: "ch-assessment", label: "Assessment report" },
-  { id: "ch-capabilities", label: "Capabilities per tier" },
-  { id: "ch-fit", label: "Standalone and co-managed" },
-  { id: "ch-compare", label: "Compare capabilities" },
-];
-
 const lifecycle = [
-  { title: "Assessment", body: "Review identity, endpoints, email, backups, network, and operating reality — not a sales script." },
-  { title: "Roadmap", body: "Match the operating model to the environment. If Office would need heavy modification, Business is the fit." },
-  { title: "Implementation", body: "Documented credentials, owned by you. Controls, backup, and monitoring sized to the model." },
-  { title: "Operations", body: "Day-to-day support and managed security are included at every tier; detection, response, recovery, compliance, and review depth increase with the operating model." },
+  { title: "Assessment", body: "We check who has access, which devices connect to the network and how you recover your files." },
+  { title: "Roadmap", body: "You review the proposed plan, the costs and the issues to address first." },
+  { title: "Implementation", body: "We set up the agreed services and document the accounts you control." },
+  { title: "Operations", body: "Your team reports issues to the Service Desk. We follow the response and review schedule in your agreement." },
 ];
 
 export default function ProActiveEcosystemPage() {
@@ -115,85 +100,53 @@ export default function ProActiveEcosystemPage() {
         ]}
       />
 
-      <ScrollStory chapters={CHAPTERS}>
-        <FactStrip
-          label="ProActive Ecosystem at a glance"
-          facts={[
-            { icon: Layers, title: "4 plans", text: "IT · Office · Business · Enterprise" },
-            { icon: Shield, title: "8 blocks", text: "Engineered architecture" },
-            { icon: Users, title: "Arizona", text: "Principal-led engagement" },
-          ]}
-        />
-
-        {/* Section fields follow the Homepage v2 role pattern (signal = how it works, ink = decision). */}
-        <Chapter
-          tone="signal"
-          seam={false}
-          id="ch-model"
-          data-de-chapter="0"
-          data-sc-act="flow"
-          data-sc-in
-          data-sc-stagger="60"
-        >
+      <div className="svc-ecosystem">
+        <nav aria-label="ProActive plan topics">
           <Container>
-            <ChapterHeader
-              tone="paper"
-              eyebrow="The model"
-              title="Cybersecurity-first IT, one accountable relationship"
-            />
-            <FeatureGrid
-              tone="paper"
-              items={[
-                { icon: Shield, title: "Cybersecurity-first IT", text: "Every ProActive tier includes the DE Security Foundation across identity, endpoint, email, awareness, and managed security monitoring. ProActive Office, Business, and Enterprise add deeper response, recovery, compliance, and governance." },
-                { icon: Layers, title: "One accountable model", text: "Support, workplace, security operations, and strategy sit in one operating relationship instead of a pile of vendors." },
-                { icon: GitBranch, title: "Fit, not upsell theater", text: "We match users, devices, locations, infrastructure, compliance, and whether you need fully managed or co-managed coverage." },
-              ]}
-            />
+            <div className="svc-topic-links">
+              <a href="#ch-model">Every plan</a>
+              <a href="#ch-progression">Plan differences</a>
+              <a href="#ch-assessment">Sample assessment</a>
+              <a href="#ch-capabilities">Coverage and pricing</a>
+              <a href="#ch-fit">Other arrangements</a>
+            </div>
+          </Container>
+        </nav>
+        <Chapter tone="paper" seam={false} id="ch-model">
+          <Container>
+            <div className="svc-foundation">
+              <h2>What stays the same across all four plans?</h2>
+              <div>
+                <p>Your team has one place to ask for help. We manage everyday support and monitor security for your accounts, devices and email.</p>
+                <p>To recommend a plan, we look at your sites, recovery needs and reporting obligations alongside your headcount.</p>
+                <a href="#ch-architecture">See how we take over support</a>
+              </div>
+            </div>
           </Container>
         </Chapter>
-
-        {/* The peak: the fragmented environment assembles under scroll.
-            Coded visual only; resolves into the real diagram below. */}
-        <section
-          id="ch-architecture"
-          data-de-chapter="1"
-          data-sc-act="pin"
-          data-sc-span="2.2"
-          className="de-peak"
-        >
-          <div data-sc-stage>
-            <EnvironmentAssembly />
-            <p className="de-peak__caption" data-sc-cue="0.5 0.95 0.2 0.3">
-              <strong>One accountable model.</strong> Support, workplace, security
-              operations, and strategy in one operating relationship instead of a
-              pile of vendors.
-            </p>
-          </div>
-        </section>
-
-        <Chapter tone="surface">
+        <Chapter tone="surface" id="ch-architecture">
           <Container>
             <ProActiveEcosystemDiagram />
           </Container>
         </Chapter>
 
-        <Chapter tone="ink" id="ch-progression" data-de-chapter="2" data-sc-act="flow">
+        <Chapter tone="ink" id="ch-progression">
           <Container>
             <ChapterHeader
               tone="well"
               eyebrow="ProActive Ecosystem"
-              title="Where each plan fits."
-              lede="We do not start with a package and pile on add-ons. If Office would need heavy modification, Business is the correct fit for that environment — not universally “better.” User count is a signal, never the sole criterion."
+              title="Which plan fits your business?"
+              lede="If Office would require several add-ons, compare the cost with Business. Look at what each plan covers before you decide."
             />
-            <div data-sc-reveal="up" data-sc-reveal-at="0.04 0.4">
+            <div>
               <EcosystemProgression bare />
             </div>
           </Container>
         </Chapter>
 
-        <Chapter tone="surface" id="ch-assessment" data-de-chapter="3" data-sc-act="flow">
+        <Chapter tone="surface" id="ch-assessment">
           <Container>
-            <div data-sc-parallax="-0.5">
+            <div>
               <AssessmentReportSample />
             </div>
           </Container>
@@ -202,26 +155,22 @@ export default function ProActiveEcosystemPage() {
         <Chapter
           tone="paper"
           id="ch-capabilities"
-          data-de-chapter="4"
-          data-sc-act="flow"
-          data-sc-in
-          data-sc-stagger="70"
         >
           <Container>
             <ChapterHeader tone="paper" eyebrow="By tier" title="Capabilities added per tier" lede={PRICING_SCOPE_NOTE} />
             <IndexedList tone="paper" columns={2} items={tierRows.map((r) => ({ title: r.name, text: r.text }))} />
 
             <div className="mt-16 border-t border-[var(--de-paper-hairline)] pt-14">
-              <ChapterHeader tone="paper" eyebrow="Engagement" title="How engagement works" layout="stack" />
+              <ChapterHeader tone="paper" eyebrow="Engagement" title="Starting service" layout="stack" />
               <StepRail tone="paper" steps={lifecycle.map((l) => ({ title: l.title, text: l.body }))} />
             </div>
           </Container>
         </Chapter>
 
-        <Chapter tone="signal" id="ch-fit" data-de-chapter="5" data-sc-act="flow">
+        <Chapter tone="signal" id="ch-fit">
           <Container>
             <ChapterHeader tone="paper" eyebrow="Fit" title="Standalone and co-managed" layout="stack" />
-            <div data-sc-reveal="up" data-sc-reveal-at="0.05 0.42">
+            <div>
               <FeatureGrid
                 tone="paper"
                 columns={2}
@@ -229,14 +178,14 @@ export default function ProActiveEcosystemPage() {
                   {
                     icon: ClipboardCheck,
                     title: "Standalone vs ProActive",
-                    text: "Standalone services solve a specific gap — backup, UCaaS, awareness, a project — when a full operating relationship is not the right fit yet. ProActive is the ongoing model: one accountable partner for day-to-day IT and cybersecurity.",
+                    text: "Keep your current provider and hire us for a specific project, such as setting up backups or moving your phone system.",
                     href: "/solutions/standalone-services",
                     linkLabel: "View standalone services",
                   },
                   {
                     icon: Users,
                     title: "Co-managed vs ProActive",
-                    text: "Co-managed extends an internal IT team with DE operations, security coverage, and escalation — you keep the team. Fully managed ProActive is for organizations that want DE to own the operating model end to end.",
+                    text: "Your staff can keep day-to-day support and ask us to handle selected work. We agree on who takes each request and where to send it if more help is needed.",
                     href: "/solutions/co-managed-it",
                     linkLabel: "See co-managed IT",
                   },
@@ -246,17 +195,17 @@ export default function ProActiveEcosystemPage() {
           </Container>
         </Chapter>
 
-        <div id="ch-compare" data-de-chapter="6" data-sc-act="flow" data-sc-in>
+        <div id="ch-compare">
           <ClosingCta
             tone="well"
             eyebrow="Compare"
-            title="Compare capabilities and operating depth"
-            lede="The comparison matrix shows what is included at each tier — not which package is “highest” or “best.” Final scope is confirmed after a Cyber Risk Assessment."
+            title="Compare costs for your team"
+            lede="Enter the number of people and locations to estimate monthly costs. A Cyber Risk Assessment confirms the final scope."
             primary={{ label: "Compare all packages", href: "/pricing" }}
             secondary={{ label: "Book a 30-minute call", href: "/book?topic=proactive-ecosystem" }}
           />
         </div>
-      </ScrollStory>
+      </div>
 
       <ServiceWalkthrough topic="proactive-ecosystem" />
       <ServiceNext topic="proactive-ecosystem" />
