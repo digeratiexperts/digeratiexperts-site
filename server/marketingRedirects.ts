@@ -12,6 +12,10 @@ export const MARKETING_REDIRECTS: Readonly<Record<string, string>> = {
   "/about": "/about/mission-values",
   "/services": "/solutions",
   "/proactive-ecosystem-pricing": "/pricing",
+  // Old /services/* addresses still linked from blog and resource pages.
+  "/services/proactive": "/solutions/proactive-ecosystem",
+  "/services/standalone": "/solutions/standalone-services",
+  "/services/co-managed-it": "/solutions/co-managed-it",
   "/portal/vpn": "/portal/connect-to-office",
 };
 

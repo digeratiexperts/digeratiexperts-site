@@ -18,6 +18,15 @@ describe("marketingRedirects", () => {
     expect(marketingRedirectFor("/pricing")).toBeUndefined();
   });
 
+  it("sends the old /services/* addresses to the current solutions pages", () => {
+    expect(marketingRedirectFor("/services/proactive")).toBe("/solutions/proactive-ecosystem");
+    expect(marketingRedirectFor("/services/standalone")).toBe("/solutions/standalone-services");
+    expect(marketingRedirectFor("/services/co-managed-it")).toBe("/solutions/co-managed-it");
+    expect(marketingRedirectFor("/Services/Proactive/")).toBe("/solutions/proactive-ecosystem");
+    // The live UCaaS page under /services is not redirected.
+    expect(marketingRedirectFor("/services/ucaas")).toBeUndefined();
+  });
+
   it("leaves nested paths alone", () => {
     expect(marketingRedirectFor("/about/team")).toBeUndefined();
     expect(marketingRedirectFor("/services/ucaas")).toBeUndefined();
