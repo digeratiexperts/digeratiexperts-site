@@ -6,7 +6,9 @@ import "./index.css";
 import { initAnalytics } from "./lib/analytics";
 import { installAnalyticsNavigationBoundary } from "./lib/analyticsNavigation";
 import { installPrerenderSwap } from "./prerenderSwap";
+import { installPortalSubmissions } from "./lib/portalSubmission";
 
+installPortalSubmissions();
 installAnalyticsNavigationBoundary();
 
 // Older builds kept a bearer token in localStorage. The HttpOnly cookie is the
