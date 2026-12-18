@@ -10,6 +10,7 @@
  */
 import type { ZohoCRMCall, ZohoCRMLead } from "./zoho/zohoCRM";
 import { FOLLOW_UP_LABEL, followUpHeadline, type LeadFollowUp } from "@shared/leadFollowUp";
+import { zohoCrmWritesEnabled } from "./zohoCrmWrites";
 
 export interface QuoteLeadCrmDeps {
   createLead(data: Partial<ZohoCRMLead>, options?: { assignmentRuleId?: string }): Promise<any>;
@@ -61,6 +62,9 @@ export function scheduledCallFor(input: QuoteLeadCrmInput, leadId: string, owner
  */
 export async function createQuoteLeadWithCall(crm: QuoteLeadCrmDeps, input: QuoteLeadCrmInput): Promise<QuoteLeadCrmResult> {
   const result: QuoteLeadCrmResult = { zohoLeadId: null, zohoCallId: null, ownerId: null };
+  if (!zohoCrmWritesEnabled()) {
+    return result;
+  }
   try {
     const created = await crm.createLead(
       input.lead,

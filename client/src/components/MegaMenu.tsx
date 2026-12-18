@@ -16,6 +16,7 @@ import { isDoor2Path } from '@/lib/isDoor2Path';
 import { acquireBodyScrollLock } from '@/lib/bodyScrollLock';
 import { useDockHiddenWhileOpen } from '@/hooks/useDockHiddenWhileOpen';
 import { PhoneLink } from '@/components/PhoneLink';
+import { publicZohoWidgetsRetired, remoteSupportUrl } from '@/lib/publicZohoWidgets';
 
 const NoiseTexture = ({ id }: { id: string }) => (
   <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-[0.025]" aria-hidden="true">
@@ -207,6 +208,7 @@ export function MegaMenu() {
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   useDockHiddenWhileOpen(mobileMenuOpen || Boolean(activeMenu));
+  const remoteSupportHref = publicZohoWidgetsRetired() ? remoteSupportUrl() : "https://assist.zoho.com/";
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
   const [isScrolled, setIsScrolled] = useState(false);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
@@ -781,9 +783,11 @@ export function MegaMenu() {
               <span className="sm:hidden">Call</span>
             </PhoneLink>
 
-            {/* Restored from 61f25fc / live release 20260810193831 — Assist near Portal */}
+            {/* Restored from 61f25fc / live release 20260810193831 — Assist near Portal.
+                Hidden once VITE_RETIRE_ZOHO_PUBLIC_WIDGETS=1 unless a DE remote-support URL is set. */}
+            {remoteSupportHref ? (
             <a
-              href="https://assist.zoho.com/"
+              href={remoteSupportHref}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-6 items-center text-base font-medium leading-none text-white/90 transition-colors hover:text-de-magenta-ink"
@@ -792,6 +796,7 @@ export function MegaMenu() {
               <Monitor className="h-4 w-4 mr-1.5 text-de-magenta-ink shrink-0" />
               <span>Support</span>
             </a>
+            ) : null}
 
             <a
               href={PORTAL_LOGIN}
@@ -1410,8 +1415,9 @@ export function MegaMenu() {
                   </div>
                 </PhoneLink>
 
+                {remoteSupportHref ? (
                 <a
-                  href="https://assist.zoho.com/"
+                  href={remoteSupportHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl border border-de-hairline bg-de-raised hover:border-white/25 transition-all group"
@@ -1426,6 +1432,7 @@ export function MegaMenu() {
                     <div className="font-semibold text-white group-hover:text-[#D3126A] transition-colors">Support</div>
                   </div>
                 </a>
+                ) : null}
                 
                 <a
                   href={PORTAL_LOGIN}

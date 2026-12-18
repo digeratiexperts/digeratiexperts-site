@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createQuoteLeadWithCall, normalizeLeadPhone, scheduledCallFor, zohoLeadUrl, type QuoteLeadCrmDeps, type QuoteLeadCrmInput } from "./quoteLeadCrm";
 
 const input: QuoteLeadCrmInput = {
@@ -10,6 +10,13 @@ const input: QuoteLeadCrmInput = {
   description: "Quote Wizard: Recommended Plan: Business, Seats: 20",
   followUp: { priority: "urgent", callBy: "2026-10-05T10:15:00-07:00", callByLabel: "Mon Oct 5, 10:15 AM Arizona time" },
 };
+
+const originalCrmWrites = process.env.ZOHO_CRM_WRITES;
+
+afterEach(() => {
+  if (originalCrmWrites === undefined) delete process.env.ZOHO_CRM_WRITES;
+  else process.env.ZOHO_CRM_WRITES = originalCrmWrites;
+});
 
 function crm(overrides: Partial<QuoteLeadCrmDeps> = {}): QuoteLeadCrmDeps & { calls: any[] } {
   const calls: any[] = [];
@@ -26,6 +33,15 @@ function crm(overrides: Partial<QuoteLeadCrmDeps> = {}): QuoteLeadCrmDeps & { ca
 }
 
 describe("quiz lead -> Zoho lead + scheduled call", () => {
+  it("does not call Zoho when ZOHO_CRM_WRITES=false", async () => {
+    process.env.ZOHO_CRM_WRITES = "false";
+    const deps = crm();
+    const result = await createQuoteLeadWithCall(deps, input);
+    expect(result).toEqual({ zohoLeadId: null, zohoCallId: null, ownerId: null });
+    expect(deps.createLead).not.toHaveBeenCalled();
+    expect(deps.createCall).not.toHaveBeenCalled();
+  });
+
   it("creates the lead, then one scheduled call owned by the lead's owner, due at the call-by time", async () => {
     const deps = crm();
     const result = await createQuoteLeadWithCall(deps, input);
