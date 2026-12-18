@@ -16,6 +16,12 @@ Mandatory: `docs/AI-ENGINEERING-GOVERNANCE.md`.
 
 Specialist agents do not merge or deploy their own website work by default.
 
+## Customer portal security review
+
+For a material change, run `node --import tsx scripts/security/portal-change-review.mts` on the PR commits and attach the reviewed decisions and redacted evidence references. Mark an unaffected domain with its reason. To validate a completed JSON record, use the same command with `--format json` to create the template and then `--check <review.json>`. Keep the working review outside the PR diff.
+
+This engineering review grants no certification for a change or for individual client clicks. Existing server authentication, tenant isolation, authorization, payment and release approvals remain in force.
+
 ## Completion report
 
 1. What changed

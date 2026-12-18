@@ -1,3 +1,4 @@
+import { dispatchWithDecisionPolicy } from "./security-decision-request";
 import type { OpenAIControlStatus } from "@shared/openaiControl";
 
 /** Preserve the existing startup contract: only literal false or 0 disables. */
@@ -36,7 +37,7 @@ export const guardedOpenAIFetch: typeof fetch = (input, init) => {
       error: { message: "OpenAI integration is disabled", code: "openai_disabled" },
     }), { status: 503, headers: { "Content-Type": "application/json", "x-should-retry": "false" } }));
   }
-  return fetch(input, init);
+  return dispatchWithDecisionPolicy(input, init, () => openaiConfig.isEnabled());
 };
 
 export async function withOpenAIGuard<T>(asyncFn: () => Promise<T>): Promise<T | null> {
