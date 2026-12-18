@@ -44,8 +44,10 @@ export function HeroSection(): JSX.Element {
           <p className="lede">Managed IT, security, and compliance — built for Arizona businesses that can't afford downtime.</p>
           <div className="row">
             <a href="#contact" className="btn btn-cta" data-testid="button-hero-schedule">{HOME_CTA.primary}</a>
-            <a href="/pricing" className="btn btn-line" data-testid="button-hero-pricing">See Plans &amp; Pricing</a>
+            <a href="/store" className="btn btn-line" data-testid="button-hero-store">Build your plan in the store</a>
+            <a href="/pricing" className="link hero-pricing-link" data-testid="button-hero-pricing">See Plans &amp; Pricing</a>
           </div>
+          <p className="small hero-store-note">Answer a few questions and get an estimate. Your Cyber Risk Assessment confirms final scope.</p>
           <div className="facts">
             <ReviewChip />
             <span><CheckIcon />No obligation</span>

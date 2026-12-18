@@ -27,7 +27,7 @@ export function TeamSection(): JSX.Element {
         </div>
         <div className="team">
           <div className="card portrait">
-            <img src="/images/founder/joe-petro-studio-blazer-white.webp" alt="Joseph Petro, Founder of Digerati Experts" />
+            <img loading="lazy" decoding="async" src="/images/founder/joe-petro-studio-blazer-white.webp" alt="Joseph Petro, Founder of Digerati Experts" />
             <div className="cap">
               <h3>Joseph Petro</h3>
               <p className="role">Founder &amp; Chief Technology Strategist</p>
