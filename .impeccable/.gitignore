@@ -1,0 +1,9 @@
+# Keep per-editor state, scratch images and browser sessions out of Git.
+hook.cache.json
+config.local.json
+*.log
+build/
+critique/
+live/
+mocks/
+review/
