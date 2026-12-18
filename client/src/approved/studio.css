@@ -1,7 +1,3 @@
-@import "./reading.css";
-@import "./commerce.css";
-@import "./access.css";
-
 /* Identity follows the current route. Archived concepts and internal tools keep their own presentation. */
 #app-canvas[data-studio] {
   --studio-ink: #0e0d12;
@@ -151,11 +147,11 @@
 .studio-illustration img{width:100%;height:100%;object-fit:contain;background:#000;filter:hue-rotate(110deg)}
 .studio-illustration img[data-natural]{filter:none;object-fit:cover}
 [data-studio="pricing"] .studio-hero-copy h1{max-width:16ch}
-[data-studio="pricing"] #monthly-estimate{scroll-margin-top:calc(var(--de-nav-offset) + 1rem)}
+[data-studio="pricing"] #monthly-estimate{scroll-margin-top:1rem}
 [data-studio="pricing"] [aria-label="ProActive Ecosystem packages"] article{min-width:0}
 [data-studio="pricing"] [data-testid^="estimate-"]{font-family:Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
 [data-studio="contact"] .studio-interior,[data-studio="support"] .studio-interior{padding-block:calc(var(--de-nav-offset) + 1.9rem) 2.4rem}
-[data-studio="contact"] #schedule{scroll-margin-top:var(--de-nav-offset)}
+[data-studio="contact"] #schedule{scroll-margin-top:.5rem}
 [data-studio="contact"] #schedule aside>section:first-child {border-left:3px solid var(--studio-berry);padding-left:1.5rem}
 [data-studio="contact"] .studio-hero-copy h1,[data-studio="support"] .studio-hero-copy h1{font-size:clamp(2.1rem,4.4vw,4.5rem)}
 [data-studio="contact"] main.de-nav-clear{background:#11111b}
@@ -184,4 +180,50 @@
 }
 @media(prefers-reduced-motion:reduce){
   [data-studio] .studio-hero *{transition:none;animation:none}
+}
+
+/* The homepage and inner pages share a single navigation tree. */
+[data-studio="home"] [data-studio-utility]{display:none}
+[data-studio="home"] .mega-menu-container{top:0;border-color:transparent}
+[data-studio="home"] [data-studio-row]{height:clamp(5rem,6.75vw,7rem);padding-inline:clamp(1.35rem,3.65vw,4.25rem)}
+[data-studio="home"] .de-home{padding-top:clamp(5rem,6.75vw,7rem)}
+[data-studio="home"] .mega-menu-container [data-testid="logo-header"]{width:clamp(10rem,16vw,16rem)!important;max-width:unset!important;max-height:none;margin-left:-.7rem}
+[data-studio] .mega-menu-container .studio-portal{align-items:center;border:1.5px solid currentColor;border-radius:.5rem;font-weight:600;letter-spacing:-.03em;min-height:44px;padding:.55rem 1rem}
+[data-studio] .mega-menu-container .studio-portal:hover{color:#b00051}
+[data-studio] .mega-menu-container [data-testid="nav-cta"]{min-height:44px;padding-inline:1.1rem;letter-spacing:-.025em}
+[data-studio] .mega-menu-nav > div > a{padding-inline:clamp(.38rem,.72vw,.9rem)}
+[data-studio="home"] .mega-menu-nav > div:has([data-testid="nav-contact"]){display:none}
+[data-studio] .studio-illustration{aspect-ratio:1.5;background:#f1e4dc;border-radius:1rem;box-shadow:0 1.75rem 3rem -2rem #43162d42}
+[data-studio] .studio-illustration img{object-fit:cover;filter:none;background:#f1e4dc}
+[data-studio] .studio-hero:has(.studio-illustration):before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 82% 50%,#f6dbe2aa,transparent 56%),repeating-linear-gradient(123deg,transparent 0 150px,#4a30400a 150px 151px);mask-image:linear-gradient(90deg,transparent 46%,black);pointer-events:none}
+[data-studio="home"] .de-home :is(#services,#industries,#assessment){scroll-margin-top:.5rem}
+[data-studio="home"] .de-home .de-sector-index a{flex-direction:row;padding:0;border:0;text-align:left;justify-content:flex-start;color:#a6004f}
+[data-studio="home"] .de-home .de-sector-index{justify-content:start}
+[data-studio="home"] .de-home .de-founder img{aspect-ratio:1/1.1}
+@media(min-width:1024px) and (max-width:1220px){
+ [data-studio] .mega-menu-nav > div > a{font-size:.92rem;padding-inline:.25rem}
+ [data-studio="home"] [data-studio-row]{padding-inline:1.2rem}
+ [data-studio="home"] .mega-menu-container [data-testid="logo-header"]{width:9.5rem!important}
+ [data-studio] .mega-menu-container :is([data-testid="nav-cta"],.studio-portal){padding-inline:.68rem;font-size:.895rem}
+}
+@media(max-width:1023px){
+ [data-studio] .mega-menu-container [data-testid="logo-header"]{width:clamp(9.2rem,43vw,12.5rem)!important}
+ [data-studio="home"] [data-studio-row]{padding-inline:1rem}
+ [data-studio="home"] .mega-menu-container [data-testid="logo-header"]{margin-left:-.36rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ [data-studio] .studio-illustration img{transition:transform .5s ease-out}
+ [data-studio] .studio-illustration:hover img{transform:scale(1.03)}
+}
+
+/* Retain dark menus but keep link and consent text legible on them. */
+[data-studio] .mega-menu-dropdown, [data-studio] #mobile-navigation-menu > div {background-color:#11111b}
+[data-testid="cookie-consent-banner"] [data-testid="button-manage-cookie-preferences"][class*="focus-visible:ring-offset-[#0a0a0a]"],
+[data-testid="cookie-consent-banner"] [class*="text-gray-200"] :is(a,button){color:#ff95c6}
+[data-testid="cookie-consent-banner"] [data-testid="cookie-consent-text"] :is(a,button):hover {text-decoration-thickness:2px}
+@media print {
+  body:has(#app-canvas[data-studio]:not([data-studio="portal"],[data-studio="store"]))
+    :is(.mega-menu-container,[data-studio-utility],.de-fab-rail,.de-unified-bar,[data-testid="cookie-consent-banner"],footer.de-dark-well){display:none!important}
+  [data-studio] .studio-hero .studio-interior{padding-block:.5cm}
+  [data-studio] :is(h1,h2,h3){break-after:avoid}
 }

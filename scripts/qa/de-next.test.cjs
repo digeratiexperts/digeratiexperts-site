@@ -10,6 +10,8 @@ const { destinations, redirectPage } = require('./build-de-next.cjs');
 const root = path.resolve(__dirname, '../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
 const app = read('client/src/App.tsx');
+const menu = read('client/src/components/MegaMenu.tsx');
+const footer = read('client/src/pages/sections/DigeratiEnhancedFooterSection.tsx');
 const home = read('client/src/approved/Homepage.tsx');
 
 test('all nine old bookmarks forward immediately to the corresponding React page', () => {
@@ -54,18 +56,21 @@ test('the approved header, report cover and footer use the two original WebPs', 
     assert.equal(createHash('sha256').update(bytes).digest('hex'), hash, file);
     assert.ok(brand.replaceAll('"', "'").includes(name + " = '/de-studio/" + file + "'"), name);
   }
-  assert.match(home, /<header>[\s\S]*?src=\{DE_LOGO_PRIMARY\}[\s\S]*?<\/header>/);
+  assert.ok(home.includes('<header><MegaMenu /></header>'));
+  assert.ok(menu.includes('src={DE_LOGO_PRIMARY}'));
   assert.match(home, /id="assessment"[\s\S]*?src=\{DE_LOGO_REVERSE\}[\s\S]*?<\/section>/);
-  assert.match(home, /<footer\b[\s\S]*?src=\{DE_LOGO_REVERSE\}[\s\S]*?<\/footer>/);
+  assert.ok(home.includes('<DigeratiEnhancedFooterSection />'));
+  assert.ok(footer.includes('src={DE_LOGO_REVERSE}'));
 });
 
 test('the homepage links to real actions and no exit popup is mounted', () => {
   assert.match(app, /import\(["']@\/approved\/Homepage["']\)/);
   assert.doesNotMatch(app + home, /<ExitIntentPopup\b/);
-  assert.equal(home.split("href={PORTAL_LOGIN}").length - 1, 2);
+  assert.ok(menu.includes("href={PORTAL_LOGIN}"));
+  assert.ok(footer.includes("https://portal.digeratiexperts.com/portal/login"));
   assert.match(home, /<main id="main-content"/);
   for (const href of ['/book', '/support/submit-ticket', '/store', '/contact', '/pricing']) {
-    assert.ok(home.includes('href="' + href + '"'), href);
+    assert.ok(home.includes('href="' + href + '"') || footer.includes('href: "' + href + '"') || menu.includes("href: '" + href + "'"), href);
     assert.ok(app.includes('path="' + href + '"'), href);
   }
   assert.ok(home.includes('href="/resources/reports/cyber-risk-assessment-sample"'));

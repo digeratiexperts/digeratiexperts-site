@@ -61,6 +61,14 @@ export function applyRouteMeta(html: string, meta: RouteMeta | undefined): strin
     const image = meta.ogImage.startsWith("/") ? `${SITE}${meta.ogImage}` : meta.ogImage;
     out = setMeta(out, "property", "og:image", image);
     out = setMeta(out, "name", "twitter:image", image);
+    if (image.startsWith(SITE + "/de-studio/sector-") && image.endsWith(".webp")) {
+      // Each industry has its own landscape illustration instead of the standard link card.
+      out = setMeta(out, "property", "og:image:type", "image/webp");
+      out = setMeta(out, "property", "og:image:width", "764");
+      out = setMeta(out, "property", "og:image:height", "508");
+      out = setMeta(out, "property", "og:image:alt", meta.title);
+      out = setMeta(out, "name", "twitter:image:alt", meta.title);
+    }
   }
   if (meta.canonical) {
     const href = meta.canonical.startsWith("/") ? `${SITE}${meta.canonical}` : meta.canonical;

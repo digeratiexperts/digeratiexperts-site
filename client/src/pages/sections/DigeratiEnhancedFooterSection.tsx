@@ -29,6 +29,7 @@ const clientLinks = [
 ];
 
 const serviceLinks = [
+  { name: "Plans & pricing", href: "/pricing" },
   { name: "Managed IT", href: "/solutions/managed-it-support" },
   { name: "Cybersecurity", href: "/solutions/security-operations" },
   { name: "Compliance & Risk", href: "/solutions/compliance-reports" },
@@ -36,6 +37,7 @@ const serviceLinks = [
 ];
 
 const resourceLinks = [
+  { name: "Industry guides", href: "/industries" },
   { name: "DE Journal", href: "/resources/blog" },
   { name: "Cyber Facts", href: "/resources/cyber-facts" },
   { name: "Knowledge Base", href: "/support/knowledge-base" },
@@ -44,7 +46,7 @@ const resourceLinks = [
 
 const trustLegalLinks = [
   { name: "Trust Center", href: "/trust/trust-center" },
-  { name: "Status", href: "/trust/trust-center" },
+  { name: "Client Bill of Rights", href: "/about/client-bill-of-rights" },
   { name: "Vulnerability Disclosure", href: "/trust/vulnerability-disclosure" },
   { name: "Privacy", href: "/legal/privacy-policy" },
   { name: "Terms", href: "/legal/terms-of-use" },

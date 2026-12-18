@@ -28,20 +28,20 @@ export function NotFoundPage() {
       layout="chapters"
       eyebrow="Error 404"
       title="Page not found"
-      subtitle="That URL isn’t on digeratiexperts.com. Head home, or book a Cyber Risk Assessment if you were looking for help."
+      subtitle="The link may have moved. Search above for a service or article, or use one of the shortcuts below."
       showBackButton={false}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
           <HeroActions
             primary={{ label: "Back to Home", href: "/" }}
-            secondary={{ label: "Contact us", href: "/contact" }}
+            secondary={{ label: "Get support", href: "/support/knowledge-base" }}
           />
         </div>
       }
     >
       <Chapter tone="paper" seam={false}>
         <Container>
-          <ChapterHeader tone="paper" eyebrow="Try these" title="Where people usually mean to go" />
+          <ChapterHeader tone="paper" eyebrow="Try these" title="Find your way back" />
           <FeatureGrid
             tone="paper"
             columns={4}

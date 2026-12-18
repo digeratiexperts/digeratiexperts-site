@@ -5,12 +5,13 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { HelmetProvider } from "react-helmet-async";
-import NotFound from "@/pages/not-found";
+
 import { lazy, Suspense, useEffect } from "react";
 import { isAnalyticsDocumentContextCurrent } from "@/lib/analyticsNavigation";
 import { ScrollProgress } from "@/components/ScrollProgress";
+import { usePublicNavigation } from "@/approved/usePublicNavigation";
 import { studioFor } from "@/approved/studioFor";
-import "@/approved/studio.css";
+import { PageStyles } from "@/approved/PageStyles";
 import { StickyCTABar } from "@/components/StickyCTABar";
 import { SiteBottomBar } from "@/components/SiteBottomBar";
 import { MarketingChrome } from "@/components/MarketingChrome";
@@ -29,6 +30,7 @@ import { StagingReviewBadge } from "@/components/StagingReviewBadge";
 import { isDoor2Path } from "@/lib/isDoor2Path";
 import { isWarehousePath } from "@/lib/warehousePaths";
 
+const NotFound = lazy(() => import("@/pages/not-found"));
 const SolutionsIndex = lazy(() => import("@/pages/solutions/SolutionsIndex"));
 const ManagedITSupport = lazy(() => import("@/pages/solutions/ManagedITSupport"));
 const ProActiveITEcosystemPage = lazy(() => import("@/pages/solutions/ProActiveITEcosystemPage"));
@@ -1322,6 +1324,7 @@ function AppContent() {
   useGlobalShortcuts();
   const [location] = useLocation();
   useStoreChromeGestures(location);
+  usePublicNavigation(location);
   const isPortal = location.startsWith("/portal");
   const isHome = location === "/";
   // / (Version 8), /version-0 (the previous homepage), /version-7, /version-9 and /version-10 mount their own bottom bar.
@@ -1346,11 +1349,15 @@ function AppContent() {
         data-studio={studioFor(location)}
         className={isPortal ? undefined : "de-site-canvas"}
       >
-        <Router />
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <PageStyles page={studioFor(location)} />
+          <Router />
+        </Suspense>
       </div>
       <MarketingChrome />
       {!ownsBottomBar && !hideDoor2HelpDock && !hideWarehouseChrome && <SiteBottomBar />}
-      <StickyCTABar />
+      {/* Public pages already have navigation and contextual calls to action. */}
+      {!studioFor(location) && <StickyCTABar />}
       <CookieConsentBanner />
       <StagingReviewBadge />
     </AnnouncerProvider>

@@ -1,11 +1,35 @@
 import { PageTemplate } from "@/components/PageTemplate";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Info } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
 import { Link } from "wouter";
 import { allCaseStudiesForListing, type CaseStudy } from "@/data/caseStudies";
 import { CTA } from "@/lib/ctaCopy";
 import { Chapter, ClosingCta, Container, FactStrip, HeroActions } from "@/components/site/chapters";
+
+const examples = [
+  {
+    sector: "Law firms",
+    title: "A last-minute change to a settlement wire",
+    detail: "Follow the bookkeeper, matter lead and approving partner as they check new bank details and log the decision.",
+    image: "/de-studio/sector-law.webp",
+    href: "/industries/law-firms#scenario",
+  },
+  {
+    sector: "Healthcare",
+    title: "A scheduling outage at opening time",
+    detail: "Walk through a front desk drill, from the first failed sign-in to checking appointments after service returns.",
+    image: "/de-studio/sector-healthcare.webp",
+    href: "/industries/healthcare#scenario",
+  },
+  {
+    sector: "Accounting",
+    title: "A seasonal tax preparer’s last day",
+    detail: "Trace the handoff of unfinished returns, the removal of account access and the return of the firm’s equipment.",
+    image: "/de-studio/sector-accounting.webp",
+    href: "/industries/accounting-finance#scenario",
+  },
+];
 
 const focusAreas = [
   { title: "Healthcare", text: "HIPAA & patient data" },
@@ -24,39 +48,59 @@ function StatusBadge({ study }: { study: CaseStudy }) {
 const labelClass = "font-mono text-xs font-semibold uppercase tracking-[0.16em] text-de-accent-ink";
 
 export default function CaseStudies() {
-  useSEO({
-    title: "Client Case Studies",
-    description:
-      "Arizona client case studies from Digerati Experts — challenge, approach, and outcome by industry.",
-    canonical: "/resources/case-studies",
-  });
   const caseStudies = allCaseStudiesForListing();
   const hasPublished = caseStudies.some((c) => c.status === "published");
+  useSEO({
+    title: hasPublished ? "Client Case Studies" : "Worked Examples for Arizona Businesses",
+    description: hasPublished
+      ? "Arizona client case studies from Digerati Experts — challenge, approach, and outcome by industry."
+      : "Walk through three fictional scenarios involving a settlement wire, a scheduling outage and a seasonal employee’s last day.",
+    canonical: "/resources/case-studies",
+  });
 
   return (
     <PageTemplate
-      title="Case Studies"
-      eyebrow="Client stories"
-      subtitle="Real Arizona engagements, published only with the client’s sign-off."
+      title={hasPublished ? "Case Studies" : "What would your team do?"}
+      eyebrow={hasPublished ? "Client stories" : "Worked examples"}
+      subtitle={hasPublished
+        ? "Real Arizona engagements, published only with the client’s sign-off."
+        : "Pick a decision your team could face. Follow the people involved and see the record they keep at each step."}
       breadcrumbs={[{ label: "Resources", href: "/resources" }, { label: "Case Studies" }]}
       layout="chapters"
-      actions={<HeroActions primary={{ label: CTA.primary, href: "/book" }} />}
+      actions={hasPublished
+        ? <HeroActions primary={{ label: CTA.primary, href: "/book" }} />
+        : <HeroActions primary={{ label: "Explore the examples", href: "#examples" }}
+            secondary={{ label: "View a sample report", href: "/resources/reports/cyber-risk-assessment-sample" }} />}
     >
       {hasPublished && <FactStrip facts={focusAreas} label="Industries covered" />}
 
       <Chapter tone="well" seam={false}>
         <Container>
           {!hasPublished && (
-            <div className="flex gap-4 border-y border-[var(--de-hairline)] py-8" data-testid="case-studies-empty">
-              <Info className="mt-1 h-5 w-5 shrink-0 text-de-accent-ink" aria-hidden="true" />
-              <div>
-                <h2 className="font-heading text-xl font-semibold text-white">No published case studies yet.</h2>
-                <p className="mt-2 max-w-2xl text-base leading-relaxed text-white/70">
-                  We only publish a client story with that client&rsquo;s written sign-off, so this page stays empty
-                  until one is approved. In the meantime, see how we work in your industry, or read the commitments we
-                  put in writing.
-                </p>
-                <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
+            <section id="examples" aria-labelledby="examples-title" className="scroll-mt-4" data-testid="case-studies-empty">
+              <h2 id="examples-title" className="text-3xl font-semibold text-white md:text-4xl">Three worked examples</h2>
+              <p className="mt-3 max-w-3xl text-base leading-relaxed text-white/80">
+                These fictional exercises use illustrative images. We publish client stories only with written permission.
+              </p>
+              <ul className="mt-8 grid gap-x-7 gap-y-10 md:grid-cols-3">
+                {examples.map(({ sector, title, detail, image, href }) => (
+                  <li key={href}>
+                    <Link href={href} className="group flex h-full flex-col rounded-lg focus-visible:outline-offset-4">
+                      <div className="aspect-[3/2] overflow-hidden rounded-lg">
+                        <img src={image} width={768} height={512} loading="lazy" alt=""
+                          className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />
+                      </div>
+                      <span className="mt-5 text-sm font-semibold text-de-magenta-ink">{sector}</span>
+                      <h3 className="mt-2 text-2xl font-semibold leading-tight text-white lg:text-3xl">{title}</h3>
+                      <p className="mb-3 mt-3 leading-relaxed text-white/80">{detail}</p>
+                      <span className="mt-auto inline-flex min-h-11 items-center gap-2 font-semibold text-de-magenta-ink group-hover:underline">
+                        Walk through the example <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-[var(--de-hairline)] pt-5">
                   <Link href="/industries" className="inline-flex min-h-11 items-center gap-2 font-semibold text-de-magenta-ink hover:underline">
                     Industries we serve <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
@@ -66,9 +110,8 @@ export default function CaseStudies() {
                   <Link href="/resources/reports/cyber-risk-assessment-sample" className="inline-flex min-h-11 items-center gap-2 font-semibold text-de-magenta-ink hover:underline">
                     See a sample assessment report <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
-                </div>
               </div>
-            </div>
+            </section>
           )}
 
           {hasPublished && (
@@ -139,8 +182,8 @@ export default function CaseStudies() {
       <ClosingCta
         tone="paper"
         title="Ready to discuss your environment?"
-        lede="Book an assessment — we’ll map challenges to a practical approach before asking you to buy a stack."
-        primary={{ label: CTA.primary, href: "/book", testId: "button-conversion-assessment" }}
+        lede="Bring a question about your own workflow to a free 30-minute call. We’ll discuss your options and explain what a separate assessment would cover."
+        primary={{ label: "Book a 30-minute call", href: "/book", testId: "button-conversion-assessment" }}
       />
     </PageTemplate>
   );

@@ -1,3 +1,4 @@
+import { ServiceChooser } from "../ServiceWalkthrough";
 import { PageTemplate } from "@/components/PageTemplate";
 import {
   Chapter,
@@ -83,7 +84,7 @@ const SolutionsIndex = () => {
     {
       icon: Zap,
       title: "Threat Detection & Response",
-      description: "Advanced EDR with behavioral analysis. We detect, contain, and remediate threats before damage occurs.",
+      description: "Advanced EDR with behavioral analysis. We investigate alerts and coordinate actions to limit disruption.",
       tier: "Business+"
     },
     {
@@ -116,7 +117,7 @@ const SolutionsIndex = () => {
     {
       icon: Award,
       title: "Cyber Insurance Readiness",
-      description: "Documentation and controls that satisfy carrier requirements. Lower premiums, better coverage.",
+      description: "Organize documentation and answer questions from your insurance carrier. The carrier determines coverage and pricing.",
       tier: "Business+"
     },
     {
@@ -147,29 +148,30 @@ const SolutionsIndex = () => {
   return (
     <PageTemplate
       layout="chapters"
-      eyebrow="Complete IT & Security Solutions"
-      title="The ProActive Ecosystem"
-      subtitle="Everything your business needs to stay secure, productive, and compliant—all in one monthly subscription. No surprise bills. No nickel-and-diming. Just predictable, professional IT."
+      eyebrow="Managed IT & cybersecurity"
+      title="What do you need from IT?"
+      subtitle="Put us in charge of day-to-day IT, get extra help for your existing team or start with one project."
       showBackButton={false}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
           <HeroActions
-            primary={{ label: CTA.primary, href: "/book" }}
+            primary={{ label: "Book a 30-minute call", href: "/book?topic=proactive-ecosystem" }}
             secondary={{ label: CTA.secondary, href: CTA.secondaryHref }}
           />
         </div>
       }
+      heroAsideOnMobile
       heroAside={
         <div className="space-y-4" data-testid="solutions-two-doors">
           <a href="/solutions/proactive-ecosystem" className={doorLink}>
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-de-accent-ink">Door 1</p>
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-de-accent-ink">Ongoing service</p>
             <h2 className="mt-2 font-heading text-xl font-semibold text-white">Handle Our IT</h2>
             <p className="mt-2 text-sm leading-relaxed text-white/70">
               Fully managed or co-managed. Starts with a required Cyber Risk Assessment.
             </p>
           </a>
           <a href="/store" className={doorLink}>
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-de-accent-ink">Door 2</p>
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-de-accent-ink">Individual projects</p>
             <h2 className="mt-2 font-heading text-xl font-semibold text-white">Solve a Business Need</h2>
             <p className="mt-2 text-sm leading-relaxed text-white/70">
               Thirteen solution families, plus {THIRD_LANE_NAME} devices and licenses for teams under 30 users.
@@ -180,14 +182,16 @@ const SolutionsIndex = () => {
     >
       <FactStrip facts={trustFacts} label="Why businesses choose the ProActive Ecosystem" />
 
+      <ServiceChooser />
+
       {/* Section fields follow the Homepage v2 role pattern (ink = decision, signal = how it works). */}
       <Chapter tone="ink" seam={false} data-testid="solutions-pricing">
         <Container>
           <ChapterHeader
             tone="well"
             eyebrow="Operating models"
-            title="Four operating models. One matched to your environment"
-            lede="Baseline capabilities are shared. Network, backup, SOC, BCDR, and governance depth increase by fit — not because ProActive Office, Business, or Enterprise is universally “better.”"
+            title="Compare the four ProActive plans"
+            lede="Compare the included support, backup and security services. We confirm actual scope and site requirements after an assessment."
           />
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">
             {plans.map((plan) => (
@@ -214,7 +218,7 @@ const SolutionsIndex = () => {
                   ))}
                 </ul>
                 <a
-                  href="/book"
+                  href="/book?topic=proactive-ecosystem"
                   className={`${buttonSecondary("well")} w-full`}
                   data-testid={`button-get-${plan.name.toLowerCase()}`}
                 >
@@ -302,7 +306,7 @@ const SolutionsIndex = () => {
         tone="well"
         title="Ready to get protected"
         lede="Schedule a Cyber Risk Assessment to discuss your needs. No pressure, no obligation — honest advice about what your business actually needs."
-        primary={{ label: CTA.primary, href: "/book", testId: "button-conversion-assessment" }}
+        primary={{ label: "Book a 30-minute call", href: "/book?topic=proactive-ecosystem", testId: "button-conversion-assessment" }}
       />
     </PageTemplate>
   );

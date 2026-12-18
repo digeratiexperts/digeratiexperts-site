@@ -1,3 +1,4 @@
+import { ServiceWalkthrough, ServiceNext } from "../ServiceWalkthrough";
 import { Layers, Shield, Users, ClipboardCheck, GitBranch } from "lucide-react";
 import { EcosystemProgression } from "@/components/EcosystemProgression";
 import {
@@ -87,18 +88,19 @@ export default function ProActiveEcosystemPage() {
     <PageTemplate
       layout="chapters"
       readable
-      eyebrow="Solutions · Door 1"
+      eyebrow="Managed IT & security"
       title="The ProActive Ecosystem"
-      subtitle="ProActive is the umbrella — not a single “Office package.” It is a cybersecurity-first managed IT operating model that progresses IT → Office → Business → Enterprise. Each tier is a fit for a different environment, not a merchandising rank."
+      subtitle="Choose how much support, monitoring and recovery planning your team needs. Compare IT, Office, Business and Enterprise."
       breadcrumbs={[{ label: "Solutions", href: "/solutions" }, { label: "ProActive Ecosystem" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
           <HeroActions
-            primary={{ label: CTA.primary, href: "/book" }}
+            primary={{ label: "Book a 30-minute call", href: "/book?topic=proactive-ecosystem" }}
             secondary={{ label: CTA.secondary, href: "/pricing" }}
           />
         </div>
       }
+      heroAsideOnMobile
       heroAside={
         <HeroFacts
           title="Starting rates"
@@ -106,7 +108,7 @@ export default function ProActiveEcosystemPage() {
             label: t.label,
             value: `${formatUserPrice(t.id)} · ${formatPrice(t.monthlyMinimum)}/mo min`,
           }))}
-          footnote="Four fit-based operating models — not a ranking. Final scope is confirmed after a Cyber Risk Assessment."
+          footnote="We confirm the scope for your sites and team after a Cyber Risk Assessment."
         />
       }
     >
@@ -123,11 +125,13 @@ export default function ProActiveEcosystemPage() {
         ]}
       />
 
+      <ServiceWalkthrough topic="proactive-ecosystem" />
+
       <ScrollStory chapters={CHAPTERS}>
         <FactStrip
           label="ProActive Ecosystem at a glance"
           facts={[
-            { icon: Layers, title: "4 models", text: "IT · Office · Business · Enterprise" },
+            { icon: Layers, title: "4 plans", text: "IT · Office · Business · Enterprise" },
             { icon: Shield, title: "8 blocks", text: "Engineered architecture" },
             { icon: Users, title: "Arizona", text: "Principal-led engagement" },
           ]}
@@ -190,7 +194,7 @@ export default function ProActiveEcosystemPage() {
             <ChapterHeader
               tone="well"
               eyebrow="ProActive Ecosystem"
-              title="Four operating models. One matched to your environment."
+              title="Where each plan fits."
               lede="We do not start with a package and pile on add-ons. If Office would need heavy modification, Business is the correct fit for that environment — not universally “better.” User count is a signal, never the sole criterion."
             />
             <div data-sc-reveal="up" data-sc-reveal-at="0.04 0.4">
@@ -261,10 +265,11 @@ export default function ProActiveEcosystemPage() {
             title="Compare capabilities and operating depth"
             lede="The comparison matrix shows what is included at each tier — not which package is “highest” or “best.” Final scope is confirmed after a Cyber Risk Assessment."
             primary={{ label: "Compare all packages", href: "/pricing" }}
-            secondary={{ label: CTA.primary, href: "/book" }}
+            secondary={{ label: "Book a 30-minute call", href: "/book?topic=proactive-ecosystem" }}
           />
         </div>
       </ScrollStory>
+      <ServiceNext topic="proactive-ecosystem" />
     </PageTemplate>
   );
 }

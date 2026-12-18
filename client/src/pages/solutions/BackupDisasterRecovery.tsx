@@ -1,3 +1,4 @@
+import { ServiceWalkthrough, ServiceNext } from "../ServiceWalkthrough";
 import { useState } from "react";
 import { PageTemplate } from "@/components/PageTemplate";
 import { useSEO } from "@/hooks/useSEO";
@@ -21,7 +22,6 @@ import {
   BarChart3,
   ArrowRight,
 } from "lucide-react";
-import { CTA } from "@/lib/ctaCopy";
 import { EvidenceFrame } from "@/components/evidence/EvidenceFrame";
 import { IconWell } from "@/components/visual/IconWell";
 import {
@@ -270,7 +270,7 @@ function RPOPickerComponent() {
             <p className="font-heading text-2xl font-semibold text-[#1A1228]">BCDR {recommendation.tier}</p>
             <p className="mt-2 text-sm text-[#3A3448]">{recommendation.notes}</p>
           </div>
-          <a href="/book" className={buttonPrimary("paper")} data-testid="btn-picker-quote">
+          <a href="/book?topic=backup-disaster-recovery" className={buttonPrimary("paper")} data-testid="btn-picker-quote">
             Get Exact Scope + Quote
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
@@ -285,7 +285,7 @@ const tierName = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 export default function BackupDisasterRecovery() {
   useSEO({
     title: "Backup & Disaster Recovery (BCDR) | Digerati Experts",
-    description: "Recover in hours, not days. BCDR with documented RPO/RTO targets, scheduled restore testing, and DR runbooks. Your business comes back up on a timeline you define.",
+    description: "Plan recovery times and data loss limits, schedule restore tests and document recovery steps.",
     canonical: "/solutions/backup-disaster-recovery"
   });
 
@@ -296,16 +296,17 @@ export default function BackupDisasterRecovery() {
       layout="chapters"
       eyebrow="Solutions · Business continuity"
       title="Backup & Disaster Recovery"
-      subtitle="Documented RPO/RTO targets, scheduled restore testing, and runbooks your team can follow. Your business comes back up on a timeline you define."
+      subtitle="Choose how quickly you need to be back at work and how much recent data you could lose. Then test the recovery plan."
       breadcrumbs={[{ label: "Solutions", href: "/solutions" }, { label: "Backup & Disaster Recovery" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
           <HeroActions
-            primary={{ label: CTA.primary, href: "/book", testId: "btn-hero-assessment" }}
-            secondary={{ label: "Get a BCDR Quote", href: "#packages", testId: "btn-hero-quote" }}
+            primary={{ label: "Book a 30-minute call", href: "/book?topic=backup-disaster-recovery", testId: "btn-hero-assessment" }}
+            secondary={{ label: "Compare recovery plans", href: "#packages", testId: "btn-hero-quote" }}
           />
         </div>
       }
+      heroAsideOnMobile
       heroAside={
         <HeroFacts
           title="Recovery targets by tier"
@@ -319,7 +320,7 @@ export default function BackupDisasterRecovery() {
     >
       <ServiceJsonLd
         name="Backup & Disaster Recovery (BCDR)"
-        description="Recover in hours, not days. BCDR with documented RPO/RTO targets, scheduled restore testing, and DR runbooks."
+        description="Plan recovery times and data loss limits, schedule restore tests and document recovery steps."
         url="/solutions/backup-disaster-recovery"
       />
       <BreadcrumbJsonLd items={[
@@ -331,7 +332,7 @@ export default function BackupDisasterRecovery() {
       <FactStrip
         label="Backup and recovery at a glance"
         facts={[
-          { icon: AlertTriangle, title: "$1.53M average ransomware recovery cost", text: "Sophos 2025" },
+          { icon: AlertTriangle, title: "Recovery priorities", text: "Which applications come back first" },
           { icon: HardDrive, title: "Immutable, air-gapped copies", text: "Protection against ransomware" },
           { icon: RefreshCw, title: "Tested on a verified cadence", text: "Annual, quarterly or monthly by tier" },
           { icon: Users, title: "Arizona recovery team", text: "Local engineers who run your restores" },
@@ -339,9 +340,11 @@ export default function BackupDisasterRecovery() {
       />
 
       {/* Section fields follow the Homepage v2 role pattern (signal = how it works, ink = proof/decision). */}
+      <ServiceWalkthrough topic="backup-disaster-recovery" />
+
       <Chapter tone="signal" seam={false}>
         <Container>
-          <ChapterHeader tone="paper" eyebrow="Plain English" title="BCDR in 30 Seconds" />
+          <ChapterHeader tone="paper" eyebrow="Plain English" title="Three decisions to make before an outage" />
           <FeatureGrid
             tone="paper"
             items={[
@@ -372,7 +375,7 @@ export default function BackupDisasterRecovery() {
           <EvidenceFrame
             classification="EXAMPLE"
             title="Quarterly BCDR Restore Verification Runbook"
-            subtitle="How Digerati Experts verifies recovery integrity in isolated sandboxes to guarantee RTO/RPO SLAs."
+            subtitle="How Digerati Experts verifies recovery integrity in isolated sandboxes to compare results with agreed recovery targets."
             status="verified"
             statusLabel="RESTORE DRILL COMPLETE"
             timestamp="Cadence: Quarterly"
@@ -505,7 +508,7 @@ export default function BackupDisasterRecovery() {
                     <p className="font-heading text-xl font-semibold text-white">{pkg.starting_price}</p>
                     <p className="text-xs text-white/60">{pkg.price_note}</p>
                   </div>
-                  <a href="/book" className={`${buttonPrimary("surface")} w-full`} data-testid={`btn-package-${pkg.sku}`}>
+                  <a href="/book?topic=backup-disaster-recovery" className={`${buttonPrimary("surface")} w-full`} data-testid={`btn-package-${pkg.sku}`}>
                     Get Started
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </a>
@@ -547,10 +550,12 @@ export default function BackupDisasterRecovery() {
         </Container>
       </Chapter>
 
+      <ServiceNext topic="backup-disaster-recovery" />
+
       <ClosingCta
         title="Ready to Know You Can Recover?"
         lede="Schedule a BCDR assessment. We'll scope your environment and provide a quote within one business day."
-        primary={{ label: CTA.primary, href: "/book", testId: "btn-final-assessment" }}
+        primary={{ label: "Book a 30-minute call", href: "/book?topic=backup-disaster-recovery", testId: "btn-final-assessment" }}
         phoneTestId="btn-final-call"
       />
     </PageTemplate>

@@ -1,4 +1,6 @@
 import { useSearch } from "wouter";
+import { BookingEstimate } from "./EstimateSummary";
+import { journeyContext, readEstimate } from "./estimateJourney";
 import { PageTemplate } from "@/components/PageTemplate";
 import { Phone } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
@@ -18,35 +20,43 @@ import { BookingStateGate } from "@/components/store/StoreStateBlocklistNotice";
 const CSRA_PRICE = `$${CANONICAL_CSRA_ONE_TIME.toLocaleString("en-US")}`;
 
 const expectations = [
-  { title: "30-Minute Call", text: "Quick, focused discussion about your IT needs" },
-  { title: "Conversation First", text: "A no-obligation working session on your current security posture" },
-  { title: "Custom Roadmap", text: "Personalized recommendations for your business" },
+  { title: "Your priorities", text: "Tell us what is slowing your team down or keeping you up at night." },
+  { title: "Your existing IT", text: "We’ll discuss the people, locations and systems you need us to support." },
+  { title: "The next decision", text: "We’ll explain the scope, fees and timing so you can decide whether to go ahead." },
 ];
 
 export default function BookingPage() {
   // A buyer arriving from the Store's confirmation carries their reference (`/book?ref=DE-XXXXXX`).
-  const reference = normalizeSolutionReference(new URLSearchParams(useSearch()).get("ref") ?? "");
+  const params = new URLSearchParams(useSearch());
+  const reference = normalizeSolutionReference(params.get("ref") ?? "");
+  const context = journeyContext(params);
+  const estimate = readEstimate(params);
   const situation = useAnonymousSituation();
   useSEO({
-    title: "Get My Cyber Risk Assessment",
+    title: "Book a Free 30-Minute IT Consultation",
     description:
-      "Book a Cyber Risk Assessment conversation with Digerati Experts. We review your Arizona environment and recommend a fit — no obligation.",
+      "Talk to Digerati Experts about your IT needs, compare plans and decide whether a Cyber Risk Assessment makes sense for your business.",
     canonical: "/book",
   });
 
   return (
     <PageTemplate
       layout="chapters"
-      eyebrow="Cyber Risk Assessment"
-      title="Let’s talk about your IT."
-      subtitle="Start with a 30-minute conversation about your business. We’ll explain what an assessment would cover and what it would cost before you commit."
+      eyebrow="Free 30-minute consultation"
+      title={context.query ? context.heading : estimate ? "Let’s review your estimate." : context.heading}
+      subtitle={context.focus || "Tell us where you need help. We’ll explain what we can do, what it costs and where to start."}
       showBackButton={false}
       actions={
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <HeroActions
-            primary={{ label: "Choose a time", href: "#schedule" }}
-            secondary={phoneAction(`Call ${PRIMARY_PHONE.display}`)}
-          />
+        <div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <HeroActions
+              primary={{ label: "Choose a time", href: "#schedule" }}
+              secondary={phoneAction(`Call ${PRIMARY_PHONE.display}`)}
+            />
+          </div>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#504d55]">
+            No obligation. Booking the call does not purchase the separate {CSRA_PRICE} Cyber Risk Assessment.
+          </p>
         </div>
       }
     >
@@ -54,6 +64,7 @@ export default function BookingPage() {
         <Container>
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-8">
+              {estimate && <BookingEstimate value={estimate} context={context.query} />}
               {situation ? (
                 <SituationContinuityStrip situation={situation} door="booking" tone="paper" className="mb-4" />
               ) : null}
@@ -79,7 +90,7 @@ export default function BookingPage() {
                 <Eyebrow tone="paper" className="mb-3">
                   The call
                 </Eyebrow>
-                <h2 className="font-heading text-xl font-semibold text-[#1A1228]">What to Expect</h2>
+                <h2 className="font-heading text-xl font-semibold text-[#1A1228]">What we’ll cover</h2>
                 <ol className="mt-4 border-t border-[var(--de-paper-hairline)]">
                   {expectations.map((item, i) => (
                     <li key={item.title} className="border-b border-[var(--de-paper-hairline)] py-4">
@@ -95,7 +106,7 @@ export default function BookingPage() {
 
               {hasPublicPhone() && (
                 <section className="border-t border-[var(--de-paper-hairline)] pt-8">
-                  <h2 className="font-heading text-xl font-semibold text-[#1A1228]">Prefer to Call</h2>
+                  <h2 className="font-heading text-xl font-semibold text-[#1A1228]">Prefer to call?</h2>
                   <PhoneLink
                     className="mt-2 flex min-h-11 items-center gap-3 font-semibold text-[#1A1228] transition-colors hover:text-de-magenta-paper-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899]"
                     data-testid="link-phone-booking"
@@ -107,13 +118,16 @@ export default function BookingPage() {
               )}
 
               <section className="border-t border-[var(--de-paper-hairline)] pt-8">
-                <h2 className="font-heading text-xl font-semibold text-[#1A1228]">No Obligation</h2>
+                <h2 className="font-heading text-xl font-semibold text-[#1A1228]">What costs money?</h2>
                 <p className="mt-3 text-sm leading-relaxed text-[#3A3448]">
-                  This first conversation costs nothing and commits you to nothing. When a documented
-                  Cyber Security Risk Assessment is the right next step, DE scopes it with you first: it is{" "}
-                  {CSRA_PRICE} when scoped, and nothing is billed until you say yes. You get honest
-                  recommendations, even if that means you don&apos;t need us.
+                  The first call is free and carries no obligation. The documented Cyber Security Risk Assessment
+                  is a separate, one-time {CSRA_PRICE} service. You decide whether to proceed.
+                  Managed plans require an assessment before final pricing.
                 </p>
+                <a className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#a00049] underline underline-offset-4"
+                  href="/resources/reports/cyber-risk-assessment-sample">
+                  Preview a sample assessment
+                </a>
               </section>
             </aside>
           </div>

@@ -1,5 +1,6 @@
 import { useLocation } from "wouter";
 import { CheckCircle, Phone } from "lucide-react";
+import { PORTAL_TICKETS } from "@/lib/portalUrls";
 import { useSEO } from "@/hooks/useSEO";
 import { PageTemplate } from "@/components/PageTemplate";
 import { Chapter, Container, buttonPrimary, buttonSecondary } from "@/components/site/chapters";
@@ -40,11 +41,15 @@ export default function TicketConfirmation() {
                 </PhoneLink>
               </div>
             </div>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <p className="mt-6 text-[#3A3448]">
+              Already a client? Sign in to review your ticket history and follow up on an existing request.
+            </p>
+            <div className="mt-4 flex flex-col flex-wrap gap-3 sm:flex-row">
+              <a className={buttonPrimary("paper")} href={PORTAL_TICKETS}>View my tickets</a>
               <button type="button" onClick={() => setLocation("/support/knowledge-base")} className={buttonSecondary("paper")}>
                 Browse Knowledge Base
               </button>
-              <button type="button" onClick={() => setLocation("/")} className={buttonPrimary("paper")}>
+              <button type="button" onClick={() => setLocation("/")} className={buttonSecondary("paper")}>
                 Back to Home
               </button>
             </div>

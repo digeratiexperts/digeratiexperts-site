@@ -33,7 +33,7 @@ import { getCyberFact, formatFactSource } from "@/data/cyberAwarenessFacts";
 import { CTA } from "@/lib/ctaCopy";
 import { cityFaqs } from "@/data/localFaqs";
 import { COMPANY, PRIMARY_PHONE, formatAddressOneLine } from "@/data/companyContact";
-import { GREATER_PHOENIX_CITIES, cityPageSlug } from "@/data/greaterPhoenixCities";
+import { cityPageSlug } from "@/data/greaterPhoenixCities";
 import { credentialsOfKind } from "@/data/credentials";
 import { IconWell } from "@/components/visual/IconWell";
 import {
@@ -47,8 +47,9 @@ import {
   IndexedList,
   PageHero,
   FaqChapter,
-  buttonSecondary,
+  HeroActions,
 } from "@/components/site/chapters";
+import { CityExample, ValleyGuide, cityGuide } from "./ValleyGuide";
 import { PhoneLink } from "@/components/PhoneLink";
 
 const assessmentFormSchema = z.object({
@@ -93,14 +94,12 @@ const serviceIcons = [Monitor, Shield, Lock, Cloud, Users, HeadphonesIcon];
 const paperFieldClass =
   "h-11 bg-white border-[var(--de-paper-hairline)] text-[#1A1228] placeholder:text-black/55 focus-visible:ring-2 focus-visible:ring-[#D3126A]/40 focus-visible:border-[#D3126A]";
 
-const cityChipClass =
-  "inline-flex h-full min-h-12 w-full items-center justify-center rounded-lg border bg-white px-4 py-4 text-base font-medium text-[#1A1228] transition-colors hover:border-[#D3126A] hover:text-[#A30E52] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--de-paper)] sm:min-h-14 md:text-lg";
-
 export function LocationServicePage(props: LocationPageProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
   const currentSlug = cityPageSlug(props.city);
   const situation = useAnonymousSituation();
+  const guide = cityGuide[currentSlug as keyof typeof cityGuide];
 
   useSEO({
     title: props.title,
@@ -200,16 +199,16 @@ export function LocationServicePage(props: LocationPageProps) {
 
   const stats = [
     { icon: Shield, value: "Security-first", label: "Operating model" },
-    { icon: Zap, value: "15 min", label: "Critical response (SLA)" },
+    { icon: Zap, value: "15 min", label: "Target response for critical incidents under the SLA" },
     // 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans; the emergency incident-response SLA line applies to every client.
     { icon: Clock, value: "SLA", label: "Emergency incident response for active clients, as stated in your signed agreement" },
   ];
 
   const features = [
-    { icon: FileCheck, text: "Insurance & Compliance-Ready" },
+    { icon: FileCheck, text: "Insurance questionnaire support" },
     { icon: Shield, text: "Emergency incident response for active clients, as stated in your signed agreement" },
-    { icon: Building, text: `Built for ${props.city} Businesses` },
-    { icon: CheckCircle, text: "Easy-to-Read Risk Reports" },
+    { icon: Building, text: `Visits to ${props.city} under your plan` },
+    { icon: CheckCircle, text: "Plain-English risk reports" },
   ];
 
 
@@ -225,179 +224,25 @@ export function LocationServicePage(props: LocationPageProps) {
       <main id="main-content" tabIndex={-1}>
         <PageHero
           eyebrow={props.localArea}
-          title={
-            <>
-              {props.city} Businesses Deserve <span className="text-de-accent-ink">Better IT.</span>
-            </>
-          }
-          lede={props.description}
+          breadcrumbs={[{ label: "Greater Phoenix" }, { label: props.city }]}
+          title={`Managed IT for ${props.city} businesses.`}
+          lede={guide?.lead ?? props.subtitle}
           actions={
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Link href={CTA.secondaryHref} className={buttonSecondary("well")}>
-                {CTA.secondary}
-              </Link>
-              <PhoneLink className={buttonSecondary("well")}>
-                <Phone className="h-4 w-4" aria-hidden="true" />
-                Or call <span className="whitespace-nowrap">{PRIMARY_PHONE.display}</span>
-              </PhoneLink>
-            </div>
+            <HeroActions
+              primary={{ label: "Talk to our team", href: "#city-assessment" }}
+              secondary={{ label: CTA.secondary, href: CTA.secondaryHref }}
+            />
           }
-          note={`Built for regulated environments: ${regulatedBadges.join(" · ")}.${partnerBadges.length ? ` ${partnerBadges.join(" · ")}.` : ""}`}
+          note={<PhoneLink className="de-local-link"><Phone className="h-4 w-4" aria-hidden />Call {PRIMARY_PHONE.display}</PhoneLink>}
           asideOnMobile
-          aside={
-            <div id="city-assessment" className="w-full min-w-0 [contain:inline-size]">
-                <div className="de-paper-lift-lg rounded-2xl p-6 md:p-8">
-                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#D3126A]">
-                        {props.city} Cyber Risk Assessment
-                      </p>
-                      <h2 className="font-heading text-xl md:text-2xl font-bold tracking-[-0.02em] text-[#1A1228] mt-1">
-                        Request a {props.city} Security Assessment
-                      </h2>
-                      <p className="mb-4 mt-1 text-base text-[#2A2438]">
-                        {situation
-                          ? "We'll size this conversation against the environment you already started in the Store. You do not need to retype users, computers, or sites."
-                          : "Tell us about your environment. We will follow up with independent findings you can use with your current IT or with us."}
-                      </p>
-                      {situation ? (
-                        <SituationContinuityStrip situation={situation} door="assessment" tone="paper" className="mb-4" />
-                      ) : null}
-    
-                      <ul
-                        aria-label="What this request includes"
-                        data-testid="location-request-points"
-                        className="mb-6 grid grid-cols-1 gap-2 rounded-xl border border-[var(--de-paper-hairline)] bg-white px-4 py-3 sm:grid-cols-3"
-                      >
-                        {[`On-site ${props.city} support`, "No switch required", "Arizona-based team"].map((point) => (
-                          <li key={point} className="flex min-w-0 items-baseline gap-2 text-xs font-semibold text-[#1A1228]">
-                            <span className="mt-[0.55em] h-px w-2.5 shrink-0 bg-[#D3126A]" aria-hidden="true" />
-                            <span>{point}</span>
-                          </li>
-                        ))}
-                      </ul>
-    
-                      <Form {...form}>
-                        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <FormField
-                              control={form.control}
-                              name="fullName"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel className="text-sm font-medium text-[#1A1228]">Full Name</FormLabel>
-                                  <FormControl>
-                                    <Input
-                                      placeholder="John Smith"
-                                      data-testid={`input-${props.city.toLowerCase()}-name`}
-                                      className={paperFieldClass}
-                                      disabled={isSubmitting}
-                                      {...field}
-                                    />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                            <FormField
-                              control={form.control}
-                              name="email"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel className="text-sm font-medium text-[#1A1228]">Email Address</FormLabel>
-                                  <FormControl>
-                                    <Input
-                                      type="email"
-                                      placeholder="john@company.com"
-                                      data-testid={`input-${props.city.toLowerCase()}-email`}
-                                      className={paperFieldClass}
-                                      disabled={isSubmitting}
-                                      {...field}
-                                    />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                            <FormField
-                              control={form.control}
-                              name="phone"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel className="text-sm font-medium text-[#1A1228]">Phone Number</FormLabel>
-                                  <FormControl>
-                                    <Input
-                                      type="tel"
-                                      placeholder="(480) 000-0000"
-                                      data-testid={`input-${props.city.toLowerCase()}-phone`}
-                                      className={paperFieldClass}
-                                      disabled={isSubmitting}
-                                      {...field}
-                                    />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                            <FormField
-                              control={form.control}
-                              name="company"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel className="text-sm font-medium text-[#1A1228]">Company Name</FormLabel>
-                                  <FormControl>
-                                    <Input
-                                      placeholder="Your Company Inc."
-                                      data-testid={`input-${props.city.toLowerCase()}-company`}
-                                      className={paperFieldClass}
-                                      disabled={isSubmitting}
-                                      {...field}
-                                    />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                          </div>
-    
-                          <div className="flex flex-col gap-3 pt-1 sm:flex-row">
-                            <Button
-                              type="submit"
-                              size="lg"
-                              variant="brand"
-                              data-testid={`button-${props.city.toLowerCase()}-submit`}
-                              disabled={isSubmitting}
-                              className="h-auto min-h-12 w-full whitespace-normal py-3 text-center text-base font-semibold leading-snug sm:flex-1"
-                            >
-                              {isSubmitting ? (
-                                <>
-                                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                                  Submitting...
-                                </>
-                              ) : (
-                                <>
-                                  {CTA.primary}
-                                  <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
-                                </>
-                              )}
-                            </Button>
-                            <Button
-                              asChild
-                              type="button"
-                              variant="outline"
-                              size="lg"
-                              className="h-auto min-h-12 w-full whitespace-normal border-[var(--de-paper-hairline)] bg-white px-6 py-3 text-center text-base font-semibold leading-snug text-[#1A1228] hover:border-[#D3126A] hover:bg-[#D3126A]/5 sm:w-auto"
-                            >
-                              <PhoneLink className="sm:flex-shrink-0">
-                                <Phone className="mr-2 h-5 w-5" aria-hidden="true" />
-                                {PRIMARY_PHONE.display}
-                              </PhoneLink>
-                            </Button>
-                          </div>
-                        </form>
-                      </Form>
-                    </div>
-            </div>
-          }
+          aside={<ValleyGuide slug={currentSlug} />}
         />
+
+        <Chapter tone="paper" seam={false}>
+          <Container>
+            <CityExample slug={currentSlug} city={props.city} />
+          </Container>
+        </Chapter>
 
         <div data-testid="section-location-stats">
           <FactStrip
@@ -413,7 +258,7 @@ export function LocationServicePage(props: LocationPageProps) {
               eyebrow="Services"
               title={
                 <>
-                  IT Services for {props.city} Businesses
+                  IT services in {props.city}
                 </>
               }
               lede={props.serviceRadius}
@@ -436,7 +281,7 @@ export function LocationServicePage(props: LocationPageProps) {
                   tone="paper"
                   layout="stack"
                   eyebrow="Why Digerati Experts"
-                  title={`Why ${props.city} Chooses Digerati Experts`}
+                  title="Who handles your request?"
                   className={props.localNote ? "mb-5" : "mb-8"}
                 />
                 {props.localNote && (
@@ -475,8 +320,9 @@ export function LocationServicePage(props: LocationPageProps) {
                   <span className="text-de-magenta-ink">{azFact.metric}</span> {azFact.statement}
                 </p>
                 <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70 md:text-lg">
-                  Relevant for {props.city} and Greater Phoenix SMBs planning insurance-ready IT and breach readiness.
+                  Preparing for an insurance renewal in {props.city}? See how a sample assessment documents risks, priorities and the next step.
                 </p>
+                <Link href="/resources/reports/cyber-risk-assessment-sample" className="mt-4 block w-fit text-white underline decoration-[#ff79b7] underline-offset-4">View the sample assessment</Link>
                 {azFact.sourceUrl ? (
                   <a
                     href={azFact.sourceUrl}
@@ -502,18 +348,19 @@ export function LocationServicePage(props: LocationPageProps) {
                   tone="paper"
                   layout="stack"
                   eyebrow="Industries"
-                  title={`Industries We Serve in ${props.city}`}
+                  title={`Businesses we support in ${props.city}`}
                   as="h2"
                   className="mb-6"
                 />
                 <IndexedList tone="paper" columns={2} items={props.localProof.industries.map((t) => ({ title: t }))} />
+                <Link href="/industries" className="de-local-link mt-4">Explore industries <ArrowRight size={16} /></Link>
               </div>
               <div>
                 <ChapterHeader
                   tone="paper"
                   layout="stack"
                   eyebrow="Coverage"
-                  title="Neighborhoods We Serve"
+                  title="Nearby service areas"
                   lede={props.serviceRadius}
                   className="mb-6"
                 />
@@ -523,59 +370,184 @@ export function LocationServicePage(props: LocationPageProps) {
           </Container>
         </Chapter>
 
-        <Chapter tone="paper" aria-label="Greater Phoenix cities" data-testid="section-location-cities">
+        <Chapter tone="paper" data-testid="section-location-contact">
           <Container>
-            <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-              <div className="lg:col-span-7">
-                <h2 className="font-heading text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-[#1A1228] md:text-4xl">
-                  Serving Greater Phoenix
-                  <span className="text-de-accent-ink" aria-hidden="true">
-                    :
-                  </span>
-                </h2>
-                <nav aria-label="Greater Phoenix cities" data-testid="location-city-list">
-                  <ul className="mt-8 grid grid-cols-2 content-stretch gap-3 sm:grid-cols-3">
-                    {GREATER_PHOENIX_CITIES.map((location) => {
-                      const isCurrent = location.slug === currentSlug;
-                      return (
-                        <li key={location.slug} className="min-w-0">
-                          <Link
-                            href={location.href}
-                            aria-current={isCurrent ? "page" : undefined}
-                            className={`${cityChipClass} ${
-                              isCurrent
-                                ? "border-[#D3126A] text-[#A30E52] shadow-[inset_0_0_0_1px_#D3126A]"
-                                : "border-[var(--de-paper-hairline)]"
-                            }`}
-                            data-city={location.name.toLowerCase()}
-                            data-testid={`location-switcher-${location.name.toLowerCase()}`}
-                          >
-                            {location.name}
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </nav>
-              </div>
-              <div className="lg:col-span-5">
-                <div className="de-paper-lift rounded-xl p-6" data-testid="location-office">
-                  <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-de-magenta-paper-ink">
-                    Our office
+            <div className="grid items-start gap-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-16">
+              <div data-testid="location-office">
+                <p className="de-valley-tag">Chandler, Arizona</p>
+                <h2 className="text-4xl font-bold leading-tight text-[#11111b]">Start with a local conversation.</h2>
+                <p className="mt-4 max-w-[48ch] text-lg leading-relaxed text-[#3a3448]">
+                  Tell us how work gets done in {props.city}. We’ll discuss what we can handle remotely and when it makes sense to schedule a visit from Chandler.
+                </p>
+                <div className="mt-6 border-t border-[#d8cfc9] pt-6">
+                  <p className="flex items-center gap-2 font-semibold text-[#11111b]"><MapPin size={18} aria-hidden />{COMPANY.legalName}</p>
+                  <address className="mt-2 not-italic leading-relaxed text-[#3a3448]">{formatAddressOneLine()}</address>
+                  <PhoneLink className="de-local-link"><Phone size={16} aria-hidden />{PRIMARY_PHONE.display}</PhoneLink>
+                  <p className="mt-4 text-sm leading-relaxed text-[#524952]">
+                    Areas we can discuss include {regulatedBadges.join(", ")}.
+                    {partnerBadges.length > 0 && ` Verified partners include ${partnerBadges.join(", ")}.`}
                   </p>
-                  <p className="font-heading text-lg font-semibold text-[#1A1228]">{COMPANY.legalName}</p>
-                  <address className="mt-2 not-italic leading-relaxed text-[#3A3448]">{formatAddressOneLine()}</address>
-                  <p className="mt-3 text-sm leading-relaxed text-[#3A3448]">
-                    {props.city} clients are served from our Chandler office and by remote support.
-                  </p>
-                  <PhoneLink
-                    className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-de-magenta-paper-ink underline-offset-4 hover:underline"
-                  >
-                    <Phone className="h-4 w-4" aria-hidden="true" />
-                    <span className="whitespace-nowrap">{PRIMARY_PHONE.display}</span>
-                  </PhoneLink>
                 </div>
               </div>
+            <div id="city-assessment" className="w-full min-w-0 [contain:inline-size]">
+                <div className="de-paper-lift-lg rounded-2xl p-6 md:p-8">
+                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#D3126A]">
+                        {props.city} Cyber Risk Assessment
+                      </p>
+                      <h2 className="font-heading text-xl md:text-2xl font-bold tracking-[-0.02em] text-[#1A1228] mt-1">
+                        Request a conversation
+                      </h2>
+                      <p className="mb-4 mt-1 text-base text-[#2A2438]">
+                        {situation
+                          ? "We'll size this conversation against the environment you already started in the Store. You do not need to retype users, computers, or sites."
+                          : "We’ll contact you to discuss your priorities and explain the cost of a written assessment. Sending this form does not place an order."}
+                      </p>
+                      {situation ? (
+                        <SituationContinuityStrip situation={situation} door="assessment" tone="paper" className="mb-4" />
+                      ) : null}
+
+                      <ul
+                        aria-label="What this request includes"
+                        data-testid="location-request-points"
+                        className="mb-6 grid grid-cols-1 gap-2 rounded-xl border border-[var(--de-paper-hairline)] bg-white px-4 py-3 sm:grid-cols-3"
+                      >
+                        {[`On-site ${props.city} support`, "No switch required", "Arizona-based team"].map((point) => (
+                          <li key={point} className="flex min-w-0 items-baseline gap-2 text-xs font-semibold text-[#1A1228]">
+                            <span className="mt-[0.55em] h-px w-2.5 shrink-0 bg-[#D3126A]" aria-hidden="true" />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <Form {...form}>
+                        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <FormField
+                              control={form.control}
+                              name="fullName"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="text-sm font-medium text-[#1A1228]">Full Name</FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      autoComplete="name"
+                                      placeholder="John Smith"
+                                      data-testid={`input-${props.city.toLowerCase()}-name`}
+                                      className={paperFieldClass}
+                                      disabled={isSubmitting}
+                                      {...field}
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name="email"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="text-sm font-medium text-[#1A1228]">Email Address</FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      type="email"
+                                      autoComplete="email"
+                                      placeholder="john@company.com"
+                                      data-testid={`input-${props.city.toLowerCase()}-email`}
+                                      className={paperFieldClass}
+                                      disabled={isSubmitting}
+                                      {...field}
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name="phone"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="text-sm font-medium text-[#1A1228]">Phone Number</FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      type="tel"
+                                      autoComplete="tel"
+                                      placeholder="(480) 000-0000"
+                                      data-testid={`input-${props.city.toLowerCase()}-phone`}
+                                      className={paperFieldClass}
+                                      disabled={isSubmitting}
+                                      {...field}
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name="company"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="text-sm font-medium text-[#1A1228]">Company Name</FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      autoComplete="organization"
+                                      placeholder="Your Company Inc."
+                                      data-testid={`input-${props.city.toLowerCase()}-company`}
+                                      className={paperFieldClass}
+                                      disabled={isSubmitting}
+                                      {...field}
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+
+                          <div className="flex flex-col gap-3 pt-1 sm:flex-row">
+                            <Button
+                              type="submit"
+                              size="lg"
+                              variant="brand"
+                              data-testid={`button-${props.city.toLowerCase()}-submit`}
+                              disabled={isSubmitting}
+                              className="h-auto min-h-12 w-full whitespace-normal py-3 text-center text-base font-semibold leading-snug sm:flex-1"
+                            >
+                              {isSubmitting ? (
+                                <>
+                                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                                  Submitting...
+                                </>
+                              ) : (
+                                <>
+                                  {CTA.primary}
+                                  <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
+                                </>
+                              )}
+                            </Button>
+                            <Button
+                              asChild
+                              type="button"
+                              variant="outline"
+                              size="lg"
+                              className="h-auto min-h-12 w-full whitespace-normal border-[var(--de-paper-hairline)] bg-white px-6 py-3 text-center text-base font-semibold leading-snug text-[#1A1228] hover:border-[#D3126A] hover:bg-[#D3126A]/5 sm:w-auto"
+                            >
+                              <PhoneLink className="sm:flex-shrink-0">
+                                <Phone className="mr-2 h-5 w-5" aria-hidden="true" />
+                                {PRIMARY_PHONE.display}
+                              </PhoneLink>
+                            </Button>
+                          </div>
+                          <p className="text-sm text-[#524952]">
+                            Digerati Experts uses these details to follow up about this request.{" "}
+                            <Link href="/legal/privacy-policy" className="underline underline-offset-4">Privacy policy</Link>
+                          </p>
+                        </form>
+                      </Form>
+                    </div>
+            </div>
             </div>
           </Container>
         </Chapter>
@@ -587,8 +559,8 @@ export function LocationServicePage(props: LocationPageProps) {
         <ClosingCta
           eyebrow="Cyber risk assessment & support"
           title={props.cta}
-          lede={`Contact our ${props.city} team today — start with a Cyber Risk Assessment.`}
-          primary={{ label: CTA.primary, href: "/book", testId: "button-conversion-assessment" }}
+          lede={`Talk with our Chandler team about your ${props.city} office. The first 30-minute call is free.`}
+          primary={{ label: "Choose a time", href: "/book", testId: "button-conversion-assessment" }}
           phoneTestId="button-conversion-call"
         />
       </main>

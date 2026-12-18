@@ -2,7 +2,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormDescription, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { Mail, Phone, MapPin, Linkedin, Instagram, Loader2, Clock, Shield, ArrowRight } from "lucide-react";
 import { z } from "zod";
@@ -439,6 +439,9 @@ export const DigeratiContactSection = ({
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-base font-medium text-[#1A1228]">Message</FormLabel>
+                        <FormDescription className="text-sm text-[#504956]">
+                          Leave passwords, payment details and private client records out of your message.
+                        </FormDescription>
                         <FormControl>
                           <Textarea
                             placeholder={

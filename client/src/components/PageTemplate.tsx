@@ -83,7 +83,7 @@ export const PageTemplate = ({
           title={<StatementTitle text={title} />}
           lede={subtitle}
           breadcrumbs={hasCrumbs ? breadcrumbs : undefined}
-          actions={actions ? <div className="w-full">{actions}</div> : undefined}
+          actions={actions}
           aside={heroAside}
           asideOnMobile={heroAsideOnMobile}
           note={

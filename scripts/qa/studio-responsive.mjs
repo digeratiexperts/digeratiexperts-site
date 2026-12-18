@@ -63,12 +63,12 @@ try {
             await page.screenshot({path:resolve(dest,slug+"-"+width+".jpg"),type:"jpeg",quality:85, animations:"disabled"});
             if(path==="/"){
               assert.match(metrics.title,/IT you can trust/);
-              if(width<981) await page.getByTestId('mobile-menu-toggle').click();
-              const services=page.getByText('Services',{exact:true}).first();
+              if(width<1024) await page.getByTestId('mobile-menu-toggle').click();
+              const services=page.getByTestId(width<1024?'mobile-nav-solutions':'nav-solutions');
               await services.click();
-              await page.getByRole("link",{name:"All services",exact:true}).waitFor();
+              await page.getByRole("link",{name:"All services",exact:true}).first().waitFor();
               await page.keyboard.press("Escape");
-              if(width<981) await page.keyboard.press("Escape");
+              if(width<1024) await page.keyboard.press("Escape");
               await page.getByTestId("button-hero-services").click();
               await page.waitForURL("**/#services");
             }

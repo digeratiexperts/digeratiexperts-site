@@ -1,59 +1,22 @@
-import { useEffect, useRef, useState } from "react";
+import { MegaMenu } from "@/components/MegaMenu";
+import { DecisionGuide, Founder } from "./DecisionGuide";
+import { DigeratiEnhancedFooterSection } from "@/pages/sections/DigeratiEnhancedFooterSection";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/JsonLd";
 import { SiteBottomBar } from "@/components/SiteBottomBar";
-import { PORTAL_LOGIN } from "@/lib/portalUrls";
 import { useSEO } from "@/hooks/useSEO";
-import { DE_LOGO_PRIMARY, DE_LOGO_REVERSE } from "@/lib/brandAssets";
+import { DE_LOGO_REVERSE } from "@/lib/brandAssets";
 import "./home.css";
 
 export default function Homepage() {
-  const [expanded, setExpanded] = useState(false);
-  const mast = useRef<HTMLDivElement>(null);
   useSEO({
     title: "Managed IT Services & Cybersecurity in Arizona",
     description: "Chandler-based managed IT, cybersecurity and independent Cyber Risk Assessments for Arizona businesses.",
     canonical: "/",
   });
-  useEffect(() => {
-    const header = mast.current!;
-    const menus = [...header.querySelectorAll("details")];
-    const narrow = window.matchMedia("(max-width: 61.25rem)");
-    const close = (except?: Element | null) => {
-      for (const menu of menus) if (menu !== except) menu.open = false;
-    };
-    const reset = () => { close(); setExpanded(false); };
-    const outside = (e: Event) => {
-      if (!(e.target instanceof Element)) return;
-      if (!header.contains(e.target) || (e.type === "click" && e.target.closest("a"))) reset();
-      else close(e.target.closest("details"));
-    };
-    const escape = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      const open = menus.find(menu => menu.open);
-      if (open) {
-        close();
-        open.querySelector("summary")?.focus();
-      } else if (header.querySelector('[aria-expanded="true"]')) {
-        reset();
-        header.querySelector<HTMLButtonElement>(".mobile-toggle")?.focus();
-      }
-    };
-    document.addEventListener("click", outside);
-    document.addEventListener("focusin", outside);
-    document.addEventListener("keydown", escape);
-    narrow.addEventListener("change", reset);
-    window.addEventListener("pageshow", reset);
-    return () => {
-      document.removeEventListener("click", outside);
-      document.removeEventListener("focusin", outside);
-      document.removeEventListener("keydown", escape);
-      narrow.removeEventListener("change", reset);
-      window.removeEventListener("pageshow", reset);
-    };
-  }, []);
   return (
     <>
       <SiteBottomBar autohide />
+      <header><MegaMenu /></header>
       <div className="de-home" id="home">
       <OrganizationJsonLd />
       <WebSiteJsonLd />
@@ -71,58 +34,6 @@ export default function Homepage() {
         <symbol id="health" viewBox="0 0 48 48"><path d="M18 4h12v14h14v12H30v14H18V30H4V18h14z"/></symbol>
         <symbol id="house" viewBox="0 0 48 48"><path d="m3 22 21-18 21 18M9 18v25h10V29h10v14h10V18"/></symbol>
       </svg>
-      <div className="mast" ref={mast}>
-      <header>
-        <div className="wrap top">
-          <a className="brand" aria-label="Digerati Experts home" href="/"><img data-testid="logo-header" src={DE_LOGO_PRIMARY} width="2048" height="776" alt="Digerati Experts" /></a>
-          <button className="mobile-toggle" data-testid="mobile-menu-toggle" type="button" aria-label={expanded ? "Close menu" : "Open menu"} aria-controls="nav" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}><span></span><span></span></button>
-          <nav id="nav" data-expanded={expanded} aria-label="Main navigation">
-            <div className="paths">
-              <details>
-                <summary>Services <svg aria-hidden="true"><use href="#down"/></svg></summary>
-                <div className="drop">
-                  <a href="/solutions">All services</a>
-                  <a href="/solutions/managed-it-support">Fully managed IT</a>
-                  <a href="/solutions/co-managed-it">Co-managed IT</a>
-                  <a href="/solutions/security-operations">Security operations</a>
-                  <a href="/solutions/backup-disaster-recovery">Backup &amp; recovery</a>
-                  <a href="/pricing">Plans &amp; pricing</a>
-                  <a href="/store">Store</a>
-                  <a href="/help-desk">On-demand help desk</a>
-                </div>
-              </details>
-              <details>
-                <summary>Industries <svg aria-hidden="true"><use href="#down"/></svg></summary>
-                <div className="drop">
-                  <a href="/industries/law-firms">Law firms</a>
-                  <a href="/industries/accounting-finance">Accounting firms</a>
-                  <a href="/industries/healthcare">Healthcare practices</a>
-                  <a href="/industries/real-estate">Real estate firms</a>
-                  <a href="/industries">All industries</a>
-                </div>
-              </details>
-              <a href="/about/mission-values">About</a>
-              <details>
-                <summary>Resources <svg aria-hidden="true"><use href="#down"/></svg></summary>
-                <div className="drop">
-                  <a href="/resources">Resource library</a>
-                  <a href="#assessment">Cyber Risk Assessment</a>
-                  <a href="/resources/reports/cyber-risk-assessment-sample">Sample report</a>
-                  <a href="/resources/blog">Digerati Journal</a>
-                  <a href="/trust/trust-center">Trust Center</a>
-                  <a href="/support/submit-ticket">Get support</a>
-                  <a href="/contact">Contact</a>
-                </div>
-              </details>
-            </div>
-            <div className="actions">
-              <a href={PORTAL_LOGIN} className="btn outline" data-testid="utility-portal">Client portal</a>
-              <a href="/book" className="btn">Get an assessment</a>
-            </div>
-          </nav>
-        </div>
-      </header>
-      </div>
       <main id="main-content" tabIndex={-1}>
         <section aria-labelledby="title" className="hero">
           <div className="wrap hero-row">
@@ -164,6 +75,7 @@ export default function Homepage() {
             </a>
           </div>
         </section>
+        <DecisionGuide />
         <section className="assessment" id="assessment" aria-labelledby="sample-heading">
           <div className="report-picture" role="img" aria-label="Sample Digerati Experts Cyber Risk Assessment report">
             <div className="book"><div className="imprint"><img src={DE_LOGO_REVERSE} alt="" width="2048" height="776" /></div></div>
@@ -175,7 +87,7 @@ export default function Homepage() {
           </div>
         </section>
         <section className="sectors wrap" id="industries" aria-labelledby="sector-heading">
-          <h2 id="sector-heading">Who we serve</h2>
+          <header className="de-sector-index"><h2 id="sector-heading">Who we serve</h2><a href="/industries">All industries <svg aria-hidden="true"><use href="#right"/></svg></a></header>
           <div>
             <a href="/industries/law-firms"><svg aria-hidden="true"><use href="#law"/></svg>Law firms</a>
             <a href="/industries/accounting-finance"><svg aria-hidden="true"><use href="#calculator"/></svg>Accounting firms</a>
@@ -183,6 +95,7 @@ export default function Homepage() {
             <a href="/industries/real-estate"><svg aria-hidden="true"><use href="#house"/></svg>Real estate<br />firms</a>
           </div>
         </section>
+        <Founder />
         <section className="closing" aria-labelledby="talk">
           <div className="ribbons" aria-hidden="true"></div>
           <div className="wrap">
@@ -191,19 +104,8 @@ export default function Homepage() {
           </div>
         </section>
       </main>
-      <footer id="contact">
-        <div className="wrap foot">
-          <a className="brand" href="/" aria-label="Back to top"><img src={DE_LOGO_REVERSE} width="2048" height="776" alt="Digerati Experts" /></a>
-          <span>Chandler, Arizona</span>
-          <nav aria-label="Footer">
-            <a href={PORTAL_LOGIN}>Client portal</a>
-            <a href="/support/submit-ticket">Support</a>
-            <a href="/legal/privacy-policy">Privacy</a>
-            <a href="/contact">Contact</a>
-          </nav>
-        </div>
-      </footer>
       </div>
+      <div id="contact"><DigeratiEnhancedFooterSection /></div>
     </>
   );
 }

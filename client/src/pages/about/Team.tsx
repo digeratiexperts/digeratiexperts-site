@@ -65,13 +65,13 @@ export default function Team() {
     <PageTemplate
       layout="chapters"
       eyebrow="About · Team"
-      title="Meet The Experts"
-      subtitle="The IT and security people behind Digerati Experts, serving Chandler and the Phoenix metro area"
+      title="Meet the people behind your IT."
+      subtitle="From Chandler, Joseph Petro leads the people responsible for your support tickets, systems and security. He stays involved from the first assessment through key decisions about your technology."
       breadcrumbs={[{ label: "About" }, { label: "Team" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
           <HeroActions
-            primary={{ label: CTA.primary, href: "/book" }}
+            primary={{ label: "Book a 30-minute call", href: "/book" }}
             secondary={phoneAction(`Call ${PRIMARY_PHONE.display}`)}
           />
         </div>
@@ -81,42 +81,40 @@ export default function Team() {
       heroAsideOnMobile
       heroAside={
         <div
-          className="flex flex-col items-start gap-6 rounded-xl border border-[var(--de-hairline)] bg-de-raised p-6 sm:flex-row sm:items-center md:p-7"
+          className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-stretch overflow-hidden rounded-2xl bg-[#14141e] shadow-xl"
           data-testid="founder-spotlight"
         >
           {photography.founderHeadshot.available && (
-            <picture>
+            <picture className="relative block min-h-56">
               <source
                 srcSet={photography.founderHeadshot.src}
                 type="image/webp"
               />
               <img
-                src={photography.founderHeadshot.srcPng}
+                src={photography.founderHeadshot.srcJpg}
                 alt={photography.founderHeadshot.alt}
-                width={160}
-                height={160}
-                loading="lazy"
+                width={768}
+                height={1024}
+                loading="eager"
                 decoding="async"
-                className="h-36 w-36 shrink-0 rounded-xl border border-[var(--de-hairline)] object-cover sm:h-40 sm:w-40"
+                className="absolute inset-0 h-full w-full object-cover object-top"
               />
             </picture>
           )}
-          <div>
+          <div className="flex flex-col justify-center p-4 sm:min-h-72 sm:p-7">
             <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-de-magenta-ink">
               {TEAM_OWNER.role}
             </p>
-            <h2 className="mb-2 font-heading text-2xl font-semibold text-white">
+            <h2 className="mb-2 font-heading text-2xl font-semibold leading-tight text-white sm:text-3xl">
               {TEAM_OWNER.name}
             </h2>
             {TEAM_OWNER.title && (
-              <p className="mb-2 text-base font-medium text-white/85" data-testid="text-owner-title">
+              <p className="mb-2 text-sm leading-snug text-white/90 sm:text-base" data-testid="text-owner-title">
                 {TEAM_OWNER.title}
               </p>
             )}
             <p className="text-sm leading-relaxed text-white/70">
-              Principal-led cybersecurity and managed IT for Arizona businesses
-              — accountable recommendations from the people who stand behind the
-              work.
+              Chandler, Arizona
             </p>
           </div>
         </div>
@@ -132,8 +130,8 @@ export default function Team() {
           },
           {
             icon: Clock,
-            title: "15-minute critical response",
-            text: "Our published SLA response for an active breach or system down.",
+            title: "15-minute response target",
+            text: "Our published target for a critical incident, such as an active breach or a system outage.",
           },
           {
             icon: MapPin,
@@ -189,7 +187,7 @@ export default function Team() {
       <ClosingCta
         tone="surface"
         title="Ready to work with our team?"
-        lede="Schedule a Cyber Risk Assessment and meet the people who will protect your Arizona business."
+        lede="Start with a free 30-minute conversation. We’ll explain what an assessment covers before you decide."
         primary={{
           label: CTA.primary,
           href: "/book",

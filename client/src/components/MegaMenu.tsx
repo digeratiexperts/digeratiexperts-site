@@ -1,3 +1,4 @@
+import { SiteSearch } from "@/approved/SiteSearch";
 import { useState, useRef, useEffect, useCallback, useId } from 'react';
 import { Link, useLocation } from 'wouter';
 import { ChevronDown, Shield, Server, Users, FileCheck, Phone, ExternalLink, X, ArrowRight, Monitor, Cloud, Lock, Zap, HeadphonesIcon, Building, BarChart3, ClipboardCheck, Layers, TrendingUp, Star, CheckCircle, Award, LayoutGrid, Gauge } from 'lucide-react';
@@ -156,7 +157,7 @@ function MenuFeaturedRail({
         }`}
       >
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#D3126A]">{eyebrow}</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#ff95c6]">{eyebrow}</p>
           <h4 className={`font-heading font-semibold leading-snug text-white ${layout === "adaptive" ? "mt-1.5 text-lg" : "mt-2 text-lg md:text-xl"}`}>{title}</h4>
           <p className={`text-sm text-white/70 ${layout === "adaptive" ? "mt-1 leading-snug" : "mt-2 leading-relaxed"}`}>{body}</p>
         </div>
@@ -216,6 +217,7 @@ export function MegaMenu() {
   // The public Store is a task surface: the assessment strip does not sell over
   // it (docs/STORE-EXPERIENCE-SOURCE-OF-TRUTH.md §16.2, approved 2026-09-28).
   const onDoor2 = isDoor2Path(location);
+  const home = location === '/';
   // Nor on /book, the page the strip sells: it would read "free" above the page's own
   // conversation-first copy and the assessment's price (§16.6, §14.24).
   const onBook = (location.split('?')[0] ?? '').replace(/\/+$/, '') === '/book';
@@ -588,7 +590,7 @@ export function MegaMenu() {
       const liveBottom = menuContainerRef.current?.getBoundingClientRect().bottom ?? 0;
       root.style.setProperty('--de-spy-h', `${Math.round(spyH)}px`);
 
-      const isDesktopNav = window.innerWidth >= 1024;
+      const isDesktopNav = !home && window.innerWidth >= 1024;
       if (!isDesktopNav) {
         utilityNaturalHRef.current = 0;
         root.style.setProperty('--de-utility-h', '0px');
@@ -639,7 +641,7 @@ export function MegaMenu() {
       ro.disconnect();
       window.removeEventListener('resize', publish);
     };
-  }, [isScrolled, hideAnnounce]);
+  }, [isScrolled, hideAnnounce, home]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -716,7 +718,7 @@ export function MegaMenu() {
       <>
         {/* Top Utility Bar - solid dark violet with fade effect */}
       <div 
-        ref={utilityBarRef}
+        ref={utilityBarRef} data-studio-utility=""
         className={`fixed top-0 de-fixed-in-canvas z-[60] hidden lg:block transition-all duration-300 ${
           /* Never lock height to --de-utility-h: that chicken-eggs measurement and
              clips enlarged utility glyphs above the viewport (only letter bottoms show). */
@@ -826,7 +828,7 @@ export function MegaMenu() {
       >
         <div className="max-w-[var(--de-canvas)] mx-auto w-full">
           <div
-            ref={navBarRef}
+            ref={navBarRef} data-studio-row=""
             className={`flex items-center justify-between gap-3 px-3 xl:px-5 transition-all duration-300 max-lg:overflow-hidden ${
             isScrolled ? 'min-h-[var(--de-nav-h-scrolled)] h-[var(--de-nav-h-scrolled)] overflow-hidden' : 'min-h-[var(--de-nav-h)] h-[var(--de-nav-h)] overflow-visible'
           }`}>
@@ -885,9 +887,9 @@ export function MegaMenu() {
                       onClick={(e) => handleNavButtonClick(item.name, e)}
                       aria-expanded={activeMenu === item.name}
                       aria-haspopup="true"
-                      aria-label={`${item.name} menu`}
+                      aria-label={`${item.name === "Solutions" ? "Services" : item.name} menu`}
                     >
-                      {item.name}
+                      {item.name === "Solutions" ? "Services" : item.name}
                       <ChevronDown 
                         className={`ml-1 h-4 w-4 shrink-0 transition-transform ${
                           activeMenu === item.name ? 'rotate-180' : ''
@@ -1099,7 +1101,7 @@ export function MegaMenu() {
                                   className={`${item.name === 'Solutions' ? 'mt-1.5' : 'mt-3'} inline-flex min-h-11 items-center gap-1.5 px-3 text-sm font-bold uppercase tracking-wider text-white/70 transition-colors hover:text-de-accent-ink group/view`}
                                   onClick={handleLinkClick}
                                 >
-                                  Explore
+                                  {section.viewAllUrl === "/solutions" ? "All services" : "Explore"}
                                   <ArrowRight className="h-3.5 w-3.5 group-hover/view:translate-x-0.5 transition-transform" />
                                 </a>
                               )}
@@ -1197,15 +1199,16 @@ export function MegaMenu() {
 
             {/* Right Side Actions — short label on lg so Schedule isn’t truncated */}
           <div className="flex items-center space-x-2 lg:space-x-3 flex-shrink-0">
+            <SiteSearch />
+            {home && <a className="studio-portal hidden lg:inline-flex" href={PORTAL_LOGIN} data-testid="home-portal">Client portal</a>}
             <button
               type="button"
               className="hidden lg:inline-flex items-center justify-center bg-[#D3126A] hover:bg-[#e01874] text-white px-3 xl:px-4 py-2 rounded-lg text-base font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               data-testid="nav-cta"
-              onClick={() => { handleLinkClick(); openBooking("megamenu"); }}
-              aria-label={CTA.primary}
+              onClick={() => { handleLinkClick(); if (home) window.location.assign("/book"); else openBooking("megamenu"); }}
+              aria-label="Get an assessment"
             >
-              <span className="xl:hidden">{CTA.primaryNavCompact}</span>
-              <span className="hidden xl:inline">{CTA.primaryShort}</span>
+              <span>Get an assessment</span>
             </button>
 
             {/* Mobile/Tablet Menu Button */}
@@ -1284,7 +1287,7 @@ export function MegaMenu() {
 
               {scrollContext && (
                 <div className="mb-5">
-                  <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-[#D3126A]">
+                  <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-[#ff95c6]">
                     On this page
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -1324,30 +1327,31 @@ export function MegaMenu() {
                   {item.isSimple ? (
                     <a
                       href={item.href}
-                      className="group flex items-center justify-between py-4 px-4 text-white hover:text-[#D3126A] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] rounded-xl transition-all text-lg bg-white/0 hover:bg-white/[0.04] border border-transparent hover:border-de-hairline"
+                      className="group flex items-center justify-between py-4 px-4 text-white hover:text-[#ff95c6] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] rounded-xl transition-all text-lg bg-white/0 hover:bg-white/[0.04] border border-transparent hover:border-de-hairline"
                       onClick={() => setMobileMenuOpen(false)}
                       data-testid={`mobile-nav-${item.name.toLowerCase()}`}
                       aria-label={`Go to ${item.name}`}
                     >
                       {item.name}
-                      <ArrowRight className="w-5 h-5 text-white/55 group-hover:text-[#D3126A] transform group-hover:translate-x-1 transition-all" />
+                      <ArrowRight className="w-5 h-5 text-white/55 group-hover:text-[#ff95c6] transform group-hover:translate-x-1 transition-all" />
                     </a>
                   ) : (
                     <details className="group">
                       <summary 
-                        className="flex items-center justify-between py-4 px-4 text-white hover:text-[#D3126A] font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] rounded-xl transition-all text-lg bg-white/0 hover:bg-white/[0.04] border border-transparent hover:border-de-hairline list-none [&::-webkit-details-marker]:hidden"
+                        className="flex items-center justify-between py-4 px-4 text-white hover:text-[#ff95c6] font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] rounded-xl transition-all text-lg bg-white/0 hover:bg-white/[0.04] border border-transparent hover:border-de-hairline list-none [&::-webkit-details-marker]:hidden"
                         data-testid={`mobile-nav-${item.name.toLowerCase()}`}
                       >
                         <span className="flex items-center gap-3">
-                          {item.name}
+                          {item.name === "Solutions" ? "Services" : item.name}
                         </span>
-                        <ChevronDown className="h-5 w-5 text-white/55 transition-transform duration-300 group-open:rotate-180 group-open:text-[#D3126A]" aria-hidden="true" />
+                        <ChevronDown className="h-5 w-5 text-white/55 transition-transform duration-300 group-open:rotate-180 group-open:text-[#ff95c6]" aria-hidden="true" />
                       </summary>
                       {item.sections && (
                         <div className="mt-2 ml-1 space-y-1 rounded-xl border border-de-hairline bg-de-raised p-3">
+                          {item.href && <a href={item.href} className="block py-3 px-2 font-semibold text-white underline underline-offset-4" onClick={handleLinkClick}>{item.name === "Solutions" ? "All services" : "Browse " + item.name.toLowerCase()}</a>}
                           {item.sections.map((section) => (
                             <div key={section.title} className="mb-4 last:mb-0">
-                              <h4 className="mb-3 px-2 pt-1 text-sm font-semibold uppercase tracking-[0.16em] text-[#D3126A]">
+                              <h4 className="mb-3 px-2 pt-1 text-sm font-semibold uppercase tracking-[0.16em] text-[#ff95c6]">
                                 {section.title}
                               </h4>
                               <div className="space-y-1">
@@ -1361,7 +1365,7 @@ export function MegaMenu() {
                                     aria-label={`${subItem.title}: ${subItem.description || ''}`}
                                   >
                                     {subItem.icon && (
-                                      <span className="text-[#D3126A] group-hover/item:text-[#f0187a] transition-colors">
+                                      <span className="text-[#ff95c6] group-hover/item:text-[#ffbadd] transition-colors">
                                         {subItem.icon}
                                       </span>
                                     )}
@@ -1403,11 +1407,11 @@ export function MegaMenu() {
                   aria-label={`Call us at ${PRIMARY_PHONE.display}`}
                 >
                   <div className="w-10 h-10 rounded-lg border border-de-hairline bg-[#0a0a0a] flex items-center justify-center">
-                    <Phone className="h-5 w-5 text-[#D3126A]" aria-hidden="true" />
+                    <Phone className="h-5 w-5 text-[#ff95c6]" aria-hidden="true" />
                   </div>
                   <div>
                     <div className="text-base text-white/55">Call Us</div>
-                    <div className="font-semibold text-white group-hover:text-[#D3126A] transition-colors">{PRIMARY_PHONE.display}</div>
+                    <div className="font-semibold text-white group-hover:text-[#ff95c6] transition-colors">{PRIMARY_PHONE.display}</div>
                   </div>
                 </PhoneLink>
 
@@ -1420,11 +1424,11 @@ export function MegaMenu() {
                   aria-label="Open Support remote session"
                 >
                   <div className="w-10 h-10 rounded-lg border border-de-hairline bg-[#0a0a0a] flex items-center justify-center">
-                    <Monitor className="h-5 w-5 text-[#D3126A]" aria-hidden="true" />
+                    <Monitor className="h-5 w-5 text-[#ff95c6]" aria-hidden="true" />
                   </div>
                   <div>
                     <div className="text-base text-gray-400">Remote Support</div>
-                    <div className="font-semibold text-white group-hover:text-[#D3126A] transition-colors">Support</div>
+                    <div className="font-semibold text-white group-hover:text-[#ff95c6] transition-colors">Support</div>
                   </div>
                 </a>
                 
@@ -1435,11 +1439,11 @@ export function MegaMenu() {
                   aria-label="Access client portal"
                 >
                   <div className="w-10 h-10 rounded-lg border border-de-hairline bg-[#0a0a0a] flex items-center justify-center">
-                    <ExternalLink className="h-5 w-5 text-[#D3126A]" aria-hidden="true" />
+                    <ExternalLink className="h-5 w-5 text-[#ff95c6]" aria-hidden="true" />
                   </div>
                   <div>
                     <div className="text-base text-gray-400">Existing Client?</div>
-                    <div className="font-semibold text-white group-hover:text-[#D3126A] transition-colors">Client Portal</div>
+                    <div className="font-semibold text-white group-hover:text-[#ff95c6] transition-colors">Client Portal</div>
                   </div>
                 </a>
               </div>
