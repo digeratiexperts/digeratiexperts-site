@@ -96,7 +96,7 @@ export default function Team() {
                 width={768}
                 height={1024}
                 loading="eager"
-                fetchPriority="high"
+                {...({ fetchpriority: "high" } as Record<string, string>)}
                 decoding="async"
                 className="absolute inset-0 h-full w-full object-cover object-top"
               />

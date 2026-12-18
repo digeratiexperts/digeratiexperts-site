@@ -431,7 +431,6 @@ function PricingView({ search }: { search: string }) {
                     type="button"
                     className="mb-4 inline-flex min-h-11 items-center self-start rounded-full border border-de-hairline bg-de-bg px-5 text-sm font-semibold text-white hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899]"
                     aria-pressed={selected}
-                    aria-label={"Select ProActive " + plan.shortName}
                     onClick={() => setSelectedTier(plan.id as CoverageTier)}
                   >
                     {selected ? <Check size={15} className="mr-2" aria-hidden="true" /> : null}

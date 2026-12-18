@@ -21,10 +21,11 @@ import { usePortalAppearance } from '../client/src/components/portal/shell/porta
 import { Stars } from '../client/src/components/portal/kb/kbUi';
 import { PageHero } from '../client/src/components/site/chapters';
 import '../client/src/index.css';
+import '../client/src/approved/studio.css';
 const screen = new URLSearchParams(location.search).get('screen');
 function Palette() { usePortalAppearance(); const [open, setOpen] = React.useState(false); return <><button onClick={() => setOpen(true)}>Open search</button><PortalCommandPalette groups={PORTAL_NAV_GROUPS} open={open} onOpenChange={setOpen} onSignOut={() => { throw new Error('Sign-out must not run in this fixture'); }} /></>; }
 function Ratings() { usePortalAppearance(); return <main><h1>EXAMPLE article ratings</h1><Stars rating={{average:4.5,count:8}} /><Stars rating={{average:0,count:0}} /></main>; }
-function Screen() { return screen === 'palette' ? <Palette /> : screen === 'stars' ? <Ratings /> : screen === 'hero' ? <main><PageHero title="EXAMPLE Mobile-readable heading" lede="Illustrative public hero using the actual decorative component." /></main> : <PortalQuestionnaireCalendar />; }
+function Screen() { return screen === 'palette' ? <Palette /> : screen === 'stars' ? <Ratings /> : screen === 'hero' ? <main><PageHero title="EXAMPLE Mobile-readable heading" lede="Illustrative page with a supporting example." aside={<div data-testid="hero-example">EXAMPLE supporting detail</div>} /></main> : <PortalQuestionnaireCalendar />; }
 const client = new QueryClient({defaultOptions:{queries:{retry:false,refetchOnWindowFocus:false}}});
 createRoot(document.getElementById('root')!).render(<QueryClientProvider client={client}><Screen /></QueryClientProvider>);
 `);
@@ -73,9 +74,13 @@ try {
       await visit('palette');await page.getByRole('button',{name:'Open search',exact:true}).click();await page.getByRole('dialog',{name:'Search the portal',exact:true}).waitFor();
       const input=page.getByRole('combobox',{name:'Search the portal',exact:true});await input.fill('invoice');await page.getByRole('option',{name:/Invoices/}).waitFor();await checkAxe('palette-results');await capture('palette');
       await input.fill('no-example-page-matches-this');await page.getByText('Nothing matches.',{exact:false}).waitFor();await checkAxe('palette-empty');assert.equal(await page.getByRole('option',{name:/Nothing matches/}).getAttribute('aria-disabled'),'true');const emptyUrl=page.url();await page.keyboard.press('Enter');assert.equal(page.url(),emptyUrl);await page.getByRole('dialog',{name:'Search the portal',exact:true}).waitFor();await page.keyboard.press('Escape');await page.getByRole('dialog').waitFor({state:'detached'});assert.equal(await page.getByRole('dialog').count(),0);
-      await visit('hero');await page.getByRole('heading',{name:'EXAMPLE Mobile-readable heading',exact:true}).waitFor();assert.equal(await page.locator('.de-hero-art').isVisible(),width>=1024);await capture('hero');
+      await visit('hero');await page.getByRole('heading',{name:'EXAMPLE Mobile-readable heading',exact:true}).waitFor();const detail=page.getByTestId('hero-example');
+      assert.equal(await detail.count(),1);
+      assert.equal(await detail.isVisible(),width>=1024);
+      assert.equal(await page.locator('.de-hero-art').count(),0);
+      await capture('hero');
       assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
-      observations.push({width,theme,currentMonth,questionnaireAssignments:true,reviewQueue:true,ratingSemantics:true,paletteAxe:true,heroDecoration:width>=1024,pageErrors:errors,writes});
+      observations.push({width,theme,currentMonth,questionnaireAssignments:true,reviewQueue:true,ratingSemantics:true,paletteAxe:true,heroAside:width>=1024,pageErrors:errors,writes});
     } catch(error){await page.screenshot({path:path.join(output,`failure-${width}-${theme}.png`)});await writeFile(path.join(output,`failure-${width}-${theme}.txt`),String(error)+'\n'+await page.locator('body').innerText());throw error;}
     await context.close();
   }

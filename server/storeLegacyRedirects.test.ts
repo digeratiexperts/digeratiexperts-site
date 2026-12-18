@@ -50,6 +50,20 @@ describe("legacy /store destage", () => {
     expect(classifyLegacyStorePath("/store/pay?cancelled=1")).toEqual({ kind: "public_store" });
   });
 
+  it("redirects only the bare customer shortcuts and leaves real references to lookup", () => {
+    for (const [path, to] of [
+      ["/store/solutions", "/store"],
+      ["/store/order", "/store"],
+      ["/store/solution/submitted", "/store/solution"],
+    ]) {
+      for (const suffix of ["", "/", "?from=bookmark"]) {
+        expect(classifyLegacyStorePath(path + suffix)).toEqual({ kind: "public_redirect", to });
+      }
+    }
+    expect(classifyLegacyStorePath("/store/order/unknown")).toEqual({ kind: "generic_deny" });
+    expect(classifyLegacyStorePath("/store/solution/submitted/DE-4K7Q2M")).toEqual({ kind: "public_store" });
+  });
+
   it("still redirects or denies other legacy /store paths", () => {
     expect(classifyLegacyStorePath("/store/quote-request")).toEqual({
       kind: "public_redirect",

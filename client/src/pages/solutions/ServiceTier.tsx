@@ -38,7 +38,7 @@ function BusinessReviews(){
       <div><dt>Each month</dt><dd>Health and security report</dd></div>
       <div><dt>Twice a year</dt><dd>Technology and security review with leadership</dd></div>
     </dl>
-    <p>Business includes business-hours alert triage. Around-the-clock managed detection and response is a paid add-on.</p>
+    <p>Business includes business-hours alert triage. 24/7 MDR is a paid add-on for ProActive Business.</p>
   </figure>;
 }
 

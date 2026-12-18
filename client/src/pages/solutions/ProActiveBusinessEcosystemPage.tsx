@@ -12,7 +12,7 @@ const config: TierPageConfig = {
   heroBadge: "Security-first business package",
   tagline: "Plan for an outage, practice the response and review risks with leadership twice a year.",
   positioning:
-    "Our technicians review alerts during business hours. The plan adds employee training, backup and recovery planning, and regular evidence for leadership. You can add 24/7 managed detection and response separately.",
+    "Our technicians review alerts during business hours. The plan adds employee training, backup and recovery planning, and regular evidence for leadership. 24/7 MDR is a paid add-on.",
   whoFor: [
     "Established SMBs (typically 15–100+ users) where downtime or a breach would be a board-level event",
     "Professional services, healthcare, legal, financial, and manufacturing firms with sensitive client data",

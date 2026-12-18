@@ -42,7 +42,7 @@ export default function BookingPage() {
   return (
     <PageTemplate
       layout="chapters"
-      eyebrow="Free 30-minute consultation"
+      eyebrow="30-minute consultation"
       title={context.query ? context.heading : estimate ? "Let’s review your estimate." : context.heading}
       subtitle={context.focus || "Tell us where you need help. We’ll explain what we can do, what it costs and where to start."}
       showBackButton={false}

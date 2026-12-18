@@ -551,7 +551,7 @@ export default function BusinessNeedsIndex() {
                   onReview={() => navigate(SOLUTION_WORKSPACE_PATH)}
                   footer={
                     scenario.group === "now" ? (
-                      <PhoneLink aria-label={`Call ${PRIMARY_PHONE.display} (${PRIMARY_PHONE.label})`}>
+                      <PhoneLink>
                         Happening right now? Call {PRIMARY_PHONE.display}
                       </PhoneLink>
                     ) : undefined

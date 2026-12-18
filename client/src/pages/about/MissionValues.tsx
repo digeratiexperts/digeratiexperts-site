@@ -46,7 +46,7 @@ export default function MissionValues() {
       }
       heroAside={
         <div className="relative flex overflow-hidden bg-[#0e0c13]">
-          <img src={officeEveningImg} alt="" width={960} height={640} fetchPriority="high"
+          <img src={officeEveningImg} alt="" width={960} height={640} {...({ fetchpriority: "high" } as Record<string, string>)}
             className="absolute inset-0 h-full w-full object-cover" />
           <div className="relative mt-auto w-full bg-gradient-to-t from-black/90 via-black/50 to-transparent p-6 pt-16">
             <p className="flex items-center gap-2 text-lg font-semibold text-white">

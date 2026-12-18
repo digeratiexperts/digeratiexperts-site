@@ -317,7 +317,7 @@ export default function Blog() {
                     src={lead.image}
                     alt=""
                     decoding="async"
-                    fetchPriority="high"
+                    {...({ fetchpriority: "high" } as Record<string, string>)}
                     width={960}
                     height={540}
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none"

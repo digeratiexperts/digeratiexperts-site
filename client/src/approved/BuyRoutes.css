@@ -12,7 +12,6 @@
   [data-studio="store"] .shop-entry .d2-flag-hero__lede {font-size:1.125rem;max-width:44ch}
   [data-studio="store"] .shop-entry .d2-flag-hero__ctas {margin:1rem 0;display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
   [data-studio="store"] .shop-entry .d2-flag-hero__ctas a {font-size:1rem;background:none;border:none;border-radius:0;color:#fff;padding:0;text-decoration:underline;text-decoration-color:var(--de-magenta-ink);text-underline-offset:.33em;min-height:44px}
-  [data-studio="store"] .shop-entry .d2-flag-hero__paths a {color:#faf6f1}
   .shop-entry .buy-finder {margin-top:1.65rem;max-width:34rem}
   .shop-entry .buy-finder label {color:#fff;font-weight:600;font-size:1rem}
   .shop-entry .buy-finder > div {display:flex;align-items:center;gap:.5rem;background:#fff;color:#313036;border-radius:.48em;padding:.38rem .38rem .38rem 1rem;margin-top:.5rem;color-scheme:light}

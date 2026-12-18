@@ -842,7 +842,7 @@ export function MegaMenu() {
             >
               <img
                 src={DE_LOGO_PRIMARY}
-                fetchPriority="high"
+                {...({ fetchpriority: "high" } as Record<string, string>)}
                 alt="Digerati Experts Logo"
                 width={2048}
                 height={776}
