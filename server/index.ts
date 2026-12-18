@@ -15,6 +15,7 @@ enforceProductionConfig();
 import express, { type Request, Response, NextFunction } from "express";
 import { createServer } from "http";
 import { registerRoutes, authMiddleware, requireRole } from "./routes";
+import { createAndroidAssetLinksRouter } from "./androidAssetLinks";
 import { registerSecureZohoStoreCheckout } from "./secureStoreCheckout";
 import { registerStoreStripeCheckout, registerStripeWebhook } from "./storeStripeCheckout";
 import { stripeCheckoutDeps } from "./storeStripeCheckoutDeps";
@@ -578,6 +579,8 @@ function sendSeoFile(res: import("express").Response, file: string, contentType:
   res.setHeader("Cloudflare-CDN-Cache-Control", "max-age=300");
   return res.sendFile(path.join(publicDir, file));
 }
+// DE Hub for Android App Links on this host. 404 unless HUB_ANDROID_APP_ENABLED=1 and a fingerprint is set.
+app.use(createAndroidAssetLinksRouter());
 app.get("/robots.txt", (_req, res) => sendSeoFile(res, "robots.txt", "text/plain; charset=utf-8"));
 app.get("/sitemap.xml", (_req, res) => sendSeoFile(res, "sitemap.xml", "application/xml; charset=utf-8"));
 app.get("/llms.txt", (_req, res) => sendSeoFile(res, "llms.txt", "text/plain; charset=utf-8"));
