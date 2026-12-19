@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { curatedSolutionFamilies } from "@/data/curatedSolutions";
 import { BUSINESS_GOALS, STORE_JOURNEY_SENTENCE, STORE_STEPS } from "@/lib/businessNeeds";
+import { studioFor } from "@/approved/studioFor";
 import { solutionScenarios } from "@/data/solutionScenarios";
 
 const root = path.resolve(import.meta.dirname, "../../../..");
@@ -193,7 +194,12 @@ describe("Door 2 public leakage and flow contract", () => {
       expect(read(relative), relative).toContain('<DigeratiEnhancedFooterSection variant="store"');
     }
     const megaMenu = read("client/src/components/MegaMenu.tsx");
-    expect(megaMenu).toContain("const hideAnnounce = announceDismissed || onDoor2 || onBook;");
+    // The sitewide navigation now suppresses this banner on all redesigned
+    // pages as well as in the store and booking flows.
+    expect(megaMenu).toContain("const hideAnnounce = Boolean(studioFor(location)) || announceDismissed || onDoor2 || onBook;");
+    expect(studioFor("/store")).toBe("store");
+    expect(studioFor("/solutions/request")).toBe("store");
+    expect(studioFor("/book")).toBe("contact");
     expect(megaMenu).toContain("{!hideAnnounce && (");
     // The portalled sheet sits outside #app-canvas and carries the Store accent itself.
     expect(read("client/src/components/store/door2/SolutionChrome.tsx")).toContain('data-accent="electric"');

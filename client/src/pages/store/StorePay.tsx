@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { AlertTriangle, ArrowLeft, Building2, CreditCard, Landmark, Loader2, Lock, ShoppingCart, Truck } from "lucide-react";
+import { DE_LOGO_REVERSE } from "@/lib/brandAssets";
 import { useSEO } from "@/hooks/useSEO";
 import { readStoreCart, type StoreCart } from "@/lib/storeCart";
 import {
@@ -67,8 +68,9 @@ function Shell({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <div className="min-h-screen bg-[#0b0a0f] text-white">
+    <div data-store-payment="checkout" className="min-h-screen bg-[#0b0a0f] text-white">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
+        <Link href="/" aria-label="Digerati Experts home"><img className="buy-mark" src={DE_LOGO_REVERSE} alt="Digerati Experts" /></Link>
         <Link href="/store" className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-white/70 hover:text-white ${focusRing}`}>
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to the store
         </Link>
@@ -312,6 +314,11 @@ export default function StorePay() {
       <div className="py-6">
         <p className="text-sm font-semibold uppercase tracking-wide text-[#f97316]">Checkout</p>
         <h1 className="mt-1 text-3xl font-bold sm:text-4xl">Review and pay</h1>
+        <ol className="buy-payment-flow" aria-label="Payment progress">
+          <li aria-current={!quote ? "step" : undefined}>Billing and tax</li>
+          <li aria-current={quote ? "step" : undefined}>Review order</li>
+          <li>Payment on Stripe</li>
+        </ol>
         {config.mode === "test" && (
           <p className="mt-3 inline-flex rounded-full border border-[#facc15]/40 bg-[#facc15]/10 px-3 py-1 text-sm font-semibold text-[#fde68a]">
             Test mode: no real payment is taken

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { CheckCircle2, Clock, Loader2, XCircle } from "lucide-react";
+import { DE_LOGO_REVERSE } from "@/lib/brandAssets";
 import { useSEO } from "@/hooks/useSEO";
 import { clearStoreCart } from "@/lib/storeCart";
 import { formatCents, loadOrderView, STAGE_COPY, stageIsSettling, type PayOrderView } from "@/lib/storePay";
@@ -55,17 +56,20 @@ export default function StorePayComplete() {
   }, [orderId, token]);
 
   return (
-    <div className="min-h-screen bg-[#0b0a0f] px-4 py-16 text-white sm:px-6">
+    <div data-store-payment="receipt" className="min-h-screen bg-[#0b0a0f] px-4 py-16 text-white sm:px-6">
+      <header className="mx-auto mb-8 max-w-2xl print:hidden">
+        <Link href="/" aria-label="Digerati Experts home"><img className="buy-mark" src={DE_LOGO_REVERSE} alt="Digerati Experts" /></Link>
+      </header>
       <main id="main-content" className="mx-auto max-w-2xl">
         {view === "loading" ? (
           <div role="status" className="flex items-center gap-3 text-white/80">
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Checking your order
           </div>
         ) : !view ? (
-          <section>
-            <h1 className="text-3xl font-bold">We could not find that order</h1>
+          <section className="buy-order-help">
+            <h1 className="text-3xl font-bold">{orderId && token ? "We couldn’t open this order" : "Looking for a receipt?"}</h1>
             <p className="mt-3 text-white/70">
-              If you completed a payment, your receipt email has the order number. You can also see every order in the Client Portal.
+              If you paid, look for the order number in your receipt email. Sign in to the Client Portal to check the order before trying another payment.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/portal" className={button}>Open the Client Portal</Link>
@@ -86,7 +90,7 @@ export default function StorePayComplete() {
                 </div>
               );
             })()}
-            <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:p-6">
+            <div className="buy-receipt mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:p-6">
               <p className="text-sm text-white/60">Order number</p>
               <p className="text-lg font-bold tracking-wide">{view.orderNumber}</p>
               <ul className="mt-4 divide-y divide-white/10">
@@ -110,6 +114,7 @@ export default function StorePayComplete() {
                 <Link href="/portal" className={button}>Follow it in the Client Portal</Link>
               )}
               <Link href="/store" className={button}>Back to the store</Link>
+              <button type="button" className={button} onClick={() => window.print()}>Print order details</button>
             </div>
           </section>
         )}

@@ -10,9 +10,9 @@ const config: TierPageConfig = {
   seoDescription:
     `Small office operating package from Digerati Experts. Starts at ${formatUserPrice("office")} with a ${formatPrice(pricing.office.monthlyMin)}/mo minimum. Includes the DE Security Foundation with managed endpoint detection (EDR), DE CoreStack Network, endpoint backup, and an annual combined technology + cyber review.`,
   heroBadge: "Small office operating package",
-  tagline: "Managed IT, network, backup, and managed endpoint security under one accountable partner.",
+  tagline: "Keep the office network, employee devices and endpoint backups under one agreement.",
   positioning:
-    "ProActive Office Ecosystem takes the DE Security Foundation from the IT tier and adds managed endpoint detection (EDR), DE CoreStack Network, a limited Managed Workplace layer, endpoint backup, and an annual combined technology + cyber review. Business still adds deeper security operations, BCDR, compliance/risk reporting, and a more frequent review cadence, but Office is already a managed-security plan rather than an IT plan waiting for security later.",
+    "Office builds on ProActive IT with managed endpoint detection, DE CoreStack Network and endpoint backups. An annual review covers technology and security together. Discuss Business if you also need broader recovery planning or more frequent reviews.",
   whoFor: [
     "Small offices (typically 5–30 users) that need dependable IT plus DE CoreStack Network",
     "Teams that want endpoint backup included rather than bolted on later",

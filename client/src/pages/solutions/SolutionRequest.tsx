@@ -1,3 +1,4 @@
+import "./ServiceTools.css";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useLocation, useSearch } from "wouter";
 import { MegaMenu } from "@/components/MegaMenu";
@@ -43,7 +44,7 @@ const REQUEST_ENDPOINT = "/api/public/solutions/request";
 const CONTACT_STEP = STORE_STEPS[5];
 
 const H1 = "Who should DE follow up with?";
-const LEDE = "You already did the solution work. Four fields, then it's DE's turn.";
+const LEDE = "Review your selection and enter the contact details for the person who should receive the next steps.";
 const SANCTIONED_LINE = "No payment is taken here. DE confirms package fit, scope, fulfillment, and pricing before commitment.";
 const NEXT_STEPS = [
   "A person at DE reads Your Solution.",
@@ -477,7 +478,7 @@ export default function SolutionRequest() {
   return (
     <Door2Frame intensity={0}>
         <MegaMenu />
-        <main id="main-content" tabIndex={-1} className="d2-main de-nav-clear pb-24">
+        <main id="main-content" tabIndex={-1} className="d2-main de-nav-clear pb-24 svc-request">
           <StoreChapter tone="paper" first id="contact" n={CONTACT_STEP.n} eyebrow={CONTACT_STEP.label} srText={CONTACT_STEP.sr} stepState="current" className="rounded-2xl px-5 sm:px-8">
             <h1 className="d2-h2 d2-measure" data-testid="heading-solution-request">
               {H1}
@@ -486,7 +487,7 @@ export default function SolutionRequest() {
 
             <div className="grid gap-8 mt-8 lg:grid-cols-12 lg:gap-12">
               {/* The card first in DOM: at 390 the buyer signs before reading the summary again. */}
-              <div className="min-w-0 lg:col-span-5 lg:order-2">
+              <div className="min-w-0 lg:col-span-6">
                 <div className="d2-card">
                   <form noValidate onSubmit={onSubmit} data-eligibility={DOOR_2_ELIGIBILITY} data-testid="request-form">
                     <fieldset disabled={sending || blocked} className="min-w-0 space-y-5">
@@ -603,7 +604,7 @@ export default function SolutionRequest() {
                 </div>
               </div>
 
-              <div className="min-w-0 lg:col-span-7 lg:order-1">
+              <div className="min-w-0 lg:col-span-6">
                 {wide ? (
                   <section aria-labelledby="request-selection-heading" data-testid="request-summary">
                     <h2 id="request-selection-heading" className="d2-h3">

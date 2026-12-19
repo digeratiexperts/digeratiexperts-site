@@ -1,20 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { toWebImageUrl } from "@/lib/webImage";
+import { ResourceArticleGuide } from "./ResourceArticleGuide";
 import { useParams, Link, Redirect } from "wouter";
 import { useSEO } from "@/hooks/useSEO";
 import { AnalyticsHelmet as Helmet } from "@/components/AnalyticsHelmet";
 import { MegaMenu } from "@/components/MegaMenu";
 import { DigeratiEnhancedFooterSection } from "@/pages/sections/DigeratiEnhancedFooterSection";
 import { ReadingProgressBar } from "@/components/ReadingProgressBar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
-  Calendar,
-  Clock,
-  User,
   ArrowLeft,
-  ChevronRight,
   ArrowRight,
   Share2,
   Linkedin,
@@ -368,102 +362,32 @@ export default function BlogPost() {
       <ReadingProgressBar targetRef={articleRef} />
       <MegaMenu />
 
-      {/* Journal masthead: charcoal ladder, amber accent. The hero column and the
-          article column share one left edge (the TOC rides the gutter). */}
       <main id="main-content" tabIndex={-1}>
-      <section className="relative de-nav-clear pb-12 overflow-hidden">
-        <div
-          aria-hidden
-          className="absolute inset-0 opacity-20"
-          style={{
-            backgroundImage: `url(${toWebImageUrl(post.coverImage)})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            filter: "blur(60px) saturate(1.2)",
-          }}
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 80% 60% at 50% 0%, rgb(var(--de-accent-rgb) / 0.12), transparent 60%), linear-gradient(180deg, rgba(10,10,10,0.7), #0a0a0a 90%)",
-          }}
-        />
-        <div className="container relative mx-auto px-4 max-w-7xl">
-          <div className={hasToc ? "lg:grid lg:grid-cols-12 lg:gap-12" : ""}>
-            <div className={hasToc ? "lg:col-start-4 lg:col-span-9" : "mx-auto max-w-4xl"}>
-              <nav className="mb-2" aria-label="Breadcrumb">
-                <ol className="flex items-center gap-1 text-sm text-white/65">
-                  <li className="shrink-0">
-                    <Link
-                      href="/"
-                      className="inline-flex min-h-11 items-center rounded-sm pr-1 transition-colors hover:text-de-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899]"
-                    >
-                      Home
-                    </Link>
-                  </li>
-                  <li className="flex shrink-0 items-center gap-1">
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                    <Link
-                      href="/resources/blog"
-                      className="inline-flex min-h-11 items-center rounded-sm px-1 transition-colors hover:text-de-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899]"
-                    >
-                      Blog
-                    </Link>
-                  </li>
-                  <li className="flex min-w-0 items-center gap-1">
-                    <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span aria-current="page" className="min-w-0 truncate text-white/80">
-                      {post.title}
-                    </span>
-                  </li>
-                </ol>
+      <section className="journal-intro de-nav-clear">
+        <div className="container mx-auto px-4 max-w-7xl">
+          <div className="journal-byline">
+              <nav className="journal-return" aria-label="Breadcrumb">
+                <Link href="/resources/blog" data-testid="link-back-blog">
+                  <ArrowLeft aria-hidden="true" size={17}/> The Digerati Journal
+                </Link>
+                <span>{post.category}</span>
               </nav>
-
-              <Link
-                href="/resources/blog"
-                className="mb-6 inline-flex min-h-11 items-center rounded-sm text-sm text-de-accent-ink transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899]"
-                data-testid="link-back-blog"
-              >
-                <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
-                Back to all articles
-              </Link>
-
-              <header className="mb-10">
-                <Badge className="mb-5 bg-de-raised text-de-accent-ink border-de-hairline backdrop-blur">
-                  {post.category}
-                </Badge>
+              <header>
                 <h1 className="mb-6 text-[2rem] font-bold leading-[1.1] tracking-tight text-white sm:text-4xl md:text-5xl lg:text-[3.5rem]">
                   {post.title}
                 </h1>
-                <p className="mb-8 max-w-[44rem] text-lg leading-relaxed text-white/75 md:text-xl">
-                  {post.excerpt}
-                </p>
+                {!(activeBlocks[0]?.kind === "p" && activeBlocks[0].text === post.excerpt) && (
+                  <p className="mb-8 max-w-[44rem] text-lg leading-relaxed text-white/75 md:text-xl">{post.excerpt}</p>
+                )}
 
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/10 pt-6">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full border border-de-hairline bg-de-raised">
-                      <User className="h-5 w-5 text-white" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="font-medium leading-tight text-white">{post.author}</p>
-                      <p className="text-xs text-white/60">Cybersecurity-first managed IT</p>
-                    </div>
-                  </div>
-                  <div className="hidden h-8 w-px bg-white/10 sm:block" />
-                  <div className="flex items-center gap-2 text-sm text-white/70">
-                    <Calendar className="h-4 w-4" aria-hidden="true" />
+                <div className="journal-signature">
+                  <Link href="/about">{post.author}</Link>
+                  <time dateTime={post.date}>
                     {new Date(post.date).toLocaleDateString("en-US", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
+                      year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
                     })}
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-white/70">
-                    <Clock className="h-4 w-4" aria-hidden="true" />
-                    {activeReadTime}
-                  </div>
+                  </time>
+                  {!hasDualVersion && <span>{activeReadTime}</span>}
                 </div>
 
                 {/* Listen + share: its own row so the header never overflows on phones */}
@@ -514,7 +438,7 @@ export default function BlogPost() {
                     {(
                       [
                         ["overview", "Overview", body.overviewReadTime, "tab-overview"],
-                        ["extended", "Extended Deep Dive", body.extendedReadTime, "tab-extended"],
+                        ["extended", "Full article", body.extendedReadTime, "tab-extended"],
                       ] as const
                     ).map(([key, label, readTime, testId]) => (
                       <button
@@ -538,25 +462,12 @@ export default function BlogPost() {
                 )}
               </header>
 
-              {/* Hero image with frame */}
-              <div className="relative aspect-video overflow-hidden rounded-2xl ring-1 ring-white/10 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)]">
-                <img
-                  src={toWebImageUrl(post.coverImage)}
-                  alt={post.title}
-                  loading="eager"
-                  decoding="async"
-                  width={960}
-                  height={540}
-                  className="h-full w-full object-cover"
-                />
-                <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
-              </div>
-            </div>
           </div>
+          <ResourceArticleGuide slug={post.slug} />
         </div>
       </section>
 
-      <div className="pb-24">
+      <div className="journal-page">
         <div className="container mx-auto px-4 max-w-7xl">
           <div className="lg:grid lg:grid-cols-12 lg:gap-12">
             {/* TOC sidebar */}
@@ -666,7 +577,7 @@ export default function BlogPost() {
             {/* Article body */}
             <div
               className={
-                hasToc ? "lg:col-span-9" : "lg:col-span-12 mx-auto w-full max-w-4xl"
+                hasToc ? "journal-column lg:col-span-9" : "journal-column lg:col-span-12 mx-auto w-full"
               }
             >
               <article
@@ -912,21 +823,10 @@ export default function BlogPost() {
                 })}
               </article>
 
-              {/* Bottom CTA */}
-              <Card className="mt-14 max-w-[680px] border-de-hairline bg-de-raised via-[#0a0a0a] to-fuchsia-600/15 overflow-hidden">
-                <CardContent className="p-7 sm:p-9 relative">
-                  <div
-                    aria-hidden
-                    className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-de-accent/10 blur-3xl"
-                  />
-                  <div className="relative">
-                    <h3 className="text-xl sm:text-2xl font-bold text-white mb-3">
-                      {body.bottomCta?.headline ??
-                        "Ready to put this into practice?"}
-                    </h3>
-                    <p className="text-white/70 mb-6 leading-relaxed">
+              <section className="journal-followup" aria-label="Next steps">
+                    <p>
                       {body.bottomCta?.body ??
-                        "A short Cyber Risk Assessment shows where your environment actually stands and what to do first."}
+                        "Talk through your questions with the team in Chandler."}
                     </p>
                     <div className="flex flex-wrap gap-3">
                       <Button asChild variant="brand" className="h-auto min-h-11 max-w-full whitespace-normal py-3 text-center" data-testid="button-blog-assessment">
@@ -941,7 +841,7 @@ export default function BlogPost() {
                           <Button
                             asChild
                             variant="outline"
-                            className="h-auto min-h-11 max-w-full whitespace-normal border-white/30 bg-transparent py-3 text-center text-white hover:bg-white/10 hover:text-white hover:border-white/50"
+                            className="h-auto min-h-11 max-w-full whitespace-normal bg-transparent py-3 text-center"
                             data-testid="button-blog-secondary"
                           >
                             <Link href={body.bottomCta.secondaryHref}>
@@ -950,50 +850,9 @@ export default function BlogPost() {
                           </Button>
                         )}
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
+              </section>
 
-              {/* Author card */}
-              <Card className="mt-8 max-w-[680px] border-white/10 bg-white/[0.02]">
-                <CardContent className="p-6 flex items-start gap-5">
-                  <div className="w-14 h-14 flex-shrink-0 rounded-full border border-de-hairline bg-de-raised flex items-center justify-center">
-                    <User className="h-6 w-6 text-white" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-white font-semibold mb-1">
-                      Written by {post.author}
-                    </p>
-                    <p className="text-white/60 text-sm leading-relaxed mb-3">
-                      Digerati Experts is a cybersecurity-first managed IT
-                      partner serving Phoenix, Chandler, and the broader
-                      Arizona SMB market — covering ProActive Ecosystem managed
-                      IT, Standalone Services, Co-Managed IT, vCIO, and AI
-                      governance.
-                    </p>
-                    <div className="flex flex-wrap items-center gap-x-3">
-                      <Link
-                        href="/about"
-                        className="text-de-accent-ink hover:text-white text-sm inline-flex min-h-11 items-center"
-                      >
-                        About Digerati Experts
-                        <ArrowRight className="ml-1 h-3.5 w-3.5" />
-                      </Link>
-                      <span className="text-white/20">•</span>
-                      <Link
-                        href="/#contact"
-                        className="text-de-accent-ink hover:text-white text-sm inline-flex min-h-11 items-center"
-                      >
-                        Get in touch
-                        <ArrowRight className="ml-1 h-3.5 w-3.5" />
-                      </Link>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Share footer */}
-              <div className="mt-8 max-w-[680px] flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+              <div className="journal-share">
                 <div className="flex items-center gap-2 text-white/70">
                   <Share2 className="h-4 w-4" />
                   <span className="text-sm font-medium">Share this article</span>
@@ -1043,10 +902,13 @@ export default function BlogPost() {
             </div>
           </div>
 
-          {/* Related articles */}
+        </div>
+      </div>
+      <div className="pb-14">
+        <div className="container mx-auto px-4 max-w-7xl">
           {relatedPosts.length > 0 && (
             <section
-              className="mt-20 pt-16 border-t border-white/10"
+              className="pt-12"
               data-testid="section-related-articles"
             >
               <div className="flex items-end justify-between mb-8">
@@ -1066,44 +928,17 @@ export default function BlogPost() {
                   <ArrowRight className="ml-1 h-4 w-4" />
                 </Link>
               </div>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <ul className="journal-reading-list">
                 {relatedPosts.map((rp) => (
-                  <Link key={rp.slug} href={`/resources/blog/${rp.slug}`}>
-                    <Card
-                      className="group h-full overflow-hidden border-white/10 bg-white/[0.02] hover:border-de-hairline transition-all cursor-pointer"
-                      data-testid={`card-related-${rp.slug}`}
-                    >
-                      <div className="relative aspect-[16/9] overflow-hidden">
-                        <img
-                          src={toWebImageUrl(rp.coverImage)}
-                          alt={rp.title}
-                          loading="lazy"
-                          decoding="async"
-                          width={960}
-                          height={540}
-                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/90 via-transparent to-transparent" />
-                        <Badge className="absolute top-3 left-3 bg-black/60 text-white border-white/10 backdrop-blur">
-                          {rp.category}
-                        </Badge>
-                      </div>
-                      <CardContent className="p-5">
-                        <h4 className="text-base font-semibold text-white mb-2 leading-snug group-hover:text-de-accent-ink transition-colors line-clamp-2">
-                          {rp.title}
-                        </h4>
-                        <p className="text-sm text-white/55 line-clamp-2 mb-4 leading-relaxed">
-                          {rp.excerpt}
-                        </p>
-                        <span className="text-de-accent-ink text-sm inline-flex items-center font-medium">
-                          Read article
-                          <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                        </span>
-                      </CardContent>
-                    </Card>
-                  </Link>
+                  <li key={rp.slug}>
+                    <Link href={`/resources/blog/${rp.slug}`} data-testid={`card-related-${rp.slug}`}>
+                      <span>{rp.category}</span>
+                      <div><h4>{rp.title}</h4><p>{rp.excerpt}</p></div>
+                      <ArrowRight size={22} aria-hidden="true" />
+                    </Link>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           )}
         </div>

@@ -445,8 +445,8 @@ export default function LeadQuoteWizard() {
     case 'seats':
       body = (
         <>
-          {heading('How many people need IT that just works?')}
-          {why("Count people, not devices. It's the biggest factor in which plan fits.")}
+          {heading('How many people need IT support?')}
+          {why("Count each person once, even if they use several devices.")}
           <div className="mt-8 rounded-2xl border border-[var(--de-paper-hairline)] bg-white p-5 md:mt-10 md:p-8">
             <div className="flex items-center justify-center gap-4 md:gap-6">
               <button
@@ -827,6 +827,17 @@ export default function LeadQuoteWizard() {
       break;
   }
 
+  // Show only completed answers. The match and submitted values still use the
+  // same source of truth above, including the optional skipped questions.
+  const reviewedAnswers = [
+    ['People', answers.enterpriseToggle ? '100+' : String(answers.seats)],
+    ['Multiple locations, remote work or cloud files', CONNECTIVITY_OPTIONS.find(o => o.id === answers.connectivity)?.label],
+    ['Device management', DEVICE_OPTIONS.find(o => o.id === answers.devices)?.label],
+    ['IT today', IT_TODAY_OPTIONS.find(o => o.id === answers.itToday)?.label],
+    ['Reason for looking', TRIGGER_OPTIONS.find(o => o.id === answers.trigger)?.label],
+    ['Requirements', FRAMEWORK_OPTIONS.filter(o => answers.frameworks.includes(o.id)).map(o => o.label).join(', ')],
+  ].slice(0, stepIndex);
+
   return (
     <QuizRoomShell
       stages={stages}
@@ -840,7 +851,8 @@ export default function LeadQuoteWizard() {
         tabIndex={-1}
         className="flex-1 pb-12 focus:outline-none md:pb-20"
       >
-        <div className="mx-auto w-full max-w-[720px] px-4 pt-4 md:px-8 md:pt-10">
+        <div className="buy-quiz">
+          <div className="buy-question">
           <div className="flex min-h-11 items-center">
             {stepIndex > 0 ? (
               <button
@@ -871,6 +883,23 @@ export default function LeadQuoteWizard() {
           >
             {body}
           </motion.div>
+          </div>
+          <aside className="buy-recap" aria-label="Plan questionnaire">
+            {reviewedAnswers.length === 0 ? (
+              <>
+                <h2>Before you start</h2>
+                <p>Have a rough head count ready. Include staff who work from home.</p>
+                <p>See the suggested plan first. Share your contact details only if you want DE to follow up.</p>
+              </>
+            ) : (
+              <>
+                <h2>Your answers</h2>
+                <dl>{reviewedAnswers.map(([label, value]) =>
+                  <div key={label}><dt>{label}</dt><dd>{value || 'Unspecified'}</dd></div>
+                )}</dl>
+              </>
+            )}
+          </aside>
         </div>
       </main>
     </QuizRoomShell>

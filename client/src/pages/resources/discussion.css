@@ -1,0 +1,67 @@
+.studio-buttons .print-discussion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  font-weight: 600;
+}
+.print-discussion:hover { text-decoration: underline; text-underline-offset: .24em; }
+.case-discussion {
+  color: #fff;
+  scroll-margin-top: var(--de-nav-offset, 7rem);
+  line-height: 1.5;
+}
+.case-discussion > header, .case-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .7rem 1.5rem;
+}
+.case-discussion > header { border-bottom: 1px solid #ffffff45; padding-bottom: 1.5rem; }
+.case-discussion h2 { font-size: clamp(1.55rem, 2.45vw, 2.4rem); line-height: 1.15; }
+.case-discussion p { color: #d7d6df; max-width: 48ch; }
+.case-prompts article { padding-block: 1.75rem; }
+.case-prompts article + article { border-top: 1px solid #ffffff45; }
+.case-prompts .case-field { color: #ff99ca; font-weight: 650; }
+.case-prompts h3 { font-size: clamp(1.55rem, 2vw, 2.2rem); line-height: 1.12; margin: .55rem 0 .85rem; }
+.case-prompts .case-question { margin: 1rem 0 .25rem; font-weight: 600; color: #fff; }
+.case-discussion a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: #ff99ca; font-weight: 600; }
+.case-discussion a svg { flex: none; }
+.case-discussion a:hover { text-decoration: underline; text-underline-offset: .24em; }
+.case-links { border-top: 1px solid #ffffff45; padding-top: 1.2rem; justify-content: start; column-gap: 2.5rem; }
+.case-links a { color: #e9e6eb; font-weight: 500; }
+@media screen and (min-width: 55rem) {
+  .case-prompts {
+    display: grid;
+    grid-template-columns: minmax(0,1.16fr) minmax(0,1fr);
+    column-gap: clamp(2rem, 4vw, 5rem);
+    padding-block: 2.5rem;
+  }
+  .case-prompts article:first-child {
+    grid-row: 1 / span 2;
+    padding: 0 clamp(2rem, 4vw, 5rem) 0 0;
+    border-right: 1px solid #ffffff45;
+    font-size: clamp(1.1rem, 1.4vw, 1.35rem);
+  }
+  .case-prompts article:first-child h3 { font-size: clamp(2.35rem, 4vw, 4.4rem); margin-block: .8rem 1.5rem; line-height: 1.04; }
+  .case-prompts article:nth-child(2) { border: 0; padding-top: 0; }
+  .case-prompts article:last-child { padding-bottom: 0; }
+}
+@media print {
+  body:has(.case-discussion) :is(nav,button,aside,footer,.de-fab-rail,.case-links,.case-prompts a,.studio-hero,#main-content > :not(:has(.case-discussion))) { display: none !important; }
+  body:has(.case-discussion) :is(#app-canvas,main,main *,#app-canvas > div) {
+    background: white !important;
+    color: black !important;
+    min-height: 0 !important;
+    border-color: #777 !important;
+  }
+  body:has(.case-discussion) :is(main,main section,main section > div) { padding: 0 !important; }
+  .case-discussion > header { display: block; padding-bottom: .2in; }
+  .case-discussion h2::before { content: "Digerati Experts · "; }
+  .case-discussion h2 { font-size: 16pt; }
+  .case-prompts article { padding: .14in 0 .38in; break-inside: avoid; }
+  .case-discussion h3 { font-size: 13pt; margin: .03in 0; }
+  .case-discussion p { font-size: 10.5pt; line-height: 1.35; max-width: none; }
+  .case-prompts .case-question { margin: .08in 0 0; }
+}

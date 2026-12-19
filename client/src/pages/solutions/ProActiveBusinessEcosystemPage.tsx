@@ -10,9 +10,9 @@ const config: TierPageConfig = {
   seoDescription:
     `Security-first managed IT for Arizona SMBs. Starts at ${formatUserPrice("business")} with a ${formatPrice(pricing.business.monthlyMin)}/mo minimum. Includes Security Awareness Training, full backup and BCDR, compliance/risk reporting, and semi-annual technology + security reviews. 24/7 MDR is available as a paid add-on.`,
   heroBadge: "Security-first business package",
-  tagline: "Security-first managed IT — built for businesses that cannot afford a quiet breach.",
+  tagline: "Plan for an outage, practice the response and review risks with leadership twice a year.",
   positioning:
-    "ProActive Business is our most-deployed package and the level at which we stop describing ourselves as an IT provider and start operating as a managed security partner. Alerts are triaged by DE technicians during business hours, every user goes through ongoing Security Awareness Training, every mailbox and workstation is backed up, and twice a year we sit down with leadership for a documented technology and security review. 24/7 MDR is available as a paid add-on. This is the level Arizona SMBs typically land on when leadership has decided that downtime, ransomware, or a regulatory event would be material to the business.",
+    "Our technicians review alerts during business hours. The plan adds employee training, backup and recovery planning, and regular evidence for leadership. 24/7 MDR is a paid add-on.",
   whoFor: [
     "Established SMBs (typically 15–100+ users) where downtime or a breach would be a board-level event",
     "Professional services, healthcare, legal, financial, and manufacturing firms with sensitive client data",

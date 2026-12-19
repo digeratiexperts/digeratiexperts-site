@@ -1,0 +1,17 @@
+.document-chooser{margin:auto;max-width:84rem;padding:clamp(1.4rem,4.75vw,4.5rem) 5vw clamp(4rem,8vw,9rem);color:var(--studio-ink)}
+.document-chooser h1{font-size:clamp(2.5rem,5.5vw,5.4rem);line-height:1.04;max-width:17ch;margin:0 0 clamp(2rem,4.5vw,4.2rem)}
+.document-chooser .report-chooser{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.3rem,5vw,6rem);align-items:center}
+.document-chooser .report-chooser button{display:block;position:relative;width:100%;text-align:left;border-block-start:1px solid #b9b3b0;color:#4e4850;padding:1.5rem 1.5rem 1.5rem 0;font-size:clamp(1.1rem,1.6vw,1.4rem);line-height:1.3;font-weight:550;letter-spacing:-.02em}
+.report-chooser button:last-child,.checklist-choice:last-of-type {border-bottom:1px solid #b9b3b0}
+.document-chooser button[aria-pressed="true"],.document-chooser button:hover{color:#a90050}
+.document-chooser button[aria-pressed="true"]::after{content:"✓";position:absolute;right:0}
+.report-chooser>div+div{background:#161621;color:#faf6f1;padding:clamp(1.75rem,4vw,4rem)}
+.report-chooser h2{margin:1.35rem 0 2.2rem;font-size:clamp(1.75rem,2.9vw,2.8rem);line-height:1.14;color:inherit}
+.document-chooser a:not(.checklist-choice),.checklist-choice span{font-weight:600;color:#9e0049;text-decoration:underline;text-underline-offset:.26em}
+.document-chooser .report-chooser a{color:#ff9bce}
+.document-chooser .checklist-choice{display:grid;grid-template-columns:auto 1fr auto;gap:1.8rem;align-items:center;border-top:1px solid #b9b3b0;padding:2rem 0;color:inherit;text-decoration:none}
+.document-chooser .checklist-choice svg{width:2rem;height:2rem;color:#a00049}
+.document-chooser .checklist-choice h2{font-size:clamp(1.35rem,2.15vw,2rem);line-height:1.2;margin-bottom:.6rem}
+.document-chooser .checklist-choice:hover h2{color:#9e0049}
+.document-chooser>p{margin-top:2.25rem}
+@media(max-width:48rem){.document-chooser .report-chooser{grid-template-columns:1fr}.document-chooser .checklist-choice{grid-template-columns:auto 1fr;gap:1rem}.checklist-choice span{grid-column:2}}

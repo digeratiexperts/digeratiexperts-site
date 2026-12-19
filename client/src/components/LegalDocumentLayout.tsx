@@ -91,7 +91,21 @@ export function LegalDocumentLayout({
             <div className={showToc ? "hidden lg:order-1 lg:col-span-3 lg:sticky lg:top-28 lg:block lg:max-h-[calc(100vh-8rem)] lg:self-start lg:overflow-y-auto" : "hidden"}>
               {showToc && (
                 <nav aria-label="On this page" className="hidden lg:block">
-                  <Eyebrow tone="paper" className="mb-4">
+                  <details className="de-contents-mobile lg:hidden">
+                    <summary>Jump to a section <span>({toc.length})</span></summary>
+                    <ul>
+                      {toc.map((entry) => (
+                        <li key={entry.id}>
+                          <a href={`#${entry.id}`} onClick={event => {
+                            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                            const menu = event.currentTarget.closest("details");
+                            if (menu) menu.open = false;
+                          }}>{entry.label}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                  <Eyebrow tone="paper" className="mb-4 hidden lg:block">
                     On this page
                   </Eyebrow>
                   <ol className="border-t border-[var(--de-paper-hairline)]">

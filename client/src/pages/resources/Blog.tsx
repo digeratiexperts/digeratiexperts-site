@@ -4,7 +4,6 @@ import { Link } from "wouter";
 import { AnalyticsHelmet as Helmet } from "@/components/AnalyticsHelmet";
 import { MegaMenu } from "@/components/MegaMenu";
 import { DigeratiEnhancedFooterSection } from "@/pages/sections/DigeratiEnhancedFooterSection";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +12,6 @@ import {
   Clock,
   ArrowRight,
   Search,
-  Sparkles,
   BookOpen,
   X,
   Mail,
@@ -103,60 +101,17 @@ export default function Blog() {
       </Helmet>
       <MegaMenu />
 
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1} className="studio-journal">
       {/* Branded publication banner */}
       <section
         className="relative de-nav-clear overflow-hidden"
         aria-label="The Digerati Journal masthead"
       >
-        <div
-          aria-hidden
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(135deg, #050312 0%, #0a0a0a 55%, #151217 100%)",
-          }}
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 opacity-[0.08] mix-blend-overlay"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 20% 30%, rgba(255,255,255,0.5) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(206,15,181,0.6) 0%, transparent 50%)",
-          }}
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.7) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.7) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-
         <div className={`${containerClass} relative py-10 md:py-14`}>
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
             <div>
-              <div className="inline-flex items-center gap-2 text-sm font-semibold tracking-[0.2em] text-white/70 uppercase mb-3">
-                <Sparkles className="h-3.5 w-3.5" />
-                A Digerati Experts Publication
-              </div>
-              <h1 className="font-bold text-white leading-[0.95] tracking-tight">
-                <span className="block text-2xl md:text-3xl text-white/80 italic font-light">
-                  the
-                </span>
-                <span className="block text-5xl md:text-7xl lg:text-8xl">
-                  Digerati{" "}
-                  <span className="text-de-accent-ink">
-                    Journal
-                  </span>
-                </span>
-              </h1>
-              <p className="mt-4 text-white/70 text-sm md:text-base max-w-xl">
-                Cybersecurity-first field notes for Arizona small and growing
-                businesses.
-              </p>
+              <h1>The Digerati Journal</h1>
+              <p>Field notes on managed IT and cybersecurity for Arizona businesses.</p>
             </div>
 
             <div className="flex items-center gap-3">
@@ -179,11 +134,11 @@ export default function Blog() {
                 className="group relative inline-flex items-center gap-2 h-12 px-6 rounded-full font-semibold text-white border border-white/25 transition-colors duration-200 bg-de-raised hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#ec4899] active:translate-y-px"
                 data-testid="button-subscribe"
               >
-                <Link href="/#contact">
+                <a href="#newsletter">
                   <span className="pointer-events-none absolute inset-x-3 top-1 h-1/2 rounded-full bg-gradient-to-b from-white/35 to-transparent opacity-70" aria-hidden />
                   <Mail className="h-4 w-4 relative" />
                   <span className="relative">Subscribe</span>
-                </Link>
+                </a>
               </Button>
             </div>
           </div>
@@ -249,6 +204,7 @@ export default function Blog() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search articles, topics, frameworks…"
                   className="pl-11 pr-11 h-12 bg-white/[0.06] border-white/15 text-white placeholder:text-white/55 focus-visible:ring-de-accent/40 focus-visible:border-de-accent/40 rounded-full"
+                  aria-label="Search the Journal"
                   data-testid="input-blog-search"
                 />
                 {query && (
@@ -266,7 +222,7 @@ export default function Blog() {
         )}
       </section>
 
-      <div className="pt-12 md:pt-16">
+      <div className="journal-feed pt-12 md:pt-16">
         <div className={`${containerClass} pb-16 md:pb-20`}>
           {/* Breadcrumb + page title */}
           <nav aria-label="Breadcrumb" className="mb-2">
@@ -307,9 +263,9 @@ export default function Blog() {
           </nav>
           <div className="flex items-end justify-between gap-4 mb-10 flex-wrap">
             <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
-              {pageTitle}
+              {showLead ? "Latest articles" : pageTitle}
             </h2>
-            <span className="text-sm text-white/55">
+            <span className="text-sm text-white/55" role="status">
               {filtered.length} {filtered.length === 1 ? "article" : "articles"}
               {query && (
                 <>
@@ -361,7 +317,7 @@ export default function Blog() {
                     src={lead.image}
                     alt=""
                     decoding="async"
-                    fetchPriority="high"
+                    {...({ fetchpriority: "high" } as Record<string, string>)}
                     width={960}
                     height={540}
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none"
@@ -381,6 +337,7 @@ export default function Blog() {
                     <span className="inline-flex items-center gap-1.5">
                       <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                       {new Date(lead.date).toLocaleDateString("en-US", {
+                        timeZone: "UTC",
                         month: "long",
                         day: "numeric",
                         year: "numeric",
@@ -403,63 +360,26 @@ export default function Blog() {
             </Link>
           )}
 
-          {/* Magazine grid — equal cards, dense */}
           {rest.length > 0 && (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-7">
-              {rest.map((post) => (
-                <Link
-                  href={post.href}
-                  key={post.slug}
-                  className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
-                >
-                  <Card
-                    className="h-full overflow-hidden border-white/10 bg-white/[0.02] group-hover:border-de-accent/40 transition-colors cursor-pointer flex flex-col"
-                    data-testid={`card-post-${post.slug}`}
-                  >
-                    <div className="relative aspect-[16/9] overflow-hidden">
-                      <img
-                        src={post.image}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        width={500}
-                        height={281}
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/70 via-transparent to-transparent" />
-                      <div className="absolute top-3 left-3">
-                        <Badge className="bg-black/60 text-white border-white/15 backdrop-blur uppercase text-xs tracking-wider font-semibold">
-                          {post.category}
-                        </Badge>
-                      </div>
+            <ol className="journal-index" aria-label="Journal articles">
+              {rest.map(post => (
+                <li key={post.slug}>
+                  <Link href={post.href} data-testid={`card-post-${post.slug}`}>
+                    <div className="journal-entry-meta">
+                      <time dateTime={post.date}>
+                        {new Date(post.date).toLocaleDateString("en-US", {
+                          month: "short", day: "numeric", year: "numeric", timeZone: "UTC"
+                        })}
+                      </time>
+                      <span>{post.readTime}</span>
                     </div>
-                    <CardContent className="p-6 flex flex-col flex-1">
-                      <h3 className="text-lg md:text-xl font-bold text-white mb-3 leading-snug group-hover:text-de-accent-ink transition-colors line-clamp-3">
-                        {post.title}
-                      </h3>
-                      <p className="text-white/65 text-sm mb-5 line-clamp-3 flex-1 leading-relaxed">
-                        {post.excerpt}
-                      </p>
-                      <div className="flex items-center gap-3 text-xs text-white/65 pt-4 border-t border-white/10">
-                        <span className="inline-flex items-center gap-1">
-                          <Calendar className="h-3 w-3" aria-hidden="true" />
-                          {new Date(post.date).toLocaleDateString("en-US", {
-                            month: "long",
-                            day: "numeric",
-                            year: "numeric",
-                          })}
-                        </span>
-                        <span aria-hidden="true" className="text-white/25">/</span>
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3 w-3" aria-hidden="true" />
-                          {post.readTime}
-                        </span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
+                    <h3>{post.title}</h3>
+                    <span className="journal-topic">{post.category}</span>
+                    <ArrowRight aria-hidden="true" size={21} />
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ol>
           )}
 
           {/* Ebook spotlight — editorial bottom feature */}

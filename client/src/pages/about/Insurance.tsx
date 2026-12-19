@@ -3,22 +3,22 @@ import GenericServicePage from "@/pages/GenericServicePage";
 export default function Insurance() {
   return (
     <GenericServicePage
-      title="Insurance-Aligned Security & Compliance"
-      subtitle="Meet your cyber insurance carrier requirements"
-      description="Digerati Experts builds your security posture to meet cyber insurance requirements. We help you satisfy carrier mandates, reduce premiums through better security controls, and maintain the documentation needed for claims."
+      title="Prepare for cyber insurance renewal"
+      subtitle="Start with your carrier’s questionnaire. Check which answers you can back up with records."
+      description="We compare your carrier’s questions with your security controls and gather records to support your answers. Your insurer decides coverage and premiums."
       canonical="/about/insurance"
       features={[
         { title: "Insurance Control Alignment", description: "Security controls mapped to carrier requirements and underwriting criteria" },
         { title: "Documentation for Claims", description: "Comprehensive incident documentation and forensic evidence for claim support" },
         { title: "Risk Assessment Support", description: "Annual risk assessments aligned to insurance carrier questionnaires" },
-        { title: "Incident Response Planning", description: "IR procedures that satisfy carrier notification and response requirements" },
+        { title: "Incident Response Planning", description: "Record who contacts the insurer, what the carrier needs and when to call" },
         { title: "Evidence of Controls", description: "Documented proof of security controls for insurance underwriting reviews" },
-        { title: "Premium Justification", description: "Data and reports to justify security investments and lower premiums" }
+        { title: "Coverage review", description: "A record of changes to your security controls since the last renewal" }
       ]}
       benefits={[
-        "Meet all cyber insurance underwriting requirements",
-        "Potential premium reductions through better security posture",
-        "Faster claim processing with documented evidence",
+        "Identify missing underwriting evidence",
+        "Document security improvements for renewal",
+        "Keep records available for claims",
         "Better incident response aligned to carrier expectations",
         "Continuous compliance monitoring for insurance requirements",
         "Strategic security decisions that reduce insurance risk"

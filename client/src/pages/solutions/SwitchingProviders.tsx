@@ -1,9 +1,9 @@
+import { TransferChecklist } from "./ServiceTools";
 import { BadgeCheck, FileText, KeyRound, ScrollText } from "lucide-react";
 import { PageTemplate } from "@/components/PageTemplate";
 import {
   Chapter,
   ChapterHeader,
-  CheckList,
   ClosingCta,
   Container,
   FaqChapter,
@@ -119,8 +119,8 @@ export default function SwitchingProviders() {
     <PageTemplate
       layout="chapters"
       eyebrow="Solutions · Switching providers"
-      title="Switching IT providers, minus the drama"
-      subtitle="Unhappy with your current IT? Here's what to get back first, how a switch works, and the promises we put in writing so you're never stuck with us either."
+      title="Switching IT providers"
+      subtitle="Before you give notice, check who controls your accounts, backups and renewal dates. Use the six checks below to prepare for a handover."
       breadcrumbs={[{ label: "Solutions", href: "/solutions" }, { label: "Switching IT providers" }]}
       actions={
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -136,18 +136,18 @@ export default function SwitchingProviders() {
           <ChapterHeader
             tone="paper"
             eyebrow="Before you switch"
-            title="Make sure you own these"
-            lede="Whoever runs your IT next, these should be in your hands, not your provider's. Start collecting them now."
+            title="What do you control today?"
+            lede="Identify missing records early so you have time to recover them before the changeover."
           />
           <div className="mt-10">
-            <CheckList tone="paper" items={OWN_THIS} />
+            <TransferChecklist items={OWN_THIS} />
           </div>
         </Container>
       </Chapter>
 
       <Chapter tone="well">
         <Container>
-          <ChapterHeader tone="well" eyebrow="How it works" title="Four steps from fed up to sorted" />
+          <ChapterHeader tone="well" eyebrow="How it works" title="How the handover works" />
           <div className="mt-12">
             <StepRail tone="well" steps={STEPS} />
           </div>
@@ -158,9 +158,9 @@ export default function SwitchingProviders() {
         <Container>
           <ChapterHeader
             tone="surface"
-            eyebrow="Risk reversal"
-            title="No hostage-taking. It's in writing."
-            lede="Each of these is a page you can read today, not a promise on a sales call."
+            eyebrow="Terms and commitments"
+            title="Read the terms before you switch"
+            lede="Check the scope, exclusions and exit terms in the documents below."
           />
           <div className="mt-10">
             <FeatureGrid tone="surface" columns={2} items={PROMISES} />

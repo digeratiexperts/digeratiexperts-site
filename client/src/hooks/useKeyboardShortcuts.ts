@@ -18,9 +18,9 @@ export const useKeyboardShortcuts = (shortcuts: ShortcutConfig[]) => {
       if (!event.key) continue;
       const keyMatch = event.key.toLowerCase() === shortcut.key.toLowerCase();
 
-      if (keyMatch && ctrlMatch && altMatch && shiftMatch) {
+      if (!event.defaultPrevented && keyMatch && ctrlMatch && altMatch && shiftMatch) {
         const target = event.target as HTMLElement;
-        const isInput = target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable;
+        const isInput = target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.closest('[role="dialog"],dialog[open]') || target.isContentEditable;
         
         if (!isInput) {
           event.preventDefault();
@@ -53,7 +53,9 @@ export const useGlobalShortcuts = () => {
       key: "/",
       action: () => {
         const searchInput = document.querySelector('input[type="search"], input[placeholder*="Search"]') as HTMLInputElement;
-        if (searchInput) searchInput.focus();
+        if (searchInput?.getClientRects().length) searchInput.focus();
+        else Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid="site-search-trigger"]'))
+          .find(button => button.getClientRects().length)?.click();
       },
       description: "Focus search"
     }

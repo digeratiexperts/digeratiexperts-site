@@ -4,13 +4,10 @@ import { PageTemplate } from "@/components/PageTemplate";
 import {
   Chapter,
   Container,
-  ClosingCta,
   HeroActions,
   buttonSecondary,
-  Eyebrow,
 } from "@/components/site/chapters";
 import { useSEO } from "@/hooks/useSEO";
-import { CTA } from "@/lib/ctaCopy";
 import { COMPANY, PRIMARY_PHONE, hasPublicPhone } from "@/data/companyContact";
 import { PhoneLink } from "@/components/PhoneLink";
 
@@ -31,9 +28,8 @@ export default function ThankYouSuccess() {
   return (
     <PageTemplate
       layout="chapters"
-      eyebrow="Submitted"
-      title="Thank You"
-      subtitle="Your form has been successfully submitted. Our team will review it and get back to you shortly."
+      title="Thank you."
+      subtitle="We received your message. Our team will review it and get back to you."
       breadcrumbs={[{ label: "Contact", href: "/contact" }, { label: "Thank You" }]}
       showBackButton={false}
     >
@@ -44,21 +40,17 @@ export default function ThankYouSuccess() {
         Your form has been successfully submitted. Our team will review it and get back to you shortly.
       </p>
 
-      <Chapter tone="paper" seam={false}>
+      <Chapter tone="paper" seam={false} pattern="none" className="action-thanks">
         <Container>
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
             <section className="lg:col-span-6">
-              <Eyebrow tone="paper" className="mb-4">
-                What happens next
-              </Eyebrow>
               <h2 className="font-heading text-3xl font-semibold leading-tight tracking-[-0.02em] text-[#1A1228] md:text-4xl">
-                Here&apos;s What You Can Do Next
+                What happens next?
               </h2>
               <div className="mt-6 max-w-[60ch] space-y-3 text-lg leading-relaxed text-[#3A3448]">
-                <p>Book a private session with our cybersecurity consultant.</p>
-                <p>Identify how you can better protect your business from cyber threats.</p>
+                <p>We’ll ask about your team, the systems you use and what has been difficult to manage.</p>
                 <p>
-                  We will confirm the assessment’s{" "}
+                  If you decide to request an assessment, we’ll confirm its{" "}
                   <strong className="text-de-magenta-paper-ink">scope, deliverables and fees</strong> before work begins.
                 </p>
               </div>
@@ -66,9 +58,9 @@ export default function ThankYouSuccess() {
 
             <section className="lg:col-span-6">
               <div className="rounded-xl border border-[var(--de-paper-hairline)] bg-white p-6 md:p-8">
-                <h3 className="font-heading text-xl font-semibold text-[#1A1228]">Schedule Your Consultation</h3>
+                <h3 className="font-heading text-xl font-semibold text-[#1A1228]">Prefer to choose a time?</h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#3A3448]">
-                  Thank you for your interest. Click below to book a time that works for you.
+                  Schedule a free call with a cybersecurity consultant.
                   {hasPublicPhone() && (
                     <>
                       <br />
@@ -82,11 +74,11 @@ export default function ThankYouSuccess() {
                 <ul className="my-6 space-y-3 border-y border-[var(--de-paper-hairline)] py-5 text-sm text-[#1A1228]">
                   <li className="flex items-center gap-3">
                     <Clock className="h-4 w-4 text-de-magenta-paper-ink" aria-hidden="true" />
-                    30 Minutes
+                    30 minutes
                   </li>
                   <li className="flex items-center gap-3">
                     <Video className="h-4 w-4 text-de-magenta-paper-ink" aria-hidden="true" />
-                    Video Conference or Phone Call
+                    Video or phone call
                   </li>
                   <li className="flex items-center gap-3">
                     <MapPin className="h-4 w-4 text-de-magenta-paper-ink" aria-hidden="true" />
@@ -96,11 +88,13 @@ export default function ThankYouSuccess() {
 
                 <HeroActions
                   tone="paper"
-                  primary={{ label: CTA.primary, href: "/book", testId: "button-book-consultation" }}
+                  primary={{ label: "Choose a time", href: "/book", testId: "button-book-consultation" }}
                 />
 
-                <p className="mb-3 mt-8 text-sm text-black/60">Already have an appointment? Add it to your calendar:</p>
-                <div className="flex flex-wrap gap-3">
+                <details className="action-calendar">
+                  <summary>Already have an appointment?</summary>
+                  <p>Use the details in your appointment email to add it to your calendar.</p>
+                  <div className="flex flex-wrap gap-3">
                   {calendars.map((c) => (
                     <a key={c.testId} href={c.href} className={buttonSecondary("paper")} data-testid={c.testId}>
                       {c.icon === "google" ? (
@@ -111,7 +105,8 @@ export default function ThankYouSuccess() {
                       {c.label}
                     </a>
                   ))}
-                </div>
+                  </div>
+                </details>
               </div>
             </section>
           </div>
@@ -154,12 +149,7 @@ export default function ThankYouSuccess() {
         </Container>
       </Chapter>
 
-      <ClosingCta
-        tone="surface"
-        title="Book your Cyber Risk Assessment"
-        lede="Pick a time. We review identity, endpoints, email, backups, and operating reality — then recommend a fit."
-        primary={{ label: CTA.primary, href: "/book", testId: "button-thank-you-assessment" }}
-      />
+
     </PageTemplate>
   );
 }

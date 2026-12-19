@@ -1,14 +1,14 @@
 import { estimateMonthly, pricing, type PricingTierKey } from "@/data/pricing";
-import { PageTemplate } from "@/components/PageTemplate";
-import { Chapter, ClosingCta, Container, cardPaper } from "@/components/site/chapters";
+import { ResourceFrame } from "./ResourceFrame";
+import { Container } from "@/components/site/chapters";
 import { CTA } from "@/lib/ctaCopy";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ArrowRight, Plus, Minus, DollarSign, Clock } from "lucide-react";
+import { Plus, Minus, DollarSign, Clock } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
 
 const industryMultipliers: Record<string, { name: string; multiplier: number }> = {
@@ -58,12 +58,20 @@ export default function DowntimeCalculator() {
   const [showServiceResults, setShowServiceResults] = useState(false);
   const [serviceResult, setServiceResult] = useState({ monthly: 0, quarterly: 0, annual: 0 });
 
+  useEffect(() => { setShowDowntimeResults(false); }, [employees, hourlyWage, downtimeHours, industry, incidentsPerYear, rpoHours, rtoHours]);
+  useEffect(() => { setShowServiceResults(false); }, [servicePackage, serviceEmployees]);
+  const payable = (...values: string[]) => values.every(v => v.trim() !== "" && Number.isFinite(+v) && +v >= 0);
+  const validOutage = payable(employees, hourlyWage, downtimeHours, incidentsPerYear, rtoHours, rpoHours)
+    && Number.isSafeInteger(+employees) && Number.isSafeInteger(+incidentsPerYear) && +employees > 0
+    && Number.isFinite(+employees * +hourlyWage * +downtimeHours * 2.5 * Math.max(1, +incidentsPerYear));
+  const validService = Number.isSafeInteger(+serviceEmployees) && +serviceEmployees > 0;
+
   const calculateDowntime = () => {
     const emp = parseFloat(employees) || 0;
     const wage = parseFloat(hourlyWage) || 0;
     const hours = parseFloat(downtimeHours) || 0;
     const multiplier = industryMultipliers[industry]?.multiplier || 1.6;
-    const incidents = parseFloat(incidentsPerYear) || 4;
+    const incidents = Number(incidentsPerYear);
 
     const perIncident = emp * wage * hours * multiplier;
     const annual = perIncident * incidents;
@@ -98,7 +106,7 @@ export default function DowntimeCalculator() {
     }
   };
 
-  const labelClass = "mb-2 block text-xs font-semibold uppercase tracking-wide text-[#1A1228]";
+  const labelClass = "mb-2 block text-base font-semibold text-[#1A1228]";
   const fieldClass =
     "h-14 border border-[var(--de-paper-hairline)] bg-white text-[#1A1228] placeholder:text-[#6B6478] hover:border-[#A30E52] focus-visible:border-[#A30E52] focus-visible:ring-2 focus-visible:ring-[#ec4899] transition-colors";
   const smallFieldClass = fieldClass.replace("h-14", "h-12");
@@ -106,27 +114,20 @@ export default function DowntimeCalculator() {
   const selectItemClass = "text-[#1A1228] focus:bg-[#D3126A]/10 focus:text-[#1A1228]";
   const money = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const tabClass = (on: boolean) =>
-    `flex min-h-14 flex-1 items-center justify-center gap-2 border-b-2 px-4 py-4 text-sm font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#ec4899] ${
+    `flex min-h-14 flex-1 items-center justify-center gap-2 border-b-2 px-4 py-4 text-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#ec4899] ${
       on
         ? 'border-b-[#A30E52] bg-[#D3126A]/[0.06] text-de-magenta-paper-ink'
         : 'border-b-transparent text-[#4A445A] hover:bg-black/[0.03] hover:text-[#1A1228]'
     }`;
   const resultPanel = "relative overflow-hidden rounded-xl border border-[#D3126A]/25 bg-[#151217] p-6 md:p-8";
   const resultLabel = "mb-2 text-xs font-bold uppercase tracking-wider text-white/65";
-  const resultNum = "font-mono font-extrabold text-[#f0187a]";
+  const resultNum = "font-semibold text-de-magenta-ink";
 
   return (
-    <PageTemplate
-      title="IT Cost Calculators"
-      eyebrow="Business Impact Calculator"
-      subtitle="Understand the true cost of IT downtime and get accurate service estimates for your business."
-      breadcrumbs={[{ label: "Resources", href: "/resources" }, { label: "Downtime Calculator" }]}
-      layout="chapters"
-    >
-      <Chapter tone="paper" seam={false}>
-        <Container>
-          <div className="mx-auto max-w-4xl">
-            <div className={`${cardPaper} overflow-hidden`}>
+    <ResourceFrame page="Cost calculators">
+      <Container>
+        <div className="resource-calc">
+          <h1>IT cost calculators</h1>
               <div className="flex border-b border-[var(--de-paper-hairline)]">
                 <button
                   type="button"
@@ -150,14 +151,15 @@ export default function DowntimeCalculator() {
                 </button>
               </div>
 
-              <div className="p-6 md:p-10">
+              <div className="calc-workbench">
                 {activeTab === 'downtime' && (
-                  <div className="animate-in fade-in duration-300 motion-reduce:animate-none">
+                  <div className="calc-steps">
+                    <div className="calc-fields">
                     <h2 className="mb-3 font-heading text-2xl font-semibold text-[#1A1228] md:text-3xl">
-                      What's Downtime Really Costing You?
+                      Model an outage
                     </h2>
                     <p className="mb-8 max-w-[60ch] text-base leading-relaxed text-[#3A3448]">
-                      Calculate the true cost of IT downtime for your business with industry-specific multipliers and RTO/RPO factors.
+                      Adjust the number of affected people and lost hours. Each industry uses a different cost multiplier.
                     </p>
 
                     <div className="mb-6">
@@ -193,11 +195,12 @@ export default function DowntimeCalculator() {
                     </div>
 
                     <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
-                      <CollapsibleTrigger className="mb-6 flex min-h-14 w-full items-center justify-between rounded-lg border border-[var(--de-paper-hairline)] bg-[var(--de-paper)] px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-[#1A1228] transition-colors hover:border-[#A30E52] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899]" data-testid="toggle-advanced-options">
-                        <span>Advanced Options (RTO/RPO & Annual Impact)</span>
+                      <CollapsibleTrigger className="mb-6 flex min-h-14 w-full items-center justify-between rounded-lg border border-[var(--de-paper-hairline)] bg-[var(--de-paper)] px-5 py-4 text-left text-base font-semibold text-[#1A1228] transition-colors hover:border-[#A30E52] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899]" data-testid="toggle-advanced-options">
+                        <span>Recovery targets and annual frequency</span>
                         {advancedOpen ? <Minus className="h-5 w-5 text-[#A30E52]" aria-hidden="true" /> : <Plus className="h-5 w-5 text-[#A30E52]" aria-hidden="true" />}
                       </CollapsibleTrigger>
                       <CollapsibleContent className="mb-6">
+                        <p className="mb-3">The recovery targets are for planning. Only the number of incidents changes the annual estimate.</p>
                         <div className="space-y-4 rounded-lg border border-[var(--de-paper-hairline)] bg-[var(--de-paper)] p-5 md:p-6">
                           <div className="grid gap-4 md:grid-cols-2">
                             <div>
@@ -218,18 +221,31 @@ export default function DowntimeCalculator() {
                     </Collapsible>
 
                     <Button
+                      disabled={!validOutage}
                       onClick={calculateDowntime}
-                      className="h-14 w-full bg-[#D3126A] text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#b80f5c]"
+                      className="h-14 w-full bg-[#D3126A] text-base font-bold text-white transition-colors hover:bg-[#b80f5c]"
                       data-testid="button-calculate-downtime"
                     >
-                      Calculate Cost <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
+                      Calculate cost
                     </Button>
 
-                    <div aria-live="polite">
+                    {!validOutage && <p role="alert">Use at least one employee, whole incident counts and nonnegative amounts and hours.</p>}
+                    </div>
+                    <div aria-live="polite" className="calc-output">
+                      {!showDowntimeResults && <div className="calc-assumptions">
+                        <h3>Cost per incident</h3>
+                        <p>People affected × hourly wage × hours lost × industry multiplier</p>
+                        <dl>
+                          <div><dt>Lost staff hours</dt><dd>{validOutage ? (+employees * +downtimeHours).toLocaleString("en-US") : "—"}</dd></div>
+                          <div><dt>Cost multiplier</dt><dd>{industryMultipliers[industry].multiplier}×</dd></div>
+                          <div><dt>Incidents per year</dt><dd>{validOutage ? incidentsPerYear : "—"}</dd></div>
+                        </dl>
+                        <p>Calculate cost to see both the incident estimate and the annual total.</p>
+                      </div>}
                       {showDowntimeResults && (
-                        <div className={`mt-8 ${resultPanel} animate-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none`}>
+                        <div className={`${resultPanel} animate-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none`}>
                           <div className="absolute inset-x-0 top-0 h-0.5 bg-[#D3126A]" aria-hidden="true" />
-                          <div className="mb-6 grid gap-8 md:grid-cols-2">
+                          <div className="mb-6 grid gap-8">
                             <div>
                               <p className={resultLabel}>Per-Incident Cost</p>
                               <p className={`${resultNum} text-3xl md:text-4xl`} data-testid="result-per-incident">
@@ -254,9 +270,10 @@ export default function DowntimeCalculator() {
                 )}
 
                 {activeTab === 'service' && (
-                  <div className="animate-in fade-in duration-300 motion-reduce:animate-none">
+                  <div className="calc-steps">
+                    <div className="calc-fields">
                     <h2 className="mb-3 font-heading text-2xl font-semibold text-[#1A1228] md:text-3xl">
-                      Estimate Your Service Investment
+                      Estimate monthly service
                     </h2>
                     <p className="mb-8 max-w-[60ch] text-base leading-relaxed text-[#3A3448]">
                       Estimate from published per-user rates and monthly minimums. Final pricing is confirmed after assessment.
@@ -288,16 +305,28 @@ export default function DowntimeCalculator() {
                     </p>
 
                     <Button
+                      disabled={!validService}
                       onClick={calculateService}
-                      className="h-14 w-full bg-[#D3126A] text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#b80f5c]"
+                      className="h-14 w-full bg-[#D3126A] text-base font-bold text-white transition-colors hover:bg-[#b80f5c]"
                       data-testid="button-calculate-service"
                     >
-                      Calculate Cost <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
+                      Calculate cost
                     </Button>
 
-                    <div aria-live="polite">
+                    {!validService && <p role="alert">Enter a whole number of employees greater than zero.</p>}
+                    </div>
+                    <div aria-live="polite" className="calc-output">
+                      {!showServiceResults && <div className="calc-assumptions">
+                        <h3>{servicePackages[servicePackage].name}</h3>
+                        <p>Base rates for one site</p>
+                        <dl>
+                          <div><dt>Per user each month</dt><dd>${money(pricing[servicePackage].user)}</dd></div>
+                          <div><dt>Monthly minimum</dt><dd>${money(pricing[servicePackage].monthlyMin)}</dd></div>
+                        </dl>
+                        <p>Calculate cost to compare monthly, quarterly and annual estimates.</p>
+                      </div>}
                       {showServiceResults && (
-                        <div className={`mt-8 ${resultPanel} animate-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none`}>
+                        <div className={`${resultPanel} animate-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none`}>
                           <div className="absolute inset-x-0 top-0 h-0.5 bg-[#D3126A]" aria-hidden="true" />
                           <div className="space-y-6">
                             <div>
@@ -306,7 +335,7 @@ export default function DowntimeCalculator() {
                                 ${money(serviceResult.monthly)}
                               </p>
                             </div>
-                            <div className="grid gap-6 border-t border-white/10 pt-6 md:grid-cols-2">
+                            <div className="grid gap-6 border-t border-white/10 pt-6">
                               <div>
                                 <p className={resultLabel}>Quarterly (3 × monthly)</p>
                                 <p className="font-mono text-2xl font-bold text-emerald-300" data-testid="result-quarterly">
@@ -330,17 +359,9 @@ export default function DowntimeCalculator() {
                   </div>
                 )}
               </div>
-            </div>
-          </div>
-        </Container>
-      </Chapter>
-
-      <ClosingCta
-        tone="surface"
-        title="Ready to confirm the real number?"
-        lede="This calculator is an estimate. A Cyber Risk Assessment confirms users, sites, backup, and the monthly floor that actually applies."
-        primary={{ label: CTA.primary, href: "/book", testId: "button-conversion-assessment" }}
-      />
-    </PageTemplate>
+          <p className="resource-ask">An assessment confirms users, sites, backup and minimums. <a href="/book" data-testid="button-conversion-assessment">{CTA.primary}</a></p>
+        </div>
+      </Container>
+    </ResourceFrame>
   );
 }

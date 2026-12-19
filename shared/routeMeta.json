@@ -1,7 +1,7 @@
 {
   "/": {
     "title": "Managed IT Services & Cybersecurity in Arizona | Digerati Experts",
-    "description": "Arizona MSP/MSSP. Cybersecurity-first managed IT, emergency incident response for active clients, as stated in your signed agreement, and a Cyber Risk Assessment that matches the operating model to your environment.",
+    "description": "Chandler-based managed IT, cybersecurity and independent Cyber Risk Assessments for Arizona businesses.",
     "canonical": "/",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -21,8 +21,8 @@
     "ogImage": "https://digeratiexperts.com/og-image.png"
   },
   "/about/compliance": {
-    "title": "Audit-Ready Compliance Documentation | Digerati Experts",
-    "description": "Digerati Experts provides comprehensive compliance documentation that helps you pass audits and meet regulatory requirements. Our documented evidence trails, control mapping, and audit packets are ready when you need them.",
+    "title": "Evidence for your next audit | Digerati Experts",
+    "description": "We match each requirement to a dated record, identify missing evidence and prepare a packet your auditor can review. Your auditor makes the final determination.",
     "canonical": "/about/compliance",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -56,8 +56,8 @@
     "ogImage": "https://digeratiexperts.com/og-image.png"
   },
   "/book": {
-    "title": "Get My Cyber Risk Assessment | Digerati Experts",
-    "description": "Book a Cyber Risk Assessment conversation with Digerati Experts. We review your Arizona environment and recommend a fit — no obligation.",
+    "title": "Book a Free 30-Minute IT Consultation | Digerati Experts",
+    "description": "Talk to Digerati Experts about your IT needs, compare plans and decide whether a Cyber Risk Assessment makes sense for your business.",
     "canonical": "/book",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -162,52 +162,52 @@
   },
   "/help-desk": {
     "title": "IT Help Desk for Arizona Businesses | Digerati Experts",
-    "description": "Paid, on-request IT support from Digerati Experts for businesses without a managed plan and for work a plan doesn't cover. Open a ticket, join a secure remote session, get it fixed.",
+    "description": "Paid, on-request IT support from Digerati Experts for businesses without a managed plan and for work a plan doesn't cover. Open a ticket or arrange a remote session.",
     "canonical": "/help-desk",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
   },
   "/industries/accounting-finance": {
     "title": "IT & Cybersecurity for Accounting Firms | Digerati Experts",
-    "description": "Managed IT and security for Arizona accounting and finance firms — stop BEC, protect tax season systems, and meet cyber-insurance expectations.",
+    "description": "Protect tax records and client portals. Keep workstations, file transfers and backups ready for filing season.",
     "canonical": "/industries/accounting-finance",
     "robots": "index, follow",
-    "ogImage": "https://digeratiexperts.com/og-image.png"
+    "ogImage": "https://digeratiexperts.com/de-studio/sector-accounting.webp"
   },
   "/industries/animal-hospitals": {
     "title": "IT & Cybersecurity for Veterinary Practices | Digerati Experts",
-    "description": "Managed IT and cybersecurity for Arizona animal hospitals — protect PIMS, imaging, and client records without building an internal IT team.",
+    "description": "Keep the front desk, treatment rooms and imaging systems connected. Give rotating staff the right access to practice records.",
     "canonical": "/industries/animal-hospitals",
     "robots": "index, follow",
-    "ogImage": "https://digeratiexperts.com/og-image.png"
+    "ogImage": "https://digeratiexperts.com/de-studio/sector-veterinary.webp"
   },
   "/industries/healthcare": {
     "title": "Healthcare IT & HIPAA Security | Arizona Practices | Digerati Experts",
-    "description": "Keep patient data protected without becoming a HIPAA expert. Arizona-based IT, cybersecurity, and compliance support for medical and dental practices — start with a scoped risk assessment.",
+    "description": "Give staff the access they need at check-in, in exam rooms and at billing. Plan how to keep seeing patients during an outage.",
     "canonical": "/industries/healthcare",
     "robots": "index, follow",
-    "ogImage": "https://digeratiexperts.com/og-image.png"
+    "ogImage": "https://digeratiexperts.com/de-studio/sector-healthcare.webp"
   },
   "/industries/law-firms": {
     "title": "IT & Cybersecurity for Law Firms | Digerati Experts",
-    "description": "Secure IT for Arizona law firms — protect client privilege, stop ransomware and wire fraud, and stay aligned with ABA cybersecurity expectations.",
+    "description": "Keep client files private, check wire instructions and give attorneys secure access to casework in court and at the office.",
     "canonical": "/industries/law-firms",
     "robots": "index, follow",
-    "ogImage": "https://digeratiexperts.com/og-image.png"
+    "ogImage": "https://digeratiexperts.com/de-studio/sector-law.webp"
   },
   "/industries/nonprofits": {
     "title": "IT & Cybersecurity for Nonprofits | Digerati Experts",
-    "description": "Affordable managed IT and security for Arizona nonprofits — protect donor data, grant systems, and board confidence.",
+    "description": "Make onboarding and offboarding easier for staff and volunteers while protecting donor records and keeping costs visible.",
     "canonical": "/industries/nonprofits",
     "robots": "index, follow",
-    "ogImage": "https://digeratiexperts.com/og-image.png"
+    "ogImage": "https://digeratiexperts.com/de-studio/sector-nonprofits.webp"
   },
   "/industries/real-estate": {
     "title": "IT & Cybersecurity for Real Estate | Digerati Experts",
-    "description": "Protect Arizona brokerages from wire fraud and BEC with managed email security, MFA, and accountable IT support.",
+    "description": "Secure listing access and shared documents, and verify changes to payment instructions before closing.",
     "canonical": "/industries/real-estate",
     "robots": "index, follow",
-    "ogImage": "https://digeratiexperts.com/og-image.png"
+    "ogImage": "https://digeratiexperts.com/de-studio/sector-property.webp"
   },
   "/legal/privacy-policy": {
     "title": "Privacy Policy | Digerati Experts",
@@ -448,8 +448,8 @@
     "ogImage": "https://digeratiexperts.com/og-image.png"
   },
   "/resources/case-studies": {
-    "title": "Client Case Studies | Digerati Experts",
-    "description": "Arizona client case studies from Digerati Experts — challenge, approach, and outcome by industry.",
+    "title": "Worked Examples for Arizona Businesses | Digerati Experts",
+    "description": "Walk through three fictional scenarios involving a settlement wire, a scheduling outage and a seasonal employee’s last day.",
     "canonical": "/resources/case-studies",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -596,7 +596,7 @@
   },
   "/services/ucaas": {
     "title": "Business Phone Systems | UCaaS Voice & Meetings | Digerati Experts",
-    "description": "We design, secure, and run your business phone system and meeting stack so it actually supports the business. E911 compliance, call routing, retention policies, and emergency support for the phone system.",
+    "description": "See how DE manages phone numbers, call routing, emergency location records and video meetings. Compare one-time setup and ongoing service.",
     "canonical": "/services/ucaas",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -610,7 +610,7 @@
   },
   "/solutions/backup-disaster-recovery": {
     "title": "Backup & Disaster Recovery (BCDR) | Digerati Experts",
-    "description": "Recover in hours, not days. BCDR with documented RPO/RTO targets, scheduled restore testing, and DR runbooks. Your business comes back up on a timeline you define.",
+    "description": "Plan recovery times and data loss limits, schedule restore tests and document recovery steps.",
     "canonical": "/solutions/backup-disaster-recovery",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -659,7 +659,7 @@
   },
   "/solutions/managed-workplace": {
     "title": "Managed Workplace - Identity, Devices & Apps Management | Digerati Experts",
-    "description": "We manage identity, devices, email, and app access so your staff stays productive and your business stays protected. New hires ready in 1 day.",
+    "description": "We manage identity, devices, email, and app access so your staff stays productive and your business stays protected. Access planned before day one.",
     "canonical": "/solutions/managed-workplace",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
@@ -715,7 +715,7 @@
   },
   "/solutions/standalone-services": {
     "title": "Standalone IT & Cybersecurity Solutions | Digerati Experts",
-    "description": "Buy a preconfigured Digerati Experts technology or cybersecurity solution without enrolling in a traditional managed IT program. Choose self-install, remote implementation help, or on-site support where available.",
+    "description": "Get equipment, setup or a specific IT service while keeping your current provider. Review setup options and request a quote.",
     "canonical": "/solutions/standalone-services",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
