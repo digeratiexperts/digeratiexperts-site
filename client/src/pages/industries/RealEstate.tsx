@@ -1,3 +1,4 @@
+import { industryStories } from "./industryStories";
 import { IndustryPage, type Sector } from "./IndustryPage";
 
 const sector: Sector = {
@@ -9,8 +10,9 @@ const sector: Sector = {
   heroTest: "button-hero-real-estate",
   finalTest: "button-schedule-real-estate",
   id: "property",
-  scenario: "The buyer gets a second closing link.",
-  situation: "An agent hears that a buyer received a new link for uploading an ID and receiving wire instructions. It arrived shortly after the final walkthrough. See how the brokerage could handle it.",
+  story: industryStories["real-estate"],
+  scenario: "Which portal did escrow send?",
+  situation: "The transaction coordinator checks with escrow using a number already in the closing file. The second link is unfamiliar to them, too. The agent needs to reach the buyer before any documents change hands.",
   document: "Closing file review",
   steps: [
     {

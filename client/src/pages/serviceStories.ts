@@ -154,8 +154,8 @@ export const stories: Record<string, ServiceStory> = {
     related: ["Security operations", "/solutions/security-operations", "Explore how recurring exceptions enter an operations review."],
   },
   "professional-services": {
-    headline: "The deadline moves up. A contractor joins.",
-    opener: "A project lead needs outside help on one client engagement. The contractor needs current documents without access to the rest of the firm.",
+    headline: "Which files can the contractor open?",
+    opener: "The project lead shares the working drawings, then checks the contractor’s view. The estimate stays private. When the job ends, the lead confirms the handoff and removes access.",
     record: "Project access record",
     phases: [
       ["Define the boundary", "Confirm the project owner, approved materials, required tools and end date for the engagement.", "Scope · One project workspace"],

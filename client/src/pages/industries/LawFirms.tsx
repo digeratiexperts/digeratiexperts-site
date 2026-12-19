@@ -1,3 +1,4 @@
+import { industryStories } from "./industryStories";
 import { IndustryPage, type Sector } from "./IndustryPage";
 
 const sector: Sector = {
@@ -9,8 +10,9 @@ const sector: Sector = {
   heroTest: "button-hero-law",
   finalTest: "button-schedule-law",
   id: "law",
-  scenario: "The wire instructions changed. Should you send the money?",
-  situation: "A settlement is due this afternoon. An email in a familiar thread asks your bookkeeper to use a different account. Walk through the decision with the people who handle the payment.",
+  story: industryStories["law-firms"],
+  scenario: "Should the bookkeeper release the funds?",
+  situation: "The matter lead calls the recipient using the number in the file. The recipient never requested a change. Follow the decision from the first hold to the partner’s review.",
   document: "Trust account review",
   steps: [
     {

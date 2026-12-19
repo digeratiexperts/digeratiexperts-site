@@ -1,3 +1,4 @@
+import { industryStories } from "./industryStories";
 import { IndustryPage, type Sector } from "./IndustryPage";
 
 const sector: Sector = {
@@ -9,8 +10,9 @@ const sector: Sector = {
   heroTest: "button-hero-nonprofit",
   finalTest: "button-schedule-nonprofit",
   id: "nonprofits",
-  scenario: "The fundraiser is over. Who can still see the guest list?",
-  situation: "A volunteer team ran event check-in. Now the coordinator needs to thank donors, reconcile gifts and wind down temporary access without losing the records the organization needs.",
+  story: industryStories["nonprofits"],
+  scenario: "Which invitations are still open?",
+  situation: "The coordinator needs an attendance record for thank-you notes. Finance needs a separate report to reconcile gifts. Once the teams have their copies, the coordinator checks for open invitations.",
   document: "Event closeout",
   steps: [
     {

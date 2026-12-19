@@ -37,6 +37,7 @@ export type Sector = {
   subtitle: string;
   heroTest: string;
   finalTest: string;
+  story: { headline: string; lead: string };
   scenario: string;
   situation: string;
   document: string;
@@ -70,7 +71,7 @@ function Walkthrough({ sector, current, select }: StepProps) {
           <h2 id="sector-story-title">{sector.scenario}</h2>
           <p className="sector-standfirst">{sector.situation}</p>
         </div>
-        <div className="sector-stages" role="group" aria-label="Example steps">
+        <div className="sector-stages" role="group" aria-label="Scenario steps">
           {sector.steps.map(({ action, owner }, i) => (
             <button type="button" key={action} aria-controls="sector-record" aria-pressed={current === i} onClick={() => select(i)}>
               <span>{i + 1}</span>
@@ -80,7 +81,7 @@ function Walkthrough({ sector, current, select }: StepProps) {
           ))}
         </div>
         <div className="sector-record">
-          <div className="sector-record-head">{sector.document}<span>Example</span></div>
+          <div className="sector-record-head">{sector.document}<span>Step {current + 1} of {sector.steps.length}</span></div>
           <div id="sector-record" aria-live="polite" aria-atomic="true">
             <p className="sector-owner">{stage.owner}</p>
             <h3>{stage.task}</h3>
@@ -255,10 +256,10 @@ const invitationNotes = {
 
 const chapters = {
   law: ["scenario", "services", "checklist", "assessment"],
-  accounting: ["checklist", "scenario", "services", "assessment"],
+  accounting: ["scenario", "checklist", "services", "assessment"],
   healthcare: ["scenario", "checklist", "services", "assessment"],
-  property: ["services", "scenario", "assessment", "checklist"],
-  nonprofits: ["services", "checklist", "scenario", "assessment"],
+  property: ["scenario", "services", "assessment", "checklist"],
+  nonprofits: ["scenario", "services", "checklist", "assessment"],
   veterinary: ["scenario", "services", "assessment", "checklist"],
 } as const;
 

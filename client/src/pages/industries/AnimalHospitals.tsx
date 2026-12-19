@@ -1,3 +1,4 @@
+import { industryStories } from "./industryStories";
 import { IndustryPage, type Sector } from "./IndustryPage";
 
 const sector: Sector = {
@@ -9,8 +10,9 @@ const sector: Sector = {
   heroTest: "button-hero-vet",
   finalTest: "button-schedule-call",
   id: "veterinary",
-  scenario: "The image is ready. The exam room cannot open it.",
-  situation: "A veterinary team can see a new study at the imaging station, but it hasn’t reached the practice system. Walk through a sample handoff between the clinic, its IT contact and the imaging vendor.",
+  story: industryStories["animal-hospitals"],
+  scenario: "Trace the missing study.",
+  situation: "The team checks a sample image at each stop. That gives both software vendors the same starting point and the practice manager one ticket to follow.",
   document: "Imaging support log",
   steps: [
     {

@@ -1,0 +1,64 @@
+/* Price sheet. The desktop columns share the same reading line. Two plans
+   at a time on phones keep the feature name and both values in view. */
+[data-studio-path="/pricing"] .studio-hero:has(.rate-fields) {border:0}
+[data-studio-path="/pricing"] .studio-hero:has(.rate-fields) .studio-interior {
+  padding-block:calc(var(--de-nav-offset) + clamp(1.25rem,3.1vw,3.5rem)) clamp(1.45rem,2.65vw,3rem);
+}
+[data-studio-path="/pricing"] .studio-columns:has(.rate-fields) {align-items:end;gap:1.25rem}
+[data-studio-path="/pricing"] .studio-columns:has(.rate-fields) h1 {max-width:none;font-size:clamp(2.05rem,4.3vw,4.55rem)}
+[data-studio-path="/pricing"] .studio-columns:has(.rate-fields) .studio-summary {max-width:56ch;margin-top:.8rem;font-size:clamp(1rem,1.35vw,1.25rem)}
+[data-studio-path="/pricing"] #monthly-estimate.rate-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;scroll-margin-top:calc(var(--de-nav-offset) + 1.25rem)}
+.rate-fields label {color:var(--studio-ink);font-weight:600;font-size:.95rem}
+[data-studio-path="/pricing"] #monthly-estimate.rate-fields input {margin-top:.4rem;min-height:48px;padding-inline:.8rem;font-size:1.19rem;color:#11111b;background:#fffdfa;border:1px solid #827b77;border-radius:.42rem;box-shadow:none}
+[data-studio-path="/pricing"] #monthly-estimate.rate-fields input[aria-invalid=true] {border-color:#a00049}
+.rate-fields p {grid-column:1/-1;color:#a00049}
+@media(min-width:56rem) {
+  [data-studio-path="/pricing"] .studio-columns:has(.rate-fields) {grid-template-columns:minmax(0,1fr) minmax(18rem,32%);column-gap:5%}
+}
+.rate-comparison {color:var(--studio-ink);background:var(--studio-paper);padding-bottom:clamp(2rem,4vw,4rem)}
+.rate-sheet {width:100%;table-layout:fixed;border-spacing:0;border-collapse:separate;text-align:center;font-size:clamp(.93rem,1.22vw,1.14rem);line-height:1.35;font-variant-numeric:tabular-nums}
+.rate-sheet :is(td,th) {padding:.76rem .65rem;border-bottom:1px solid var(--studio-rule);overflow-wrap:anywhere;vertical-align:middle;text-align:center}
+.rate-sheet th:first-child {text-align:left;width:25%;padding-left:clamp(.3rem,1.65vw,1.5rem);font-weight:550;letter-spacing:-.02em}
+.rate-sheet thead th {padding-block:1rem;background:#14131c;border:0;color:white;font-size:clamp(1.02rem,1.7vw,1.42rem);font-weight:650;letter-spacing:-.035em}
+.rate-sheet thead th:first-child {border-radius:.5rem 0 0 0;font-size:1em}
+.rate-sheet thead th:last-child {border-radius:0 .5rem 0 0}
+.rate-sheet [data-active=true] {background:#f9e1e7}
+.rate-sheet thead [data-active=true],.rate-sheet button[aria-pressed=true]{background:#bb0056;color:white}
+.rate-sheet .rate-total td {font-size:clamp(1.5rem,2.65vw,2.7rem);font-weight:650;line-height:1.18;letter-spacing:-.05em;padding-block:1.14rem}
+.rate-sheet .rate-total th {font-weight:700}
+.rate-sheet .rate-total [data-active=true],.rate-sheet [data-active=true] span:not(.sr-only) {color:#970345}
+.rate-sheet td>span {font-size:inherit}
+.rate-sheet [aria-label="Included"] {border:0;background:none}
+.rate-sheet [aria-label="Included"] svg {width:1.15rem;height:1.15rem;stroke-width:2.5;color:#9d004a}
+.rate-sheet [aria-label="Not included"] {background:#726870;width:.9rem}
+.rate-sheet button {min-height:44px;font-size:.95rem;font-weight:620;border-radius:.42rem;border:1px solid #615961;padding:.5rem .8rem;width:min(100%,9rem)}
+.rate-sheet button[aria-pressed=true] {border-color:#bb0056}
+.rate-sheet button:hover {background:#211d27;color:#fff}
+.rate-notes {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;column-gap:1.4rem;margin-top:.75rem;color:#4b444a;font-size:.96rem}
+.rate-notes a,.rate-detail a {display:inline-flex;align-items:center;gap:.45rem;min-height:44px;color:#9e004a;font-weight:620;text-decoration:underline;text-underline-offset:.27rem}
+.rate-detail {border-block:1px solid #ffffff47;color:white;padding-block:1rem}
+.rate-detail summary {cursor:pointer;line-height:1.4;font-weight:600;font-size:1.14rem;padding-block:.55rem}
+.rate-detail ul {margin:1rem 0 1rem 1.2rem;list-style:disc}
+.rate-detail li {margin-bottom:.5rem}
+.rate-detail a {color:#ff89bb;margin-top:.5rem}
+@media(max-width:47.999rem) {
+  .rate-sheet {font-size:.875rem}
+  .rate-sheet :is(td,th) {padding:.65rem .28rem}
+  .rate-sheet th:first-child {width:33%;padding-left:.3rem}
+  .rate-sheet thead th {padding:.2rem 0;font-size:clamp(.82rem,3.65vw,1.05rem)}
+  .rate-sheet thead th:first-child {padding-left:.5rem}
+  .rate-sheet .rate-total td {font-size:clamp(1.2rem,5.8vw,1.65rem);padding-block:1rem}
+  .rate-switch {display:flex;align-items:center;position:relative}
+  .rate-switch select {display:block;min-height:46px;width:100%;min-width:0;cursor:pointer;font:inherit;letter-spacing:-.04em;appearance:none;background:transparent;color:white;border:0;padding:.45rem 1.1rem .45rem .15rem;text-align:center;text-align-last:center}
+  .rate-switch option {background:white;color:#100f17}
+  .rate-switch svg {position:absolute;right:.21rem;pointer-events:none}
+  .rate-sheet button {font-size:.87rem;padding:.55rem .25rem}
+  .rate-notes {font-size:.9rem}
+  .rate-notes p {margin-top:.4rem}
+}
+@media(max-width:22rem) {
+  .rate-sheet thead th {font-size:.76rem}
+  .rate-sheet th:first-child {width:31%}
+  .rate-switch select {padding-right:.89rem}
+  .rate-switch svg {width:12px;right:.075rem}
+}
