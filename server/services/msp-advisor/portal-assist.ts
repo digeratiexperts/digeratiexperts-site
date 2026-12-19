@@ -1,4 +1,5 @@
 import { getOpenAI } from "../../openaiService";
+import { advisorModel, openAiChatLimits } from "../openai-models";
 import { withOpenAIGuard } from "../openai-config";
 import { assertNoCardData } from "@shared/pciGuard";
 import { DESK_TOPIC_SCOPE_RULE, deskTopicRedirectReply, isOffTopicCompanionRequest } from "@shared/deskTopicScope";
@@ -304,10 +305,10 @@ export async function handlePortalAssistChat(input: PortalAssistInput, today: st
           const client = getOpenAI();
           if (!client) return null;
           const prompt = buildPortalSystemPrompt(input, today, knowledge);
+          const model = advisorModel();
           const result = await client.chat.completions.create({
-            model: process.env.MSP_ADVISOR_MODEL || "gpt-4o",
-            temperature: 0.3,
-            max_tokens: 450,
+            model,
+            ...openAiChatLimits(model, 450, 0.3),
             response_format: { type: "json_object" },
             messages: [
               { role: "system", content: prompt.prefix },
