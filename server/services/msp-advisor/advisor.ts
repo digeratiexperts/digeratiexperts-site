@@ -1,4 +1,5 @@
 import { getOpenAI } from "../../openaiService";
+import { advisorModel, openAiChatLimits } from "../openai-models";
 import { withOpenAIGuard } from "../openai-config";
 import {
   classifyMode,
@@ -104,12 +105,14 @@ async function callModel(system: string, history: Array<{ role: "user" | "assist
       const client = getOpenAI();
       if (!client) return null;
 
+      const model = advisorModel();
+
       const result = await client.chat.completions.create({
-        // Stronger default tier (Joe 2026-08-31: "improve the intelligence").
-        // Env-overridable so cost can be tuned without a deploy.
-        model: process.env.MSP_ADVISOR_MODEL || "gpt-4o",
-        temperature: 0.4,
-        max_tokens: 550,
+        // MSP_ADVISOR_MODEL, default gpt-6-luna: OpenAI's named replacement for
+        // gpt-4o (shut down 2027-01-14). Env-overridable without a deploy, e.g.
+        // a higher tier (Joe 2026-08-31: "improve the intelligence").
+        model,
+        ...openAiChatLimits(model, 550, 0.4),
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: ADVISOR_SYSTEM_PREFIX },

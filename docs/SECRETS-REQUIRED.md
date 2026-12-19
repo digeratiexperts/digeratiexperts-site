@@ -159,7 +159,7 @@ Optional per feature.
 | `AI_INTEGRATIONS_OPENAI_BASE_URL` | config | `server/production.config.ts`, `server/index.ts` | Replit-era alias. |
 | `ENABLE_OPENAI` | config | `server/production.config.ts` | Kill switch (`false` turns it off). |
 | `ENABLE_OPENAI_INTEGRATION` | config | `server/services/openai-config.ts`, `server/routes.ts` | OpenAI integration on/off for the admin toggle (`server/services/openai-config.ts`). |
-| `MSP_ADVISOR_MODEL` | config | `server/services/msp-advisor/advisor.ts`, `server/services/msp-advisor/portal-assist.ts` | Model id for the MSP advisor. |
+| `MSP_ADVISOR_MODEL` | config | `server/services/openai-models.ts` (advisor and portal assist) | Model id for the MSP advisor. Default `gpt-6-luna`; a retired id such as `gpt-4o` is swapped for it. |
 | `STRIPE_SECRET_KEY` | secret | `server/payments/stripeApi.ts` | Stripe secret key for the store checkout. Test keys only (`sk_test_`/`rk_test_`); a live key is refused. Pasted by the owner, never committed. |
 | `STRIPE_WEBHOOK_SECRET` | secret | `server/storeStripeCheckout.ts` | Signing secret (`whsec_`) for `POST /api/webhooks/stripe`. |
 | `STORE_STRIPE_CHECKOUT` | config | `server/storeStripeCheckout.ts` | Flag, default off: open `/store/pay` checkout through Stripe (docs/STORE-STRIPE-CHECKOUT.md). The CA/NY/MA/HI blocklist is always on in code, so this flag alone decides whether checkout is open. |

@@ -1,4 +1,5 @@
 import { withOpenAIGuard } from "./openai-config";
+import { DEFAULT_OPENAI_CHAT_MODEL, openAiChatLimits } from "./openai-models";
 import { getOpenAI } from "../openaiService";
 
 export type ChatMode = "human" | "ai" | "hybrid";
@@ -49,13 +50,12 @@ export async function generateAIChatResponse(
       const history = buildMessageHistory(userMessage, context);
 
       const result = await client.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: DEFAULT_OPENAI_CHAT_MODEL,
         messages: [
           { role: "system", content: systemPrompt },
           ...history,
         ],
-        max_tokens: 400,
-        temperature: 0.4,
+        ...openAiChatLimits(DEFAULT_OPENAI_CHAT_MODEL, 400, 0.4),
       });
 
       const content = result.choices[0]?.message?.content?.trim();
