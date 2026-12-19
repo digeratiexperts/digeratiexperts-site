@@ -4,17 +4,10 @@ import { Link } from "wouter";
 import { PageTemplate } from "@/components/PageTemplate";
 import { useSEO } from "@/hooks/useSEO";
 import { ClosingCta } from "@/components/site/chapters";
+import { industryStories } from "./industryStories";
 import "./directory.css";
 
-const sectors = [
-  ["accounting-finance", "Accounting and finance", "Tax portals, seasonal access and client workpapers", "Who closes a preparer’s accounts after their final return?"],
-  ["healthcare", "Healthcare practices", "Patient records, scheduling and downtime plans", "How does check-in continue when the schedule disappears?"],
-  ["law-firms", "Law firms", "Matter files, remote access and settlement wires", "Who verifies a last-minute change to a settlement wire?"],
-  ["nonprofits", "Nonprofits", "Donor records, volunteers and event check-in", "Can volunteers still open a donor list after the event?"],
-  ["professional-services", "Professional services", "Project files and access across client sites", "Can a contractor see only the project they joined?"],
-  ["real-estate", "Real estate", "Listings, closing documents and payment changes", "What if a buyer receives a second closing link?"],
-  ["animal-hospitals", "Veterinary practices", "Imaging, practice software and vendor support", "Who follows a missing image from capture to exam room?"],
-] as const;
+const sectors = Object.entries(industryStories);
 
 const focusAreas = [
   { label: "All industries", show: sectors.map(([slug]) => slug) },
@@ -35,29 +28,29 @@ export default function IndustriesIndex() {
     <PageTemplate
       layout="chapters"
       title="IT by industry"
-      subtitle="Choose the kind of work you do, or find a guide by the problem you need to solve."
+      subtitle="Each guide follows one illustrative scenario. See who takes the first call, what they check and how the team knows the issue is resolved."
       breadcrumbs={[{ label: "Industries" }]}
       actions={
         <div className="fields-filter">
-          <h2>Find a guide</h2>
-          <div role="group" aria-label="Find examples by topic">
+          <h2>Find a scenario</h2>
+          <div role="group" aria-label="Filter scenarios by topic">
             {focusAreas.map(({ label }, i) => (
               <button type="button" key={label} aria-controls="fields" aria-pressed={filter === i}
                 onClick={() => setFilter(i)}>{label}<span aria-hidden="true">{focusAreas[i].show.length}</span></button>
             ))}
           </div>
-          <span role="status" className="sr-only">Showing {visible.length} industry guides.</span>
+          <span role="status" className="sr-only">Showing {visible.length} scenarios.</span>
         </div>
       }
       heroAsideOnMobile
       heroAside={
         <nav className="industry-directory" id="fields" aria-label="Industries" data-testid="section-industries">
           <ul>
-            {visible.map(([slug, title, detail, example]) => (
+            {visible.map(([slug, { name, headline }]) => (
               <li key={slug}>
                 <Link href={"/industries/" + slug}>
-                  <strong>{title}</strong>
-                  <span>{filter === 0 ? example : detail}</span>
+                  <strong>{name}</strong>
+                  <span>{headline}</span>
                   <ChevronRight aria-hidden="true" size={22} />
                 </Link>
               </li>

@@ -228,3 +228,24 @@
   [data-studio] .studio-hero .studio-interior{padding-block:.5cm}
   [data-studio] :is(h1,h2,h3){break-after:avoid}
 }
+/* A floating launcher can cover a plan price or the last words of a story.
+   At phone widths reserve a slot beside search. The support sheet still opens
+   from the bottom, and the home page keeps its separate chapter controls. */
+@media screen and (max-width:767px) {
+  #app-canvas:is([data-studio-path="/pricing"],[data-studio-path="/solutions"],[data-studio="industry"]) ~ .de-unified-bar {
+    inset:0 6.9rem auto auto;
+    height:var(--de-nav-h-scrolled);
+    align-items:center;
+    z-index:56;
+  }
+  #app-canvas:is([data-studio-path="/pricing"],[data-studio-path="/solutions"],[data-studio="industry"]) ~ .de-unified-bar .de-unified-bar-shell {
+    width:max-content!important;
+    padding:0!important;
+    border:0;
+    box-shadow:none;
+  }
+  #app-canvas:is([data-studio-path="/pricing"],[data-studio-path="/solutions"],[data-studio="industry"]) ~ .de-unified-bar [data-testid="ask-de-launcher-label"] {display:none}
+  #app-canvas:is([data-studio-path="/pricing"],[data-studio-path="/solutions"],[data-studio="industry"]) ~ .de-unified-bar [data-testid="button-open-asap-widget"] {padding:0 .25rem}
+  #app-canvas:is([data-studio-path="/pricing"],[data-studio-path="/solutions"],[data-studio="industry"]) [data-testid="logo-header"] {max-width:calc(100vw - 10.8rem)!important}
+  #app-canvas:is([data-studio-path="/pricing"],[data-studio-path="/solutions"],[data-studio="industry"]):has(~ .de-unified-bar [data-testid="button-scroll-to-top"]) [data-testid="logo-header"] {max-width:calc(100vw - 13.5rem)!important}
+}

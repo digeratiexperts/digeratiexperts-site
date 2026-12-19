@@ -1,3 +1,4 @@
+import { industryStories } from "./industryStories";
 import { IndustryPage, type Sector } from "./IndustryPage";
 
 const sector: Sector = {
@@ -9,8 +10,9 @@ const sector: Sector = {
   heroTest: "button-hero-assessment",
   finalTest: "button-get-assessment",
   id: "healthcare",
-  scenario: "The schedule disappears just as the doors open.",
-  situation: "The receptionist cannot reach the scheduling system. A second workstation has the same problem. Follow a practice manager through an example downtime drill using fictional appointments.",
+  story: industryStories["healthcare"],
+  scenario: "Who keeps check-in moving?",
+  situation: "The practice manager opens the downtime procedure. One person coordinates the front desk while another works with the scheduling vendor. Use fictional appointments for this drill.",
   document: "Downtime drill",
   steps: [
     {

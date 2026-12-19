@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { CalendarDays, CircleCheck, File, FolderClosed, Inbox, KeyRound, LockKeyhole, Mail, Monitor, Network, UserRound } from "lucide-react";
 import { InteriorVisual } from "@/approved/InteriorVisual";
 import { pricingTiers, formatPrice, formatUserPrice, type ProActiveTier } from "@/data/pricing";
+import { industryStories } from "../industries/industryStories";
 import "./ServiceBrief.css";
 
 // Each scene is a self-contained example. Nothing here sends an email, changes
@@ -93,8 +94,15 @@ function CoverageMap() {
 
 function ProjectAccess() {
   const [role,setRole] = useState(1);
-  return <figure className="svc-project">
-    <figcaption>Who can see which files?</figcaption>
+  const story = industryStories["professional-services"];
+  return <figure className="svc-project" data-testid="featured-industry-scenario">
+    <figcaption>
+      <div>
+        <small className="mb-3 block text-sm font-semibold tracking-normal text-[#a6004c]">Illustrative scenario</small>
+        <h2>{story.headline}</h2>
+      </div>
+    </figcaption>
+    <p>{story.lead}</p>
     <div role="group" aria-label="View example workspace as">
       {["Project lead","Contractor","Client"].map((name,i)=><button key={name} type="button" aria-pressed={role===i} onClick={()=>setRole(i)}>{name}</button>)}
     </div>
@@ -104,7 +112,7 @@ function ProjectAccess() {
         return <li key={file}><FolderClosed/>{file}<span>{visible?<CircleCheck/>:<LockKeyhole/>}{visible?"Visible":"Restricted"}</span></li>;
       })}
     </ul>
-    <p>Illustrative project. Change the role to see the difference.</p>
+    <p>Switch roles to check each view. <a className="font-semibold text-[#a6004c] underline underline-offset-4" href="#example">Follow the contractor’s access review</a></p>
   </figure>;
 }
 

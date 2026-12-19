@@ -1,268 +1,198 @@
-import { ServiceHeading } from "./ServiceHeading";
-import { ServiceDirectory } from "./ServiceTools";
-import { PageTemplate } from "@/components/PageTemplate";
-import {
-  Chapter,
-  Container,
-  ClosingCta,
-  FeatureGrid,
-  HeroActions,
-  textLinkClass,
-} from "@/components/site/chapters";
-import { 
-  ArrowRight, Shield, Headphones, Wifi, Monitor,
-  Activity, RefreshCw, Lock, Users, Cloud, FileCheck, Zap,
-  BarChart3, Award
-} from "lucide-react";
-import { useSEO } from "@/hooks/useSEO";
-import { THIRD_LANE_NAME } from "@/data/offering";
-import { pricingTiers, getPricingFooterText } from "@/data/pricing";
-import { CTA } from "@/lib/ctaCopy";
+import { useRef, useState } from "react";
+import { ArrowRight, Search, X } from "lucide-react";
+import { MegaMenu } from "@/components/MegaMenu";
+import { DigeratiEnhancedFooterSection } from "@/pages/sections/DigeratiEnhancedFooterSection";
 import { IncidentFlow } from "@/components/evidence/IncidentFlow";
+import { useSEO } from "@/hooks/useSEO";
+import { ASSESSMENT_REQUIRED_LINE, MDR_TIER_LINE, MONITORING_BASE_LINE, THIRD_LANE_NAME } from "@/data/offering";
+import { pricingTiers } from "@/data/pricing";
+import "./ServiceIndex.css";
 
-const SolutionsIndex = () => {
-  useSEO({
-    title: 'Managed IT & Security Solutions',
-    description: 'Comprehensive managed IT and cybersecurity solutions. Network security, endpoint protection, cloud security, compliance support, and 24/7 MDR on Enterprise or as a paid add-on, for Arizona businesses.',
-    canonical: '/solutions',
-  });
-
-  const plans = pricingTiers.map((tier) => ({
-    name: tier.name,
-    tier: tier.label,
-    price: tier.user,
-    monthlyMinimum: tier.monthlyMinimum,
-    description: tier.idealBuyer,
-    features: [...tier.inclusions],
-    learnMoreUrl: tier.learnMoreUrl,
-  }));
-
-  const foundationServices = [
-    {
-      icon: Headphones,
-      title: "Service Desk & Support",
-      description: "The Service Desk tracks your request and coordinates follow-up. Your agreement sets response targets."
-    },
-    {
-      icon: Wifi,
-      title: "DE CoreStack Network",
-      description: "Starting with Office, we manage your firewall, Wi-Fi and switches and identify equipment due for replacement."
-    },
-    {
-      icon: Monitor,
-      title: "Device & User Management",
-      description: "We set up devices and access for new employees, then update or remove permissions as roles change."
-    },
-    {
-      icon: Activity,
-      title: "Monitoring & Maintenance",
-      description: "We monitor covered systems and investigate alerts according to your service agreement."
-    },
-    {
-      icon: RefreshCw,
-      title: "Updates & Patch Management",
-      description: "We schedule operating system and application updates and check for missed patches."
-    },
-    {
-      icon: Shield,
-      title: "Security Settings Management",
-      description: "We review device settings against your agreed configuration and flag exceptions."
-    }
-  ];
-
-  const securityServices = [
-    {
-      icon: Lock,
-      title: "Security alert monitoring",
-      description: "Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it. 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans.",
-      tier: "Enterprise, or add-on"
-    },
-    {
-      icon: Zap,
-      title: "Threat Detection & Response",
-      description: "Advanced EDR with behavioral analysis. We investigate alerts and coordinate actions to limit disruption.",
-      tier: "Business+"
-    },
-    {
-      icon: Users,
-      title: "Security Awareness Training",
-      description: "Staff practice spotting suspicious messages and reporting them to the right person.",
-      tier: "Business+"
-    },
-    {
-      icon: Cloud,
-      title: "Backup & Disaster Recovery",
-      description: "Continuity, restore testing, and DR planning. Operating depth increases at Business and Enterprise — Office includes endpoint backup; IT does not include backup by default.",
-      tier: "Business+"
-    }
-  ];
-
-  const complianceServices = [
-    {
-      icon: FileCheck,
-      title: "HIPAA / GDPR Support",
-      description: "Compliance and risk reporting support for regulated environments. Not a substitute for your legal or compliance program, and not a claim of full certification.",
-      tier: "Enterprise"
-    },
-    {
-      icon: BarChart3,
-      title: "vCIO & Strategy",
-      description: "Executive IT guidance on demand. Quarterly business reviews, technology roadmaps, and budget planning.",
-      tier: "Business+"
-    },
-    {
-      icon: Award,
-      title: "Cyber Insurance Readiness",
-      description: "Organize documentation and answer questions from your insurance carrier. The carrier determines coverage and pricing.",
-      tier: "Business+"
-    },
-    {
-      icon: Shield,
-      title: "Scoped Security Assessments",
-      description: "Targeted assessments when the engagement requires them — not a complimentary pentest on every plan.",
-      tier: "Enterprise"
-    }
-  ];
-
-  return (
-    <PageTemplate
-      layout="chapters"
-      title="IT and cybersecurity services"
-      subtitle="Put us in charge of day-to-day IT, get extra help for your existing team or start with one project."
-      showBackButton={false}
-      actions={
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <HeroActions
-            primary={{ label: "Book a 30-minute call", href: "/book?topic=proactive-ecosystem" }}
-            secondary={{ label: CTA.secondary, href: CTA.secondaryHref }}
-          />
-        </div>
-      }
-      heroAsideOnMobile
-      heroAside={
-        <nav className="svc-doors" aria-label="Choose a relationship" data-testid="solutions-two-doors">
-          <a href="/solutions/proactive-ecosystem">
-            <strong>Ongoing support</strong>
-            Fully managed or co-managed IT starts with a Cyber Risk Assessment.
-          </a>
-          <a href="/store">
-            <strong>One project or purchase</strong>
-            Browse one-time projects and {THIRD_LANE_NAME} devices and licenses for teams under 30 users.
-          </a>
-        </nav>
-      }
-    >
-      <section id="choose-service" className="bg-[#171721]">
-        <Container><ServiceDirectory /></Container>
-      </section>
-
-      {/* Section fields follow the Homepage v2 role pattern (ink = decision, signal = how it works). */}
-      <Chapter tone="ink" seam={false} data-testid="solutions-pricing">
-        <Container>
-          <ServiceHeading
-            tone="well"
-            title="Compare the four ProActive plans"
-            lede="Select a plan to see its services. The monthly minimum applies when the per-user total falls below that amount."
-          />
-          <ul className="svc-plans">
-            {plans.map((plan) => (
-              <li key={plan.name} data-testid={`plan-${plan.name.toLowerCase()}`}>
-                <div><h3>{plan.tier}</h3><a href={plan.learnMoreUrl}>Explore {plan.name}</a></div>
-                <div><strong>${plan.price}</strong> / user / mo<small className="mt-2 block">${plan.monthlyMinimum.toLocaleString("en-US")} monthly minimum</small></div>
-                <div>
-                  <p>{plan.description}</p>
-                  <details>
-                    <summary>Included services</summary>
-                    <ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
-                  </details>
-                </div>
-                <a href="/book?topic=proactive-ecosystem" data-testid={`button-get-${plan.name.toLowerCase()}`}>{CTA.primaryShort}</a>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-8 max-w-3xl text-sm text-white/65">
-            {getPricingFooterText().replace(/\.+$/, "")}. Final pricing tailored to your users, sites, and compliance needs.
-          </p>
-        </Container>
-      </Chapter>
-
-      <Chapter tone="signal" data-testid="solutions-foundation">
-        <Container>
-          <ServiceHeading
-            tone="paper"
-            title="Who looks after the office?"
-            lede="Every plan includes the Service Desk and managed security. Office adds managed networking and endpoint backup. Open a task to see what the work involves."
-          />
-          <div className="svc-responsibilities">
-            {foundationServices.map(({title,description}) => (
-              <details key={title}>
-                <summary>{title}</summary>
-                <p>{description}</p>
-              </details>
-            ))}
-          </div>
-          <p className="mt-8 max-w-3xl text-base text-[#3A3448]">
-            Weighing an AI budget against these basics?{" "}
-            <a href="/solutions/efficiency-before-ai" className={textLinkClass("paper")} data-testid="link-efficiency-before-ai">
-              Why your team’s efficiency comes before AI readiness
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-            </a>
-          </p>
-        </Container>
-      </Chapter>
-
-      <Chapter plate="ring" tone="well" data-testid="solutions-security">
-        <Container>
-          <ServiceHeading
-            tone="well"
-            title="What happens when an alert arrives?"
-            lede="Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it. 24/7 MDR is included in ProActive Enterprise and Enterprise GCCH, and is a paid add-on for other plans."
-          />
-          <div className="mb-12">
-            <IncidentFlow />
-          </div>
-          <FeatureGrid
-            tone="well"
-            columns={2}
-            items={securityServices.map((s) => ({ icon: s.icon, title: s.title, text: s.description, tag: s.tier }))}
-          />
-        </Container>
-      </Chapter>
-
-      <Chapter tone="paper" data-testid="solutions-compliance">
-        <Container>
-          <ServiceHeading
-            tone="paper"
-            title="Preparing for a review"
-            lede="Start with the request from your insurer, auditor or leadership team. Identify the evidence you already have and what you need to collect."
-          />
-          <dl className="svc-review-list">
-            {complianceServices.map(({title, description, tier}) => (
-              <div key={title}><dt>{title}</dt><dd>{description}</dd><dd>{tier}</dd></div>
-            ))}
-          </dl>
-        </Container>
-      </Chapter>
-      <Chapter tone="signal" data-testid="solutions-why">
-        <Container>
-          <div className="svc-foundation">
-            <h2>Who controls your accounts?</h2>
-            <div>
-              <p>Your company keeps ownership of its accounts and credentials. Our team in Chandler manages the work you approve and records response and recovery targets in your agreement.</p>
-              <a href="/about/client-bill-of-rights">Read your rights as a client</a>
-            </div>
-          </div>
-        </Container>
-      </Chapter>
-
-      <ClosingCta
-        tone="well"
-        title="Which service should come first?"
-        lede="Bring your most pressing IT problem to a 30-minute conversation. We’ll discuss options and explain when an assessment is required."
-        primary={{ label: "Book a 30-minute call", href: "/book?topic=proactive-ecosystem", testId: "button-conversion-assessment" }}
-      />
-    </PageTemplate>
-  );
+type Category = {
+  title: string;
+  note: string;
+  services: [name: string, purpose: string, href: string, keywords: string][];
 };
 
-export default SolutionsIndex;
+const catalogue: Category[] = [
+  {
+    title: "IT support",
+    note: "Put DE in charge of everyday IT or split the work with your own staff.",
+    services: [
+      ["Managed IT support", "Give staff one Service Desk for tickets, updates, Wi-Fi and network issues.", "/solutions/managed-it-support", "outsourced msp patches firewall switches maintenance corestack"],
+      ["Co-managed IT", "Keep support in-house and assign specific systems or escalations to DE.", "/solutions/co-managed-it", "internal shared vendor overflow"],
+      ["Managed workplace", "Set up accounts, devices and apps when people join, change roles or leave.", "/solutions/managed-workplace", "onboarding offboarding employee hire email computers hr"],
+      ["Phones and meetings", "Route calls to the right person and connect offices on one phone system.", "/services/ucaas", "voip voice conferencing ucaas communications"],
+      ["Switching providers", "Collect passwords, records and account ownership before the handoff.", "/solutions/switching-it-providers", "migration change msp transition"],
+    ],
+  },
+  {
+    title: "Cybersecurity",
+    note: "Start with a risk review, strengthen access or decide who handles alerts.",
+    services: [
+      ["Cyber Risk Assessment", "Get an independent review of what could disrupt your business and what to fix first.", "/go/cyber-risk-assessment", "audit second opinion findings risk"],
+      ["Identity and access", "Control who can sign in, which devices they use and what they can open.", "/solutions/unified-security", "mfa sso password authentication unified security permissions"],
+      ["Security operations", "See who reviews alerts and when DE will contact your team.", "/solutions/security-operations", "soc mdr mssp 24 7 monitoring triage"],
+      ["Threat detection and response", "Investigate suspicious activity on a device or in a mailbox and contain it.", "/solutions/threat-detection", "edr incident malware ransomware email phishing"],
+      ["Security awareness training", "Help employees recognize and report suspicious messages with practice exercises.", "/solutions/security-awareness", "phishing simulation staff"],
+    ],
+  },
+  {
+    title: "Data protection",
+    note: "Choose what to back up and how quickly your team needs to get back to work.",
+    services: [
+      ["Cloud backup", "Recover lost mail and files from Microsoft 365 or Google Workspace.", "/solutions/cloud-backup", "saas backups office 365 outlook sharepoint drive gmail"],
+      ["Disaster recovery", "Set recovery targets, test restores and plan how to work during an outage.", "/solutions/backup-disaster-recovery", "backup continuity failover bcdr ransomware downtime"],
+      ["Data encryption", "Keep sensitive files private when a laptop goes missing or files leave the office.", "/solutions/data-encryption", "sharing privacy security device loss"],
+    ],
+  },
+  {
+    title: "IT planning",
+    note: "Prepare for the next audit, renewal or budget decision.",
+    services: [
+      ["Compliance and risk reports", "Gather records for an auditor or answer your cyber insurer’s questions.", "/solutions/compliance-reports", "hipaa gdpr insurance documentation regulatory evidence"],
+      ["Virtual CIO", "Plan equipment replacements, set priorities and forecast IT spending.", "/solutions/vcio-strategy", "strategy advisory vcio leadership budget roadmap quarterly"],
+      ["Efficiency before AI", "Identify slow manual tasks and weigh the cost of automating them.", "/solutions/efficiency-before-ai", "artificial intelligence productivity workflow"],
+    ],
+  },
+  {
+    title: "One-time work",
+    note: "Get help with one issue, a defined project or a purchase.",
+    services: [
+      ["Paid Help Desk", "Ask for support without a managed plan or for work outside your agreement.", "/help-desk", "technical support break fix helpdesk"],
+      ["Standalone services", "Arrange a single service, such as a backup setup or staff training.", "/solutions/standalone-services", "project setup"],
+      [THIRD_LANE_NAME, "Order configured computers and software licenses for a team of fewer than 30 users.", "/store", "buy hardware laptop devices store equipment"],
+    ],
+  },
+];
+
+function words(text: string) {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+export default function SolutionsIndex() {
+  useSEO({
+    title: "Managed IT & Security Solutions",
+    description: "Comprehensive managed IT and cybersecurity solutions. Network security, endpoint protection, cloud security, compliance support, and 24/7 MDR on Enterprise or as a paid add-on, for Arizona businesses.",
+    canonical: "/solutions",
+  });
+
+  const [category, choose] = useState("");
+  const [query, setQuery] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  const terms = words(query).split(" ").filter(Boolean);
+  const matches = catalogue.filter(group => !category || category === group.title)
+    .map(group => ({
+      ...group,
+      services: group.services.filter(([name, purpose, , tags]) => {
+        const entry = words([group.title, name, purpose, tags].join(" "));
+        return terms.every(term => entry.includes(term));
+      }),
+    }))
+    .filter(group => group.services.length);
+  const count = matches.reduce((n, group) => n + group.services.length, 0);
+  const countLabel = count === 1 ? "1 service" : count + " services";
+  const clear = () => {
+    choose("");
+    setQuery("");
+    field.current?.focus();
+  };
+
+  return (
+    <>
+      <MegaMenu />
+      <main id="main-content" tabIndex={-1} className="service-index">
+        <div className="service-index__inner" id="choose-service">
+          <header>
+            <div>
+              <h1>IT and security services</h1>
+              <p>Looking for ongoing support? <a href="/pricing">Compare plans and pricing</a></p>
+            </div>
+            <div className="service-index__search" role="search" aria-label="Services">
+              <Search size={21} aria-hidden="true" />
+              <input ref={field} value={query} onChange={e => setQuery(e.target.value)}
+                type="search" aria-label="Search services" aria-controls="service-results"
+                placeholder="Search services" autoComplete="off" />
+              {query && <button type="button" aria-label="Clear search" onClick={() => {
+                setQuery("");
+                field.current?.focus();
+              }}><X size={20} aria-hidden="true" /></button>}
+            </div>
+          </header>
+          <div className="service-index__controls">
+            <div role="group" aria-label="Filter by service area">
+              {["", ...catalogue.map(group => group.title)].map(title =>
+                <button type="button" key={title} aria-pressed={category === title}
+                  onClick={() => choose(title)} aria-controls="service-results">
+                  {title || "All services"}
+                </button>)}
+            </div>
+            <select value={category} aria-label="Filter by service area" aria-controls="service-results"
+              onChange={e => choose(e.target.value)}>
+              <option value="">All services</option>
+              {catalogue.map(({ title }) => <option key={title}>{title}</option>)}
+            </select>
+            <span role="status" aria-live="polite" aria-atomic="true">{countLabel}</span>
+          </div>
+
+          <div id="service-results">
+            {!count && <div className="service-index__empty">
+              <h2>No matching services</h2>
+              <p>Try a broader term like “email” or “backup”.</p>
+              <button type="button" onClick={clear}>Show all services</button>
+            </div>}
+            {matches.map(group =>
+              <section className="service-index__group" key={group.title}>
+                <div>
+                  <h2>{group.title}</h2>
+                  <p>{group.note}</p>
+                </div>
+                <ul>
+                  {group.services.map(([name, purpose, href]) =>
+                    <li key={href}>
+                      <a href={href} data-testid={href.endsWith("efficiency-before-ai") ? "link-efficiency-before-ai" : undefined}>
+                        <strong>{name}</strong>
+                        <span>{purpose}</span>
+                        <ArrowRight size={21} aria-hidden="true" />
+                      </a>
+                    </li>)}
+                </ul>
+              </section>)}
+          </div>
+        </div>
+
+        <section className="service-index__next" aria-labelledby="service-next">
+          <div className="service-index__inner">
+            <div>
+              <h2 id="service-next">Working with DE</h2>
+              <p>{ASSESSMENT_REQUIRED_LINE} Your business keeps ownership of its accounts and credentials.</p>
+              <a href="/book?topic=proactive-ecosystem" data-testid="button-conversion-assessment">Book a 30-minute call</a>
+            </div>
+            <div>
+              <details data-testid="solutions-pricing">
+                <summary>Which plan covers my team?</summary>
+                <p>Every plan includes the Service Desk and managed security. Office adds managed networking and endpoint backup.</p>
+                <ul>{pricingTiers.map(plan => <li key={plan.id}>
+                  <a href={plan.learnMoreUrl}>{plan.label}</a>
+                  <span>From ${plan.user}/user per month · ${plan.monthlyMinimum.toLocaleString("en-US")} minimum</span>
+                </li>)}</ul>
+                <a href="/solutions/proactive-ecosystem">Explore the ProActive plans</a>
+              </details>
+              <details data-testid="solutions-security">
+                <summary>Who responds to security alerts?</summary>
+                <p>{MONITORING_BASE_LINE} {MDR_TIER_LINE}</p>
+                <IncidentFlow />
+              </details>
+              <details data-testid="solutions-why">
+                <summary>Who approves changes to our systems?</summary>
+                <p>You authorize the work. We document your response and recovery targets in the service agreement.</p>
+                <a href="/about/client-bill-of-rights">Read your rights as a client</a>
+              </details>
+            </div>
+          </div>
+        </section>
+      </main>
+      <DigeratiEnhancedFooterSection />
+    </>
+  );
+}

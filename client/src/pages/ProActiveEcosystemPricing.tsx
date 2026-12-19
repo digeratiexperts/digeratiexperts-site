@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { PageTemplate } from "@/components/PageTemplate";
 import { Input } from "@/components/ui/input";
 import {
@@ -6,20 +6,16 @@ import {
   Container,
   ChapterHeader,
   ClosingCta,
-  HeroActions,
-  HeroFacts,
-  buttonSecondary,
-  cardDark,
   cardPaper,
   textLinkClass,
 } from "@/components/site/chapters";
 import {
-  Users, Building2, Shield, Server, Bookmark, Briefcase,
+  Building2, Shield, Server, Bookmark, Briefcase,
   FileCheck, ArrowRight, Check, Database, Info, ChevronDown,
 } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
 import { Link, useSearch } from "wouter";
-import { pricing, pricingTiers, estimateMonthly, PRICING_SCOPE_NOTE, NO_BLACK_BOX_TAGLINE, type PricingTierKey } from "@/data/pricing";
+import { pricing, formatPrice, estimateMonthly, PRICING_SCOPE_NOTE, NO_BLACK_BOX_TAGLINE } from "@/data/pricing";
 import { PricingToolsSection } from "./sections/PricingToolsSection";
 import { EstimateSummary } from "./EstimateSummary";
 import { baseEstimate, estimateQuery, journeyContext, readCount, readEstimate, type Estimate } from "./estimateJourney";
@@ -36,6 +32,8 @@ import {
   type CoverageTier,
 } from "@/lib/proactiveCoverage";
 import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
+import "./planComparison.css";
 
 type CellValue = boolean | string;
 
@@ -135,30 +133,20 @@ const matrixCategories: MatrixCategory[] = [
   },
 ];
 
-interface PlanCard {
-  id: string;
+interface PlanDetails {
+  id: CoverageTier;
   name: string;
   shortName: string;
-  tagline: string;
-  pricePerUser: number | null;
-  priceLabel: string;
   priceNote?: string;
-  minUsers?: number;
-  siteMin?: number;
   bullets: string[];
   learnMoreUrl: string;
 }
 
-const plans: PlanCard[] = [
+const plans: PlanDetails[] = [
   {
     id: "it",
     name: "ProActive IT Ecosystem",
     shortName: "IT",
-    tagline: "Managed IT + included security foundation",
-    pricePerUser: pricing.it.user,
-    priceLabel: `Starting at $${pricing.it.user}/user/mo`,
-    minUsers: 5,
-    siteMin: pricing.it.monthlyMin,
     bullets: [
       "Managed IT Support + Service Desk",
       "Microsoft 365 / Google Workspace / Zoho workspace support",
@@ -177,11 +165,6 @@ const plans: PlanCard[] = [
     id: "office",
     name: "ProActive Office Ecosystem",
     shortName: "Office",
-    tagline: "Small office operating package",
-    pricePerUser: pricing.office.user,
-    priceLabel: `Starting at $${pricing.office.user}/user/mo`,
-    minUsers: 5,
-    siteMin: pricing.office.monthlyMin,
     bullets: [
       "Everything in IT, plus:",
       "DE CoreStack Network",
@@ -198,11 +181,7 @@ const plans: PlanCard[] = [
     id: "business",
     name: "ProActive Business Ecosystem",
     shortName: "Business",
-    tagline: "Security-first business package",
-    pricePerUser: pricing.business.user,
-    priceLabel: `Starting at $${pricing.business.user}/user/mo`,
     priceNote: "Final scope confirmed after Cyber Risk Assessment — users, sites, backup, SOC, and compliance can change the total.",
-    siteMin: pricing.business.monthlyMin,
     bullets: [
       "Everything in Office, plus:",
       "Enhanced Managed Workplace",
@@ -220,11 +199,7 @@ const plans: PlanCard[] = [
     id: "enterprise",
     name: "ProActive Enterprise Ecosystem",
     shortName: "Enterprise",
-    tagline: "Governance, compliance, mature security",
-    pricePerUser: pricing.enterprise.user,
-    priceLabel: `Starting at $${pricing.enterprise.user}/user/mo`,
     priceNote: "Custom after assessment for governance, multi-site, and advanced compliance — published floor applies as the starting point.",
-    siteMin: pricing.enterprise.monthlyMin,
     bullets: [
       "Everything in Business, plus:",
       "24/7 MDR included",
@@ -239,8 +214,6 @@ const plans: PlanCard[] = [
     learnMoreUrl: pricing.enterprise.learnMoreUrl,
   },
 ];
-
-const PREVIEW_BULLETS = 5;
 
 const MatrixCell = ({ value }: { value: CellValue }) => {
   if (value === true) {
@@ -280,7 +253,6 @@ function PricingView({ search }: { search: string }) {
   const [selectedTier, setSelectedTier] = useState<CoverageTier>(prefill.plan);
   const [compliance, setCompliance] = useState<ComplianceLevel>(prefill.compliance);
   const [coverageHours, setCoverageHours] = useState<CoverageHours>(prefill.coverage);
-  const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
   const [showDifferencesOnly, setShowDifferencesOnly] = useState(false);
 
   useSEO({
@@ -299,204 +271,181 @@ function PricingView({ search }: { search: string }) {
   function restore(estimate: Estimate) {
     setUserCount(estimate.users);
     setSiteCount(estimate.sites);
-    setSelectedTier(estimate.plan);
+    choose(estimate.plan);
     setCompliance(estimate.compliance);
     setCoverageHours(estimate.coverage);
   }
 
-  const estimates = useMemo(
-    () =>
-      plans.map((plan) => {
-        if (!effectiveUsers || !effectiveSites || plan.pricePerUser == null) {
-          return { ...plan, monthlyEstimate: null as number | null };
-        }
-        const key = plan.id as PricingTierKey;
-        const users = Math.max(effectiveUsers, plan.minUsers ?? 1);
-        return {
-          ...plan,
-          monthlyEstimate: estimateMonthly(key, users, effectiveSites) as number | null,
-        };
-      }),
-    [effectiveUsers, effectiveSites],
+  const mobile = useIsMobile();
+  const [pair, setPair] = useState<[CoverageTier, CoverageTier]>(() =>
+    selectedTier === "it" ? ["it", "office"] :
+    selectedTier === "enterprise" ? ["business", "enterprise"] : ["office", "business"]
   );
+  const columns = mobile ? pair : TIER_ORDER;
+  const choice = plans.find(plan => plan.id === selectedTier)!;
+
+  function choose(tier: CoverageTier) {
+    setSelectedTier(tier);
+    setPair(current => current.includes(tier) ? current : [current[0], tier]);
+  }
+
+  function switchColumn(index: number, tier: CoverageTier) {
+    const next: [CoverageTier, CoverageTier] = [...pair];
+    if (tier === next[1 - index]) next[1 - index] = next[index];
+    next[index] = tier;
+    setPair(next);
+    setSelectedTier(tier);
+  }
+
+  const prices = (tier: CoverageTier) => {
+    if (!effectiveUsers || !effectiveSites) return null;
+    const seats = Math.max(effectiveUsers, tier === "it" || tier === "office" ? 5 : 1);
+    return estimateMonthly(tier, seats, effectiveSites);
+  };
+
+  const overview: { label: string; value: (id: CoverageTier) => React.ReactNode }[] = [
+    { label: "Per user / month", value: id => formatPrice(pricing[id].user) },
+    { label: "Site minimum / month", value: id => formatPrice(pricing[id].monthlyMin) },
+    { label: "Managed network", value: id => <MatrixCell value={id !== "it"} /> },
+    { label: "Endpoint backup", value: id => <MatrixCell value={id !== "it"} /> },
+    { label: "Disaster recovery", value: id => <MatrixCell value={id === "office" ? "addon" : id !== "it"} /> },
+    { label: "Managed detection & response", value: id => <MatrixCell value={id === "enterprise" ? true : "addon"} /> },
+    { label: "Strategy reviews", value: id => <MatrixCell value={({ it: false, office: "Annual", business: "Twice a year", enterprise: "Quarterly" })[id]} /> },
+  ];
 
   return (
     <PageTemplate
       layout="chapters"
-      eyebrow="Pricing"
-      title="Compare ProActive IT plans."
-      subtitle="Compare monthly costs side by side. Change the number of people and locations to see what sets your starting price."
+      eyebrow="ProActive pricing"
+      title="Compare IT plans."
+      subtitle="Enter your team size and locations to compare monthly costs. The higher of the user total and site minimum applies."
       showBackButton={false}
-      actions={
-        <div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <HeroActions
-              primary={{ label: "Estimate monthly cost", href: "#monthly-estimate" }}
-              secondary={{ label: "Compare coverage", href: "#matrix-heading" }}
+      heroAsideOnMobile
+      heroAside={
+        <div className="rate-fields" id="monthly-estimate">
+          <label>
+            <span>Users</span>
+            <Input
+              type="number" min={1} step={1} max={999999999} inputMode="numeric"
+              value={userCount} aria-invalid={!effectiveUsers}
+              onChange={e => setUserCount(e.target.value === "" ? "" : Number(e.target.value))}
+              data-testid="input-user-count"
             />
-          </div>
-          <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/60">
-            The first call is free. A Cyber Risk Assessment is required before a managed plan starts.
-          </p>
+          </label>
+          <label>
+            <span>Sites</span>
+            <Input
+              type="number" min={1} step={1} max={999999999} inputMode="numeric"
+              value={siteCount} aria-invalid={!effectiveSites}
+              onChange={e => setSiteCount(e.target.value === "" ? "" : Number(e.target.value))}
+              data-testid="input-site-count"
+            />
+          </label>
+          {!currentEstimate && <p role="alert">Enter whole numbers from 1 to 999,999,999.</p>}
         </div>
       }
-      heroAside={
-        <HeroFacts
-          title="Published starting rates"
-          rows={pricingTiers.map((t) => ({
-            label: t.name,
-            value: `$${t.user}/user/mo · $${t.monthlyMinimum.toLocaleString()}/mo min`,
-          }))}
-          footnote="Each site has a monthly minimum. Your estimate uses the higher of the per-user total or the minimum for all sites."
-        />
-      }
     >
-      <Chapter tone="well" seam={false}>
+      <section className="rate-comparison" aria-label="ProActive Ecosystem packages">
         <Container>
-          <ProActiveCoverageMap
-            selected={selectedTier}
-            onSelect={setSelectedTier}
-            compliance={compliance}
-            onComplianceChange={setCompliance}
-            coverageHours={coverageHours}
-            onCoverageHoursChange={setCoverageHours}
-          />
+          <table className="rate-sheet">
+            <caption className="sr-only">Monthly starting prices and coverage for ProActive plans</caption>
+            <thead>
+              <tr>
+                <th scope="col">{mobile ? "Plans" : "ProActive plan"}</th>
+                {columns.map((id, index) => (
+                  <th key={index} scope="col" data-active={selectedTier === id}>
+                    {mobile ? (
+                      <label className="rate-switch">
+                        <span className="sr-only">{index ? "Second" : "First"} plan to compare</span>
+                        <select value={id} onChange={e => switchColumn(index, e.target.value as CoverageTier)}>
+                          {TIER_ORDER.map(tier => <option key={tier} value={tier}>{pricing[tier].name}</option>)}
+                        </select>
+                        <ChevronDown size={14} aria-hidden="true" />
+                      </label>
+                    ) : pricing[id].name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="rate-total">
+                <th scope="row">Monthly estimate</th>
+                {columns.map(id => {
+                  const total = prices(id);
+                  return <td key={id} data-active={selectedTier === id} data-testid={`estimate-${id}`}>
+                    {total == null ? "—" : formatPrice(total)}
+                  </td>;
+                })}
+              </tr>
+              {overview.map(row => (
+                <tr key={row.label}>
+                  <th scope="row">{row.label}</th>
+                  {columns.map(id => (
+                    <td key={id} data-active={selectedTier === id}>{row.value(id)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Your plan</th>
+                {columns.map(id => (
+                  <td key={id} data-active={selectedTier === id}>
+                    <button type="button" aria-pressed={selectedTier === id} onClick={() => choose(id)}>
+                      {selectedTier === id ? "Selected" : "Select"}
+                      <span className="sr-only"> {pricing[id].name}</span>
+                    </button>
+                  </td>
+                ))}
+              </tr>
+            </tfoot>
+          </table>
+          <div className="rate-notes">
+            <p>IT and Office start at five users. 24/7 MDR is included with Enterprise and costs extra on other plans.</p>
+            <a href="#matrix-heading">Compare all services <ArrowRight size={17} aria-hidden="true" /></a>
+          </div>
         </Container>
-      </Chapter>
-
-      {/* Estimator is a decision section: ink field (Homepage v2 role pattern). */}
-      <Chapter tone="ink" id="monthly-estimate" aria-labelledby="estimator-heading">
+      </section>
+      <Chapter tone="ink" aria-labelledby="estimator-heading">
         <Container>
           <ChapterHeader
             tone="surface"
-            eyebrow="Estimator"
-            title="What would your team pay?"
+            eyebrow={choice.name}
+            title="Your monthly estimate"
             titleId="estimator-heading"
-            lede="Count everyone who needs coverage and every location you want managed. Select a plan to see how its monthly minimum applies."
+            lede="The first call is free. We confirm final pricing after a Cyber Risk Assessment, which is required before service starts."
           />
-          <div className="mb-6 grid max-w-xl gap-6 sm:grid-cols-2">
-            <label className="block">
-              <span className="mb-2 flex items-center gap-2 text-sm text-white/75">
-                <Users className="h-4 w-4" aria-hidden="true" /> Number of users
-              </span>
-              <Input
-                type="number"
-                min={1}
-                step={1}
-                max={999999999}
-                inputMode="numeric"
-                value={userCount}
-                aria-invalid={!effectiveUsers}
-                onChange={(e) => setUserCount(e.target.value === "" ? "" : Number(e.target.value))}
-                className="h-11 border-de-hairline bg-de-bg text-white"
-                data-testid="input-user-count"
-              />
-            </label>
-            <label className="block">
-              <span className="mb-2 flex items-center gap-2 text-sm text-white/75">
-                <Building2 className="h-4 w-4" aria-hidden="true" /> Number of sites
-              </span>
-              <Input
-                type="number"
-                min={1}
-                step={1}
-                max={999999999}
-                inputMode="numeric"
-                value={siteCount}
-                aria-invalid={!effectiveSites}
-                onChange={(e) => setSiteCount(e.target.value === "" ? "" : Number(e.target.value))}
-                className="h-11 border-de-hairline bg-de-bg text-white"
-                data-testid="input-site-count"
-              />
-            </label>
-          </div>
-
           <EstimateSummary value={currentEstimate} onRestore={restore} context={context} />
-
-          <section className="grid gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-4" aria-label="ProActive Ecosystem packages">
-            {estimates.map((plan) => {
-              const expanded = !!expandedCards[plan.id];
-              const selected = selectedTier === plan.id;
-              return (
-                <article
-                  key={plan.id}
-                  className={cn(
-                    cardDark,
-                    "de-interactive-card relative flex flex-col p-6",
-                    selected && "!border-[#D3126A]",
-                  )}
-                  data-testid={`plan-card-${plan.id}`}
-                >
-                  <button
-                    type="button"
-                    className="mb-4 inline-flex min-h-11 items-center self-start rounded-full border border-de-hairline bg-de-bg px-5 text-sm font-semibold text-white hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899]"
-                    aria-pressed={selected}
-                    onClick={() => setSelectedTier(plan.id as CoverageTier)}
-                  >
-                    {selected ? <Check size={15} className="mr-2" aria-hidden="true" /> : null}
-                    {selected ? "Selected" : "Select"} {plan.shortName}
-                  </button>
-                  <h3 className="mb-1 font-heading text-lg font-semibold text-white">{plan.name}</h3>
-                  <p className="mb-4 text-sm text-white/65">{plan.tagline}</p>
-                  <div className="mb-4 border-b border-[var(--de-hairline)] pb-4">
-                    <p className="font-semibold text-de-magenta-ink">{plan.priceLabel}</p>
-                    {plan.siteMin ? (
-                      <p className="mt-1 text-xs text-white/60">${plan.siteMin.toLocaleString()}/site/mo minimum</p>
-                    ) : null}
-                    {plan.minUsers ? <p className="mt-1 text-xs text-white/60">Minimum {plan.minUsers} users</p> : null}
-                    {plan.monthlyEstimate != null && (
-                      <p className="mt-3 font-mono text-3xl font-bold text-white" data-testid={`estimate-${plan.id}`}>
-                        ~${plan.monthlyEstimate.toLocaleString()}
-                        <span className="font-sans text-sm font-normal text-white/60">/mo</span>
-                      </p>
-                    )}
-                    {plan.priceNote && <p className="mt-2 text-xs leading-relaxed text-white/60">{plan.priceNote}</p>}
-                  </div>
-                  <ul className="mb-4 flex-1 space-y-2.5">
-                    {plan.bullets.map((bullet, index) => (
-                      <li
-                        key={bullet}
-                        className={cn(
-                          "flex items-start gap-2 text-sm text-white/75",
-                          !expanded && index >= PREVIEW_BULLETS && "hidden",
-                        )}
-                      >
-                        <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-de-accent-ink" aria-hidden="true" />
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  {plan.bullets.length > PREVIEW_BULLETS && (
-                    <button
-                      type="button"
-                      className="mb-4 inline-flex min-h-11 items-center gap-1 self-start rounded-sm text-sm font-semibold text-[#F04C97] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899]"
-                      aria-expanded={expanded}
-                      onClick={() => setExpandedCards((current) => ({ ...current, [plan.id]: !current[plan.id] }))}
-                      data-testid={`plan-expand-${plan.id}`}
-                    >
-                      {expanded ? "Show less" : `Show all ${plan.bullets.length} outcomes`}
-                      <ChevronDown className={cn("h-4 w-4", expanded && "rotate-180")} aria-hidden="true" />
-                    </button>
-                  )}
-                  <Link href={plan.learnMoreUrl} className={cn(buttonSecondary("surface"), "w-full")}>
-                    Explore {plan.shortName}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </article>
-              );
-            })}
-          </section>
-
-          <p className="mt-8 max-w-2xl text-sm leading-relaxed text-white/65">
-            Your final quote depends on devices, networks, backup requirements and the security services you choose.
-          </p>
-          <p className="mt-4 text-sm leading-relaxed text-white/65">
+          <details key={choice.id} className="rate-detail">
+            <summary>What’s included in {choice.name}?</summary>
+            <ul>
+              {choice.bullets.map(text => <li key={text}>{text}</li>)}
+            </ul>
+            {choice.priceNote && <p>{choice.priceNote}</p>}
+            <Link href={choice.learnMoreUrl}>
+              Explore {choice.shortName} <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </details>
+          <p className="mt-6 text-base text-white/80">
             Not sure which fits?{" "}
             <Link href="/quote-wizard" className={textLinkClass("well")} data-testid="pricing-find-your-plan">
               Answer six questions to find a plan
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </p>
+        </Container>
+      </Chapter>
+
+      <Chapter tone="well" seam={false}>
+        <Container>
+          <ProActiveCoverageMap
+            selected={selectedTier}
+            onSelect={choose}
+            compliance={compliance}
+            onComplianceChange={setCompliance}
+            coverageHours={coverageHours}
+            onCoverageHoursChange={setCoverageHours}
+          />
         </Container>
       </Chapter>
 

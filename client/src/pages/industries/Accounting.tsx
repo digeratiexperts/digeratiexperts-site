@@ -1,3 +1,4 @@
+import { industryStories } from "./industryStories";
 import { IndustryPage, type Sector } from "./IndustryPage";
 
 const sector: Sector = {
@@ -9,15 +10,16 @@ const sector: Sector = {
   heroTest: "button-hero-accounting",
   finalTest: "button-schedule-accounting",
   id: "accounting",
-  scenario: "Your seasonal preparer just finished their last return.",
-  situation: "The workpapers still need to reach a reviewer. The preparer’s mailbox, portal access and laptop all have separate owners. Here’s how a firm could close out the assignment.",
+  story: industryStories["accounting-finance"],
+  scenario: "What needs to change hands before five?",
+  situation: "The reviewer needs to open both folders before the preparer signs out. Transfer ownership first, then close each account and check the laptop back in.",
   document: "Seasonal access log",
   steps: [
     {
       action: "Transfer the work",
       owner: "Tax manager",
       task: "Assign a reviewer before closing access.",
-      entry: "The reviewer opened the pending returns in the firm portal. Two folders still need a new owner.",
+      entry: "Reassigned both folders. The reviewer opened the pending returns and the supporting workpapers.",
       reason: "A quick handoff helps keep a deadline from depending on a former employee’s account."
     },
     {
