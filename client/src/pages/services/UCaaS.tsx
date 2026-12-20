@@ -305,6 +305,12 @@ export default function UCaaS() {
         </Container>
       </Chapter>
 
+      <details className="group bg-[#f6f0ea] text-[#0e0d12] border-y border-[#d8cfc9]">
+        <summary className="mx-auto flex max-w-6xl cursor-pointer items-center justify-between gap-4 px-6 py-5 font-heading text-lg font-semibold list-none select-none">
+          <span>Compare DIY phone systems vs. Digerati Experts management</span>
+          <span className="text-sm font-medium text-[#a00049] group-open:hidden">Expand comparison +</span>
+          <span className="hidden text-sm font-medium text-[#a00049] group-open:inline">Hide comparison −</span>
+        </summary>
       <Chapter tone="paper">
         <Container>
           <ServiceHeading
@@ -336,6 +342,7 @@ export default function UCaaS() {
           </div>
         </Container>
       </Chapter>
+      </details>
 
       <ClosingCta
         title="Ready to fix your phone system?"

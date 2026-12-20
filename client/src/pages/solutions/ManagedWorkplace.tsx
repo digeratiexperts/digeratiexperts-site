@@ -335,6 +335,12 @@ export default function ManagedWorkplace() {
         </Container>
       </Chapter>
 
+      <details className="group bg-[#f6f0ea] text-[#0e0d12] border-y border-[#d8cfc9]">
+        <summary className="mx-auto flex max-w-6xl cursor-pointer items-center justify-between gap-4 px-6 py-5 font-heading text-lg font-semibold list-none select-none">
+          <span>View detailed scope comparison, add-ons & onboarding steps</span>
+          <span className="text-sm font-medium text-[#a00049] group-open:hidden">Expand details +</span>
+          <span className="hidden text-sm font-medium text-[#a00049] group-open:inline">Hide details −</span>
+        </summary>
       <Chapter tone="paper">
         <Container>
           <ChapterHeader
@@ -413,6 +419,8 @@ export default function ManagedWorkplace() {
           />
         </Container>
       </Chapter>
+
+      </details>
 
       <ServiceNext topic="managed-workplace" />
 
