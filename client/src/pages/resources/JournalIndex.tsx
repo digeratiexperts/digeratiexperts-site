@@ -117,7 +117,7 @@ export default function JournalIndex() {
         <div className="ji-shell">
           <div className="ji-heading">
             <div>
-              <h1>The Digerati <span>Journal</span></h1>
+              <h1><span className="ji-the">The </span>Digerati Experts <span className="ji-accent">Journal</span></h1>
               <p>Managed IT and cybersecurity for Arizona businesses.</p>
             </div>
             <div role="search" aria-label="Journal" className="ji-search">

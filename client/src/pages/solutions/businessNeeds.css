@@ -5,13 +5,13 @@
   gap: .6rem 1.4rem;
 }
 .shop-entry .d2-flag-hero__paths .d2-link {
-  color: #6fb3ff;
+  color: #a00049;
   text-decoration: underline;
   text-underline-offset: .28em;
 }
 .shop-entry .shop-start {
   min-width: 0;
-  color: var(--f-on-dark);
+  color: var(--shop-ink, #0e0d12);
 }
 .shop-start h2 {
   font-size: 1rem;
@@ -168,4 +168,67 @@
   .shop-entry .shop-controls label span { display: none; }
   .shop-entry .shop-controls select { width: 100%; }
   .shop-entry .shop-service { grid-template-columns: 1fr; justify-items: start; }
+}
+
+
+/* Light ivory guided store 3-step progress bar and estimate badge */
+.shop-entry .shop-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 1.35rem;
+  font-size: 0.86rem;
+  color: #57535c;
+}
+.shop-entry .shop-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 500;
+}
+.shop-entry .shop-step b {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1.5px solid #c7bdb5;
+  color: #4f4854;
+  background: #ffffff;
+}
+.shop-entry .shop-step--active {
+  color: #0e0d12;
+  font-weight: 700;
+}
+.shop-entry .shop-step--active b {
+  background: #c7005d;
+  border-color: #c7005d;
+  color: #ffffff;
+}
+.shop-entry .shop-estimate-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #d8cfc9;
+  color: #4f4854;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 1rem;
+}
+.shop-entry .shop-start {
+  background: #ffffff;
+  border: 1px solid #dfd6ce;
+  border-radius: 1rem;
+  padding: 1.35rem 1.5rem;
+  box-shadow: 0 12px 30px -22px rgba(17, 19, 24, .18);
+}
+.shop-entry .shop-start h2 {
+  color: #a00049;
 }

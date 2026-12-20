@@ -130,7 +130,7 @@ const OrderConfirmation = () => {
 
   const statusConfig = {
     pending: { label: "Pending", color: "text-amber-400", bg: "bg-amber-400/10" },
-    quote_requested: { label: "Quote Requested", color: "text-blue-400", bg: "bg-blue-400/10" },
+    quote_requested: { label: "Quote Requested", color: "text-[#c7005d]", bg: "bg-[#c7005d]/10" },
     paid: { label: "Paid", color: "text-emerald-400", bg: "bg-emerald-400/10" },
     processing: { label: "Processing", color: "text-de-accent-ink", bg: "bg-de-raised" },
     completed: { label: "Completed", color: "text-emerald-400", bg: "bg-emerald-400/10" },

@@ -455,6 +455,11 @@ export default function BusinessNeedsIndex() {
         <header className="d2-flag-hero" data-testid="store-enter">
           <div className="d2-flag-wrap d2-flag-hero__grid">
             <div className="min-w-0">
+              <ol className="shop-steps" aria-label="Store steps">
+                <li className="shop-step shop-step--active"><b>1</b><span>Your needs</span></li>
+                <li className="shop-step"><b>2</b><span>Your setup</span></li>
+                <li className="shop-step"><b>3</b><span>Your plan and estimate</span></li>
+              </ol>
               <h1 className="d2-flag-hero__title" data-testid="heading-business-needs">
                 What does your <span>team need?</span>
               </h1>
@@ -479,6 +484,7 @@ export default function BusinessNeedsIndex() {
                 <a href="#families" className="d2-action d2-action--primary" onClick={showAll}>Browse all services</a>
                 <a href="#profile" className="d2-flag-more" onClick={() => setExpandKey((key) => key + 1)}>Enter team size</a>
               </div>
+              <p className="shop-estimate-pill">Prices shown are estimates · Confirmed before commitment</p>
               <nav aria-label="Pathways" className="d2-flag-hero__paths d2-small" data-testid="pathways">
                 <Link href={HANDLE_OUR_IT_PATH} className="d2-link" data-testid="link-handle-our-it">Full IT management</Link>
                 <a href={portalMarketplaceLoginUrl()} className="d2-link" data-testid="link-client-marketplace">Client Marketplace</a>
