@@ -7,6 +7,7 @@ import { SiteBottomBar } from "@/components/SiteBottomBar";
 import { useSEO } from "@/hooks/useSEO";
 import { DE_LOGO_REVERSE } from "@/lib/brandAssets";
 import "./home.css";
+import { AssessmentQuestions, HomeResources } from "./HomeResources";
 
 export default function Homepage() {
   useSEO({
@@ -41,14 +42,14 @@ export default function Homepage() {
           </div>
           <div className="stage" aria-hidden="true"><div className="installation"></div></div>
         </section>
-        <section className="highlights" aria-label="What we do">
+        <section id="why" className="highlights" aria-label="What we do">
           <div className="wrap strip">
             <div><svg aria-hidden="true"><use href="#laptop"/></svg><div><h2><a href="/solutions/managed-it-support">Managed IT</a></h2><p>We handle updates, backups and everyday IT support.</p></div></div>
             <div><svg aria-hidden="true"><use href="#shield"/></svg><div><h2><a href="/solutions/security-operations">Cybersecurity</a></h2><p>We protect your email, devices and accounts.</p></div></div>
             <div><svg aria-hidden="true"><use href="#arizona"/></svg><div><h2><a href="/locations">Arizona-focused support</a></h2><p>Speak directly with our founder in Chandler, Arizona.</p></div></div>
           </div>
         </section>
-        <div id="services"><DecisionGuide /></div>
+        <div id="services"><div id="challenges"><DecisionGuide /></div></div>
         <section className="assessment" id="assessment" aria-labelledby="sample-heading">
           <div className="report-picture" role="img" aria-label="Sample Digerati Experts Cyber Risk Assessment report">
             <div className="book"><div className="imprint"><img src={DE_LOGO_REVERSE} alt="" width="2048" height="776" /></div></div>
@@ -58,10 +59,14 @@ export default function Homepage() {
             <p>A former employee can still sign in to payroll. Your backups run every night, but no one has tried restoring a file. See which issue to fix first and who should handle it.</p>
             <a className="route" data-testid="link-hero-sample-report" href="/resources/reports/cyber-risk-assessment-sample">View a sample report <svg aria-hidden="true"><use href="#right"/></svg></a>
           </div>
+          <AssessmentQuestions />
         </section>
         <PracticeGallery />
-        <Founder />
-        <section className="closing" aria-labelledby="talk">
+        <div id="team">
+          <div id="proof"><Founder /></div>
+        </div>
+        <HomeResources />
+        <section id="lead" className="closing" aria-labelledby="talk">
           <div className="wrap">
             <h2 id="talk">Ready for a second opinion?</h2>
             <a className="btn" href="/book">Book a 30-minute call</a>

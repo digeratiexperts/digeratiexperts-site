@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { JournalCover } from "./JournalCover";
+import "./JournalArticle.css";
 import { ResourceArticleGuide } from "./ResourceArticleGuide";
 import { useParams, Link, Redirect } from "wouter";
 import { useSEO } from "@/hooks/useSEO";
@@ -80,6 +82,9 @@ function slugifyHeading(text: string): string {
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
+  const previous = typeof window !== "undefined" ? history.state?.journalReturn : null;
+  const journalReturn = typeof previous === "string" && previous.startsWith("/resources/blog?")
+    ? previous : "/resources/blog";
   const seoPost = slug ? blogBySlug(slug) : undefined;
   // House SEO mechanism: updates the existing canonical link (no duplicate
   // tags) and sets og:url/twitter/robots — per-post instead of the homepage
@@ -363,12 +368,12 @@ export default function BlogPost() {
       <MegaMenu />
 
       <main id="main-content" tabIndex={-1}>
-      <section className="journal-intro de-nav-clear">
+      <section className="journal-intro journal-illustrated de-nav-clear">
         <div className="container mx-auto px-4 max-w-7xl">
           <div className="journal-byline">
               <nav className="journal-return" aria-label="Breadcrumb">
-                <Link href="/resources/blog" data-testid="link-back-blog">
-                  <ArrowLeft aria-hidden="true" size={17}/> The Digerati Journal
+                <Link href={journalReturn} data-testid="link-back-blog">
+                  <ArrowLeft aria-hidden="true" size={17}/> {journalReturn.includes("?") ? "Back to results" : "The Digerati Journal"}
                 </Link>
                 <span>{post.category}</span>
               </nav>
@@ -391,13 +396,14 @@ export default function BlogPost() {
                 </div>
 
                 {/* Listen + share: its own row so the header never overflows on phones */}
-                <div className="mt-4 flex flex-wrap items-center gap-2">
+                <div className="journal-listen mt-4 flex flex-wrap items-center gap-2">
                   <BlogAudioPlayer
                     title={post.title}
                     text={audioText}
                     wordCount={totalWords}
                     onWordChange={setCurrentWordIdx}
                   />
+                  <div className="journal-actions">
                   <button
                     onClick={() => handleShare("twitter")}
                     className={shareBtn}
@@ -426,6 +432,7 @@ export default function BlogPost() {
                       <Link2 className="h-4 w-4" aria-hidden="true" />
                     )}
                   </button>
+                  </div>
                 </div>
 
                 {hasDualVersion && (
@@ -447,6 +454,18 @@ export default function BlogPost() {
                         role="tab"
                         aria-selected={view === key}
                         onClick={() => setView(key)}
+                        onKeyDown={event => {
+                          if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+                          event.preventDefault();
+                          const next = event.key === "Home" ? "overview" : event.key === "End"
+                            ? "extended" : view === "overview" ? "extended" : "overview";
+                          setView(next);
+                          event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(
+                            `[data-testid="tab-${next}"]`
+                          )?.focus();
+                        }}
+                        tabIndex={view === key ? 0 : -1}
+                        aria-controls="journal-copy"
                         className={`min-h-11 w-full rounded-xl px-4 py-2 text-center text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899] sm:w-auto sm:rounded-full sm:px-5 ${
                           view === key
                             ? "bg-white/15 text-white ring-1 ring-inset ring-white/25"
@@ -463,125 +482,29 @@ export default function BlogPost() {
               </header>
 
           </div>
-          <ResourceArticleGuide slug={post.slug} />
+          <div className="journal-front">
+            <JournalCover slug={post.slug} fallback={post.coverImage} />
+          </div>
         </div>
       </section>
 
       <div className="journal-page">
         <div className="container mx-auto px-4 max-w-7xl">
-          <div className="lg:grid lg:grid-cols-12 lg:gap-12">
-            {/* TOC sidebar */}
-            {hasToc && (
-              <aside className="hidden lg:block lg:col-span-3" aria-label="Table of contents">
-                <div className="sticky top-28">
-                  <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-white/[0.01] p-5 backdrop-blur-sm shadow-[0_10px_40px_-20px_rgba(179,0,255,0.4)]">
-                    <div className="flex items-center gap-2 text-sm font-bold text-white/80 mb-5 uppercase tracking-[0.18em]">
-                      <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-de-raised border border-de-hairline">
-                        <List className="h-3.5 w-3.5 text-de-accent-ink" />
-                      </span>
-                      In this article
-                    </div>
-                    {(() => {
-                      const activeIdx = headings.findIndex(
-                        (h) => h.id === activeHeading,
-                      );
-                      const progressPct =
-                        activeIdx < 0
-                          ? 0
-                          : ((activeIdx + 1) / headings.length) * 100;
-                      return (
-                        <nav className="relative" aria-label="Sections">
-                          {/* Vertical rail with gradient progress fill */}
-                          <span
-                            aria-hidden
-                            className="absolute left-[10px] top-1 bottom-1 w-px bg-white/10"
-                          />
-                          <span
-                            aria-hidden
-                            className="absolute left-[10px] top-1 w-px bg-de-raised transition-all duration-500"
-                            style={{
-                              height: `max(0px, calc(${progressPct}% - 4px))`,
-                            }}
-                          />
-                          <ul className="space-y-1">
-                            {headings.map((h, i) => {
-                              const isActive = activeHeading === h.id;
-                              const isPast = activeIdx > -1 && i < activeIdx;
-                              return (
-                                <li key={h.id} className="relative pl-7">
-                                  {/* Step dot */}
-                                  <span
-                                    aria-hidden
-                                    className={`absolute left-[3px] top-[11px] w-3.5 h-3.5 rounded-full border-2 transition-all duration-300 flex items-center justify-center text-[0.625rem] font-bold ${
-                                      isActive
-                                        ? "bg-de-accent border-white/80 scale-110"
-                                        : isPast
-                                          ? "bg-de-raised border-de-hairline"
-                                          : "bg-[#0a0a0a] border-white/25"
-                                    }`}
-                                  >
-                                    {isPast && (
-                                      <Check className="h-2 w-2 text-white" strokeWidth={4} />
-                                    )}
-                                  </span>
-                                  <a
-                                    href={`#${h.id}`}
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      document.getElementById(h.id)?.scrollIntoView({
-                                        behavior: "smooth",
-                                        block: "start",
-                                      });
-                                    }}
-                                    className={`flex min-h-11 items-center text-sm leading-snug transition-all rounded-lg px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899] ${
-                                      isActive
-                                        ? "bg-de-raised text-white font-medium"
-                                        : isPast
-                                          ? "text-white/55 hover:text-white"
-                                          : "text-white/60 hover:text-white hover:bg-white/[0.04]"
-                                    }`}
-                                    data-testid={`toc-${h.id}`}
-                                  >
-                                    <span className="text-xs font-bold opacity-50 mr-2 tabular-nums">
-                                      {String(i + 1).padStart(2, "0")}
-                                    </span>
-                                    {h.text}
-                                  </a>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                          {/* Progress meter */}
-                          <div className="mt-5 pt-4 border-t border-white/10">
-                            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-white/50 mb-2">
-                              <span>Progress</span>
-                              <span className="text-de-accent-ink tabular-nums">
-                                {activeIdx < 0 ? 0 : activeIdx + 1}/{headings.length}
-                              </span>
-                            </div>
-                            <div className="h-1 rounded-full bg-white/10 overflow-hidden">
-                              <div
-                                className="h-full bg-de-raised transition-all duration-500 rounded-full"
-                                style={{ width: `${progressPct}%` }}
-                              />
-                            </div>
-                          </div>
-                        </nav>
-                      );
-                    })()}
-                  </div>
-                </div>
-              </aside>
-            )}
-
-            {/* Article body */}
-            <div
-              className={
-                hasToc ? "journal-column lg:col-span-9" : "journal-column lg:col-span-12 mx-auto w-full"
-              }
-            >
+          <div className="journal-spread">
+            <div className="journal-column">
+              {hasToc && (
+                <details className="journal-mobile-toc">
+                  <summary>In this article</summary>
+                  <nav aria-label="Article sections">
+                    {headings.map(h => (
+                      <a key={h.id} href={`#${h.id}`}>{h.text}</a>
+                    ))}
+                  </nav>
+                </details>
+              )}
               <article
                 ref={articleRef}
+                id="journal-copy"
                 className="max-w-[680px]"
                 data-testid="article-content"
                 key={view}
@@ -822,6 +745,113 @@ export default function BlogPost() {
                   );
                 })}
               </article>
+              <div className="journal-rail">
+            {/* TOC sidebar */}
+            {hasToc && (
+              <aside className="journal-contents" aria-label="Table of contents">
+                <div className="journal-sections">
+                  <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-white/[0.01] p-5 backdrop-blur-sm shadow-[0_10px_40px_-20px_rgba(179,0,255,0.4)]">
+                    <div className="flex items-center gap-2 text-sm font-bold text-white/80 mb-5 uppercase tracking-[0.18em]">
+                      <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-de-raised border border-de-hairline">
+                        <List className="h-3.5 w-3.5 text-de-accent-ink" />
+                      </span>
+                      In this article
+                    </div>
+                    {(() => {
+                      const activeIdx = headings.findIndex(
+                        (h) => h.id === activeHeading,
+                      );
+                      const progressPct =
+                        activeIdx < 0
+                          ? 0
+                          : ((activeIdx + 1) / headings.length) * 100;
+                      return (
+                        <nav className="relative" aria-label="Sections">
+                          {/* Vertical rail with gradient progress fill */}
+                          <span
+                            aria-hidden
+                            className="absolute left-[10px] top-1 bottom-1 w-px bg-white/10"
+                          />
+                          <span
+                            aria-hidden
+                            className="absolute left-[10px] top-1 w-px bg-de-raised transition-all duration-500"
+                            style={{
+                              height: `max(0px, calc(${progressPct}% - 4px))`,
+                            }}
+                          />
+                          <ul className="space-y-1">
+                            {headings.map((h, i) => {
+                              const isActive = activeHeading === h.id;
+                              const isPast = activeIdx > -1 && i < activeIdx;
+                              return (
+                                <li key={h.id} className="relative pl-7">
+                                  {/* Step dot */}
+                                  <span
+                                    aria-hidden
+                                    className={`absolute left-[3px] top-[11px] w-3.5 h-3.5 rounded-full border-2 transition-all duration-300 flex items-center justify-center text-[0.625rem] font-bold ${
+                                      isActive
+                                        ? "bg-de-accent border-white/80 scale-110"
+                                        : isPast
+                                          ? "bg-de-raised border-de-hairline"
+                                          : "bg-[#0a0a0a] border-white/25"
+                                    }`}
+                                  >
+                                    {isPast && (
+                                      <Check className="h-2 w-2 text-white" strokeWidth={4} />
+                                    )}
+                                  </span>
+                                  <a
+                                    href={`#${h.id}`}
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      document.getElementById(h.id)?.scrollIntoView({
+                                        behavior: "smooth",
+                                        block: "start",
+                                      });
+                                    }}
+                                    className={`flex min-h-11 items-center text-sm leading-snug transition-all rounded-lg px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ec4899] ${
+                                      isActive
+                                        ? "bg-de-raised text-white font-medium"
+                                        : isPast
+                                          ? "text-white/55 hover:text-white"
+                                          : "text-white/60 hover:text-white hover:bg-white/[0.04]"
+                                    }`}
+                                    data-testid={`toc-${h.id}`}
+                                  >
+                                    <span className="text-xs font-bold opacity-50 mr-2 tabular-nums">
+                                      {String(i + 1).padStart(2, "0")}
+                                    </span>
+                                    {h.text}
+                                  </a>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                          {/* Progress meter */}
+                          <div className="mt-5 pt-4 border-t border-white/10">
+                            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-white/50 mb-2">
+                              <span>Progress</span>
+                              <span className="text-de-accent-ink tabular-nums">
+                                {activeIdx < 0 ? 0 : activeIdx + 1}/{headings.length}
+                              </span>
+                            </div>
+                            <div className="h-1 rounded-full bg-white/10 overflow-hidden">
+                              <div
+                                className="h-full bg-de-raised transition-all duration-500 rounded-full"
+                                style={{ width: `${progressPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        </nav>
+                      );
+                    })()}
+                  </div>
+                </div>
+              </aside>
+            )}
+
+                <ResourceArticleGuide slug={post.slug} />
+              </div>
 
               <section className="journal-followup" aria-label="Next steps">
                     <p>
@@ -928,12 +958,12 @@ export default function BlogPost() {
                   <ArrowRight className="ml-1 h-4 w-4" />
                 </Link>
               </div>
-              <ul className="journal-reading-list">
+              <ul className="journal-reading-list journal-related">
                 {relatedPosts.map((rp) => (
                   <li key={rp.slug}>
-                    <Link href={`/resources/blog/${rp.slug}`} data-testid={`card-related-${rp.slug}`}>
-                      <span>{rp.category}</span>
-                      <div><h4>{rp.title}</h4><p>{rp.excerpt}</p></div>
+                    <Link href={`/resources/blog/${rp.slug}`} state={{journalReturn}} data-testid={`card-related-${rp.slug}`}>
+                      <div className="journal-related-image"><JournalCover slug={rp.slug} fallback={rp.coverImage}/></div>
+                      <div><span className="journal-section-name">{rp.category}</span><h4>{rp.title}</h4><p>{rp.excerpt}</p></div>
                       <ArrowRight size={22} aria-hidden="true" />
                     </Link>
                   </li>

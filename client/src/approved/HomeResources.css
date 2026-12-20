@@ -1,0 +1,116 @@
+.de-home :is(#why,#challenges,#team,#proof,#lead,#protection,.home-resources [id]) {
+  scroll-margin-top: clamp(5rem, 9vw, 8rem);
+}
+.de-home :is(.home-assessment-questions,.home-resources details) > summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-weight: 600;
+  font-size: clamp(1.03rem,1.38vw,1.42rem);
+  letter-spacing: -.032em;
+  line-height: 1.35;
+  padding-block: 1.14rem;
+}
+.de-home :is(.home-assessment-questions,.home-resources details) > summary svg {
+  color: var(--berry);
+  width: 1.2em;
+  height: 1.2em;
+}
+.de-home .home-assessment-questions {
+  grid-column: 1/-1;
+  min-width: 0;
+  padding-inline: var(--pad);
+  border-top: 1px solid var(--line);
+}
+.de-home .home-assessment-questions > summary { padding-block: 1.55rem; }
+.de-home .home-question-body {
+  display: grid;
+  grid-template-columns: minmax(16rem, .86fr) minmax(0, 1.45fr);
+  align-items: start;
+  gap: clamp(2rem, 6vw, 6rem);
+  padding-block: 1rem 3rem;
+}
+.de-home .home-topics { min-width: 0; padding: 0; border: 0; margin: 0; }
+.de-home .home-topics label {
+  display: flex;
+  gap: .8rem;
+  align-items: center;
+  cursor: pointer;
+  border-top: 1px solid var(--line);
+  min-height: 46px;
+  padding-block: .65rem;
+  font-size: clamp(1rem,1.23vw,1.25rem);
+  font-weight: 500;
+}
+.de-home .home-topics input { width: 1rem; height: 1rem; accent-color: var(--berry); flex: none; }
+.de-home .home-topics input:focus-visible { outline: 3px solid #006eb8; outline-offset: 3px; }
+.de-home .home-topics input:checked + span,
+.de-home .home-topics label:hover { color: #a5004c; }
+.de-home .home-topics input:checked + span { font-weight: 700; }
+.de-home .home-topic-picker { display: none; }
+.de-home :is(#home-questions,#insights) h3 {
+  font-size: clamp(1.55rem,2.3vw,2.62rem);
+  line-height: 1.14;
+  letter-spacing: -.043em;
+  text-wrap: pretty;
+}
+.de-home #home-questions ul {
+  max-width: 50ch;
+  padding-inline-start: 1.15em;
+  margin-block: 1.6rem;
+  list-style: disc;
+  font-size: clamp(1.06rem,1.38vw,1.4rem);
+  line-height: 1.46;
+}
+.de-home #home-questions li { padding-inline-start: .25em; margin-block: .85em; }
+.de-home #home-questions li::marker { color: var(--berry); }
+.de-home .home-resources { border-top: 1px solid var(--line); }
+.de-home .home-resources .de-frame {
+  display: grid;
+  grid-template-columns: minmax(0,1.18fr) minmax(0,1fr);
+  gap: clamp(2.4rem,6vw,6.5rem);
+  padding-block: clamp(2.8rem,5vw,5.5rem);
+}
+.de-home .home-resources h2 { font-size: clamp(2rem,3.25vw,3.5rem); margin-bottom: 1.6rem; }
+.de-home #faq details { border-top: 1px solid var(--line); }
+.de-home #faq details:last-child { border-bottom: 1px solid var(--line); }
+.de-home #faq p { font-size: clamp(1rem,1.23vw,1.24rem); line-height: 1.58; margin: 0 0 1.25rem; max-width: 54ch; }
+.de-home #faq a, .de-home #insights nav a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .23em;
+  text-decoration-color: #b40054;
+}
+.de-home #insights {
+  border-left: 1px solid var(--line);
+  padding-inline-start: clamp(2.4rem,5vw,5rem);
+  align-self: center;
+}
+.de-home #insights .de-overline { display: inline-block; margin: 0 0 .65rem; padding-block: .75rem; }
+.de-home #insights nav { display: flex; flex-wrap: wrap; gap: 0 1.35rem; margin-top: 1.1rem; }
+.de-home #insights nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.de-home .home-resources a:is(:hover,:focus-visible) { color: #a5004c; text-decoration: underline; }
+@media (max-width:52rem) {
+  .de-home .home-question-body,
+  .de-home .home-resources .de-frame { grid-template-columns: minmax(0,1fr); }
+  .de-home .home-question-body { gap: 1.4rem; padding-block: 0 2.3rem; }
+  .de-home .home-topics { display: none; }
+  .de-home .home-topic-picker { display: block; position: relative; }
+  .de-home .home-topic-picker select {
+    appearance: none;
+    width: 100%;
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid #776b68;
+    border-radius: .35rem;
+    padding: .82rem 2.35rem .82rem .85rem;
+    font: inherit;
+  }
+  .de-home .home-topic-picker select:focus-visible { outline: 3px solid #006eb8; outline-offset: 2px; }
+  .de-home .home-topic-picker svg { position: absolute; right: .85rem; top: calc(50% - .5em); pointer-events: none; }
+  .de-home #home-questions h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .de-home #home-questions ul { margin-top: 0; }
+  .de-home #home-questions li:first-child { margin-top: 0; }
+  .de-home #insights { border-left: 0; padding-inline-start: 0; }
+  .de-home #insights nav { gap: 0 1rem; }
+}

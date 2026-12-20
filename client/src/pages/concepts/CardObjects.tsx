@@ -16,9 +16,9 @@ export const objectPlan: Record<string, Placement[]> = {
   testimonials: [{ selector: ".proof-cells > li", objects: ["network", "eye", "headset"], size: 120 }],
   trust: [{ selector: ".why__pillars > li", objects: ["building", "people", "chart", "document"], size: 110 }],
   pricing: [{ selector: ".pricing-grid .pricing-card", objects: ["laptop", "network", "shield", "building"], size: 120 }],
-  industries: [{ selector: ".ind-rail .ind-card", objects: ["building", "factory", "hospital", "bank", "school", "warehouse", "office", "truck"], size: 96 }],
-  insights: [{ selector: ".feed-card", objects: ["newspaper", "shield", "chart", "alert", "doc", "lock", "server"], size: 96 }],
-  faq: [{ selector: ".faq-item", objects: ["question", "shield", "lock", "clipboard", "server", "network", "people"], size: 80 }],
+  industries: [{ selector: ".ind-rail .ind-card", objects: ["building", "gear", "clipboard", "chart", "laptop", "server", "people", "map"], size: 96 }],
+  insights: [{ selector: ".feed-card", objects: ["document", "shield", "chart", "bell", "clipboard", "lock", "server"], size: 96 }],
+  faq: [{ selector: ".faq-item", objects: ["headset", "shield", "lock", "clipboard", "server", "network", "people"], size: 80 }],
   team: [{ selector: ".ops > li", objects: ["people", "people", "people", "people"], size: 100 }],
 };
 

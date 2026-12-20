@@ -1,3 +1,4 @@
+import { GOOGLE_MAPS_CID_URL } from "@/data/reviewsCatalog";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight, Phone, MessageSquareText } from "lucide-react";
 import { ReviewsList, ReviewChip } from "@/pages/homepage-v2/sections/Reviews";
@@ -81,6 +82,7 @@ export function Founder() {
         <a href="/about/21-questions">21 questions to ask an IT provider <ArrowUpRight /></a>
         <a href="/about/client-bill-of-rights">Your rights as a client <ArrowUpRight /></a>
         <a href="/about/guarantee">Managed services guarantee <ArrowUpRight /></a>
+        <a id="google-reviews" href={GOOGLE_MAPS_CID_URL} target="_blank" rel="noopener noreferrer">Read reviews on Google <ArrowUpRight /></a>
         <a href="/trust/trust-center">How DE handles security <ArrowUpRight /></a>
       </div>
     </section>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blogs, resources } from "@/data/resourceRegistry";
+import { blogBodies, blogs, resources } from "@/data/resourceRegistry";
 import { searchPages, sections } from "./searchIndex";
 
 const sample = "/resources/reports/cyber-risk-assessment-sample";
@@ -22,6 +22,18 @@ describe("public site search", () => {
     ["IT", "/solutions"],
     ["pay my invoice", "/support/pay-invoice"],
     ["IT support for law firms", "/industries/law-firms"],
+    ["veterinary IT", "/industries/animal-hospitals"],
+    ["service matrix", "/de-ecosystem-matrix-offical"],
+    ["printable checklists", "/resources/checklists"],
+    ["sample reports", "/resources/reports"],
+    ["security updates", "/resources/security-updates"],
+    ["blog switching providers", "/resources/blog/questions-before-switching-it-providers"],
+    ["client support options", "/about/support"],
+    ["system status", "/support/system-status"],
+    ["insurance evidence", "/about/insurance"],
+    ["compliance frameworks", "/about/compliance-certifications"],
+    ["flipbook", "/resources"],
+    ["digerati box", "/the-box"],
   ])("ranks the intended destination first for %s", (query, href) => {
     expect(searchPages(query)[0]?.href).toBe(href);
   });
@@ -39,9 +51,23 @@ describe("public site search", () => {
       expect(links.has(resource.route)).toBe(resource.status === "ready-draft");
     }
     for (const blog of blogs) expect(links.has("/resources/blog/" + blog.slug)).toBe(true);
+    expect(links.has("/official-network-planner")).toBe(false);
     for (const link of links) {
       expect(link).toMatch(/^\/(?!\/)[a-z0-9/-]*$/);
       expect(link).not.toMatch(/^\/(?:admin|api|internal|portal)(?:\/|$)|confirmation|thank-you/);
+    }
+  });
+
+  it("offers distinct, public next steps in Journal articles", () => {
+    const publicPages = new Set(sections.flatMap(section => searchPages("", section).map(page => page.href)));
+    for (const { slug } of blogs) {
+      const actions = blogBodies[slug]?.bottomCta;
+      if (!actions) continue;
+      expect(publicPages.has(actions.primaryHref), slug).toBe(true);
+      if (actions.secondaryHref) {
+        expect(publicPages.has(actions.secondaryHref), slug).toBe(true);
+        expect(actions.secondaryHref, slug).not.toBe(actions.primaryHref);
+      }
     }
   });
 });
