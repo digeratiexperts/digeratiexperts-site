@@ -87,24 +87,6 @@ const canonicalFacts: CyberFact[] = cyberAwarenessFacts.map((fact) => {
 /** Secondary sourced facts kept for the facts library (not homepage). */
 const secondaryFacts: CyberFact[] = [
   {
-    id: "ransomware-recovery",
-    stat: "$1.53M",
-    label: "Ransomware Recovery",
-    text: "average cost to recover from ransomware (excluding ransom).",
-    source: "Sophos State of Ransomware 2025",
-    sourceUrl: "https://greymatter.com/wp-content/uploads/2025/06/sophos-state-of-ransomware-2025.pdf",
-    category: "financial",
-  },
-  {
-    id: "backup-restores",
-    stat: "54%",
-    label: "Backup Restores",
-    text: "used backups to restore encrypted data.",
-    source: "Sophos State of Ransomware 2025",
-    sourceUrl: "https://greymatter.com/wp-content/uploads/2025/06/sophos-state-of-ransomware-2025.pdf",
-    category: "recovery",
-  },
-  {
     id: "internet-crime",
     stat: "$16.6B",
     label: "Internet Crime",

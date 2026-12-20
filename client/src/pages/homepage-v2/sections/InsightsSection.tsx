@@ -14,7 +14,7 @@ export function InsightsSection(): JSX.Element {
           </div>
           <div className="links">
             <a className="link" href="/resources/security-updates">View all security updates</a>
-            <a className="link" href="/resources/blog">Read the Digerati Journal</a>
+            <a className="link" href="/resources/blog">Read The Digerati Experts Journal</a>
           </div>
         </div>
       </div>

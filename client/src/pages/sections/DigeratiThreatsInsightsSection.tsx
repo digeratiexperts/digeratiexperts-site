@@ -271,7 +271,7 @@ export const DigeratiThreatsInsightsSection = (): JSX.Element => {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link href="/resources/blog" className={buttonSecondary("surface")} data-testid="view-digerati-journal">
-              Read the Digerati Journal
+              Read The Digerati Experts Journal
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </motion.div>

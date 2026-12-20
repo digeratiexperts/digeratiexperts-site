@@ -148,7 +148,7 @@ export function HomeResources() {
           </details>
         </div>
         <aside id="insights" aria-label="Articles and tools">
-          <a className="de-overline" href="/resources/blog">The Digerati Journal</a>
+          <a className="de-overline" href="/resources/blog">The Digerati Experts Journal</a>
           {latest && <h3><a href={"/resources/blog/" + latest.slug}>{latest.title}</a></h3>}
           <nav aria-label="Business IT resources">
             <a href="/resources/blog">All articles</a>

@@ -90,7 +90,7 @@ export default function BlogPost() {
   // tags) and sets og:url/twitter/robots — per-post instead of the homepage
   // default (error-sweep, 2026-08-31). Hook runs unconditionally.
   useSEO({
-    title: seoPost?.seoTitle ?? "Digerati Journal",
+    title: seoPost?.seoTitle ?? "The Digerati Experts Journal",
     description: seoPost?.seoDescription,
     canonical: slug ? `/resources/blog/${slug}` : undefined,
     ogImage: seoPost?.coverImage,
@@ -373,7 +373,7 @@ export default function BlogPost() {
           <div className="journal-byline">
               <nav className="journal-return" aria-label="Breadcrumb">
                 <Link href={journalReturn} data-testid="link-back-blog">
-                  <ArrowLeft aria-hidden="true" size={17}/> {journalReturn.includes("?") ? "Back to results" : "The Digerati Journal"}
+                  <ArrowLeft aria-hidden="true" size={17}/> {journalReturn.includes("?") ? "Back to results" : "The Digerati Experts Journal"}
                 </Link>
                 <span>{post.category}</span>
               </nav>

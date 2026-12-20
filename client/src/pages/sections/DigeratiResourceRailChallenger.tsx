@@ -34,7 +34,7 @@ export const DigeratiResourceRailChallenger = (): JSX.Element => {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-white/50">Guidance & analysis</span>
-              <span className="mt-1 block text-base font-semibold text-white">Digerati Journal</span>
+              <span className="mt-1 block text-base font-semibold text-white">The Digerati Experts Journal</span>
               <span className="mt-1 block text-sm leading-5 text-white/60">Practical security, compliance, cloud, identity, and managed IT guidance for business leaders.</span>
             </span>
             <ArrowRight className="h-4 w-4 shrink-0 text-white/40 transition-transform group-hover:translate-x-1 group-hover:text-white" aria-hidden="true" />

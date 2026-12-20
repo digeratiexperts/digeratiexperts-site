@@ -6,7 +6,7 @@ import JournalIndex from "./JournalIndex";
 
 export default function Blog() {
   useSEO({
-    title: "The Digerati Journal — Cybersecurity & Managed IT Insights",
+    title: "The Digerati Experts Journal — Cybersecurity & Managed IT Insights",
     description: "Practical IT and cybersecurity guidance for Arizona business owners. Explore managed IT, ransomware defense, cyber risk assessments, AI and compliance.",
     canonical: "/resources/blog",
   });

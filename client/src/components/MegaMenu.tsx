@@ -362,7 +362,7 @@ export function MegaMenu() {
         {
           title: 'Learn',
           items: [
-            { title: 'DE Journal', description: 'IT and cybersecurity articles', icon: <FileCheck className="h-5 w-5" />, url: '/resources/blog' },
+            { title: 'The Digerati Experts Journal', description: 'IT and cybersecurity articles', icon: <FileCheck className="h-5 w-5" />, url: '/resources/blog' },
             { title: 'Security Updates', description: 'Threat advisories and sources', icon: <Shield className="h-5 w-5" />, url: '/resources/security-updates' },
             { title: 'Case Studies', description: 'Practice with example incidents', icon: <Users className="h-5 w-5" />, url: '/resources/case-studies' },
             { title: 'Cyber Facts', description: 'Security statistics and sources', icon: <TrendingUp className="h-5 w-5" />, url: '/resources/cyber-facts' },
