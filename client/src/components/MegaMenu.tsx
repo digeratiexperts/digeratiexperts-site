@@ -4,7 +4,7 @@ import { Link, useLocation } from 'wouter';
 import { ChevronDown, Shield, Server, Users, FileCheck, Phone, ExternalLink, X, ArrowRight, Monitor, Cloud, Lock, Zap, HeadphonesIcon, Building, BarChart3, ClipboardCheck, Layers, TrendingUp, Star, CheckCircle, Award, LayoutGrid, Gauge } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { studioFor } from '@/approved/studioFor';
-import { DE_LOGO_PRIMARY } from '@/lib/brandAssets';
+import { DE_LOGO_PRIMARY, DE_LOGO_REVERSE } from '@/lib/brandAssets';
 import ebookCover from '@/assets/images/ebook-defending-digital-realm-cover.webp';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Tooltip from '@radix-ui/react-tooltip';
@@ -848,11 +848,11 @@ export function MegaMenu() {
               aria-label="Digerati Experts home"
             >
               <img
-                src={DE_LOGO_PRIMARY}
+                src={home ? DE_LOGO_REVERSE : DE_LOGO_PRIMARY}
                 {...({ fetchpriority: "high" } as Record<string, string>)}
-                alt="Digerati Experts Logo"
-                width={2048}
-                height={776}
+                alt="Digerati Experts"
+                width={485}
+                height={62}
                 className={`transition-all duration-300 ${
                   isScrolled ? 'h-10' : 'h-[3.25rem] lg:max-xl:h-10'
                 }`}
@@ -1207,16 +1207,24 @@ export function MegaMenu() {
 
             {/* Right Side Actions — short label on lg so Schedule isn’t truncated */}
           <div className="flex items-center space-x-2 lg:space-x-3 flex-shrink-0">
+            <a
+              href="tel:+14808960033"
+              className="studio-phone hidden xl:inline-flex items-center text-sm font-medium whitespace-nowrap transition-colors"
+              data-testid="nav-phone"
+            >
+              (480) 896-0033
+            </a>
             <SiteSearch />
-            {home && <a className="studio-portal hidden lg:inline-flex" href={PORTAL_LOGIN} data-testid="home-portal">Client portal</a>}
+            {home && <a className="studio-portal hidden xl:inline-flex" href={PORTAL_LOGIN} data-testid="home-portal">Client portal</a>}
             <button
               type="button"
-              className="hidden lg:inline-flex items-center justify-center bg-[#D3126A] hover:bg-[#e01874] text-white px-3 xl:px-4 py-2 rounded-lg text-base font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              className="hidden lg:inline-flex items-center justify-center bg-[#D3126A] hover:bg-[#b00f58] text-white px-3 xl:px-4 py-2 rounded-lg text-sm xl:text-[15px] font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               data-testid="nav-cta"
               onClick={() => { handleLinkClick(); if (home) window.location.assign("/book"); else openBooking("megamenu"); }}
-              aria-label="Get an assessment"
+              aria-label="Get My Cyber Risk Assessment"
             >
-              <span>Get an assessment</span>
+              <span className="hidden 2xl:inline">Get My Cyber Risk Assessment</span>
+              <span className="inline 2xl:hidden">Risk Assessment</span>
             </button>
 
             {/* Mobile/Tablet Menu Button */}
