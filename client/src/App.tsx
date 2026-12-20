@@ -1300,6 +1300,9 @@ function Router() {
       {/* Guessed URLs: the server 301s these (server/marketingRedirects.ts); the SPA mirrors it for in-app links. */}
       <Route path="/about">{() => <Redirect to="/about/mission-values" />}</Route>
       <Route path="/services">{() => <Redirect to="/solutions" />}</Route>
+      <Route path="/services/proactive">{() => <Redirect to="/solutions/proactive-ecosystem" replace />}</Route>
+      <Route path="/services/standalone">{() => <Redirect to="/solutions/standalone-services" replace />}</Route>
+      <Route path="/services/co-managed-it">{() => <Redirect to="/solutions/co-managed-it" replace />}</Route>
       <Route path="/solutions/endpoint-management">{() => <Redirect to="/solutions/threat-detection" />}</Route>
       <Route path="/solutions/identity-management">{() => <Redirect to="/solutions/unified-security" />}</Route>
       <Route path="/solutions/email-security">{() => <Redirect to="/solutions/security-operations" />}</Route>
