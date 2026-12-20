@@ -207,7 +207,7 @@ export function PortalLayout({
           <SidebarHeader className="px-3 pb-2 pt-3">
             <Link href="/portal/dashboard" className="flex items-center gap-2 rounded-md px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring" aria-label="Digerati Experts client portal home">
               <img src={DE_MARK} alt="" className="h-7 w-7 shrink-0 group-data-[collapsible=icon]:block hidden" />
-              <img src={DE_LOGO_REVERSE} alt="Digerati Experts" className="h-7 w-auto group-data-[collapsible=icon]:hidden" />
+              <img src={DE_LOGO_REVERSE} alt="Digerati Experts" className="h-5 w-auto max-w-[168px] group-data-[collapsible=icon]:hidden" />
             </Link>
             {companyName && (
               <div className="mt-2 flex items-center gap-2 rounded-md border border-sidebar-border bg-sidebar-accent/60 px-2.5 py-1.5 text-xs text-sidebar-foreground group-data-[collapsible=icon]:hidden">

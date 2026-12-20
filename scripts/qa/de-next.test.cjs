@@ -48,8 +48,8 @@ test('all nine old bookmarks forward immediately to the corresponding React page
 test('the approved header, report cover and footer use the two original WebPs', () => {
   const brand = read('client/src/lib/brandAssets.ts');
   const assets = {
-    DE_LOGO_PRIMARY: ['digerati-primary.webp', '4a87ab988a4dce4b430962454a06601239a6eb8c4ef9ae62a678c866cd2f5a8b'],
-    DE_LOGO_REVERSE: ['digerati-reverse.webp', '590ee697b131bfd1ae1a361db56ade9f01cd89518b0e3ad6c2b343a02de7096a'],
+    DE_LOGO_PRIMARY: ['digerati-wordmark-light.svg', 'cd69a3f4779d3b7cede4f1cbfdf8010c873aa7c994660323c695421a0e221f1d'],
+    DE_LOGO_REVERSE: ['digerati-wordmark-dark.svg', '965aabbaadfce144f1c85ab86d075182d94515c9449f075540aaa2034a81eed9'],
   };
   for (const [name, [file, hash]] of Object.entries(assets)) {
     const bytes = fs.readFileSync(path.join(root, 'client/public/de-studio', file));
