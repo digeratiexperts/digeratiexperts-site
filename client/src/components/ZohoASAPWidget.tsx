@@ -2033,6 +2033,16 @@ export const ZohoASAPWidget = ({
                             );
                           })}
                         </div>
+                        <div className="de-desk-quick-dests" data-testid="desk-quick-destinations">
+                          <span className="de-desk-quick-dests-label">Go directly to</span>
+                          <div className="de-desk-quick-dests-row">
+                            <a href="/cyber-risk-assessment" className="de-desk-quick-pill" onClick={() => setIsOpen(false)} data-testid="desk-dest-assessment">Cyber Risk Assessment</a>
+                            <a href="/store" className="de-desk-quick-pill" onClick={() => setIsOpen(false)} data-testid="desk-dest-store">Guided Store</a>
+                            <a href="/pricing" className="de-desk-quick-pill" onClick={() => setIsOpen(false)} data-testid="desk-dest-pricing">Pricing</a>
+                            <a href="/resources/blog" className="de-desk-quick-pill" onClick={() => setIsOpen(false)} data-testid="desk-dest-journal">DE Journal</a>
+                            <a href={PORTAL_LOGIN} className="de-desk-quick-pill" onClick={() => setIsOpen(false)} data-testid="desk-dest-portal">Client Portal</a>
+                          </div>
+                        </div>
                       </div>
                     ) : null}
 
@@ -2482,7 +2492,7 @@ export const ZohoASAPWidget = ({
                         <div className="de-desk-tools-intro">
                           <p className="de-desk-tools-kicker">Already a Digerati Experts client?</p>
                           <p>
-                            Access support, service resources, and your secure client portal.
+                            Sign in to open support tickets, track active requests, and reach secure Digerati Experts client tools.
                           </p>
                         </div>
                         {showInlineLogin ? (
@@ -4550,6 +4560,48 @@ export const ZohoASAPWidget = ({
             .de-desk-shell[data-fullscreen="true"] .de-desk-composer-caption {
               padding-left: max(16px, calc((100% - 760px) / 2));
               padding-right: max(16px, calc((100% - 760px) / 2));
+            }
+            .de-desk-quick-dests {
+              margin-top: 12px;
+              padding-top: 12px;
+              border-top: 1px solid var(--desk-border);
+            }
+            .de-desk-quick-dests-label {
+              display: block;
+              margin-bottom: 8px;
+              font-size: 11px;
+              font-weight: 600;
+              letter-spacing: 0.14em;
+              text-transform: uppercase;
+              color: var(--desk-ink-dim);
+            }
+            .de-desk-quick-dests-row {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 6px;
+            }
+            .de-desk-quick-pill {
+              display: inline-flex;
+              align-items: center;
+              min-height: 30px;
+              padding: 4px 10px;
+              border-radius: 999px;
+              border: 1px solid var(--desk-border-strong);
+              background: var(--desk-box);
+              color: var(--desk-ink);
+              font-size: 12px;
+              font-weight: 500;
+              text-decoration: none;
+              transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+            }
+            .de-desk-quick-pill:hover {
+              border-color: rgba(227, 178, 60, 0.65);
+              background: var(--desk-box-hover);
+              color: var(--desk-gold-ink);
+            }
+            .de-desk-quick-pill:focus-visible {
+              outline: 2px solid var(--desk-gold);
+              outline-offset: 2px;
             }
             @media (max-width: 420px) {
               .de-desk-grid2 { grid-template-columns: 1fr; }

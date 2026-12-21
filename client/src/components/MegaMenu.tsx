@@ -206,6 +206,7 @@ interface NavItem {
 export function MegaMenu() {
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileOpenSection, setMobileOpenSection] = useState<string | null>(null);
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   useDockHiddenWhileOpen(mobileMenuOpen || Boolean(activeMenu));
@@ -436,6 +437,7 @@ export function MegaMenu() {
 
   const closeMobileMenu = useCallback(() => {
     setMobileMenuOpen(false);
+    setMobileOpenSection(null);
     mobileToggleRef.current?.focus();
   }, []);
 
@@ -1353,55 +1355,90 @@ export function MegaMenu() {
                       {item.name}
                       <ArrowRight className="w-5 h-5 text-white/55 group-hover:text-[#ff95c6] transform group-hover:translate-x-1 transition-all" />
                     </a>
-                  ) : (
-                    <details className="group">
-                      <summary 
-                        className="flex items-center justify-between py-4 px-4 text-white hover:text-[#ff95c6] font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] rounded-xl transition-all text-lg bg-white/0 hover:bg-white/[0.04] border border-transparent hover:border-de-hairline list-none [&::-webkit-details-marker]:hidden"
-                        data-testid={`mobile-nav-${item.name.toLowerCase()}`}
-                      >
-                        <span className="flex items-center gap-3">
-                          {item.name === "Solutions" ? "Services" : item.name}
-                        </span>
-                        <ChevronDown className="h-5 w-5 text-white/55 transition-transform duration-300 group-open:rotate-180 group-open:text-[#ff95c6]" aria-hidden="true" />
-                      </summary>
-                      {item.sections && (
-                        <div className="mt-2 ml-1 space-y-1 rounded-xl border border-de-hairline bg-de-raised p-3">
-                          {item.href && <a href={item.href} className="block py-3 px-2 font-semibold text-white underline underline-offset-4" onClick={handleLinkClick}>{item.name === "Solutions" ? "All services" : "Browse " + item.name.toLowerCase()}</a>}
-                          {item.sections.map((section) => (
-                            <div key={section.title} className="mb-4 last:mb-0">
-                              <h4 className="mb-3 px-2 pt-1 text-sm font-semibold uppercase tracking-[0.16em] text-[#ff95c6]">
-                                {section.title}
-                              </h4>
-                              <div className="space-y-1">
-                                {section.items.map((subItem) => (
-                                  <a
-                                    key={subItem.title}
-                                    href={subItem.url || '#'}
-                                    className="group/item flex items-center gap-3 py-3 px-3 text-base text-white/75 hover:text-white hover:bg-white/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] rounded-lg transition-all border border-transparent hover:border-de-hairline"
-                                    onClick={() => setMobileMenuOpen(false)}
-                                    data-testid={`mobile-submenu-${subItem.title.toLowerCase().replace(/\s+/g, '-')}`}
-                                    aria-label={`${subItem.title}: ${subItem.description || ''}`}
-                                  >
-                                    {subItem.icon && (
-                                      <span className="text-[#ff95c6] group-hover/item:text-[#ffbadd] transition-colors">
-                                        {subItem.icon}
-                                      </span>
-                                    )}
-                                    <span className="flex-1">{subItem.title}</span>
-                                    {subItem.badge && (
-                                      <span className="text-sm border border-de-hairline bg-[#0a0a0a] px-2 py-0.5 rounded-full text-white/80">
-                                        {subItem.badge}
-                                      </span>
-                                    )}
-                                  </a>
-                                ))}
+                  ) : (() => {
+                    const isSectionOpen = mobileOpenSection === item.name;
+                    const panelId = `mobile-nav-panel-${item.name.toLowerCase()}`;
+                    return (
+                      <div className="rounded-xl" data-mobile-accordion-item={item.name.toLowerCase()}>
+                        <button
+                          type="button"
+                          aria-expanded={isSectionOpen}
+                          aria-controls={panelId}
+                          onClick={() => setMobileOpenSection((prev) => (prev === item.name ? null : item.name))}
+                          className={`flex w-full items-center justify-between py-4 px-4 font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] rounded-xl transition-all text-lg border ${
+                            isSectionOpen
+                              ? "text-[#ff95c6] bg-white/[0.05] border-de-hairline"
+                              : "text-white hover:text-[#ff95c6] bg-white/0 hover:bg-white/[0.04] border-transparent hover:border-de-hairline"
+                          }`}
+                          data-testid={`mobile-nav-${item.name.toLowerCase()}`}
+                        >
+                          <span className="flex items-center gap-3">
+                            {item.name === "Solutions" ? "Services" : item.name}
+                          </span>
+                          <ChevronDown
+                            className={`h-5 w-5 transition-transform duration-300 ${
+                              isSectionOpen ? "rotate-180 text-[#ff95c6]" : "text-white/55"
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        {isSectionOpen && item.sections && (
+                          <div
+                            id={panelId}
+                            className="mt-2 ml-1 space-y-1 rounded-xl border border-de-hairline bg-de-raised p-3"
+                            data-testid={`mobile-nav-panel-${item.name.toLowerCase()}`}
+                          >
+                            {item.href && (
+                              <a
+                                href={item.href}
+                                className="block py-3 px-2 font-semibold text-white underline underline-offset-4"
+                                onClick={() => {
+                                  setMobileOpenSection(null);
+                                  handleLinkClick();
+                                }}
+                              >
+                                {item.name === "Solutions" ? "All services" : "Browse " + item.name.toLowerCase()}
+                              </a>
+                            )}
+                            {item.sections.map((section) => (
+                              <div key={section.title} className="mb-4 last:mb-0">
+                                <h4 className="mb-3 px-2 pt-1 text-sm font-semibold uppercase tracking-[0.16em] text-[#ff95c6]">
+                                  {section.title}
+                                </h4>
+                                <div className="space-y-1">
+                                  {section.items.map((subItem) => (
+                                    <a
+                                      key={subItem.title}
+                                      href={subItem.url || "#"}
+                                      className="group/item flex items-center gap-3 py-3 px-3 text-base text-white/75 hover:text-white hover:bg-white/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] rounded-lg transition-all border border-transparent hover:border-de-hairline"
+                                      onClick={() => {
+                                        setMobileOpenSection(null);
+                                        setMobileMenuOpen(false);
+                                      }}
+                                      data-testid={`mobile-submenu-${subItem.title.toLowerCase().replace(/\s+/g, "-")}`}
+                                      aria-label={`${subItem.title}: ${subItem.description || ""}`}
+                                    >
+                                      {subItem.icon && (
+                                        <span className="text-[#ff95c6] group-hover/item:text-[#ffbadd] transition-colors">
+                                          {subItem.icon}
+                                        </span>
+                                      )}
+                                      <span className="flex-1">{subItem.title}</span>
+                                      {subItem.badge && (
+                                        <span className="text-sm border border-de-hairline bg-[#0a0a0a] px-2 py-0.5 rounded-full text-white/80">
+                                          {subItem.badge}
+                                        </span>
+                                      )}
+                                    </a>
+                                  ))}
+                                </div>
                               </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </details>
-                  )}
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               ))}
               

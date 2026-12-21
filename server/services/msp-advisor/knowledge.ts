@@ -197,6 +197,10 @@ function buildKnowledgeSlice(
     `Email: ${DE_COMPANY.email}`,
     `Location: ${DE_COMPANY.address} — serving ${DE_COMPANY.area}`,
     `Booking: ${DE_COMPANY.bookingUrl}`,
+    "Cyber Risk Assessment: /cyber-risk-assessment",
+    "Guided Store: /store (all prices shown are estimates; final pricing depends on team size, compliance, and environment)",
+    "ProActive Pricing: /pricing (estimates based on users and sites; 24/7 MDR is included in Enterprise / Enterprise GCCH or available as an add-on)",
+    "The Digerati Experts Journal: /resources/blog",
     `Client Portal login: ${DE_COMPANY.portalLogin}`,
     COMPLIANCE_DISCLAIMER,
   ];

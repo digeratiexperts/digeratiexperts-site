@@ -31,6 +31,7 @@ import {
 } from "@/lib/solutionDraft";
 import { portalMarketplaceLoginUrl } from "@/lib/portalUrls";
 import { PRIMARY_PHONE } from "@shared/companyContact";
+import { estimateMonthly, formatPrice, pricingTiers } from "@/data/pricing";
 import "./businessNeeds.css";
 import { PhoneLink } from "@/components/PhoneLink";
 
@@ -589,6 +590,32 @@ export default function BusinessNeedsIndex() {
                 Size your request
               </h2>
               <p className="d2-flag-config__lede">Enter your team and device counts once. They apply to every service you select.</p>
+              {(() => {
+                const users = Math.max(1, Number(draft.environment.userCount) || 25);
+                const sites = Math.max(1, Number(draft.environment.siteCount) || 1);
+                const officeEst = estimateMonthly("office", users, sites);
+                const businessEst = estimateMonthly("business", users, sites);
+                return (
+                  <div className="shop-live-estimate" data-testid="store-live-estimate">
+                    <p className="shop-live-estimate__eyebrow">Live estimate preview ({users} users · {sites} {sites === 1 ? "site" : "sites"})</p>
+                    <div className="shop-live-estimate__grid">
+                      <div>
+                        <span>ProActive Office</span>
+                        <strong>{formatPrice(officeEst)}/mo</strong>
+                      </div>
+                      <div>
+                        <span>ProActive Business</span>
+                        <strong>{formatPrice(businessEst)}/mo</strong>
+                      </div>
+                    </div>
+                    <p className="shop-live-estimate__note">Estimates only — final pricing depends on team size, compliance, and scope confirmed after assessment.</p>
+                    <div className="shop-live-estimate__links">
+                      <Link href="/quote-wizard" className="d2-link">Prefer a 2-minute guided Q&amp;A? Find your plan</Link>
+                      <Link href="/pricing" className="d2-link">Compare all {pricingTiers.length} tiers</Link>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
             <div className="d2-flag-config__form">
               <SolutionProfileForm

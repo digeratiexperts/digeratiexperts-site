@@ -19,6 +19,7 @@ import {
 import { openMspAdvisor } from "@/lib/openMspAdvisor";
 import { isDoor2Path } from "@/lib/isDoor2Path";
 import { PRIMARY_PHONE } from "@shared/companyContact";
+import { PORTAL_LOGIN } from "@/lib/portalUrls";
 import { AskDeGlyph } from "@/components/icons/AskDeGlyph";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useDockAutohide } from "@/hooks/useDockAutohide";
@@ -220,7 +221,7 @@ function AskDELauncherButton({ compact = false }: { compact?: boolean }) {
   const menuItems: QuickMenuItem[] = [
     {
       title: "Get Support",
-      description: "Open a ticket or report an issue",
+      description: "Report an issue, urgent incident, or request straight to our Arizona desk",
       icon: Headphones,
       testId: "ask-de-choice-support",
       onSelect: () => openDesk({ tab: "ticket" }),
@@ -228,21 +229,21 @@ function AskDELauncherButton({ compact = false }: { compact?: boolean }) {
     {
       // "Get Help" read too close to "Get Support" (Joe, 2026-10-03).
       title: "Ask a Question",
-      description: "Get answers and guidance",
+      description: "Get a clear read on managed IT, cybersecurity, pricing estimates, or compliance",
       icon: BookOpen,
       testId: "ask-de-choice-help",
       onSelect: () => openDesk({ tab: "chat" }),
     },
     {
       title: "Client Tools",
-      description: "Access tools and resources for your business",
+      description: "Sign in to Client Portal, tickets, and secure account services",
       icon: Wrench,
       testId: "ask-de-choice-tools",
       onSelect: () => openDesk({ tab: "resources" }),
     },
     {
       title: "Give Feedback",
-      description: "Share feedback or suggestions",
+      description: "Share what worked or what Digerati Experts can improve",
       icon: MessageSquareText,
       testId: "ask-de-choice-feedback",
       onSelect: () =>
@@ -251,6 +252,14 @@ function AskDELauncherButton({ compact = false }: { compact?: boolean }) {
           seedMessage: "I'd like to share feedback about my experience with Digerati Experts.",
         }),
     },
+  ];
+
+  const quickDestinations = [
+    { label: "Cyber Risk Assessment", href: "/cyber-risk-assessment", testId: "ask-de-dest-assessment" },
+    { label: "Guided Store", href: "/store", testId: "ask-de-dest-store" },
+    { label: "Pricing", href: "/pricing", testId: "ask-de-dest-pricing" },
+    { label: "DE Journal", href: "/resources/blog", testId: "ask-de-dest-journal" },
+    { label: "Client Portal", href: PORTAL_LOGIN, testId: "ask-de-dest-portal" },
   ];
 
   return (
@@ -320,8 +329,8 @@ function AskDELauncherButton({ compact = false }: { compact?: boolean }) {
             transition={{ duration: 0.18, ease: "easeOut" }}
             className={
               isMobile
-                ? "fixed inset-x-0 z-50 rounded-t-2xl border-t border-white/10 bg-[#0b0b0d] text-left text-[#f5f5f4] shadow-2xl"
-                : "absolute right-0 z-20 w-[min(380px,calc(100vw-1.5rem))] overflow-visible rounded-[24px] border border-white/10 bg-[#0b0b0d] text-left text-[#f5f5f4] shadow-[0_30px_80px_rgba(0,0,0,0.62),0_8px_24px_rgba(0,0,0,0.42)]"
+                ? "fixed inset-x-0 z-50 rounded-t-2xl border-t border-[#E3B23C]/50 bg-[#0b0b0d] text-left text-[#f5f5f4] shadow-[inset_0_1px_0_#E3B23C,0_-16px_48px_rgba(0,0,0,0.6)]"
+                : "absolute right-0 z-20 w-[min(392px,calc(100vw-1.5rem))] overflow-visible rounded-[24px] border border-white/10 bg-[#0b0b0d] text-left text-[#f5f5f4] shadow-[inset_0_1px_0_#E3B23C,0_30px_80px_rgba(0,0,0,0.62),0_8px_24px_rgba(0,0,0,0.42)]"
             }
             style={
               isMobile
@@ -351,7 +360,7 @@ function AskDELauncherButton({ compact = false }: { compact?: boolean }) {
             <div className="mb-5 flex items-start justify-between gap-4 pr-8">
               <div>
                 <p className="text-[24px] font-semibold leading-tight tracking-[-0.035em] text-[#f5f5f4]">Ask DE</p>
-                <p className="mt-1 text-[15px] leading-6 text-[#b4b4ba]">How can we help you today?</p>
+                <p className="mt-1 text-[14.5px] leading-5 text-[#b4b4ba]">Direct engineering support, clear guidance, or client tools.</p>
               </div>
               <div
                 className={`mt-3 flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${askDeBadgeClasses(compact)}`}
@@ -382,10 +391,29 @@ function AskDELauncherButton({ compact = false }: { compact?: boolean }) {
               ))}
             </div>
 
-            <div className="mt-5 border-t border-white/10 pt-4 text-sm text-[#b4b4ba]">
-              <p className="font-medium text-[#f5f5f4]">We&apos;re here to help!</p>
+            <div className="mt-4 border-t border-white/10 pt-3.5" data-testid="ask-de-quick-destinations">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9a9aa2]">
+                Direct destinations
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {quickDestinations.map((dest) => (
+                  <a
+                    key={dest.label}
+                    href={dest.href}
+                    onClick={() => setShowMenu(false)}
+                    data-testid={dest.testId}
+                    className="inline-flex items-center rounded-full border border-white/12 bg-[#19191c] px-2.5 py-1 text-[12px] font-medium text-[#f5f5f4] transition-colors hover:border-[#E3B23C]/65 hover:bg-[#1f1f23] hover:text-[#EDBE4C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3B23C]"
+                  >
+                    {dest.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-4 border-t border-white/10 pt-3.5 text-sm text-[#b4b4ba]">
+              <p className="text-[12.5px] font-medium text-[#b4b4ba]">Chandler, Arizona · Direct engineering desk</p>
               <PhoneLink
-                className="mt-1 inline-flex font-medium text-[#f5f5f4] underline decoration-white/25 underline-offset-4 hover:decoration-white/60"
+                className="mt-1 inline-flex font-semibold text-[#EDBE4C] underline decoration-[#E3B23C]/40 underline-offset-4 hover:decoration-[#EDBE4C]"
                 data-testid="ask-de-choice-phone"
               >
                 Call {PRIMARY_PHONE.display}

@@ -232,3 +232,58 @@
 .shop-entry .shop-start h2 {
   color: #a00049;
 }
+
+.shop-live-estimate {
+  margin-top: 1.25rem;
+  padding: 1rem 1.15rem;
+  border-radius: 0.9rem;
+  border: 1px solid #e4ddd5;
+  background: #ffffff;
+  color: #111318;
+}
+.shop-live-estimate__eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a00049;
+}
+.shop-live-estimate__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+}
+.shop-live-estimate__grid > div {
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.65rem;
+  background: #faf6f1;
+  border: 1px solid #ece4dc;
+}
+.shop-live-estimate__grid span {
+  display: block;
+  font-size: 0.8rem;
+  color: #57535c;
+}
+.shop-live-estimate__grid strong {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #111318;
+  font-variant-numeric: tabular-nums;
+}
+.shop-live-estimate__note {
+  margin-top: 0.65rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #57535c;
+}
+.shop-live-estimate__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.1rem;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
