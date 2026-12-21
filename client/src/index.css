@@ -227,13 +227,12 @@ html.de-store-gesture-lock body {
   --de-accent-ink-rgb: 240 76 151;
 
   /*
-   * Contained marketing canvas — black outer gutters on ultrawide only.
-   * 100rem ≈ 1400px at the 14px root: fills a laptop / 1440 window.
-   * 16:9 TVs (1920 / 4K) must use the screen, not sit as a postage stamp.
-   * Modest side inset keeps TV overscan from clipping chrome.
+   * Full-bleed marketing canvas. The page, sticky header, and fixed chrome run
+   * edge to edge at every width, including 1920 and ultrawide screens, so no
+   * outer gutters show beside the sections.
    */
-  --de-canvas: 100rem;
-  --de-canvas-gutter: max(0px, calc((100vw - var(--de-canvas)) / 2));
+  --de-canvas: 100%;
+  --de-canvas-gutter: 0px;
   --de-conversion-bar-h: 0px;
   --de-section-dock-h: 0px;
   --de-unified-bar-h: 0px;
@@ -258,26 +257,6 @@ html.de-store-gesture-lock body {
   --de-nav-current-bottom: calc(var(--de-nav-chrome) + var(--de-spy-h));
 }
 
-/* 1080p TV / maximized 16:9 — fill the wall, keep a slim overscan gutter */
-@media (min-width: 1800px) {
-  :root {
-    --de-canvas: min(96vw, 1920px);
-  }
-}
-
-/* 1440p / small 4K CSS pixels — wider stage, still a readable measure */
-@media (min-width: 2560px) {
-  :root {
-    --de-canvas: min(92vw, 2400px);
-  }
-}
-
-/* True 4K CSS pixels (some TV browsers) — fill the wall, slim overscan inset */
-@media (min-width: 3200px) {
-  :root {
-    --de-canvas: min(94vw, 3600px);
-  }
-}
 
 /* Phones: one logo bar. Utility + chapter spy stay on lg+ (and in the menu). */
 @media (max-width: 1023px) {

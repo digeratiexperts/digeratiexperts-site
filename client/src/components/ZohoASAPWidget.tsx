@@ -2037,10 +2037,10 @@ export const ZohoASAPWidget = ({
                           <span className="de-desk-quick-dests-label">Go directly to</span>
                           <div className="de-desk-quick-dests-row">
                             <a href="/cyber-risk-assessment" className="de-desk-quick-pill" onClick={() => setIsOpen(false)} data-testid="desk-dest-assessment">Cyber Risk Assessment</a>
-                            <a href="/store" className="de-desk-quick-pill" onClick={() => setIsOpen(false)} data-testid="desk-dest-store">Guided Store</a>
+                            <a href="/store" target="_blank" rel="noopener noreferrer" className="de-desk-quick-pill" onClick={() => setIsOpen(false)} data-testid="desk-dest-store">Guided Store</a>
                             <a href="/pricing" className="de-desk-quick-pill" onClick={() => setIsOpen(false)} data-testid="desk-dest-pricing">Pricing</a>
                             <a href="/resources/blog" className="de-desk-quick-pill" onClick={() => setIsOpen(false)} data-testid="desk-dest-journal">DE Journal</a>
-                            <a href={PORTAL_LOGIN} className="de-desk-quick-pill" onClick={() => setIsOpen(false)} data-testid="desk-dest-portal">Client Portal</a>
+                            <a href={PORTAL_LOGIN} target="_blank" rel="noopener noreferrer" className="de-desk-quick-pill" onClick={() => setIsOpen(false)} data-testid="desk-dest-portal">Client Portal</a>
                           </div>
                         </div>
                       </div>

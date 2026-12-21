@@ -400,6 +400,7 @@ function AskDELauncherButton({ compact = false }: { compact?: boolean }) {
                   <a
                     key={dest.label}
                     href={dest.href}
+                    {...(dest.href === "/store" || dest.href === PORTAL_LOGIN ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     onClick={() => setShowMenu(false)}
                     data-testid={dest.testId}
                     className="inline-flex items-center rounded-full border border-white/12 bg-[#19191c] px-2.5 py-1 text-[12px] font-medium text-[#f5f5f4] transition-colors hover:border-[#E3B23C]/65 hover:bg-[#1f1f23] hover:text-[#EDBE4C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3B23C]"

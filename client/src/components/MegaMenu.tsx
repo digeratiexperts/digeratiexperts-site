@@ -807,6 +807,8 @@ export function MegaMenu() {
 
             <a
               href={PORTAL_LOGIN}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex min-h-6 items-center text-base font-medium leading-none text-white/90 transition-colors hover:text-de-magenta-ink"
               data-testid="utility-portal"
             >
@@ -875,6 +877,7 @@ export function MegaMenu() {
                   {item.isSimple ? (
                     <a
                       href={item.href}
+                      {...(item.href === '/store' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       className="group relative inline-flex items-center px-2 xl:px-3 2xl:px-4 py-2 text-base xl:text-lg 2xl:text-xl leading-normal text-white/90 hover:text-white font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-de-accent focus:ring-offset-2 focus:ring-offset-black rounded whitespace-nowrap overflow-visible"
                       data-testid={`nav-${item.name.toLowerCase()}`}
                       onClick={handleLinkClick}
@@ -1041,6 +1044,7 @@ export function MegaMenu() {
                                       <Tooltip.Trigger asChild>
                                         <a
                                           href={subItem.url || '#'}
+                                          {...(subItem.url === '/store' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                                           className={`group/item flex items-start rounded-xl transition-all duration-200 focus:outline-none focus:ring-1 focus:ring-de-accent border ${
                                             item.name === 'Solutions' ? 'gap-2.5 px-2 py-1.5' : 'gap-3.5 px-3 py-2.5'
                                           } ${
@@ -1219,7 +1223,7 @@ export function MegaMenu() {
               </a>
             )}
             <SiteSearch />
-            {home && <a className="studio-portal hidden xl:inline-flex" href={PORTAL_LOGIN} data-testid="home-portal">Client portal</a>}
+            {home && <a className="studio-portal hidden xl:inline-flex" href={PORTAL_LOGIN} target="_blank" rel="noopener noreferrer" data-testid="home-portal">Client portal</a>}
             <button
               type="button"
               className="hidden lg:inline-flex items-center justify-center bg-[#D3126A] hover:bg-[#b00f58] text-white px-3 xl:px-4 py-2 rounded-lg text-sm xl:text-[15px] font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
@@ -1347,6 +1351,7 @@ export function MegaMenu() {
                   {item.isSimple ? (
                     <a
                       href={item.href}
+                      {...(item.href === '/store' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       className="group flex items-center justify-between py-4 px-4 text-white hover:text-[#ff95c6] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] rounded-xl transition-all text-lg bg-white/0 hover:bg-white/[0.04] border border-transparent hover:border-de-hairline"
                       onClick={() => setMobileMenuOpen(false)}
                       data-testid={`mobile-nav-${item.name.toLowerCase()}`}
@@ -1391,6 +1396,7 @@ export function MegaMenu() {
                             {item.href && (
                               <a
                                 href={item.href}
+                                {...(item.href === '/store' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                                 className="block py-3 px-2 font-semibold text-white underline underline-offset-4"
                                 onClick={() => {
                                   setMobileOpenSection(null);
@@ -1410,6 +1416,7 @@ export function MegaMenu() {
                                     <a
                                       key={subItem.title}
                                       href={subItem.url || "#"}
+                                      {...(subItem.url === '/store' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                                       className="group/item flex items-center gap-3 py-3 px-3 text-base text-white/75 hover:text-white hover:bg-white/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] rounded-lg transition-all border border-transparent hover:border-de-hairline"
                                       onClick={() => {
                                         setMobileOpenSection(null);
@@ -1489,6 +1496,8 @@ export function MegaMenu() {
                 
                 <a
                   href={PORTAL_LOGIN}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition-all group"
                   data-testid="mobile-portal"
                   aria-label="Access client portal"
