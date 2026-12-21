@@ -4,7 +4,7 @@ import { Link, useLocation } from 'wouter';
 import { ChevronDown, Shield, Server, Users, FileCheck, Phone, ExternalLink, X, ArrowRight, Monitor, Cloud, Lock, Zap, HeadphonesIcon, Building, BarChart3, ClipboardCheck, Layers, TrendingUp, Star, CheckCircle, Award, LayoutGrid, Gauge } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { studioFor } from '@/approved/studioFor';
-import { DE_LOGO_PRIMARY } from '@/lib/brandAssets';
+import { DE_LOGO_PRIMARY, DE_LOGO_REVERSE } from '@/lib/brandAssets';
 import ebookCover from '@/assets/images/ebook-defending-digital-realm-cover.webp';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Tooltip from '@radix-ui/react-tooltip';
@@ -303,6 +303,7 @@ export function MegaMenu() {
           viewAllUrl: '/solutions/proactive-ecosystem',
           items: [
             { title: 'Compare All Packages', description: 'Capabilities and operating depth — not a ranking', icon: <LayoutGrid className="h-5 w-5" />, url: '/pricing' },
+            { title: 'Service Matrix', description: 'Search for a service across all four plans', icon: <Layers className="h-5 w-5" />, url: '/de-ecosystem-matrix-offical' },
             { title: 'Find Your Plan', description: 'Six questions, matched to IT, Office, Business or Enterprise', icon: <CheckCircle className="h-5 w-5" />, url: '/quote-wizard' },
           ]
         },
@@ -338,7 +339,8 @@ export function MegaMenu() {
         {
           title: 'Industries We Serve',
           items: [
-            { title: 'Healthcare', description: 'HIPAA compliance made simple', icon: <Shield className="h-5 w-5" />, url: '/industries/healthcare' },
+            { title: 'Healthcare', description: 'Protect patient records and access', icon: <Shield className="h-5 w-5" />, url: '/industries/healthcare' },
+            { title: 'Animal Hospitals', description: 'Keep veterinary practices connected', icon: <Monitor className="h-5 w-5" />, url: '/industries/animal-hospitals' },
             { title: 'Law Firms', description: 'Protect client confidentiality', icon: <FileCheck className="h-5 w-5" />, url: '/industries/law-firms' },
             { title: 'Accounting', description: 'Secure tax & financial data', icon: <Server className="h-5 w-5" />, url: '/industries/accounting-finance' },
           ]
@@ -346,8 +348,8 @@ export function MegaMenu() {
         {
           title: 'More Industries',
           items: [
-            { title: 'Real Estate', description: 'Prevent wire fraud attacks', icon: <Building className="h-5 w-5" />, url: '/industries/real-estate' },
-            { title: 'Nonprofits', description: 'Affordable IT for mission', icon: <Users className="h-5 w-5" />, url: '/industries/nonprofits' },
+            { title: 'Real Estate', description: 'Reduce the risk of wire fraud', icon: <Building className="h-5 w-5" />, url: '/industries/real-estate' },
+            { title: 'Nonprofits', description: 'Protect donor and volunteer data', icon: <Users className="h-5 w-5" />, url: '/industries/nonprofits' },
             { title: 'Professional Services', description: 'Secure client data', icon: <BarChart3 className="h-5 w-5" />, url: '/industries/professional-services' },
           ]
         }
@@ -360,20 +362,23 @@ export function MegaMenu() {
         {
           title: 'Learn',
           items: [
-            { title: 'Case Studies', description: 'Real Arizona success stories', icon: <TrendingUp className="h-5 w-5" />, url: '/resources/case-studies' },
-            { title: 'DE Journal', description: 'Cybersecurity & managed IT field notes', icon: <FileCheck className="h-5 w-5" />, url: '/resources/blog' },
-            { title: 'Cyber Facts', description: 'Interactive credibility stats & sources', icon: <Shield className="h-5 w-5" />, url: '/resources/cyber-facts' },
-            { title: 'Videos & Webinars', description: 'Educational content library', icon: <Monitor className="h-5 w-5" />, url: '/resources/videos' },
+            { title: 'The Digerati Experts Journal', description: 'IT and cybersecurity articles', icon: <FileCheck className="h-5 w-5" />, url: '/resources/blog' },
+            { title: 'Security Updates', description: 'Threat advisories and sources', icon: <Shield className="h-5 w-5" />, url: '/resources/security-updates' },
+            { title: 'Case Studies', description: 'Practice with example incidents', icon: <Users className="h-5 w-5" />, url: '/resources/case-studies' },
+            { title: 'Cyber Facts', description: 'Security statistics and sources', icon: <TrendingUp className="h-5 w-5" />, url: '/resources/cyber-facts' },
+            { title: 'Training Topics & Webinars', description: 'Reading guides and live sessions', icon: <Monitor className="h-5 w-5" />, url: '/resources/videos' },
+            { title: 'Executive Briefs', description: 'Short guides for business owners', icon: <ClipboardCheck className="h-5 w-5" />, url: '/resources/briefs' },
           ]
         },
         {
           title: 'Tools',
           items: [
-            { title: 'Downtime Calculator', description: 'See what downtime really costs', icon: <BarChart3 className="h-5 w-5" />, url: '/resources/downtime-calculator' },
-            { title: 'Security Checklist', description: 'Assess your security posture', icon: <ClipboardCheck className="h-5 w-5" />, url: '/resources/security-checklist' },
-            { title: 'Datasheets', description: 'Package PDFs and sample reports', icon: <FileCheck className="h-5 w-5" />, url: '/resources/datasheets' },
-            { title: 'Executive briefs', description: 'Short buyer-ready operating notes', icon: <ClipboardCheck className="h-5 w-5" />, url: '/resources/briefs' },
-            { title: 'Current offers', description: 'Offers and assessments available now', icon: <BarChart3 className="h-5 w-5" />, url: '/go' },
+            { title: 'Downtime Calculator', description: 'Estimate the cost of an outage', icon: <BarChart3 className="h-5 w-5" />, url: '/resources/downtime-calculator' },
+            { title: 'Security Checklist', description: 'Run an interactive self-check', icon: <CheckCircle className="h-5 w-5" />, url: '/resources/security-checklist' },
+            { title: 'Printable Checklists', description: 'Backup and security reviews', icon: <ClipboardCheck className="h-5 w-5" />, url: '/resources/checklists' },
+            { title: 'Sample Reports', description: 'Preview an assessment or review', icon: <FileCheck className="h-5 w-5" />, url: '/resources/reports' },
+            { title: 'Datasheets', description: 'Download service and plan PDFs', icon: <Layers className="h-5 w-5" />, url: '/resources/datasheets' },
+            { title: 'Current Offers', description: 'Explore services and assessments', icon: <LayoutGrid className="h-5 w-5" />, url: '/go' },
           ]
         }
       ]
@@ -388,11 +393,13 @@ export function MegaMenu() {
       href: '/about/mission-values',
       sections: [
         {
-          title: 'Is This You?',
+          title: 'How We Can Help',
           items: [
             { title: 'Frustrated with IT?', description: 'Slow response and recurring issues', icon: <Zap className="h-5 w-5" />, url: '/contact' },
             { title: 'Worried about Security?', description: 'Concerned about ransomware', icon: <Shield className="h-5 w-5" />, url: '/solutions/threat-detection' },
             { title: 'Need Compliance?', description: 'HIPAA, SOC 2, or FTC needs', icon: <ClipboardCheck className="h-5 w-5" />, url: '/solutions/compliance-reports' },
+            { title: 'Client Support', description: 'Get help or submit a ticket', icon: <HeadphonesIcon className="h-5 w-5" />, url: '/about/support' },
+            { title: 'Service Areas', description: 'Find your city in Greater Phoenix', icon: <Building className="h-5 w-5" />, url: '/locations' },
           ]
         },
         {
@@ -841,11 +848,11 @@ export function MegaMenu() {
               aria-label="Digerati Experts home"
             >
               <img
-                src={DE_LOGO_PRIMARY}
+                src={home ? DE_LOGO_REVERSE : DE_LOGO_PRIMARY}
                 {...({ fetchpriority: "high" } as Record<string, string>)}
-                alt="Digerati Experts Logo"
-                width={2048}
-                height={776}
+                alt="Digerati Experts"
+                width={485}
+                height={62}
                 className={`transition-all duration-300 ${
                   isScrolled ? 'h-10' : 'h-[3.25rem] lg:max-xl:h-10'
                 }`}
@@ -1200,16 +1207,26 @@ export function MegaMenu() {
 
             {/* Right Side Actions — short label on lg so Schedule isn’t truncated */}
           <div className="flex items-center space-x-2 lg:space-x-3 flex-shrink-0">
+            {home && (
+              <a
+                href="tel:+14808960033"
+                className="studio-phone hidden xl:inline-flex items-center text-sm font-medium whitespace-nowrap transition-colors"
+                data-testid="nav-phone"
+              >
+                (480) 896-0033
+              </a>
+            )}
             <SiteSearch />
-            {home && <a className="studio-portal hidden lg:inline-flex" href={PORTAL_LOGIN} data-testid="home-portal">Client portal</a>}
+            {home && <a className="studio-portal hidden xl:inline-flex" href={PORTAL_LOGIN} data-testid="home-portal">Client portal</a>}
             <button
               type="button"
-              className="hidden lg:inline-flex items-center justify-center bg-[#D3126A] hover:bg-[#e01874] text-white px-3 xl:px-4 py-2 rounded-lg text-base font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              className="hidden lg:inline-flex items-center justify-center bg-[#D3126A] hover:bg-[#b00f58] text-white px-3 xl:px-4 py-2 rounded-lg text-sm xl:text-[15px] font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D3126A] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               data-testid="nav-cta"
               onClick={() => { handleLinkClick(); if (home) window.location.assign("/book"); else openBooking("megamenu"); }}
-              aria-label="Get an assessment"
+              aria-label="Get My Cyber Risk Assessment"
             >
-              <span>Get an assessment</span>
+              <span className="hidden 2xl:inline">Get My Cyber Risk Assessment</span>
+              <span className="inline 2xl:hidden">Risk Assessment</span>
             </button>
 
             {/* Mobile/Tablet Menu Button */}

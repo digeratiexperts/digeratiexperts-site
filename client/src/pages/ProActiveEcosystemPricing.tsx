@@ -564,6 +564,12 @@ function PricingView({ search }: { search: string }) {
       </Chapter>
 
       {/* Relocated from homepage — keep tools, deepen pricing page */}
+      <details id="estimate-tools" className="group bg-[#f6f0ea] text-[#0e0d12] border-y border-[#d8cfc9]">
+        <summary className="mx-auto flex max-w-6xl cursor-pointer items-center justify-between gap-4 px-6 py-5 font-heading text-lg font-semibold list-none select-none">
+          <span>Estimate tools: downtime & risk calculators</span>
+          <span className="text-sm font-medium text-[#a00049] group-open:hidden">Open tools +</span>
+          <span className="hidden text-sm font-medium text-[#a00049] group-open:inline">Hide tools −</span>
+        </summary>
       <Chapter tone="well" aria-label="Pricing calculators">
         <Container>
           <ChapterHeader
@@ -580,6 +586,7 @@ function PricingView({ search }: { search: string }) {
           <PricingToolsSection />
         </Container>
       </Chapter>
+      </details>
 
       <ClosingCta
         tone="surface"

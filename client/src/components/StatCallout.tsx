@@ -166,10 +166,10 @@ export const cybersecurityStats = {
   ransomware: {
     smbBreaches: fromCanonical("dbir-ransomware-2026", "warning"),
     smbVictims: fromCanonical("dbir-smb-ransomware-victims-2026", "warning"),
-    recoveryCost: { value: "$1.53M", label: "average ransomware recovery cost (excluding ransom)", source: "Sophos 2025", icon: "dollar" as const },
-    weekRecovery: { value: "53%", label: "of ransomware victims fully recovered within a week", source: "Sophos 2025", icon: "clock" as const },
-    paidRansom: { value: "49%", label: "of ransomware victims paid to get their data back", source: "Sophos 2025", icon: "dollar" as const },
-    backupRestore: { value: "54%", label: "used backups to restore encrypted data (lowest in 6 years)", source: "Sophos 2025", icon: "shield" as const },
+    recoveryCost: { value: "$11.5M", label: "average cost of a US data breach", source: "IBM 2026", icon: "dollar" as const },
+    weekRecovery: { value: "48%", label: "of breaches involve ransomware", source: "Verizon DBIR 2026", icon: "clock" as const },
+    paidRansom: { value: "$16.6B", label: "in internet crime losses reported to FBI IC3 in 2024", source: "FBI IC3 2024", icon: "dollar" as const },
+    backupRestore: { value: "99%+", label: "of unauthorized access attempts are blocked by MFA", source: "Microsoft 2025", icon: "shield" as const },
   },
   identity: {
     mfaBlocks: fromCanonical("microsoft-mfa-blocks-2025", "lock"),

@@ -330,8 +330,8 @@ export const pageNarratives: Record<string, PageNarrative> = {
       "For Arizona firms that can’t stay dark through a long recovery — continuity with local operators who will walk the runbook with you.",
     proof: {
       quote:
-        "$1.53M average ransomware recovery cost (excluding ransom) — untested DR is an expensive story.",
-      attribution: "Sophos 2025 (industry context)",
+        "48% of breaches involve ransomware — untested backups turn an incident into an extended outage.",
+      attribution: "Verizon DBIR 2026",
     },
     faqs: [
       {

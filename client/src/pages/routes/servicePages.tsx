@@ -93,7 +93,7 @@ export const servicePageData = {
       "Peace of mind: tested backups, not just 'set and forget'"
     ],
     gradientColors: "from-[#050312] via-[#0a0a0a] to-[#050312]",
-    stat: { value: "54%", label: "used backups to restore encrypted data (lowest in 6 years)", source: "Sophos 2025" },
+    stat: { value: "48%", label: "of breaches involve ransomware", source: "Verizon DBIR 2026" },
     recommendedTier: "office" as const,
   },
   'security-awareness': {
@@ -194,7 +194,7 @@ export const servicePageData = {
     title: "Backup & Disaster Recovery (BCDR)",
     subtitle: "Decide what has to come back first, set recovery targets and test the plan.",
     description: "BCDR is tested continuity, not just 'we have backups.' Agreed RPO/RTO targets, image-based backups, scheduled restore tests, and DR runbooks. Your business comes back up on a timeline you define—not when backups finally work.",
-    stat: { value: "$1.53M", label: "average ransomware recovery cost (excluding ransom)", source: "Sophos 2025" },
+    stat: { value: "48%", label: "of breaches involve ransomware — tested restore plans decide recovery speed", source: "Verizon DBIR 2026" },
     features: [
       { title: "Agreed RPO/RTO Targets", description: "Contract-defined recovery time and data-loss objectives with SLA backing" },
       { title: "Image-Based Backups", description: "DE Server/VM backup features for full-system restore, not file-by-file recovery" },

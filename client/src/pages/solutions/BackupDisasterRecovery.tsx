@@ -367,6 +367,12 @@ export default function BackupDisasterRecovery() {
         </Container>
       </Chapter>
 
+      <details className="group bg-[#f6f0ea] text-[#0e0d12] border-y border-[#d8cfc9]">
+        <summary className="mx-auto flex max-w-6xl cursor-pointer items-center justify-between gap-4 px-6 py-5 font-heading text-lg font-semibold list-none select-none">
+          <span>Review technical capabilities, sample restore evidence & deliverables</span>
+          <span className="text-sm font-medium text-[#a00049] group-open:hidden">Expand details +</span>
+          <span className="hidden text-sm font-medium text-[#a00049] group-open:inline">Hide details −</span>
+        </summary>
       <Chapter tone="surface">
         <Container>
           <ChapterHeader
@@ -464,6 +470,8 @@ export default function BackupDisasterRecovery() {
         </Container>
       </Chapter>
 
+      </details>
+
       <Chapter tone="ink" id="packages" className="scroll-mt-32" data-testid="section-packages">
         <Container>
           <ChapterHeader
@@ -515,6 +523,12 @@ export default function BackupDisasterRecovery() {
         </Container>
       </Chapter>
 
+      <details className="group bg-[#f6f0ea] text-[#0e0d12] border-y border-[#d8cfc9]">
+        <summary className="mx-auto flex max-w-6xl cursor-pointer items-center justify-between gap-4 px-6 py-5 font-heading text-lg font-semibold list-none select-none">
+          <span>How restore testing works</span>
+          <span className="text-sm font-medium text-[#a00049] group-open:hidden">Expand details +</span>
+          <span className="hidden text-sm font-medium text-[#a00049] group-open:inline">Hide details −</span>
+        </summary>
       <Chapter tone="signal">
         <Container>
           <ChapterHeader
@@ -526,9 +540,16 @@ export default function BackupDisasterRecovery() {
           <StepRail tone="paper" steps={testingSteps.map((st) => ({ title: st.title, text: st.description }))} />
         </Container>
       </Chapter>
+      </details>
 
       <FaqChapter faqs={faqs} title="Frequently Asked Questions" lede="Common questions about BCDR" />
 
+      <details className="group bg-[#f6f0ea] text-[#0e0d12] border-y border-[#d8cfc9]">
+        <summary className="mx-auto flex max-w-6xl cursor-pointer items-center justify-between gap-4 px-6 py-5 font-heading text-lg font-semibold list-none select-none">
+          <span>What happens after you book</span>
+          <span className="text-sm font-medium text-[#a00049] group-open:hidden">Expand details +</span>
+          <span className="hidden text-sm font-medium text-[#a00049] group-open:inline">Hide details −</span>
+        </summary>
       <Chapter tone="ink">
         <Container>
           <ChapterHeader tone="well" eyebrow="After you book" title="What Happens After You Book?" />
@@ -542,6 +563,7 @@ export default function BackupDisasterRecovery() {
           />
         </Container>
       </Chapter>
+      </details>
 
       <ServiceNext topic="backup-disaster-recovery" />
 

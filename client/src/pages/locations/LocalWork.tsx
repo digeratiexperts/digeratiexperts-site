@@ -24,7 +24,7 @@ export function LocalWork({slug, plan}:Props) {
         <p>Select a team to see its role in a sample phone outage.</p></div>
         <div role="group" aria-label="Who handles the request?">
           {[UsersRound,Network,Headset].map((Icon,i)=><button key={i} aria-pressed={step===i} onClick={()=>setStep(i)}>
-            <Icon aria-hidden /><span>{["Local office","Internal IT","Digerati"][i]}</span>
+            <Icon aria-hidden /><span>{["Local office","Internal IT","DE"][i]}</span>
           </button>)}
         </div>
         <strong aria-live="polite">{tasks[step]}</strong>

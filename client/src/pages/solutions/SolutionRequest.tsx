@@ -490,7 +490,9 @@ export default function SolutionRequest() {
               <div className="min-w-0 lg:col-span-6">
                 <div className="d2-card">
                   <form noValidate onSubmit={onSubmit} data-eligibility={DOOR_2_ELIGIBILITY} data-testid="request-form">
-                    <fieldset disabled={sending || blocked} className="min-w-0 space-y-5">
+                    {/* An unfinished solution only holds back Submit. The contact fields stay
+                        usable so the buyer can fill them in before going back to finish. */}
+                    <fieldset disabled={sending} className="min-w-0 space-y-5">
                       <StoreStateBlocklistNotice />
                       <UsStateSelect
                         id="sr-service-state"

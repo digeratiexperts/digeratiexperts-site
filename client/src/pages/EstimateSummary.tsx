@@ -1,3 +1,4 @@
+import { DE_LOGO_PRIMARY } from "@/lib/brandAssets";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, Bookmark, Check, Copy, Printer } from "lucide-react";
@@ -42,7 +43,7 @@ export function EstimateSummary({ value, onRestore, context }: Props) {
   const savedCurrent = saved && query === estimateQuery(saved);
   const printSummary = value && facts && typeof document !== "undefined" && createPortal(
     <section className="de-estimate-print">
-      <img src="/de-studio/digerati-primary.webp" alt="Digerati Experts" width="205" />
+      <img src={DE_LOGO_PRIMARY} alt="Digerati Experts" width="205" />
       <p>Monthly estimate · {new Date().toLocaleDateString("en-US")}</p>
       <h1>{facts.label}</h1>
       <p>{facts.size}</p>

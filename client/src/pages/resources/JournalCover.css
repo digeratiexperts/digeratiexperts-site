@@ -1,0 +1,11 @@
+.journal-art,.journal-fallback{display:block;width:100%;height:100%;object-fit:cover}
+.journal-art{position:relative;overflow:hidden;container-type:size}
+.journal-art span{
+  position:absolute;
+  left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  width:max(102cqw,153cqh);
+  aspect-ratio:3/2;
+  background:url('/images/journal/edition.webp') no-repeat;
+  background-size:400% 400%;
+}

@@ -60,7 +60,7 @@ const COMPARTMENT_ICON: Record<CompartmentId, typeof FileText> = {
 
 export default function TheBox() {
   useSEO({
-    title: "The Digerati Box | Digerati Experts",
+    title: "The Digerati Experts Box | Digerati Experts",
     description:
       "Everything Digerati Experts would hand you before you hire anyone: a sample Cyber Risk Assessment, two checklists you can run yourself, the full service ladder, four executive briefs, and published rates.",
     canonical: "/the-box",
@@ -81,7 +81,7 @@ export default function TheBox() {
 
   return (
     <PageTemplate
-      title="The Digerati Box"
+      title="The Digerati Experts Box"
       subtitle={
         recipient
           ? `Packed for ${recipient}${/[.!?]$/.test(recipient) ? "" : "."} Read a sample assessment, run a checklist or compare monthly costs before you decide who should manage your IT.`
