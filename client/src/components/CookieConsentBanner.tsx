@@ -129,10 +129,57 @@ export function CookieConsentBanner() {
   };
 
   const suppressed = isAuthenticatedPortalPath(location);
+  // On the zero-scroll Store App (/store) the full-width bottom banner covered the
+  // industry cards on desktop and the sticky estimate bar on phones, so the first-visit
+  // prompt becomes a compact floating pill in the top-right, just under the app bar.
+  const storeAppPill = (location.split(/[?#]/)[0].replace(/\/+$/, "") || "/") === "/store";
 
   return (
     <AnimatePresence>
-      {visible && !suppressed && (
+      {visible && !suppressed && storeAppPill && !showPreferences && (
+        <motion.div
+          key="cookie-store-pill"
+          initial={reduceMotion ? false : { opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.25, ease: "easeOut" }}
+          className={`fixed bottom-[112px] right-3 z-[9991] lg:bottom-auto lg:right-[428px] lg:top-[68px]${
+            deskOpen ? " invisible pointer-events-none" : ""
+          }`}
+          data-testid="cookie-consent-store-pill"
+          role="region"
+          aria-label="Cookie consent"
+          aria-hidden={deskOpen || undefined}
+        >
+          <div className="flex max-w-xs items-center gap-1.5 rounded-full border border-[#e4ddd5] bg-[#fbf9f5] py-1 pl-3.5 pr-1 text-[13px] font-semibold text-[#111318] shadow-[0_10px_30px_rgba(0,0,0,0.45)]">
+            <Link
+              href="/legal/privacy-policy"
+              className="whitespace-nowrap underline-offset-2 hover:underline"
+              title="We use cookies. Privacy Policy"
+            >
+              Cookies
+            </Link>
+            <span aria-hidden="true" className="text-[#9a9186]">·</span>
+            <button
+              type="button"
+              onClick={accept}
+              className="min-h-8 whitespace-nowrap rounded-full bg-[#111318] px-3 py-1 text-[#fbf9f5] transition-colors hover:bg-[#2a2c33] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3B23C]"
+              data-testid="button-accept-all-cookies-pill"
+            >
+              Accept
+            </button>
+            <button
+              type="button"
+              onClick={reject}
+              className="min-h-8 whitespace-nowrap rounded-full border border-[#d8d0c6] bg-white px-3 py-1 transition-colors hover:bg-[#f1ece4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3B23C]"
+              data-testid="button-essential-cookies-pill"
+            >
+              Essential
+            </button>
+          </div>
+        </motion.div>
+      )}
+      {visible && !suppressed && (!storeAppPill || showPreferences) && (
         <>
           {showPreferences && !deskOpen && (
             <motion.div
@@ -290,6 +337,7 @@ export function CookieConsentBanner() {
             </motion.div>
           )}
 
+          {!storeAppPill && (
           <motion.div
             key="cookie-banner"
             initial={reduceMotion ? false : { y: "100%" }}
@@ -412,6 +460,7 @@ export function CookieConsentBanner() {
               </div>
             </div>
           </motion.div>
+          )}
         </>
       )}
     </AnimatePresence>

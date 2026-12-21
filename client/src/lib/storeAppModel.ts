@@ -656,12 +656,12 @@ export function readStoreAppState(): StoreAppState {
             goals: Array.isArray(parsed.goals) ? (parsed.goals as StoreGoalId[]) : base.goals,
             gcchEnabled,
           });
+    // Every fresh page load opens the Guided Build on Step 1. Saved selections
+    // (team size, sites, industry, goals, plan, kits, add-ons) are restored, but a
+    // returning visitor is never dropped straight onto a later step or another mode.
     return {
-      mode: parsed.mode === "services" || parsed.mode === "kits" ? parsed.mode : "guided",
-      step:
-        parsed.step === 1 || parsed.step === 2 || parsed.step === 3 || parsed.step === 4 || parsed.step === 5
-          ? parsed.step
-          : 1,
+      mode: "guided",
+      step: 1,
       users: clampUsers(parsed.users ?? base.users),
       sites: clampSites(parsed.sites ?? base.sites),
       goals: Array.isArray(parsed.goals)

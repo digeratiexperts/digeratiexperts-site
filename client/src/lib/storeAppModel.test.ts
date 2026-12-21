@@ -7,6 +7,7 @@ import {
   buildSolutionRequestPayload,
   calculateStoreEstimate,
   defaultStoreAppState,
+  readStoreAppState,
   recommendedPlanFor,
   syncPlanWithGcch,
   validateQuoteContact,
@@ -132,5 +133,34 @@ describe("storeAppModel", () => {
     });
     expect(allText).not.toMatch(/\b(Blackpoint|Todyl|Pax8|SentinelOne|CrowdStrike|Datto|Kaseya|ConnectWise|VPN)\b/i);
     expect(allText).not.toMatch(/\bDigerati\b(?! Experts)/);
+  });
+
+  it("always opens on Step 1 of the Guided Build even when a later step was saved", () => {
+    const store = new Map<string, string>();
+    const fakeWindow = {
+      localStorage: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => void store.set(k, v),
+      },
+    };
+    const g = globalThis as { window?: unknown };
+    const previous = g.window;
+    g.window = fakeWindow;
+    try {
+      store.set(
+        "de_store_app_v1",
+        JSON.stringify({ ...defaultStoreAppState(), mode: "kits", step: 5, users: 20, sites: 2, industry: "cpa-firms" }),
+      );
+      const loaded = readStoreAppState();
+      expect(loaded.step).toBe(1);
+      expect(loaded.mode).toBe("guided");
+      // Saved selections are still restored.
+      expect(loaded.users).toBe(20);
+      expect(loaded.sites).toBe(2);
+      expect(loaded.industry).toBe("cpa-firms");
+    } finally {
+      if (previous === undefined) delete g.window;
+      else g.window = previous;
+    }
   });
 });

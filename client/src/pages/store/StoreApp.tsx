@@ -633,6 +633,32 @@ export default function StoreApp() {
         </div>
       </header>
 
+      {/* Mobile step navigation (<1024px): clickable 01-05 steps for the Guided Build */}
+      {state.mode === "guided" && (
+        <nav className="de-mobile-steps" aria-label="Guided build steps" data-testid="store-mobile-steps">
+          <span className="de-mobile-steps-label">
+            0{state.step} / 05 · {STORE_STEP_META[state.step - 1]?.label}
+          </span>
+          <div className="de-mobile-steps-list">
+            {STORE_STEP_META.map((m) => (
+              <button
+                key={m.step}
+                type="button"
+                aria-label={"Go to step " + m.step + ": " + m.label}
+                aria-current={m.step === state.step ? "step" : undefined}
+                className={
+                  "de-mobile-step-pill" +
+                  (m.step === state.step ? " is-current" : m.step < state.step ? " is-done" : "")
+                }
+                onClick={() => setStep(m.step)}
+              >
+                0{m.step}
+              </button>
+            ))}
+          </div>
+        </nav>
+      )}
+
       {/* 2-Zone Split Canvas */}
       <div className="de-store-workspace">
         {/* Left Deep Obsidian Cinema Stage */}
@@ -1437,6 +1463,17 @@ export default function StoreApp() {
 
       {/* Mobile Sticky Bottom Estimate Bar */}
       <div className="de-mobile-bar">
+        {(state.mode !== "guided" || state.step > 1) && (
+          <button
+            type="button"
+            className="de-mobile-back"
+            onClick={goBack}
+            aria-label={state.mode !== "guided" ? "Back to Guided Build" : "Back to previous step"}
+            data-testid="store-mobile-back"
+          >
+            ← Back
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setMobileSheetOpen(true)}
