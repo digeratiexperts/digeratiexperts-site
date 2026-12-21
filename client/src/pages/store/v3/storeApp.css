@@ -1028,3 +1028,28 @@
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+/* Phone sticky bar: keep Back, the estimate and the primary button inside the screen. */
+@media (max-width: 639px) {
+  .de-store-v3 .de-mobile-bar > * {
+    min-width: 0;
+  }
+  .de-store-v3 .de-mobile-bar > button:not(.de-mobile-back):not(.de-btn-primary) {
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+  .de-store-v3 .de-mobile-bar > button:not(.de-mobile-back):not(.de-btn-primary) * {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.15;
+  }
+  .de-store-v3 .de-mobile-bar .de-btn-primary {
+    padding: 10px 14px !important;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .de-store-v3 .de-mobile-bar .de-mobile-back,
+  .de-store-v3 .de-mobile-bar .de-btn-primary {
+    flex: 0 0 auto;
+  }
+}
