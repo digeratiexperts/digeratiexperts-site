@@ -141,7 +141,8 @@
 [data-studio="reading"] [data-testid="pullquote"] blockquote {color: var(--read-ink); letter-spacing: -.018em}
 [data-studio="reading"] [data-testid="pullquote"] figcaption {color: var(--read-muted)}
 [data-studio="reading"] [data-testid="pullquote"] > svg {background: var(--read-page); color: #c7005d}
-[data-studio="reading"] .blog-word--active {background: #ad004e; box-shadow: none}
+[data-studio="reading"] .blog-word--sentence {background: rgba(227, 178, 60, 0.26); border-radius: 3px; padding: 1px 0;}
+[data-studio="reading"] .blog-word--active {background: #c7005d; color: #ffffff !important; -webkit-text-fill-color: #ffffff; border-radius: 4px; padding: 1px 4px; margin: 0 -2px; box-shadow: 0 2px 8px rgba(199, 0, 93, 0.28);}
 [data-studio="reading"] [data-testid="ebook-content"] {font-size: inherit; line-height: 1.72; overflow-wrap: anywhere; max-width: 68ch; margin-inline: auto}
 [data-studio="reading"] [data-testid="ebook-content"] :is(h2,h3) {letter-spacing: -.035em}
 [data-studio="reading"] [data-testid^="page-dot-"] {width: 1.6rem; height: 2.75rem; display: grid; place-items: center; background: none; scale: 1; transform: none}

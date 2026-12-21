@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 import { BlogAudioPlayer } from "@/components/BlogAudioPlayer";
+import { computeWordSpans, findSentenceRange } from "@/lib/readAloud";
 import { blogs, blogBySlug, blogBodies } from "@/data/resourceRegistry";
 
 const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
@@ -150,7 +151,10 @@ export default function BlogPost() {
   const totalWords = useMemo(() => countWords(audioText), [audioText]);
 
   const [currentWordIdx, setCurrentWordIdx] = useState(-1);
+  const [jumpTarget, setJumpTarget] = useState<{ idx: number; seq: number } | null>(null);
+  const wordSpans = useMemo(() => computeWordSpans(audioText), [audioText]);
   const lastWordElRef = useRef<HTMLElement | null>(null);
+  const lastSentenceElsRef = useRef<HTMLElement[]>([]);
 
   // Auto-scroll respects user control: once the reader manually scrolls
   // (wheel, touch, arrow keys, etc.) we stop following the highlight until
@@ -214,7 +218,21 @@ export default function BlogPost() {
       lastWordElRef.current.classList.remove("blog-word--active");
       lastWordElRef.current = null;
     }
-    if (currentWordIdx < 0) return;
+    if (lastSentenceElsRef.current.length > 0) {
+      for (const sEl of lastSentenceElsRef.current) sEl.classList.remove("blog-word--sentence");
+      lastSentenceElsRef.current = [];
+    }
+    if (currentWordIdx < 0 || !articleRef.current) return;
+    const range = findSentenceRange(wordSpans, currentWordIdx);
+    if (range) {
+      const [sStart, sEnd] = range;
+      const sentEls: HTMLElement[] = [];
+      for (let i = sStart; i <= sEnd; i++) {
+        const wEl = articleRef.current.querySelector<HTMLElement>('[data-w="' + i + '"]');
+        if (wEl) { wEl.classList.add("blog-word--sentence"); sentEls.push(wEl); }
+      }
+      lastSentenceElsRef.current = sentEls;
+    }
     const el = articleRef.current?.querySelector<HTMLElement>(
       `[data-w="${currentWordIdx}"]`,
     );
@@ -240,7 +258,7 @@ export default function BlogPost() {
         programmaticScrollRef.current = false;
       }, 800);
     }
-  }, [currentWordIdx]);
+  }, [currentWordIdx, wordSpans]);
 
   useEffect(() => {
     setCurrentWordIdx(-1);
@@ -401,6 +419,7 @@ export default function BlogPost() {
                     title={post.title}
                     text={audioText}
                     wordCount={totalWords}
+                    jumpToWord={jumpTarget}
                     onWordChange={setCurrentWordIdx}
                   />
                   <div className="journal-actions">
@@ -508,6 +527,12 @@ export default function BlogPost() {
                 className="max-w-[680px]"
                 data-testid="article-content"
                 key={view}
+                onClick={(e) => {
+                  const target = (e.target as HTMLElement | null)?.closest?.("[data-w]") as HTMLElement | null;
+                  if (!target || currentWordIdx < 0) return;
+                  const idx = Number(target.dataset.w);
+                  if (Number.isFinite(idx) && idx >= 0) setJumpTarget((prev) => ({ idx, seq: (prev?.seq ?? 0) + 1 }));
+                }}
               >
                 {activeBlocks.map((block, idx) => {
                   if (block.kind === "h2") {
