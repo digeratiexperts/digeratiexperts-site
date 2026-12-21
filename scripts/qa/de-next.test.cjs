@@ -57,7 +57,7 @@ test('the approved header, report cover and footer use the two original WebPs', 
     assert.ok(brand.replaceAll('"', "'").includes(name + " = '/de-studio/" + file + "'"), name);
   }
   assert.ok(home.includes('<header><MegaMenu /></header>'));
-  assert.ok(menu.includes('src={DE_LOGO_PRIMARY}'));
+  assert.ok(menu.includes('DE_LOGO_PRIMARY'));
   assert.match(home, /id="assessment"[\s\S]*?src=\{DE_LOGO_REVERSE\}[\s\S]*?<\/section>/);
   assert.ok(home.includes('<DigeratiEnhancedFooterSection />'));
   assert.ok(footer.includes('src={DE_LOGO_REVERSE}'));

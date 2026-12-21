@@ -307,6 +307,22 @@
 
   /* Keep Store hero buttons and dark-section override crisp on warm ivory */
   [data-studio="store"] .d2-flag-hero__lede { color: #313036; }
+
+  [data-studio="store"] .d2-flag-hero label,
+  [data-studio="store"] .d2-flag-hero .d2-label { color: #313036; }
+  [data-studio="store"] .d2-flag-hero__ctas a,
+  [data-studio="store"] .d2-flag-hero__ctas .d2-flag-more {
+    color: #0e0d12;
+    border-color: #8f867f;
+    text-decoration-color: #8f867f;
+  }
+  [data-studio="store"] .d2-flag-hero__ctas a:hover,
+  [data-studio="store"] .d2-flag-hero__ctas .d2-flag-more:hover {
+    color: #a00049;
+    border-color: #a00049;
+    text-decoration-color: #a00049;
+  }
+
   [data-studio="store"] .d2-flag-hero__ctas .d2-flag-more {
     color: var(--shop-ink);
     border-color: #b7aca4;

@@ -1207,13 +1207,15 @@ export function MegaMenu() {
 
             {/* Right Side Actions — short label on lg so Schedule isn’t truncated */}
           <div className="flex items-center space-x-2 lg:space-x-3 flex-shrink-0">
-            <a
-              href="tel:+14808960033"
-              className="studio-phone hidden xl:inline-flex items-center text-sm font-medium whitespace-nowrap transition-colors"
-              data-testid="nav-phone"
-            >
-              (480) 896-0033
-            </a>
+            {home && (
+              <a
+                href="tel:+14808960033"
+                className="studio-phone hidden xl:inline-flex items-center text-sm font-medium whitespace-nowrap transition-colors"
+                data-testid="nav-phone"
+              >
+                (480) 896-0033
+              </a>
+            )}
             <SiteSearch />
             {home && <a className="studio-portal hidden xl:inline-flex" href={PORTAL_LOGIN} data-testid="home-portal">Client portal</a>}
             <button
