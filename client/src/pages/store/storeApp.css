@@ -977,3 +977,54 @@
     font-size: 13px;
   }
 }
+
+
+/* Step 05 bot check and phone layout */
+.de-store-turnstile {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.de-store-turnstile > div {
+  justify-content: flex-start;
+  max-width: 100%;
+}
+.de-store-review-summary {
+  min-width: 0;
+  max-width: 100%;
+}
+.de-store-review-summary > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 639px) {
+  .de-store-app,
+  .de-store-stage,
+  .de-store-form-grid,
+  .de-store-field {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .de-store-form-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .de-store-review-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .de-store-input,
+  .de-store-select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .de-store-turnstile iframe {
+    max-width: 100%;
+  }
+}
+@media (max-width: 359px) {
+  .de-store-review-summary {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

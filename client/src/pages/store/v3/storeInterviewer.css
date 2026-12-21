@@ -1,0 +1,410 @@
+/* Store App v2: crisp white cards on the obsidian cinema stage + Interviewer + mobile app layout */
+
+.de-store-v3 .de-white-card,
+.de-store-v3 .de-store-glass-card,
+.de-store-v3 .de-store-plan-card,
+.de-store-v3 .de-store-kit-card {
+  background: #ffffff;
+  border: 1px solid #e4ddd5;
+  color: #111318;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+}
+
+.de-store-v3 .de-store-glass-card:hover,
+.de-store-v3 .de-store-plan-card:hover,
+.de-store-v3 .de-store-kit-card:hover,
+.de-store-v3 .de-white-card:hover {
+  background: #fbf9f5;
+  border-color: #cfc5b8;
+}
+
+.de-store-v3 .de-store-glass-card.is-selected,
+.de-store-v3 .de-store-plan-card.is-selected,
+.de-store-v3 .de-store-kit-card.is-active,
+.de-store-v3 .de-white-card.is-selected {
+  background: #fbf9f5;
+  border-color: #e3b23c;
+  box-shadow: 0 0 0 2px #e3b23c, 0 14px 34px rgba(0, 0, 0, 0.38);
+}
+
+/* Inline text colours inside the old dark cards become ink on white. */
+.de-store-v3 .de-store-glass-card [style*="color"],
+.de-store-v3 .de-store-plan-card [style*="color"],
+.de-store-v3 .de-store-kit-card [style*="color"] {
+  color: #111318 !important;
+}
+.de-store-v3 .de-store-glass-card span[style*="rgba(255,255,255,0.72)"],.de-store-v3 .de-store-plan-card [style*="rgba(255,255,255,0.7"],.de-store-v3 .de-store-kit-card [style*="rgba(255,255,255,0.6"],.de-store-v3 .de-store-kit-card [style*="rgba(255,255,255,0.7"],.de-store-v3 .de-store-plan-list li {
+  color: #56504a !important;
+}
+.de-store-v3 .de-store-plan-card [style*="#e8b84b"],
+.de-store-v3 .de-store-kit-card [style*="#e8b84b"],
+.de-store-v3 .de-store-glass-card [style*="#e8b84b"],
+.de-store-v3 .de-store-plan-list li span:first-child {
+  color: #9a7416 !important;
+}
+.de-store-v3 .de-store-check-dot {
+  border-color: #cfc5b8;
+  color: #111318;
+  background: #ffffff;
+}
+.de-store-v3 .is-selected .de-store-check-dot,
+.de-store-v3 .de-white-card.is-selected .de-white-check {
+  background: #e3b23c;
+  border-color: #e3b23c;
+  color: #111318 !important;
+}
+.de-store-v3 .de-store-kit-card [style*="border-top"] {
+  border-top-color: #e4ddd5 !important;
+}
+
+.de-store-v3 .de-white-card {
+  border-radius: 16px;
+}
+.de-store-v3 .de-white-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1.5px solid #cfc5b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 800;
+  color: #111318;
+  background: #ffffff;
+}
+
+/* Interviewer */
+.de-store-v3 .de-iv {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: 100%;
+  min-height: 0;
+}
+.de-store-v3 .de-iv-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.de-store-v3 .de-iv-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 6px;
+  flex-shrink: 0;
+}
+.de-store-v3 .de-iv-dot {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+.de-store-v3 .de-iv-dot.is-done {
+  background: rgba(227, 178, 60, 0.6);
+  border-color: rgba(227, 178, 60, 0.7);
+}
+.de-store-v3 .de-iv-dot.is-current {
+  width: 26px;
+  background: #e3b23c;
+  border-color: #e3b23c;
+}
+.de-store-v3 .de-iv-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.de-store-v3 .de-iv-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 768px) {
+  .de-store-v3 .de-iv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .de-store-v3 .de-iv-grid.is-dense {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.de-store-v3 .de-iv-option {
+  appearance: none;
+  text-align: left;
+  cursor: pointer;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 72px;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+.de-store-v3 .de-iv-option:active {
+  transform: scale(0.99);
+}
+.de-store-v3 .de-iv-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.de-store-v3 .de-iv-option-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111318;
+  line-height: 1.3;
+}
+.de-store-v3 .de-iv-option-hint {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #56504a;
+}
+.de-store-v3 .de-iv-option-cost {
+  font-size: 12px;
+  font-weight: 700;
+  color: #9a7416;
+}
+.de-store-v3 .de-iv-counts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding: 16px 18px;
+  max-width: 560px;
+}
+@media (min-width: 768px) {
+  .de-store-v3 .de-iv-counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.de-store-v3 .de-iv-count-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 4px;
+}
+.de-store-v3 .de-iv-count-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.de-store-v3 .de-iv-count-stepper button {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid #d8d0c6;
+  background: #fbf9f5;
+  color: #111318;
+  font-size: 18px;
+  cursor: pointer;
+}
+.de-store-v3 .de-iv-count-stepper input {
+  width: 64px;
+  height: 40px;
+  text-align: center;
+  border-radius: 10px;
+  border: 1px solid #d8d0c6;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111318;
+  background: #ffffff;
+}
+.de-store-v3 .de-iv-done {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.de-store-v3 .de-iv-reco {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 56px 18px 20px;
+}
+.de-store-v3 .de-iv-reco .de-white-check {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+}
+.de-store-v3 .de-iv-reco-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9a7416;
+}
+.de-store-v3 .de-iv-reco-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #111318;
+}
+.de-store-v3 .de-iv-families {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 768px) {
+  .de-store-v3 .de-iv-families {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.de-store-v3 .de-iv-family,
+.de-store-v3 .de-family-card,
+.de-store-v3 .de-scenario-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px;
+  text-align: left;
+}
+.de-store-v3 .de-scenario-card {
+  appearance: none;
+  cursor: pointer;
+}
+.de-store-v3 .de-iv-done-links {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.de-store-v3 .de-iv-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #e3b23c;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.de-store-v3 .de-iv-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.de-store-v3 .de-iv-back,
+.de-store-v3 .de-iv-continue {
+  appearance: none;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.de-store-v3 .de-iv-back {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+.de-store-v3 .de-iv-back:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.de-store-v3 .de-iv-continue {
+  border: 1px solid #d3126a;
+  background: #d3126a;
+  color: #ffffff;
+}
+.de-store-v3 .de-iv-continue:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Scenarios & families in Services */
+.de-store-v3 .de-scenario-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+.de-store-v3 .de-scenario-title {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.de-store-v3 .de-scenario-grid,
+.de-store-v3 .de-family-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 768px) {
+  .de-store-v3 .de-scenario-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .de-store-v3 .de-family-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Services and kits can be taller than the stage: scroll inside the stage, never the page. */
+@media (min-width: 1024px) {
+  .de-store-v3 .de-store-stage-inner {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+/* Mobile app layout (<1024px) */
+@media (max-width: 1023px) {
+  .de-store-v3 .de-store-topbar {
+    flex-wrap: wrap;
+    padding: 8px 14px;
+    gap: 8px;
+  }
+  .de-store-v3 .de-store-brand img {
+    height: 20px;
+  }
+  .de-store-v3 .de-iv-head {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+  .de-store-v3 .de-iv-dots {
+    padding-top: 0;
+  }
+  .de-store-v3 .de-iv-dot {
+    width: 12px;
+    height: 12px;
+  }
+  .de-store-v3 .de-store-heading {
+    font-size: 24px;
+  }
+  .de-store-v3 .de-iv-option {
+    min-height: 64px;
+    padding: 14px 16px;
+  }
+  .de-store-v3 .de-iv-body {
+    justify-content: flex-start;
+  }
+  .de-store-v3 .de-iv-nav {
+    position: sticky;
+    bottom: 0;
+    padding-top: 6px;
+  }
+  .de-store-v3 .de-iv-back,
+  .de-store-v3 .de-iv-continue {
+    flex: 1;
+  }
+}
+
+/* Mobile: the Interviewer carries its own Back / Continue, so the bottom bar keeps only the estimate. */
+@media (max-width: 1023px) {
+  .de-store-v3.de-store-app:has(.de-iv) .de-mobile-bar .de-btn-primary {
+    display: none;
+  }
+  .de-store-v3.de-store-app:has(.de-iv) .de-mobile-bar > button:first-of-type {
+    width: 100%;
+  }
+}

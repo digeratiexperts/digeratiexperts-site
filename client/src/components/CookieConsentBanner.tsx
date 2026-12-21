@@ -132,7 +132,8 @@ export function CookieConsentBanner() {
   // On the zero-scroll Store App (/store) the full-width bottom banner covered the
   // industry cards on desktop and the sticky estimate bar on phones, so the first-visit
   // prompt becomes a compact floating pill in the top-right, just under the app bar.
-  const storeAppPill = (location.split(/[?#]/)[0].replace(/\/+$/, "") || "/") === "/store";
+  const storeAppPill = (location.split(/[?#]/)[0].replace(/\/+$/, "") || "/") === "/store" ||
+    (location.split(/[?#]/)[0].replace(/\/+$/, "") || "/") === "/store-v3";
 
   return (
     <AnimatePresence>

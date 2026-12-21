@@ -859,5 +859,19 @@
     "canonical": "/trust/vulnerability-disclosure",
     "robots": "index, follow",
     "ogImage": "https://digeratiexperts.com/og-image.png"
+  },
+  "/store-old": {
+    "title": "Previous Store (review) | Digerati Experts",
+    "description": "Tell Digerati Experts what you have once, pick what needs attention, and hold a sized solution you can send for a real quote.",
+    "canonical": "/store-old",
+    "robots": "noindex, nofollow",
+    "ogImage": "https://digeratiexperts.com/og-image.png"
+  },
+  "/store-v3": {
+    "title": "Store App Update (review) | Digerati Experts",
+    "description": "Tell Digerati Experts what you have once, pick what needs attention, and hold a sized solution you can send for a real quote.",
+    "canonical": "/store-v3",
+    "robots": "noindex, nofollow",
+    "ogImage": "https://digeratiexperts.com/og-image.png"
   }
 }

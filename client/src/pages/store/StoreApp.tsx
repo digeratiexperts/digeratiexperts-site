@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 import { MAIN_CONTENT_FALLBACK_ID } from "@/components/SkipToContent";
@@ -37,6 +37,7 @@ import {
   type StoreQuoteContact,
 } from "@/lib/storeAppModel";
 import "./storeApp.css";
+import TurnstileWidget, { turnstileActive } from "@/components/TurnstileWidget";
 
 const REQUEST_ENDPOINT = "/api/public/solutions/request";
 const DE_PHONE_DISPLAY = "(480) 896-0033";
@@ -79,6 +80,16 @@ export default function StoreApp() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Cloudflare Turnstile: /api/public/solutions/request answers 400 "Bot verification required" without a token.
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileKey, setTurnstileKey] = useState(0);
+  const [turnstileFailed, setTurnstileFailed] = useState(false);
+  const turnstileTokenRef = useRef("");
+  const resetTurnstile = useCallback(() => {
+    turnstileTokenRef.current = "";
+    setTurnstileToken("");
+    setTurnstileKey((k) => k + 1);
+  }, []);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
   useEffect(() => {
@@ -226,6 +237,14 @@ export default function StoreApp() {
       setSubmitError(err);
       return;
     }
+    if (turnstileActive && !turnstileTokenRef.current) {
+      setSubmitError(
+        turnstileFailed
+          ? "The security check could not load. Please reload the page, or call (480) 896-0033."
+          : "Please complete the security check below, then send your request again.",
+      );
+      return;
+    }
     setSubmitError(null);
     setSubmitting(true);
     try {
@@ -238,7 +257,7 @@ export default function StoreApp() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, turnstileToken: turnstileTokenRef.current }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         reference?: string;
@@ -246,6 +265,7 @@ export default function StoreApp() {
         error?: string;
       };
       if (!res.ok) {
+        resetTurnstile();
         setSubmitError(data.error || "Could not send your quote request. Please try again or call (480) 896-0033.");
         return;
       }
@@ -256,7 +276,7 @@ export default function StoreApp() {
     } finally {
       setSubmitting(false);
     }
-  }, [contact, state]);
+  }, [contact, state, turnstileFailed, resetTurnstile]);
 
   const handlePrimaryAction = useCallback(() => {
     if (state.mode !== "guided") {
@@ -1096,6 +1116,7 @@ export default function StoreApp() {
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                   <div
+                    className="de-store-review-summary"
                     style={{
                       display: "grid",
                       gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
@@ -1213,6 +1234,26 @@ export default function StoreApp() {
                         />
                       </div>
                     </div>
+
+                    {turnstileActive && (
+                      <div className="de-store-turnstile" data-testid="store-turnstile">
+                        <TurnstileWidget
+                          key={turnstileKey}
+                          theme="dark"
+                          onVerify={(token) => {
+                            turnstileTokenRef.current = token;
+                            setTurnstileToken(token);
+                            setTurnstileFailed(false);
+                          }}
+                          onError={() => setTurnstileFailed(true)}
+                        />
+                        {turnstileFailed && (
+                          <p role="alert" style={{ fontSize: 12, color: "#f6b365", margin: "6px 0 0" }}>
+                            The security check could not load. Please reload the page, or call (480) 896-0033.
+                          </p>
+                        )}
+                      </div>
+                    )}
 
                     {isBlockedStoreState(contact.serviceState) && (
                       <div style={{ fontSize: 12, color: "#f6b365", background: "rgba(246,179,101,0.12)", border: "1px solid rgba(246,179,101,0.35)", borderRadius: 10, padding: "8px 12px" }}>

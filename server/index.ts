@@ -717,6 +717,10 @@ function listEndpoints(): Array<{ method: string; path: string }> {
         // Found public pages also carry their build-time prerendered body (server/prerender.ts).
         html = applyPrerender(html, prerenderFor(prerenderDir, req.path));
       }
+      // Review copies of the Store (/store-old, /store-v3) are never indexed.
+      if (found && (req.path === "/store-old" || req.path === "/store-v3")) {
+        res.setHeader("X-Robots-Tag", "noindex, nofollow");
+      }
       res.type("html").send(html);
     };
 

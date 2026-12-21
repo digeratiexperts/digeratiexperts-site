@@ -223,6 +223,9 @@ const StoreGuide = lazy(() => import("@/pages/store/StoreGuide"));
 const STORE_GUIDE_ON = storeGuideEnabled(import.meta.env);
 const StoreBuildout = lazy(() => import("@/pages/store/StoreBuildout"));
 const StoreApp = lazy(() => import("@/pages/store/StoreApp"));
+// Review copies: the previous store (/store-old) and today's Store App update (/store-v3). Both noindex.
+const StoreAppV3 = lazy(() => import("@/pages/store/v3/StoreApp"));
+const ReviewNoIndex = lazy(() => import("@/components/ReviewNoIndex"));
 const STORE_BUILDOUT_ON = storeBuildoutEnabled(import.meta.env);
 const StorePay = lazy(() => import("@/pages/store/StorePay"));
 const StorePayComplete = lazy(() => import("@/pages/store/StorePayComplete"));
@@ -485,6 +488,20 @@ function Router() {
       <Route path="/store/checkout" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <PublicStoreCheckout />
+        </Suspense>
+      )} />
+      {/* Review only, noindex: the previous Business Needs store, as it was before the Store App. */}
+      <Route path="/store-old" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <ReviewNoIndex />
+          <BusinessNeedsIndex />
+        </Suspense>
+      )} />
+      {/* Review only, noindex: today's Store App update with the horizontal white reason cards. */}
+      <Route path="/store-v3" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <ReviewNoIndex />
+          <StoreAppV3 />
         </Suspense>
       )} />
       <Route path="/store" component={() => (
@@ -1346,7 +1363,7 @@ function AppContent() {
   const hideWarehouseChrome = isWarehousePath(location);
   const accent = isPortal ? undefined : accentFor(location);
   const studioPath = location.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
-  const isStoreApp = studioPath === "/store";
+  const isStoreApp = studioPath === "/store" || studioPath === "/store-v3";
 
   useEffect(() => {
     document.documentElement.classList.toggle("de-marketing-canvas", !isPortal && !isStoreApp);
