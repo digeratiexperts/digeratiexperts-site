@@ -73,6 +73,7 @@ import {
   setZohoPkceCookie,
   verifyZohoOAuthState,
 } from "./portalZohoAuth";
+import { registerPortalSocialAuthRoutes } from "./portalSocialAuthRoutes";
 import { verifyTurnstile } from "./middleware/security";
 import { csrfOriginGuard, defaultAutoRenewRouteDeps, registerAutoRenewRoutes } from "./autoRenewRoutes";
 import { eventBus, EventTypes } from "./eventBus";
@@ -2804,7 +2805,13 @@ export async function registerRoutes(app: Express) {
     return challengeToken;
   }
 
-  function completeLoginRedirect(user: any, req: AuthenticatedRequest, res: Response, returnTo: string) {
+  function completeLoginRedirect(
+    user: any,
+    req: AuthenticatedRequest,
+    res: Response,
+    returnTo: string,
+    method: "zoho_sso" | "google_sso" | "microsoft_sso" = "zoho_sso",
+  ) {
     const sessionId = randomId();
     const now = Date.now();
     sessionStore.set(sessionId, { userId: user.id, createdAt: now, lastRotated: now });
@@ -2831,12 +2838,12 @@ export async function registerRoutes(app: Express) {
       role: user.role,
       storeRole,
       sessionId,
-      method: "zoho_sso",
+      method,
     });
     alertBreakGlassLogin(user, req);
 
     const params = new URLSearchParams({
-      zoho_sso: "1",
+      [method === "zoho_sso" ? "zoho_sso" : "sso"]: "1",
       returnTo: marketplaceReturnTo(returnTo),
     });
     return res.redirect(`/portal/login?${params.toString()}`);
@@ -2987,6 +2994,22 @@ export async function registerRoutes(app: Express) {
       logSecurityEvent(event, req, details);
     },
   }).register(app);
+
+  // Google and Microsoft portal sign-in (each off unless PORTAL_GOOGLE_SSO_ENABLED /
+  // PORTAL_MICROSOFT_SSO_ENABLED is 1 and that provider's client id, secret and redirect URI are set).
+  registerPortalSocialAuthRoutes(app, {
+    findUserByEmail: (email) => portalAuthGetUser(email) ?? null,
+    signInStep: (user, req) => {
+      const step = zohoCallbackSignInStep(user, process.env, new Date(), resolveRpId(req.hostname));
+      if (step.kind === "must_enroll") return { kind: "must_enroll", code: MFA_ENROLL_REQUIRED_CODE, message: MFA_ENROLL_REQUIRED_MESSAGE };
+      if (step.kind === "challenge") return { kind: "challenge", method: step.method };
+      return { kind: "none" };
+    },
+    issueMfaChallenge: (user, method) => issueMfaChallenge(user, method as PortalMfaMethod),
+    completeLogin: (user, req, res, returnTo, provider) =>
+      completeLoginRedirect(user, req as AuthenticatedRequest, res, returnTo, provider === "google" ? "google_sso" : "microsoft_sso"),
+    logEvent: (event, req, details) => logSecurityEvent(event, req, details),
+  });
 
   app.get("/api/portal/auth/zoho/status", (_req: AuthenticatedRequest, res: Response) => {
     const cfg = getZohoPortalConfig();

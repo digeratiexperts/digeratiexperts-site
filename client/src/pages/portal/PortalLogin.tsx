@@ -16,7 +16,7 @@ import {
   AuthSubmit,
   AuthSupportLine,
 } from "@/components/portal/auth/AuthKit";
-import { HubProviderButtons } from "@/components/portal/auth/HubProviderButtons";
+import { GoogleLogo, HubProviderButtons, MicrosoftLogo } from "@/components/portal/auth/HubProviderButtons";
 import { useHubIdpStatus } from "@/lib/hubIdp";
 
 type LoginStep = "credentials" | "mfa";
@@ -53,6 +53,9 @@ export default function PortalLogin() {
   // Zoho sign-in is shown only after the server confirms it is switched on
   // (PORTAL_ZOHO_SSO_ENABLED + credentials). Unknown or off: no button.
   const [zohoConfigured, setZohoConfigured] = useState<boolean | null>(null);
+  // Google and Microsoft sign-in appear only when the server confirms each is
+  // switched on and has its credentials. Unknown or off: no button.
+  const [socialProviders, setSocialProviders] = useState({ google: false, microsoft: false });
   // Work-account buttons appear only when the server reports Hub sign-in is on.
   const hubIdp = useHubIdpStatus();
   const [, navigate] = useLocation();
@@ -102,7 +105,7 @@ export default function PortalLogin() {
       window.history.replaceState({}, "", rest ? `/portal/login?${rest}` : "/portal/login");
     }
 
-    if (zohoSso === "1") {
+    if (zohoSso === "1" || readQueryParam("sso") === "1") {
       // The server already set the HttpOnly session cookie; nothing secret rides in the URL.
       (async () => {
         try {
@@ -116,7 +119,7 @@ export default function PortalLogin() {
           navigate(returnTo);
         } catch {
           window.history.replaceState({}, "", "/portal/login");
-          setError("Zoho sign-in completed but session handoff failed. Please try again.");
+          setError("Sign-in completed but session handoff failed. Please try again.");
         }
       })();
       return;
@@ -125,6 +128,12 @@ export default function PortalLogin() {
     let cancelled = false;
     (async () => {
       try {
+        fetch("/api/portal/auth/providers", { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (!cancelled && d) setSocialProviders({ google: d.google === true, microsoft: d.microsoft === true });
+          })
+          .catch(() => {});
         const res = await fetch("/api/portal/auth/zoho/status");
         const data = await res.json().catch(() => ({}));
         if (!cancelled) setZohoConfigured(Boolean(data?.configured));
@@ -138,7 +147,7 @@ export default function PortalLogin() {
   }, [navigate]);
 
   useEffect(() => {
-    if (readQueryParam("zoho_sso") === "1") return;
+    if (readQueryParam("zoho_sso") === "1" || readQueryParam("sso") === "1") return;
     let cancelled = false;
     (async () => {
       try {
@@ -283,6 +292,10 @@ export default function PortalLogin() {
   const zohoStartHref = `/api/portal/auth/zoho/start?returnTo=${encodeURIComponent(returnToForZoho)}`;
   const returnLabel = portalReturnLabel(returnToForZoho);
   const showZoho = zohoConfigured === true;
+  // Direct Google / Microsoft buttons are skipped when Hub sign-in already shows them.
+  const showGoogle = socialProviders.google && !(hubIdp.enabled && hubIdp.providers.includes("google"));
+  const showMicrosoft = socialProviders.microsoft && !(hubIdp.enabled && hubIdp.providers.includes("microsoft"));
+  const socialReturn = "returnTo=" + encodeURIComponent(returnToForZoho);
 
   if (step === "mfa") {
     const codeLabel =
@@ -385,13 +398,33 @@ export default function PortalLogin() {
       }
       testId="portal-login"
     >
-      {(hubIdp.enabled || showZoho) && (
+      {(hubIdp.enabled || showZoho || showGoogle || showMicrosoft) && (
         <>
           {hubIdp.enabled && <HubProviderButtons providers={hubIdp.providers} returnTo={returnToForZoho} />}
           {showZoho && (
             <AuthSecondary asChild data-testid="button-zoho-login">
               <a href={zohoStartHref}>Continue with Zoho</a>
             </AuthSecondary>
+          )}
+          {(showGoogle || showMicrosoft) && (
+            <div className="flex flex-col gap-2" data-testid="social-provider-buttons">
+              {showGoogle && (
+                <AuthSecondary asChild data-testid="button-google-login">
+                  <a href={"/api/portal/auth/google/start?" + socialReturn}>
+                    <GoogleLogo />
+                    Continue with Google
+                  </a>
+                </AuthSecondary>
+              )}
+              {showMicrosoft && (
+                <AuthSecondary asChild data-testid="button-microsoft-login">
+                  <a href={"/api/portal/auth/microsoft/start?" + socialReturn}>
+                    <MicrosoftLogo />
+                    Continue with Microsoft
+                  </a>
+                </AuthSecondary>
+              )}
+            </div>
           )}
           <AuthDivider label="or continue with email" />
         </>
