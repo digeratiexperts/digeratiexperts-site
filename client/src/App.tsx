@@ -222,6 +222,7 @@ const PublicStoreCheckout = lazy(() => import("@/pages/store/PublicStoreCheckout
 const StoreGuide = lazy(() => import("@/pages/store/StoreGuide"));
 const STORE_GUIDE_ON = storeGuideEnabled(import.meta.env);
 const StoreBuildout = lazy(() => import("@/pages/store/StoreBuildout"));
+const StoreApp = lazy(() => import("@/pages/store/StoreApp"));
 const STORE_BUILDOUT_ON = storeBuildoutEnabled(import.meta.env);
 const StorePay = lazy(() => import("@/pages/store/StorePay"));
 const StorePayComplete = lazy(() => import("@/pages/store/StorePayComplete"));
@@ -488,8 +489,7 @@ function Router() {
       )} />
       <Route path="/store" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
-          {/* With VITE_STORE_BUILDOUT on, the store is the build-out conversation. */}
-          {STORE_BUILDOUT_ON ? <StoreBuildout atStoreRoot /> : <BusinessNeedsIndex />}
+          <StoreApp />
         </Suspense>
       )} />
       <Route path="/solutions/request" component={() => (
@@ -1346,31 +1346,32 @@ function AppContent() {
   const hideWarehouseChrome = isWarehousePath(location);
   const accent = isPortal ? undefined : accentFor(location);
   const studioPath = location.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+  const isStoreApp = studioPath === "/store";
 
   useEffect(() => {
-    document.documentElement.classList.toggle("de-marketing-canvas", !isPortal);
+    document.documentElement.classList.toggle("de-marketing-canvas", !isPortal && !isStoreApp);
     return () => document.documentElement.classList.remove("de-marketing-canvas");
-  }, [isPortal]);
+  }, [isPortal, isStoreApp]);
 
   return (
     <AnnouncerProvider>
       <DefaultCanonical />
       <SkipToContent />
-      <ScrollProgress />
+      {!isStoreApp && <ScrollProgress />}
       <div
         id="app-canvas"
         data-accent={accent}
         data-studio={studioFor(location)}
         data-studio-path={isPortal && studioPath !== "/portal/login" ? undefined : studioPath}
-        className={isPortal ? undefined : "de-site-canvas"}
+        className={isPortal || isStoreApp ? undefined : "de-site-canvas"}
       >
         <Suspense fallback={<PageLoadingSkeleton />}>
-          <PageStyles page={studioFor(location)} path={studioPath} />
+          <PageStyles page={isStoreApp ? undefined : studioFor(location)} path={studioPath} />
           <Router />
         </Suspense>
       </div>
-      <MarketingChrome />
-      {!ownsBottomBar && !hideDoor2HelpDock && !hideWarehouseChrome && <SiteBottomBar />}
+      {!isStoreApp && <MarketingChrome />}
+      {!isStoreApp && !ownsBottomBar && !hideDoor2HelpDock && !hideWarehouseChrome && <SiteBottomBar />}
       {/* Public pages already have navigation and contextual calls to action. */}
       {!studioFor(location) && <StickyCTABar />}
       <CookieConsentBanner />
