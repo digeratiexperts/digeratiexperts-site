@@ -1784,7 +1784,14 @@ export default function StoreApp() {
           disabled={submitting}
           onClick={handlePrimaryAction}
         >
-          {primaryCtaLabel}
+          {primaryCtaLabel === "Review & Request Quote →" ? (
+            <>
+              <span className="de-cta-full">Review &amp; Request Quote →</span>
+              <span className="de-cta-compact">Review Quote →</span>
+            </>
+          ) : (
+            primaryCtaLabel
+          )}
         </button>
       </div>
 

@@ -263,3 +263,19 @@
     padding-right: 8px !important;
   }
 }
+
+.de-store-v3 .de-cta-compact {
+  display: none;
+}
+@media (max-width: 380px) {
+  .de-store-v3.de-store-app .de-mobile-bar .de-cta-full {
+    display: none;
+  }
+  .de-store-v3.de-store-app .de-mobile-bar .de-cta-compact {
+    display: inline;
+  }
+  .de-store-v3.de-store-app .de-mobile-bar .de-btn-primary {
+    font-size: 12px !important;
+    padding: 10px 10px !important;
+  }
+}
