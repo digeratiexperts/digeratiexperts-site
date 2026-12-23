@@ -16,10 +16,10 @@ import { pricing } from "@/data/pricing";
 
 export const DIAGNOSTIC_ENTRY_SKUS = [
   {
-    sku: "DE-DIG-ASMT-DMARC-OT",
-    name: "Email Authentication Check",
+    sku: "DE-DIG-ASMT-SNAP-OT",
+    name: "Security Snapshot",
     price: "$249 est.",
-    blurb: "SPF, DKIM, and DMARC review that shows whether your domain can be spoofed.",
+    blurb: "Baseline Microsoft 365, identity, and email security check with prioritized gaps.",
   },
   {
     sku: "DE-DIG-ASMT-QUICK-OT",
