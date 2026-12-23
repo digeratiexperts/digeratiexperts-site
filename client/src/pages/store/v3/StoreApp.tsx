@@ -753,7 +753,7 @@ export default function StoreApp() {
       {/* Risk & cost of inaction comes before annualized tier numbers */}
       <div className="de-ivory-card" data-testid="rail-risk-first" style={{ padding: "10px 14px", fontSize: 11.5, lineHeight: 1.4, color: "#524c44" }}>
         <strong style={{ color: "#141418" }}>Risk &amp; cost of inaction first.</strong>{" "}
-        Start with a diagnostic — Email Authentication Check $249 est., Quick Security Posture $299 est., or Cybersecurity Risk Assessment $2,500 est. — before comparing annual plan estimates.
+        Start with a diagnostic — Security Snapshot $249 est., Quick Security Posture $299 est., or Cybersecurity Risk Assessment $2,500 est. — before comparing annual plan estimates.
         {estimate.users <= 6 && (
           <div style={{ marginTop: 4 }}>
             {estimate.users <= 3
@@ -761,6 +761,29 @@ export default function StoreApp() {
               : "4–6 users: Custom Buildout from $750/site/mo est."}
           </div>
         )}
+        <div style={{ marginTop: 8, paddingTop: 7, borderTop: "1px solid #f0eae1", fontSize: 10.5, lineHeight: 1.35, color: "#736c62" }}>
+          Estimates only — DE confirms final pricing before anything is billed.
+        </div>
+        <a
+          href="/store-v3/checkout"
+          data-testid="store-v3-open-checkout"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginTop: 10,
+            padding: "9px 12px",
+            borderRadius: 10,
+            background: "#141418",
+            color: "#f4d37d",
+            fontSize: 12.5,
+            fontWeight: 700,
+            textDecoration: "none",
+          }}
+        >
+          <span>Checkout &amp; MSP TechPoints</span>
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
     </div>
   );

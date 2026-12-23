@@ -26,6 +26,7 @@ import { StatusLine } from "@/components/portal/StatusLine";
 import { QuestionnaireTasks } from "@/components/portal/QuestionnaireTasks";
 import { portalGet } from "@/lib/portalApi";
 import { AccountTeamCard } from "@/components/AccountTeamCard";
+import { PortalTechPointsWidget } from "@/components/portal/PortalTechPointsWidget";
 import { usePortalAccountTeam } from "@/hooks/usePortalAccountTeam";
 import { readPortalUser } from "@/lib/portalRoles";
 import { findNavItem, isNavAllowed, navViewFor } from "@/components/portal/shell/portalNav";
@@ -380,6 +381,8 @@ export default function PortalDashboard() {
                 <EmptyState compact icon={Package} title={isError || stats?.activeServices == null ? "Services aren't available right now" : "No active services listed"} description={isError || stats?.activeServices == null ? "We couldn't read your subscriptions. They show here once billing is linked and reachable." : "Your subscriptions appear here."} />
               )}
             </Panel>
+
+            <PortalTechPointsWidget accountId={String((portalUser as { companyId?: string; id?: string } | null)?.companyId || (portalUser as { id?: string } | null)?.id || "de-portal-client")} />
 
             <Panel id="do-something" category="requests" icon={Zap} title="Do something">
               <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">

@@ -234,9 +234,12 @@
 
 @media (min-width: 1024px) {
   .de-store-v3 .de-store-stage {
-    padding: 28px 34px 24px;
+    padding: 28px 34px 36px;
     min-height: 0;
     height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
   }
 }
 
