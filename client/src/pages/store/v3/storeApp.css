@@ -1053,3 +1053,88 @@
     flex: 0 0 auto;
   }
 }
+
+/* Polish: Services, Kits & Gear and Step 05 stack from the top with even gaps. */
+.de-store-v3 .de-store-stage-inner.is-packed {
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+/* Polish: the ivory Your Build rail scrolls its own content so the estimate and
+   Back / Review buttons never overlap on shorter laptops (1280x800, 1366x768). */
+@media (min-width: 1024px) {
+  .de-store-v3 .de-store-rail-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    padding-right: 2px;
+  }
+  .de-store-v3 .de-store-rail-actions {
+    flex: 0 0 auto;
+  }
+}
+
+/* Polish: Step 05 build breakdown and what happens next. */
+.de-store-v3 .de-review-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(18, 18, 25, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+@media (min-width: 768px) {
+  .de-store-v3 .de-review-detail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+.de-store-v3 .de-review-detail-col {
+  min-width: 0;
+}
+.de-store-v3 .de-review-detail-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e8b84b;
+  margin-bottom: 6px;
+}
+.de-store-v3 .de-review-reasons,
+.de-store-v3 .de-review-next {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.9);
+  overflow-wrap: anywhere;
+}
+.de-store-v3 .de-review-muted {
+  margin: 0;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.66);
+}
+.de-store-v3 .de-store-turnstile {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* Prop 65 slot on kit cards: only rendered when the flag is on and the maker supplied text. */
+.de-store-v3 .de-prop65-warning {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #e4ddd5;
+  background: #fffdf6;
+  color: #3a342c;
+  font-size: 11.5px;
+  line-height: 1.4;
+}

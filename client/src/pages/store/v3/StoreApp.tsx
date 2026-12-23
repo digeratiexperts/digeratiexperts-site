@@ -41,13 +41,16 @@ import {
 } from "./storeAppModel";
 import { getScenarioById, type SolutionScenario } from "@/data/solutionScenarios";
 import StoreReasonRail, { DESCRIBE_OWN } from "./StoreReasonRail";
-import StoreInterviewer from "./StoreInterviewer";
-import { applyInterviewToStoreState } from "./storeInterviewer";
-import type { GuideAnswers } from "@/lib/storeGuide";
+import StoreConcierge, { applyConciergeToStoreState, type ConciergeAnswers } from "./StoreConcierge";
 import "./storeApp.css";
 import TurnstileWidget, { turnstileActive } from "@/components/TurnstileWidget";
+import Prop65Warning from "@/components/store/Prop65Warning";
+import { BuildDrawer, BuildStatCard, mdrStatusLabel } from "./StoreBuildSummary";
+import StoreTierShowcase from "./StoreTierShowcase";
+import "./storeConcepts.css";
 import "./storeInterviewer.css";
 import "./storeReasons.css";
+import "./storeConcierge.css";
 
 const REQUEST_ENDPOINT = "/api/public/solutions/request";
 const DE_PHONE_DISPLAY = "(480) 896-0033";
@@ -84,9 +87,9 @@ export default function StoreApp() {
   const [interviewOpen, setInterviewOpen] = useState(true);
   const [servicesTab, setServicesTab] = useState<"situations" | "plans">("situations");
   const [reasonUndo, setReasonUndo] = useState<{ label: string; reasons: string[]; customReason: string } | null>(null);
-  const onInterviewAnswers = useCallback((answers: GuideAnswers) => {
-    if (Object.keys(answers).length === 0) return;
-    setState((prev) => applyInterviewToStoreState(prev, answers));
+  const onConciergeAnswers = useCallback((answers: ConciergeAnswers) => {
+    if (Object.values(answers).every((v) => v === null)) return;
+    setState((prev) => applyConciergeToStoreState(prev, answers));
   }, []);
   const [contact, setContact] = useState<StoreQuoteContact>({
     fullName: "",
@@ -397,6 +400,30 @@ export default function StoreApp() {
     state.mode === "guided" && state.step === 2 ? industry.image : STORE_DESK_IMAGE;
   const isCinemaBackdrop = state.mode === "guided" && (state.step === 1 || state.step === 2);
 
+  const reviewReasons = useMemo(() => {
+    return state.reasons.map((id) => {
+      if (id === DESCRIBE_OWN) {
+        const text = state.customReason.trim();
+        return text ? "In your words: " + text : "Described in your own words";
+      }
+      return getScenarioById(id)?.title ?? id;
+    });
+  }, [state.reasons, state.customReason]);
+
+  const reviewKitsAndAddons = useMemo(() => {
+    const items: string[] = [];
+    if (estimate.mdrIncluded) items.push("24/7 MDR included");
+    else if (estimate.mdrAddonSelected) items.push("24/7 MDR available as a paid add-on (estimate after review)");
+    for (const a of STORE_SERVICE_ADDONS) {
+      if (a.id !== "mdr-addon" && state.extraAddons.includes(a.id as Exclude<StoreAddonId, "mdr-addon">)) items.push(a.name);
+    }
+    for (const k of STORE_KITS) {
+      const q = state.kits[k.id] ?? 0;
+      if (q > 0) items.push(k.name + " x " + q);
+    }
+    return items;
+  }, [estimate.mdrIncluded, estimate.mdrAddonSelected, state.extraAddons, state.kits]);
+
   const selectedAddonsSummary = useMemo(() => {
     const items: string[] = [];
     if (estimate.mdrIncluded) items.push("24/7 MDR included");
@@ -449,7 +476,35 @@ export default function StoreApp() {
       </div>
 
       {/* Team Size Steppers */}
-      <div className="de-ivory-card">
+            {/* Concept 4: frosted stat summary + collapsible build drawer */}
+      <BuildStatCard
+        compact
+        monthlyFigure={
+          estimate.monthlyEstimate !== null ? formatPrice(estimate.monthlyEstimate) + "/mo est." : "Estimate after review"
+        }
+        planLabel={estimate.plan.label}
+        users={estimate.users}
+        sites={estimate.sites}
+        mdrStatus={mdrStatusLabel(estimate.mdrIncluded, estimate.mdrAddonSelected)}
+        testId="rail-stat-card"
+      />
+      <BuildDrawer testId="rail-build-drawer">
+        <div className="de-rail-drawer-lines">
+          <div><span>Industry</span><strong>{industry.label}</strong></div>
+          <div><span>Plan</span><strong>{estimate.plan.label}{state.gcchEnabled ? " (Microsoft GCC High)" : ""}</strong></div>
+          <div><span>Add-ons &amp; kits</span><strong>{selectedAddonsSummary}</strong></div>
+          {reviewReasons.length > 0 && (
+            <div><span>Solving</span><strong>{reviewReasons.join("; ")}</strong></div>
+          )}
+          {estimate.annualEstimate !== null && (
+            <div><span>Annual estimate</span><strong>{formatPrice(estimate.annualEstimate)}/yr est.</strong></div>
+          )}
+          <p>Estimates only. DE confirms final pricing before anything is billed.</p>
+          <p>30-day money-back guarantee applies to managed services only (not hardware or kits).</p>
+        </div>
+      </BuildDrawer>
+
+<div className="de-ivory-card">
         <div style={{ fontSize: 11, fontWeight: 700, color: "#524c44", marginBottom: 7 }}>
           Team size
         </div>
@@ -694,31 +749,6 @@ export default function StoreApp() {
         </div>
       </div>
 
-      {/* Monthly & Annual Estimate Box */}
-      <div className="de-ivory-card" style={{ padding: "12px 14px" }}>
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: "#524c44" }}>Monthly estimate</span>
-          {estimate.monthlyEstimate !== null ? (
-            <span style={{ fontSize: 24, fontWeight: 800, letterSpacing: "-0.03em", color: "#141418", fontVariantNumeric: "tabular-nums" }}>
-              {formatPrice(estimate.monthlyEstimate)}
-              <span style={{ fontSize: 12, fontWeight: 600, color: "#8f6d1e", marginLeft: 3 }}>/mo est.</span>
-            </span>
-          ) : (
-            <span style={{ fontSize: 15, fontWeight: 800, color: "#141418" }}>Estimate after review</span>
-          )}
-        </div>
-        {estimate.annualEstimate !== null && state.reasons.length === 0 && !reasonUndo && (
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: "#736c62", marginTop: 2 }}>
-            <span>Annual estimate</span>
-            <span style={{ fontWeight: 700, color: "#3d3933", fontVariantNumeric: "tabular-nums" }}>
-              {formatPrice(estimate.annualEstimate)}/yr est.
-            </span>
-          </div>
-        )}
-        <div style={{ marginTop: 8, paddingTop: 7, borderTop: "1px solid #f0eae1", fontSize: 10.5, lineHeight: 1.35, color: "#736c62" }}>
-          Estimates only — DE confirms final pricing before anything is billed.
-        </div>
-      </div>
     </div>
   );
 
@@ -846,25 +876,20 @@ export default function StoreApp() {
             <div className={"de-store-scrim" + (isCinemaBackdrop ? "" : " is-studio")} />
           </div>
 
-          <div className="de-store-stage-inner">
+          <div className={"de-store-stage-inner" + (state.mode !== "guided" || state.step === 5 ? " is-packed" : "")}>
             {/* MODE 1: GUIDED BUILD */}
-            {interviewActive && (
-              <StoreInterviewer
-                reasonRail={
-                  <StoreReasonRail
-                    selected={state.reasons}
-                    customReason={state.customReason}
-                    onToggle={toggleReason}
-                    onToggleCustom={toggleCustomReason}
-                    onCustomReason={setCustomReason}
-                  />
-                }
-                onAnswersChange={onInterviewAnswers}
-                onReview={() => setStep(5)}
-                onBrowseServices={() => setMode("services")}
-                onBrowseKits={() => setMode("kits")}
+            <div className="de-cc-host" hidden={!interviewActive} style={interviewActive ? { display: "flex", flexDirection: "column", flex: 1, minHeight: 0 } : undefined}>
+              <StoreConcierge
+                state={state}
+                active={interviewActive}
+                onAnswersChange={onConciergeAnswers}
+                onFinish={() => setStep(5)}
+                onBrowsePlans={() => {
+                  setServicesTab("plans");
+                  setMode("services");
+                }}
               />
-            )}
+            </div>
 
             {!interviewActive && state.mode === "guided" && state.step === 1 && (
               <>
@@ -1175,6 +1200,7 @@ export default function StoreApp() {
                             <p style={{ fontSize: 12, lineHeight: 1.4, color: "rgba(255,255,255,0.7)", margin: 0 }}>
                               {kit.tagline}
                             </p>
+                            <Prop65Warning prop65Warning={kit.prop65Warning} />
                             <ul className="de-store-plan-list" style={{ marginTop: 2 }}>
                               {kit.deliverables.map((d) => (
                                 <li key={d}>
@@ -1222,7 +1248,7 @@ export default function StoreApp() {
               </>
             )}
 
-            {state.mode === "guided" && state.step === 5 && (
+            {state.mode === "guided" && state.step === 5 && !interviewActive && (
               <>
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
                   <div>
@@ -1291,37 +1317,72 @@ export default function StoreApp() {
                   </div>
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                  <div
-                    className="de-store-review-summary"
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-                      gap: 10,
-                      padding: "12px 16px",
-                      borderRadius: 14,
-                      background: "rgba(18, 18, 25, 0.86)",
-                      border: "1px solid rgba(232, 184, 75, 0.28)",
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#e8b84b" }}>Plan</div>
-                      <div style={{ fontSize: 13.5, fontWeight: 700, color: "#ffffff", marginTop: 2 }}>{estimate.plan.label}</div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#e8b84b" }}>Industry &amp; Team</div>
-                      <div style={{ fontSize: 13.5, fontWeight: 700, color: "#ffffff", marginTop: 2 }}>{industry.label} · {estimate.users}u / {estimate.sites}s</div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#e8b84b" }}>Add-ons &amp; Kits</div>
-                      <div style={{ fontSize: 13.5, fontWeight: 700, color: "#ffffff", marginTop: 2 }}>{selectedAddonsSummary}</div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#e8b84b" }}>Monthly Estimate</div>
-                      <div style={{ fontSize: 13.5, fontWeight: 700, color: "#e8b84b", marginTop: 2 }}>
-                        {estimate.monthlyEstimate !== null ? formatPrice(estimate.monthlyEstimate) + "/mo est." : "Estimate after review"}
+                  <div className="de-step05-topbar">
+                    <button
+                      type="button"
+                      className="de-step05-back"
+                      onClick={goBack}
+                      data-testid="step05-mobile-back"
+                    >
+                      ← Back
+                    </button>
+                  </div>
+                  <BuildStatCard
+                    monthlyFigure={
+                      estimate.monthlyEstimate !== null ? formatPrice(estimate.monthlyEstimate) + "/mo est." : "Estimate after review"
+                    }
+                    planLabel={estimate.plan.label + (state.gcchEnabled ? " (Microsoft GCC High)" : "")}
+                    users={estimate.users}
+                    sites={estimate.sites}
+                    mdrStatus={mdrStatusLabel(estimate.mdrIncluded, estimate.mdrAddonSelected)}
+                    testId="step05-stat-card"
+                  />
+                  <div className="de-cc-review-tiers" data-testid="step05-tier-switcher">
+                    <p className="de-cc-review-tiers-label">Compare plans · tap a tier to switch</p>
+                    <StoreTierShowcase
+                      plans={plans}
+                      activePlanId={state.planId}
+                      recommendedPlanId={recommendedId}
+                      users={estimate.users}
+                      sites={estimate.sites}
+                      onSelect={selectPlan}
+                    />
+                  </div>
+                  <BuildDrawer testId="step05-build-drawer">
+                    <div className="de-review-detail" data-testid="step05-build-detail">
+                      <div className="de-review-detail-col">
+                        <div className="de-review-detail-label">Selected plan</div>
+                        <ul className="de-review-reasons">
+                          <li>{estimate.plan.label}{state.gcchEnabled ? " (Microsoft GCC High)" : ""} for {estimate.users} {estimate.users === 1 ? "user" : "users"} at {estimate.sites} {estimate.sites === 1 ? "site" : "sites"} · {industry.label}</li>
+                          {reviewKitsAndAddons.map((label, i) => (
+                            <li key={i}>{label}</li>
+                          ))}
+                        </ul>
+                        <p className="de-review-muted">Estimates only. Digerati Experts confirms final pricing before anything is billed.</p>
+                        <div className="de-review-detail-label" style={{ marginTop: 10 }}>What you asked DE to solve</div>
+                        {reviewReasons.length > 0 ? (
+                          <ul className="de-review-reasons">
+                            {reviewReasons.map((label, i) => (
+                              <li key={i}>{label}</li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="de-review-muted">No specific reason picked. Your answers guide the recommendation.</p>
+                        )}
+                        <p className="de-review-muted" style={{ marginTop: 10 }}>
+                          30-day money-back guarantee applies to managed services only (not hardware or kits).
+                        </p>
+                      </div>
+                      <div className="de-review-detail-col">
+                        <div className="de-review-detail-label">What happens next</div>
+                        <ol className="de-review-next">
+                          <li>Send your request. No card is required and nothing is billed today.</li>
+                          <li>A Digerati Experts engineer reviews your build and confirms scope and final pricing with you.</li>
+                          <li>You decide. Nothing starts until you approve the confirmed quote.</li>
+                        </ol>
                       </div>
                     </div>
-                  </div>
+                  </BuildDrawer>
                   <form
                     onSubmit={handleFormSubmit}
                     style={{
@@ -1458,7 +1519,7 @@ export default function StoreApp() {
               <>
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
                   <div>
-                    <p className="de-store-eyebrow">{servicesTab === "situations" ? "Situations · Choose a starting point" : "Managed Services &amp; Security Add-ons"}</p>
+                    <p className="de-store-eyebrow">{servicesTab === "situations" ? "Situations · Choose a starting point" : "Managed Services & Security Add-ons"}</p>
                     <h1 className="de-store-heading">{servicesTab === "situations" ? "What are you trying to solve right now?" : "Digerati Experts ProActive Services."}</h1>
                     <p className="de-store-sub">
                       {servicesTab === "situations"
@@ -1508,37 +1569,14 @@ export default function StoreApp() {
 
                 {servicesTab === "plans" && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                  <div className="de-store-plan-grid">
-                    {plans.map((plan) => {
-                      const selected = state.planId === plan.id;
-                      return (
-                        <button
-                          key={plan.id}
-                          type="button"
-                          className={"de-store-plan-card" + (selected ? " is-selected" : "")}
-                          onClick={() => selectPlan(plan.id)}
-                        >
-                          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#e8b84b" }}>
-                              {plan.shortTier}
-                            </span>
-                            <div style={{ fontSize: 17, fontWeight: 700 }}>{plan.label}</div>
-                            <div style={{ fontSize: 12, fontWeight: 600, color: "#e8b84b" }}>
-                              {plan.userRate !== null && plan.siteMinimum !== null
-                                ? formatPrice(plan.userRate) + "/user est. · " + formatPrice(plan.siteMinimum) + "/site min"
-                                : "Estimate after review"}
-                            </div>
-                            <p style={{ fontSize: 11.5, lineHeight: 1.4, color: "rgba(255,255,255,0.68)", margin: 0 }}>
-                              {plan.summary}
-                            </p>
-                          </div>
-                          <div style={{ fontSize: 12, fontWeight: 700, color: selected ? "#e8b84b" : "#ffffff" }}>
-                            {selected ? "✓ Active in Build" : "Select Plan →"}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <StoreTierShowcase
+                    plans={plans}
+                    activePlanId={state.planId}
+                    recommendedPlanId={recommendedId}
+                    users={estimate.users}
+                    sites={estimate.sites}
+                    onSelect={selectPlan}
+                  />
 
                   <div className="de-store-plan-grid">
                     {STORE_SERVICE_ADDONS.map((addon) => {
@@ -1629,6 +1667,7 @@ export default function StoreApp() {
                             <p style={{ fontSize: 12, lineHeight: 1.4, color: "rgba(255,255,255,0.7)", margin: 0 }}>
                               {kit.tagline}
                             </p>
+                            <Prop65Warning prop65Warning={kit.prop65Warning} />
                             <ul className="de-store-plan-list">
                               {kit.deliverables.map((d) => (
                                 <li key={d}>
@@ -1704,8 +1743,8 @@ export default function StoreApp() {
       </div>
 
       {/* Mobile Sticky Bottom Estimate Bar */}
-      <div className="de-mobile-bar">
-        {!interviewActive && (state.mode !== "guided" || state.step > 1) && (
+      <div className={"de-mobile-bar" + (state.mode === "guided" && state.step === 5 && !interviewActive ? " is-step05" : "")}>
+        {!interviewActive && !(state.mode === "guided" && state.step === 5) && (state.mode !== "guided" || state.step > 1) && (
           <button
             type="button"
             className="de-mobile-back"
@@ -1716,6 +1755,7 @@ export default function StoreApp() {
             ← Back
           </button>
         )}
+        {!(state.mode === "guided" && state.step === 5 && !interviewActive) && (
         <button
           type="button"
           onClick={() => setMobileSheetOpen(true)}
@@ -1735,6 +1775,7 @@ export default function StoreApp() {
             {estimate.monthlyEstimate !== null ? formatPrice(estimate.monthlyEstimate) + "/mo est." : "Estimate after review"}
           </div>
         </button>
+        )}
 
         <button
           type="button"
@@ -1743,7 +1784,14 @@ export default function StoreApp() {
           disabled={submitting}
           onClick={handlePrimaryAction}
         >
-          {primaryCtaLabel}
+          {primaryCtaLabel === "Review & Request Quote →" ? (
+            <>
+              <span className="de-cta-full">Review &amp; Request Quote →</span>
+              <span className="de-cta-compact">Review Quote →</span>
+            </>
+          ) : (
+            primaryCtaLabel
+          )}
         </button>
       </div>
 
