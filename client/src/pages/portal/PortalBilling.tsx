@@ -8,6 +8,8 @@ import { PortalLayout } from "./PortalLayout";
 import { portalGet, portalPost } from "@/lib/portalApi";
 import { Callout, DataTable, EmptyState, GenericStatus, Panel, type DataColumn } from "@/components/portal/ui";
 import { COMPANY } from "@/data/companyContact";
+import { InvoiceLineTaxonomy, type InvoiceWithLines } from "@/components/portal/InvoiceLineTaxonomy";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,7 +38,7 @@ interface Subscription {
   zohoLink?: string;
 }
 
-interface Invoice {
+interface Invoice extends InvoiceWithLines {
   invoice_id: string;
   invoice_number: string;
   status: string;
@@ -150,7 +152,12 @@ export default function PortalBilling() {
       key: "number",
       header: "Invoice #",
       primary: true,
-      cell: (invoice) => <span className="pt-num font-medium">{invoice.invoice_number}</span>,
+      cell: (invoice) => (
+        <div className="min-w-0">
+          <span className="pt-num font-medium">{invoice.invoice_number}</span>
+          <InvoiceLineTaxonomy invoice={invoice} idPrefix={invoice.invoice_id} />
+        </div>
+      ),
     },
     {
       key: "date",

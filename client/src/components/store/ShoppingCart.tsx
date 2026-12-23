@@ -49,6 +49,7 @@ import {
   type SolutionDrawerPaneState,
 } from "@/components/store/solutionDrawerPanes";
 import { PhoneLink } from "@/components/PhoneLink";
+import { BillingUnitBadge } from "@/components/store/BillingUnitBadge";
 
 export function ShoppingCart() {
   const {
@@ -307,6 +308,9 @@ export function ShoppingCart() {
                                     {categoryLabels[item.product.category]} ·{" "}
                                     {billingLabel(item.product.pricingType, item.product.pricingUnit)}
                                   </p>
+                                  <div className="mt-1">
+                                    <BillingUnitBadge product={item.product} />
+                                  </div>
                                   <p className="text-sm text-[color:var(--dp-text-50)]">{formatPrice(item.product)}</p>
                                 </div>
                               </div>

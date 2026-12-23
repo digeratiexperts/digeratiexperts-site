@@ -46,6 +46,8 @@ export type PricingType =
   | "per_location"
   | "per_seat";
 
+import { storeSkuBilling, type LegacyStoreUnitMapping } from "@shared/billingTaxonomy";
+
 export type ClientType = "public" | "managed" | "comanaged";
 
 export interface StoreProduct {
@@ -1509,3 +1511,11 @@ export const formatPrice = (product: StoreProduct, unitPrice = product.basePrice
   const unit = PRICE_UNIT_BY_TYPE[product.pricingType];
   return unit ? `${money} / ${unit}` : money;
 };
+
+/**
+ * Canonical Digerati Experts billing metadata (de.invoice-taxonomy/v1) for a Store SKU:
+ * billingUnit, billingUnitLabel, rollupBucket and plain-English invoiceReason.
+ * Existing pricingType, price and estimate labels are unchanged.
+ */
+export const getProductBilling = (product: Pick<StoreProduct, "sku" | "category" | "pricingType">): LegacyStoreUnitMapping =>
+  storeSkuBilling(product);

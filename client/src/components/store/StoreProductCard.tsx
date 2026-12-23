@@ -20,6 +20,7 @@ import {
 } from "@/data/storeMerchandising";
 import { getProductVisual } from "@/data/productImages";
 import { ProductMedia } from "@/components/store/ProductMedia";
+import { BillingUnitBadge } from "@/components/store/BillingUnitBadge";
 import { useCart } from "@/contexts/CartContext";
 import { getSolutionChips } from "@/lib/storeSolutionIntelligence";
 
@@ -211,6 +212,9 @@ export function StoreProductCard({
                 {isContract && !isResolvedPrice(product.basePrice) ? (product.priceLabel ?? "Custom quote") : formatPrice(product)}
               </span>
             )}
+          </div>
+          <div className="mb-2">
+            <BillingUnitBadge product={product} />
           </div>
           {product.priceNote && (
             <p className="mb-2 text-xs leading-snug text-black/50" data-testid={`price-note-${product.id}`}>
