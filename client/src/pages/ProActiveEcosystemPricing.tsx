@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PageTemplate } from "@/components/PageTemplate";
+import DiagnosticFirstPanel from "@/components/store/DiagnosticFirstPanel";
 import { Input } from "@/components/ui/input";
 import {
   Chapter,
@@ -318,7 +319,7 @@ function PricingView({ search }: { search: string }) {
       layout="chapters"
       eyebrow="ProActive pricing"
       title="Compare IT plans."
-      subtitle="Enter your team size and locations to compare monthly costs. The higher of the user total and site minimum applies."
+      subtitle="Start with your risks, gaps, and cost of inaction. Then enter your team size and locations to compare monthly estimates (est.). The higher of the user total and site minimum applies."
       showBackButton={false}
       heroAsideOnMobile
       heroAside={
@@ -345,6 +346,15 @@ function PricingView({ search }: { search: string }) {
         </div>
       }
     >
+      <section aria-label="Start with a diagnostic" style={{ padding: "24px 0 8px" }}>
+        <Container>
+          <DiagnosticFirstPanel
+            tone="light"
+            users={effectiveUsers || undefined}
+            sites={effectiveSites || 1}
+          />
+        </Container>
+      </section>
       <section className="rate-comparison" aria-label="ProActive Ecosystem packages">
         <Container>
           <table className="rate-sheet">

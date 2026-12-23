@@ -21,7 +21,7 @@ describe("formatPrice", () => {
   });
 
   it("keeps zero-price contract SKUs as a quote", () => {
-    expect(formatPrice(bySku("DE-SVC-MGD-WORKPLACE-MO"))).toBe("Contact for Quote");
+    expect(formatPrice(bySku("DE-SVC-MGD-WORKPLACE-MO"))).toBe("From $165/user/mo est. · $2,400/mo minimum est.");
   });
 
   it("lists ZeroTrust Connect and SecureSite Pro as estimates, not checkout prices", () => {

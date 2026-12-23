@@ -1,4 +1,10 @@
 import { money, pricingBucket, type CommercePricingType } from "@shared/storeCommerce";
+import {
+  enforceSkuMonthlyMinimum,
+  isHardwareOrKitLine,
+  resolveOnboardingForSkus,
+  type OnboardingResolution,
+} from "@shared/storePricingRules";
 import { storeProducts } from "../client/src/data/storeProducts";
 import { resolveUnitPrice } from "./storeClientPricing";
 
@@ -18,6 +24,10 @@ export type QuoteTotals = {
   dueToday: number;
   monthly: number;
   annual: number;
+  /** True when a Hub monthly minimum raised a managed / small-client line. */
+  monthlyMinimumApplied?: boolean;
+  /** Onboarding floor for the quoted items (hardware/kit-only quotes: $0). */
+  onboarding?: OnboardingResolution;
 };
 
 function stringValue(value: unknown, maxLength: number): string {
@@ -86,11 +96,28 @@ export function canonicalizeQuoteItems(
   return canonical;
 }
 
-export function quoteTotals(lines: CanonicalQuoteLine[]): QuoteTotals {
-  const totals: QuoteTotals = { dueToday: 0, monthly: 0, annual: 0 };
+export function quoteTotals(lines: CanonicalQuoteLine[], options: { sites?: number } = {}): QuoteTotals {
+  const totals: QuoteTotals = { dueToday: 0, monthly: 0, annual: 0, monthlyMinimumApplied: false };
+  const categoryOf = (line: CanonicalQuoteLine) =>
+    storeProducts.find((product) => product.id === line.productId)?.category;
   for (const line of lines) {
     const bucket = pricingBucket(line.pricingType);
-    totals[bucket] = money(totals[bucket] + line.total);
+    let total = line.total;
+    const category = categoryOf(line);
+    if (bucket === "monthly" && !isHardwareOrKitLine(line.sku, category)) {
+      const floored = enforceSkuMonthlyMinimum({
+        sku: line.sku,
+        category,
+        lineMonthly: total,
+        sites: options.sites,
+      });
+      total = floored.monthly;
+      if (floored.minimumApplied) totals.monthlyMinimumApplied = true;
+    }
+    totals[bucket] = money(totals[bucket] + total);
   }
+  totals.onboarding = resolveOnboardingForSkus(
+    lines.map((line) => ({ sku: line.sku, category: categoryOf(line) })),
+  );
   return totals;
 }

@@ -198,3 +198,26 @@ export const NO_BLACK_BOX_TAGLINE =
   "No Black-Box IT. You know what you're buying, what you're paying, what's included, and who owns it.";
 
 export type PricingTier = ProActiveTier;
+
+/**
+ * Hub small-client on-ramps and diagnostic front door (Intelligence Hub
+ * small-client-paths.ts / onboarding-pricing.ts). Re-exported so Store,
+ * pricing pages, and calculators read one set of numbers. All figures are estimates (est.).
+ */
+export {
+  CUSTOM_BUILDOUT_MAX_USERS,
+  CUSTOM_BUILDOUT_PER_SITE_MONTHLY_MIN,
+  ESSENTIALS_MAX_USERS,
+  ESSENTIALS_PER_SITE_MONTHLY,
+  FULL_MSP_ONBOARDING_MINIMUMS,
+  ONBOARDING_CLASS_MINIMUMS,
+  estimatePathMonthly,
+  recommendServicePath,
+} from "@shared/storePricingRules";
+
+export const DIAGNOSTIC_ENTRY_PRICES = {
+  emailAuthCheck: 249,
+  quickSecurityPosture: 299,
+  csra: 2500,
+  supportBlocks: { min: 800, max: 2800 },
+} as const;

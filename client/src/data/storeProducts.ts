@@ -12,7 +12,12 @@ import {
   SECURESITE_PRO_ESTIMATE_NOTE,
   ZT_CONNECT_ESTIMATE_LABEL,
 } from "@shared/networkingLineup";
-import { pricing } from "./pricing";
+import { pricing, formatPrice as formatMoney } from "./pricing";
+import {
+  CUSTOM_BUILDOUT_PER_SITE_MONTHLY_MIN,
+  ESSENTIALS_PER_SITE_MONTHLY,
+  ONBOARDING_CLASS_MINIMUMS,
+} from "@shared/storePricingRules";
 
 export type ProductCategory = 
   | "contract_services"
@@ -179,12 +184,15 @@ export const storeProducts: StoreProduct[] = [
     features: ["Everything in Business", "24/7 MDR included", "Full Compliance Suite", "vCISO Support", "Quarterly Security Reviews"],
     sortOrder: 3,
   },
+  // Managed programs and co-managed builds are quoted after a diagnostic.
+  // They carry Hub-aligned starting estimates (never $0 / blank placeholders)
+  // and route buyers to a diagnostic first. basePrice 0 keeps them quote-only.
   {
     id: "prod-004",
     sku: "DE-SVC-MGD-WORKPLACE-MO",
     name: "Managed Workplace",
     shortDescription: "Custom managed IT solution",
-    description: "Fully customized managed workplace solution tailored to your organization's specific needs and requirements.",
+    description: "Fully customized managed workplace solution tailored to your organization's specific needs and requirements. Scoped after a diagnostic, starting from the ProActive Office estimate.",
     category: "contract_services",
     pricingType: "monthly",
     basePrice: 0,
@@ -195,13 +203,17 @@ export const storeProducts: StoreProduct[] = [
     minimumQuantity: 1,
     features: ["Custom Solution Design", "Dedicated Account Manager", "Flexible Service Levels", "Tailored SLAs"],
     sortOrder: 4,
+    priceLabel: "From " + formatMoney(pricing.office.user) + "/user/mo est. · " + formatMoney(pricing.office.monthlyMinimum) + "/mo minimum est.",
+    priceNote: "Start with a diagnostic (Email Authentication Check $249 est. or Quick Security Posture $299 est.) so scope and risk are clear before pricing.",
+    priceHref: "/store-v3",
+    priceHrefLabel: "Start with a diagnostic",
   },
   {
     id: "prod-005",
     sku: "DE-SVC-MGD-CYBER-MO",
     name: "Managed Cybersecurity",
     shortDescription: "Enterprise security services",
-    description: "Comprehensive managed cybersecurity services including threat detection, incident response, and security operations.",
+    description: "Comprehensive managed cybersecurity services including threat detection, incident response, and security operations. Scoped after a risk assessment, starting from the ProActive Business estimate.",
     category: "contract_services",
     pricingType: "monthly",
     basePrice: 0,
@@ -212,13 +224,17 @@ export const storeProducts: StoreProduct[] = [
     minimumQuantity: 1,
     features: ["Automated security alert monitoring, with alerts triaged by DE technicians during business hours, on plans that include it", "Incident Response", "Vulnerability Management", "Security Operations"],
     sortOrder: 5,
+    priceLabel: "From " + formatMoney(pricing.business.user) + "/user/mo est. · " + formatMoney(pricing.business.monthlyMinimum) + "/mo minimum est.",
+    priceNote: "Start with the Cybersecurity Risk Assessment ($2,500 est.) to rank gaps and cost of inaction before pricing.",
+    priceHref: "/store-v3",
+    priceHrefLabel: "Start with a risk assessment",
   },
   {
     id: "prod-006",
     sku: "DE-SVC-MGD-BCDR-MO",
     name: "Managed BCDR",
     shortDescription: "Business continuity and disaster recovery",
-    description: "Managed business continuity and disaster recovery services focused on backup, recovery planning, testing, and contract-defined recovery objectives.",
+    description: "Managed business continuity and disaster recovery services focused on backup, recovery planning, testing, and contract-defined recovery objectives. Scoped after a continuity review.",
     category: "contract_services",
     pricingType: "monthly",
     basePrice: 0,
@@ -229,13 +245,17 @@ export const storeProducts: StoreProduct[] = [
     minimumQuantity: 1,
     features: ["Automated Backups", "Disaster Recovery Planning", "Contract-Defined RTO/RPO Objectives", "Regular DR Testing"],
     sortOrder: 6,
+    priceLabel: "Estimate after continuity review · single-service onboarding from $500 est.",
+    priceNote: "Backup-only and BCDR-only engagements are single services, not full-MSP onboarding. Start with the Quick Security Posture Assessment ($299 est.).",
+    priceHref: "/store-v3",
+    priceHrefLabel: "Start with a diagnostic",
   },
   {
     id: "prod-007",
     sku: "DE-SVC-COMANAGED-CUSTOM-MO",
     name: "Co-Managed (Custom Build)",
     shortDescription: "Complex co-managed solution",
-    description: "Custom-built co-managed IT solution for organizations with complex requirements or existing IT teams.",
+    description: "Custom-built co-managed IT solution for organizations with complex requirements or existing IT teams. Built from the co-managed service menu after a diagnostic.",
     category: "contract_services",
     pricingType: "monthly",
     basePrice: 0,
@@ -246,9 +266,103 @@ export const storeProducts: StoreProduct[] = [
     minimumQuantity: 1,
     features: ["Custom Integration", "Flexible Support Model", "Shared Responsibility Matrix", "Tool Integration"],
     sortOrder: 7,
+    priceLabel: "From $39/endpoint/mo est. · select-services onboarding from $1,250 est.",
+    priceNote: "Pick only the services your internal IT team needs. Start with the Quick Security Posture Assessment ($299 est.).",
+    priceHref: "/store-v3",
+    priceHrefLabel: "Start with a diagnostic",
   },
 
-  // B) Co-Managed IT (checkout-enabled subscriptions)
+  // A2) Small-client on-ramps (Hub small-client-paths.ts) and small onboarding
+  // (Hub onboarding-pricing.ts). Below ProActive IT; never full managed IT.
+  {
+    id: "prod-100",
+    sku: "DE-SVC-ESSENTIALS-MON-MO",
+    name: "DE Essentials Monitoring",
+    shortDescription: "Baseline monitoring for micro-businesses (1–3 users)",
+    description: "Baseline monitoring and technology oversight for micro-businesses (1–3 users). Priced per site, not per user. Not a full managed IT program.",
+    category: "contract_services",
+    pricingType: "per_location",
+    basePrice: ESSENTIALS_PER_SITE_MONTHLY,
+    pricingUnit: "site",
+    isContractOnly: true,
+    isCheckoutEnabled: false,
+    isClientOnly: false,
+    requiredClientType: "public",
+    minimumQuantity: 1,
+    features: [
+      "Baseline device and alert monitoring as scoped",
+      "Initial discovery and basic documentation",
+      "Basic vendor/account review",
+      "Basic client communication cadence",
+    ],
+    sortOrder: 8,
+    priceLabel: "$" + ESSENTIALS_PER_SITE_MONTHLY + "/site/mo est.",
+    priceNote: "For 1–3 users. Onboarding: MSP Starter from $" + ONBOARDING_CLASS_MINIMUMS.msp_starter.toLocaleString() + " est. Unlimited helpdesk requires ProActive IT or higher.",
+  },
+  {
+    id: "prod-101",
+    sku: "DE-SVC-CUSTOM-BUILDOUT-MO",
+    name: "Custom Buildout",
+    shortDescription: "Configurable light service package for up to 6 users",
+    description: "A configurable light service package for small teams (up to 6 users): base services plus one selected premium service module. Priced per site with a monthly minimum. Not the full ProActive Ecosystem.",
+    category: "contract_services",
+    pricingType: "per_location",
+    basePrice: CUSTOM_BUILDOUT_PER_SITE_MONTHLY_MIN,
+    pricingUnit: "site",
+    isContractOnly: true,
+    isCheckoutEnabled: false,
+    isClientOnly: false,
+    requiredClientType: "public",
+    minimumQuantity: 1,
+    features: [
+      "Initial discovery and basic onboarding",
+      "Vendor/account review and admin access collection",
+      "Basic asset inventory and documentation",
+      "Basic monitoring/review as scoped",
+      "One selected premium service module",
+    ],
+    sortOrder: 9,
+    priceLabel: "From $" + CUSTOM_BUILDOUT_PER_SITE_MONTHLY_MIN + "/site/mo est.",
+    priceNote: "For up to 6 users. Onboarding: MSP Starter from $" + ONBOARDING_CLASS_MINIMUMS.msp_starter.toLocaleString() + " est.",
+  },
+  {
+    id: "prod-102",
+    sku: "DE-SVC-ONBOARD-SINGLE-OT",
+    name: "Single-Service Onboarding",
+    shortDescription: "Setup for one standalone managed service",
+    description: "Onboarding for one standalone service (endpoint security only, backup only, email security only, Microsoft 365 administration only). Fee is the greater of $500, one month of recurring fees, or calculated implementation cost.",
+    category: "comanaged_onboarding",
+    pricingType: "one_time",
+    basePrice: ONBOARDING_CLASS_MINIMUMS.single_service,
+    isContractOnly: true,
+    isCheckoutEnabled: false,
+    isClientOnly: false,
+    requiredClientType: "public",
+    minimumQuantity: 1,
+    features: ["One standalone service", "Scoped setup and configuration", "Handoff documentation"],
+    sortOrder: 24,
+    priceLabel: "From $" + ONBOARDING_CLASS_MINIMUMS.single_service + " est.",
+    priceNote: "Estimate. Not full-MSP onboarding.",
+  },
+  {
+    id: "prod-103",
+    sku: "DE-SVC-ONBOARD-STARTER-OT",
+    name: "MSP Starter Onboarding",
+    shortDescription: "Onboarding for micro-business and small-client paths",
+    description: "Onboarding for the limited Micro Business / MSP Starter program (1–5 users, up to 8 managed endpoints, one location). A separate limited program, not discounted ProActive IT.",
+    category: "comanaged_onboarding",
+    pricingType: "one_time",
+    basePrice: ONBOARDING_CLASS_MINIMUMS.msp_starter,
+    isContractOnly: true,
+    isCheckoutEnabled: false,
+    isClientOnly: false,
+    requiredClientType: "public",
+    minimumQuantity: 1,
+    features: ["Standardized technology only", "Limited support and advisory scope", "Pairs with DE Essentials Monitoring or Custom Buildout"],
+    sortOrder: 25,
+    priceLabel: "From $" + ONBOARDING_CLASS_MINIMUMS.msp_starter.toLocaleString() + " est.",
+    priceNote: "Estimate. Not full-MSP onboarding.",
+  },
   {
     id: "prod-010",
     sku: "DE-SVC-CM-ENDPOINT-CORE-MO",
@@ -1036,6 +1150,7 @@ export const storeProducts: StoreProduct[] = [
     minimumQuantity: 1,
     features: ["Self-Serve Assessment", "Automated Report", "Risk Scoring", "Recommendations"],
     sortOrder: 70,
+    priceNote: "Estimate. A low-friction first step before any managed plan.",
   },
   {
     id: "prod-071",
@@ -1053,6 +1168,7 @@ export const storeProducts: StoreProduct[] = [
     minimumQuantity: 1,
     features: ["Expert-Led Workshop", "Comprehensive Analysis", "Executive Report", "Roadmap"],
     sortOrder: 71,
+    priceNote: "Estimate. Ranks gaps and cost of inaction before ProActive tier pricing.",
   },
   {
     id: "prod-072",
@@ -1070,6 +1186,7 @@ export const storeProducts: StoreProduct[] = [
     minimumQuantity: 1,
     features: ["SPF Analysis", "DKIM Verification", "DMARC Review", "Recommendations"],
     sortOrder: 72,
+    priceNote: "Estimate. A low-friction first step before any managed plan.",
   },
   {
     id: "prod-073",
@@ -1369,6 +1486,9 @@ export const isResolvedPrice = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value > 0;
 
 export const formatPrice = (product: StoreProduct, unitPrice = product.basePrice): string => {
+  if (product.priceLabel && unitPrice === product.basePrice) {
+    return product.priceLabel;
+  }
   if (!isResolvedPrice(unitPrice) && product.priceLabel) {
     return product.priceLabel;
   }

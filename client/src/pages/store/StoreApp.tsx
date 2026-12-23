@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
+import DiagnosticFirstPanel from "@/components/store/DiagnosticFirstPanel";
 import { MAIN_CONTENT_FALLBACK_ID } from "@/components/SkipToContent";
 import { formatPrice } from "@/data/pricing";
 import {
@@ -548,6 +549,19 @@ export default function StoreApp() {
         </div>
       </div>
 
+      {/* Risk & cost of inaction comes before annualized tier numbers */}
+      <div className="de-ivory-card" data-testid="rail-risk-first" style={{ padding: "10px 14px", fontSize: 11.5, lineHeight: 1.4, color: "#524c44" }}>
+        <strong style={{ color: "#141418" }}>Risk &amp; cost of inaction first.</strong>{" "}
+        Start with a diagnostic — Email Authentication Check $249 est., Quick Security Posture $299 est., or Cybersecurity Risk Assessment $2,500 est. — before comparing annual plan estimates.
+        {estimate.users <= 6 && (
+          <div style={{ marginTop: 4 }}>
+            {estimate.users <= 3
+              ? "1–3 users: DE Essentials Monitoring $500/site/mo est."
+              : "4–6 users: Custom Buildout from $750/site/mo est."}
+          </div>
+        )}
+      </div>
+
       {/* Monthly & Annual Estimate Box */}
       <div className="de-ivory-card" style={{ padding: "12px 14px" }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
@@ -844,6 +858,7 @@ export default function StoreApp() {
 
             {state.mode === "guided" && state.step === 3 && (
               <>
+                <DiagnosticFirstPanel users={estimate.users} sites={estimate.sites} />
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
                   <div>
                     <p className="de-store-eyebrow">
