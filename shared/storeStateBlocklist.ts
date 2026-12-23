@@ -147,7 +147,8 @@ export const STORE_STATE_NOT_SERVED_MESSAGE = STORE_STATE_BLOCKLIST_NOTICE;
  * flag, which stays off until it is turned on deliberately.
  */
 export function storeStateBlocklistReady(
-  _env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
+  // `process` does not exist in the browser, so the Store pages would throw on this default.
+  _env: NodeJS.ProcessEnv | Record<string, string | undefined> = typeof process !== "undefined" ? process.env : {},
 ): boolean {
   return true;
 }
@@ -155,7 +156,8 @@ export function storeStateBlocklistReady(
 /** True when the region (code or name) is California, New York, Massachusetts or Hawaii. */
 export function isBlockedStoreState(
   state: string | null | undefined,
-  _env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
+  // `process` does not exist in the browser, so the Store pages would throw on this default.
+  _env: NodeJS.ProcessEnv | Record<string, string | undefined> = typeof process !== "undefined" ? process.env : {},
 ): boolean {
   return isBlockedUsRegion(state);
 }
