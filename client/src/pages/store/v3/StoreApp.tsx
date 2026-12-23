@@ -718,6 +718,26 @@ export default function StoreApp() {
         <div style={{ marginTop: 8, paddingTop: 7, borderTop: "1px solid #f0eae1", fontSize: 10.5, lineHeight: 1.35, color: "#736c62" }}>
           Estimates only — DE confirms final pricing before anything is billed.
         </div>
+        <a
+          href="/store-v3/checkout"
+          data-testid="store-v3-open-checkout"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginTop: 10,
+            padding: "9px 12px",
+            borderRadius: 10,
+            background: "#141418",
+            color: "#f4d37d",
+            fontSize: 12.5,
+            fontWeight: 700,
+            textDecoration: "none",
+          }}
+        >
+          <span>Checkout &amp; MSP TechPoints</span>
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
     </div>
   );

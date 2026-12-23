@@ -161,6 +161,7 @@ import {
 import { registerKbRoutes } from "./kbRoutes";
 import { registerOrgDirectoryRoutes } from "./orgDirectoryRoutes";
 import { registerStoreOrderControlRoutes } from "./storeOrderControls";
+import { registerTechPointsCheckoutRoutes } from "./techpointsCheckoutRoutes";
 import { registerPortalDataSourceRoutes } from "./portalDataSources";
 import { registerPortalVpnRoutes } from "./integrations/vpn/routes";
 import { registerPortalPhoneRoutes } from "./integrations/phone/routes";
@@ -1523,6 +1524,7 @@ export async function registerRoutes(app: Express) {
   });
 
   // Store orders: cancel (now if unpaid, else a request to DE), amend requests, holds (server/storeOrderControls.ts).
+  registerTechPointsCheckoutRoutes(app);
   registerStoreOrderControlRoutes(app, {
     guards: [authMiddleware, validateInput],
     adminGuards: [authMiddleware, requirePermission("orders.manage"), validateInput],
