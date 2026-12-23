@@ -408,3 +408,23 @@
     width: 100%;
   }
 }
+
+/* Polish: on shorter laptops the Interviewer content scrolls above Back / Continue,
+   so the buttons never sit on top of the reason cards. */
+@media (min-width: 1024px) {
+  .de-store-v3 .de-iv-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .de-store-v3 .de-iv-nav {
+    flex: 0 0 auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .de-store-v3 .de-iv-body {
+    justify-content: flex-start;
+  }
+}

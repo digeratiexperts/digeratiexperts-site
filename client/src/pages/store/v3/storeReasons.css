@@ -198,7 +198,7 @@
   line-height: 1.4;
   color: #56504a;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -526,3 +526,83 @@
   }
 }
 .de-store-v3 .de-coverage-note { font-size: 10px; }
+
+/* Polish: Q1 answer cards read as one even row with a clear selected state. */
+@media (min-width: 768px) {
+  .de-store-v3 .de-iv.is-q1 .de-iv-grid {
+    align-items: stretch;
+  }
+  .de-store-v3 .de-iv.is-q1 .de-iv-option {
+    height: 100%;
+  }
+}
+.de-store-v3 .de-iv.is-q1 .de-iv-option.is-selected,
+.de-store-v3 .de-iv.is-q1 .de-iv-option[aria-pressed="true"],
+.de-store-v3 .de-iv.is-q1 .de-iv-option[aria-checked="true"] {
+  border-color: #e3b23c;
+  box-shadow: 0 0 0 2px rgba(227, 178, 60, 0.55);
+}
+
+/* Polish: short laptops (1280x800, 1366x768) show the full reason cards,
+   including Add to Your Build, above Back / Continue without scrolling. */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .de-store-v3 .de-iv.is-q1 {
+    gap: 8px;
+  }
+  .de-store-v3 .de-iv.is-q1 .de-iv-option {
+    padding: 8px 10px;
+  }
+  .de-store-v3 .de-reason-card {
+    min-height: 0;
+    padding: 10px 14px;
+    gap: 6px;
+  }
+  .de-store-v3 .de-reason-card-text {
+    -webkit-line-clamp: 3;
+  }
+  .de-store-v3 .de-reason-add {
+    padding: 7px 12px;
+  }
+  .de-store-v3 .de-iv {
+    gap: 10px;
+  }
+}
+
+/* Polish: A card price note reads as two tidy lines instead of three ragged ones. */
+.de-store-v3 .de-iv.is-q1 .de-iv-option-cost {
+  display: block;
+}
+.de-store-v3 .de-iv-option-cost-line {
+  display: block;
+  white-space: nowrap;
+}
+
+
+/* Polish: on short laptops show fewer, wider reason cards so the service
+   tags sit on one row and each card, including Add to Your Build, fits
+   above Back / Continue. */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .de-store-v3 .de-reason-card {
+    flex-basis: calc((100% - 28px) / 2.35);
+  }
+  .de-store-v3 .de-reason-track {
+    padding-bottom: 4px;
+  }
+}
+@media (min-width: 1024px) and (max-height: 860px) {
+  .de-store-v3 .de-store-stage:has(.de-iv.is-q1) {
+    padding-top: 16px;
+    padding-bottom: 14px;
+  }
+  .de-store-v3 .de-iv.is-q1 .de-iv-saved {
+    display: inline-flex;
+    margin-left: 10px;
+    vertical-align: baseline;
+  }
+  .de-store-v3 .de-reason {
+    gap: 6px;
+  }
+  .de-store-v3 .de-reason-card {
+    flex-basis: calc((100% - 14px) / 2.2);
+  }
+}

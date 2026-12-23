@@ -44,6 +44,8 @@ const KEY_LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
 type Props = {
   /** The horizontal white reason-card rail, shown under Question 1. */
   reasonRail?: ReactNode;
+  /** True when the buyer added a reason card, which is enough to continue from Question 1. */
+  reasonChosen?: boolean;
   onAnswersChange: (answers: GuideAnswers) => void;
   onReview: () => void;
   onBrowseServices: () => void;
@@ -57,7 +59,7 @@ const COUNT_FIELDS: { key: keyof GuideCounts; label: string; min: number }[] = [
   { key: "sites", label: "Locations", min: 1 },
 ];
 
-export default function StoreInterviewer({ reasonRail, onAnswersChange, onReview, onBrowseServices, onBrowseKits }: Props) {
+export default function StoreInterviewer({ reasonRail, reasonChosen = false, onAnswersChange, onReview, onBrowseServices, onBrowseKits }: Props) {
   const [answers, setAnswers] = useState<GuideAnswers>(() => readInterviewerAnswers());
   // Every fresh page load opens on Question 1.
   const [current, setCurrent] = useState<QuestionId | "done">(() => firstQuestion());
@@ -96,6 +98,10 @@ export default function StoreInterviewer({ reasonRail, onAnswersChange, onReview
       nextAnswers = confirmCounts(answers, draftCounts);
       setAnswers(nextAnswers);
     }
+    if (current === "path" && reasonChosen && !canContinue(current, nextAnswers)) {
+      onReview();
+      return;
+    }
     setCurrent(nextQuestionAfter(nextAnswers, current));
   };
 
@@ -131,8 +137,10 @@ export default function StoreInterviewer({ reasonRail, onAnswersChange, onReview
 
   const families = useMemo(() => familiesForAnswers(answers), [answers]);
   const tier = recommendedGuideTier(answers);
+  const reasonOnlyNext = current === "path" && reasonChosen && !canContinue(current, answers);
   const canGoNext =
-    current !== "done" && (current === "counts" || canContinue(current, answers) || (question?.kind === "multi" && false));
+    current !== "done" &&
+    (current === "counts" || canContinue(current, answers) || reasonOnlyNext || (question?.kind === "multi" && false));
 
   // Keyboard shortcuts: A–H pick an option, Enter continues (from the earlier build-out Store).
   useEffect(() => {
@@ -164,7 +172,7 @@ export default function StoreInterviewer({ reasonRail, onAnswersChange, onReview
       <div className="de-iv-head">
         <div>
           <p className="de-store-eyebrow">
-            Interviewer · {current === "done" ? "Your recommendation" : `Question ${index + 1} of ${order.length}`}
+            Interviewer · {current === "done" ? "Your recommendation" :  (order.length > 1 ? `Question ${index + 1} of ${order.length}` : `Question ${index + 1}`)}
           </p>
           <h1 className="de-store-heading">{current === "done" ? "Here's what fits your team." : question?.title}</h1>
           <p className="de-store-sub">
@@ -174,7 +182,7 @@ export default function StoreInterviewer({ reasonRail, onAnswersChange, onReview
           </p>
           <span className="de-iv-saved">Saved on this device</span>
         </div>
-        <div className="de-iv-dots" aria-label="Interview progress">
+        {order.length > 1 ? <div className="de-iv-dots" aria-label="Interview progress">
           {order.map((id, i) => (
             <button
               key={id}
@@ -185,7 +193,7 @@ export default function StoreInterviewer({ reasonRail, onAnswersChange, onReview
               onClick={() => jumpTo(id, i)}
             />
           ))}
-        </div>
+        </div> : null}
       </div>
 
       <div className="de-iv-body">
@@ -212,7 +220,15 @@ export default function StoreInterviewer({ reasonRail, onAnswersChange, onReview
                       {opt.label}
                     </span>
                     {opt.hint && <span className="de-iv-option-hint">{opt.hint}</span>}
-                    {opt.costLabel && <span className="de-iv-option-cost">{opt.costLabel}</span>}
+                    {opt.costLabel && (
+                      <span className="de-iv-option-cost">
+                        {opt.costLabel.split(" · ").map((part, i, all) => (
+                          <span key={part} className="de-iv-option-cost-line">
+                            {part}{i < all.length - 1 ? "" : ""}
+                          </span>
+                        ))}
+                      </span>
+                    )}
                   </span>
                   <span className="de-white-check" aria-hidden="true">
                     {selected ? "✓" : ""}

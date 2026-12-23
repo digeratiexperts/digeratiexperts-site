@@ -46,6 +46,7 @@ import { applyInterviewToStoreState } from "./storeInterviewer";
 import type { GuideAnswers } from "@/lib/storeGuide";
 import "./storeApp.css";
 import TurnstileWidget, { turnstileActive } from "@/components/TurnstileWidget";
+import Prop65Warning from "@/components/store/Prop65Warning";
 import "./storeInterviewer.css";
 import "./storeReasons.css";
 
@@ -396,6 +397,30 @@ export default function StoreApp() {
   const stageBackdropImage =
     state.mode === "guided" && state.step === 2 ? industry.image : STORE_DESK_IMAGE;
   const isCinemaBackdrop = state.mode === "guided" && (state.step === 1 || state.step === 2);
+
+  const reviewReasons = useMemo(() => {
+    return state.reasons.map((id) => {
+      if (id === DESCRIBE_OWN) {
+        const text = state.customReason.trim();
+        return text ? "In your words: " + text : "Described in your own words";
+      }
+      return getScenarioById(id)?.title ?? id;
+    });
+  }, [state.reasons, state.customReason]);
+
+  const reviewKitsAndAddons = useMemo(() => {
+    const items: string[] = [];
+    if (estimate.mdrIncluded) items.push("24/7 MDR included");
+    else if (estimate.mdrAddonSelected) items.push("24/7 MDR available as a paid add-on (estimate after review)");
+    for (const a of STORE_SERVICE_ADDONS) {
+      if (a.id !== "mdr-addon" && state.extraAddons.includes(a.id as Exclude<StoreAddonId, "mdr-addon">)) items.push(a.name);
+    }
+    for (const k of STORE_KITS) {
+      const q = state.kits[k.id] ?? 0;
+      if (q > 0) items.push(k.name + " x " + q);
+    }
+    return items;
+  }, [estimate.mdrIncluded, estimate.mdrAddonSelected, state.extraAddons, state.kits]);
 
   const selectedAddonsSummary = useMemo(() => {
     const items: string[] = [];
@@ -846,7 +871,7 @@ export default function StoreApp() {
             <div className={"de-store-scrim" + (isCinemaBackdrop ? "" : " is-studio")} />
           </div>
 
-          <div className="de-store-stage-inner">
+          <div className={"de-store-stage-inner" + (state.mode !== "guided" || state.step === 5 ? " is-packed" : "")}>
             {/* MODE 1: GUIDED BUILD */}
             {interviewActive && (
               <StoreInterviewer
@@ -858,6 +883,10 @@ export default function StoreApp() {
                     onToggleCustom={toggleCustomReason}
                     onCustomReason={setCustomReason}
                   />
+                }
+                reasonChosen={
+                  state.reasons.length > 0 ||
+                  Boolean(state.customReason && state.customReason.trim())
                 }
                 onAnswersChange={onInterviewAnswers}
                 onReview={() => setStep(5)}
@@ -1175,6 +1204,7 @@ export default function StoreApp() {
                             <p style={{ fontSize: 12, lineHeight: 1.4, color: "rgba(255,255,255,0.7)", margin: 0 }}>
                               {kit.tagline}
                             </p>
+                            <Prop65Warning prop65Warning={kit.prop65Warning} />
                             <ul className="de-store-plan-list" style={{ marginTop: 2 }}>
                               {kit.deliverables.map((d) => (
                                 <li key={d}>
@@ -1320,6 +1350,35 @@ export default function StoreApp() {
                       <div style={{ fontSize: 13.5, fontWeight: 700, color: "#e8b84b", marginTop: 2 }}>
                         {estimate.monthlyEstimate !== null ? formatPrice(estimate.monthlyEstimate) + "/mo est." : "Estimate after review"}
                       </div>
+                    </div>
+                  </div>
+                  <div className="de-review-detail" data-testid="step05-build-detail">
+                    <div className="de-review-detail-col">
+                      <div className="de-review-detail-label">What you asked DE to solve</div>
+                      {reviewReasons.length > 0 ? (
+                        <ul className="de-review-reasons">
+                          {reviewReasons.map((label, i) => (
+                            <li key={i}>{label}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="de-review-muted">No specific reason picked. Your answers guide the recommendation.</p>
+                      )}
+                      <div className="de-review-detail-label" style={{ marginTop: 10 }}>In your build</div>
+                      <ul className="de-review-reasons">
+                        <li>{estimate.plan.label}{state.gcchEnabled ? " (Microsoft GCC High)" : ""} for {estimate.users} {estimate.users === 1 ? "user" : "users"} at {estimate.sites} {estimate.sites === 1 ? "site" : "sites"}</li>
+                        {reviewKitsAndAddons.map((label, i) => (
+                          <li key={i}>{label}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="de-review-detail-col">
+                      <div className="de-review-detail-label">What happens next</div>
+                      <ol className="de-review-next">
+                        <li>Send your request. No card is required and nothing is billed today.</li>
+                        <li>A Digerati Experts engineer reviews your build and confirms scope and final pricing with you.</li>
+                        <li>You decide. Nothing starts until you approve the confirmed quote.</li>
+                      </ol>
                     </div>
                   </div>
                   <form
@@ -1629,6 +1688,7 @@ export default function StoreApp() {
                             <p style={{ fontSize: 12, lineHeight: 1.4, color: "rgba(255,255,255,0.7)", margin: 0 }}>
                               {kit.tagline}
                             </p>
+                            <Prop65Warning prop65Warning={kit.prop65Warning} />
                             <ul className="de-store-plan-list">
                               {kit.deliverables.map((d) => (
                                 <li key={d}>

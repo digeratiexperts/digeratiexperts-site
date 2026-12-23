@@ -74,6 +74,8 @@ export interface StoreKitOption {
   tagline: string;
   priceLabel: string;
   deliverables: readonly string[];
+  /** Manufacturer-provided California Prop 65 warning text, shown only when VITE_ENABLE_PROP65_WARNINGS=true. */
+  prop65Warning?: string | null;
 }
 
 export interface StoreServiceAddon {
@@ -597,6 +599,18 @@ export function buildBuildSummaryLines(state: StoreAppState): string[] {
     "Team: " + estimate.users + " users, " + estimate.sites + (estimate.sites === 1 ? " site" : " sites"),
     "Plan: " + estimate.plan.label + (state.gcchEnabled ? " (Microsoft GCC High)" : ""),
     "Monthly Estimate: " + estimateLine,
+    "Solving for: " +
+      (state.reasons.length > 0
+        ? state.reasons
+            .map((id) => {
+              if (id === "describe-own") {
+                const text = state.customReason.trim();
+                return text ? "In your words: " + text : "Described in your own words";
+              }
+              return getScenarioById(id)?.title ?? id;
+            })
+            .join("; ")
+        : "Not specified"),
     "Goals: " + (goalLabels.length > 0 ? goalLabels.join("; ") : "General managed IT"),
     "Add-ons: " + (selectedAddons.length > 0 ? selectedAddons.join(", ") : "None"),
     "Kits & Gear: " + (selectedKits.length > 0 ? selectedKits.join(", ") : "None"),
