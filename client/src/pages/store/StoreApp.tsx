@@ -39,6 +39,8 @@ import {
 } from "@/lib/storeAppModel";
 import "./storeApp.css";
 import TurnstileWidget, { turnstileActive } from "@/components/TurnstileWidget";
+import { SmartQuoteContactFields } from "@/components/store/SmartQuoteContactFields";
+import { evaluateSmartQuoteForm, type DomainVerificationResult, type PersonalEmailChoice } from "@shared/smartFormValidation";
 
 const REQUEST_ENDPOINT = "/api/public/solutions/request";
 const DE_PHONE_DISPLAY = "(480) 896-0033";
@@ -79,6 +81,8 @@ export default function StoreApp() {
     serviceState: "AZ",
     notes: "",
   });
+  const [personalEmailChoice, setPersonalEmailChoice] = useState<PersonalEmailChoice>("undecided");
+  const [domainCheck, setDomainCheck] = useState<DomainVerificationResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   // Cloudflare Turnstile: /api/public/solutions/request answers 400 "Bot verification required" without a token.
@@ -233,9 +237,20 @@ export default function StoreApp() {
   }, [state.mode, state.step, setMode, setStep]);
 
   const submitQuote = useCallback(async () => {
-    const err = validateQuoteContact(contact);
-    if (err) {
-      setSubmitError(err);
+    const smartEval = evaluateSmartQuoteForm({
+      ...contact,
+      personalEmailChoice,
+      domainCheck,
+    });
+    if (smartEval.summaryError) {
+      setSubmitError(smartEval.summaryError);
+      return;
+    }
+    const baseErr = smartEval.accountTrack === "personal"
+      ? validateQuoteContact({ ...contact, company: contact.company.trim() || "Personal / Home" })
+      : validateQuoteContact(contact);
+    if (baseErr) {
+      setSubmitError(baseErr);
       return;
     }
     if (turnstileActive && !turnstileTokenRef.current) {
@@ -253,7 +268,18 @@ export default function StoreApp() {
         typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
           ? crypto.randomUUID()
           : "store-" + Date.now();
-      const payload = buildSolutionRequestPayload(state, contact, idem);
+      const smartTags: string[] = [];
+      if (smartEval.accountTrack === "personal") smartTags.push("[Track: Personal / Home]");
+      if (smartEval.needsBusinessEmailSetup) smartTags.push("[Perk: Needs Business Email Setup]");
+      if (smartEval.detectedProvider && smartEval.detectedProvider !== "unknown" && smartEval.detectedProvider !== "none") {
+        smartTags.push("[Detected Mail: " + smartEval.detectedProvider + "]");
+      }
+      const enrichedContact = {
+        ...contact,
+        company: smartEval.accountTrack === "personal" && !contact.company.trim() ? "Personal / Home Inquiry" : contact.company,
+        notes: [contact.notes.trim(), ...smartTags].filter(Boolean).join(" "),
+      };
+      const payload = buildSolutionRequestPayload(state, enrichedContact, idem);
       const res = await fetch(REQUEST_ENDPOINT, {
         method: "POST",
         credentials: "include",
@@ -277,7 +303,7 @@ export default function StoreApp() {
     } finally {
       setSubmitting(false);
     }
-  }, [contact, state, turnstileFailed, resetTurnstile]);
+  }, [contact, state, turnstileFailed, resetTurnstile, personalEmailChoice, domainCheck]);
 
   const handlePrimaryAction = useCallback(() => {
     if (state.mode !== "guided") {
@@ -1173,83 +1199,16 @@ export default function StoreApp() {
                       gap: 12,
                     }}
                   >
-                    <div className="de-store-form-grid">
-                      <div className="de-store-field">
-                        <label htmlFor="store-name">Full Name *</label>
-                        <input
-                          id="store-name"
-                          className="de-store-input"
-                          type="text"
-                          required
-                          placeholder="Jordan Rivera"
-                          value={contact.fullName}
-                          onChange={(e) => setContact((c) => ({ ...c, fullName: e.target.value }))}
-                        />
-                      </div>
-                      <div className="de-store-field">
-                        <label htmlFor="store-email">Work Email *</label>
-                        <input
-                          id="store-email"
-                          className="de-store-input"
-                          type="email"
-                          required
-                          placeholder="jordan@yourcompany.com"
-                          value={contact.email}
-                          onChange={(e) => setContact((c) => ({ ...c, email: e.target.value }))}
-                        />
-                      </div>
-                      <div className="de-store-field">
-                        <label htmlFor="store-company">Company *</label>
-                        <input
-                          id="store-company"
-                          className="de-store-input"
-                          type="text"
-                          required
-                          placeholder="Desert Peak Law PLLC"
-                          value={contact.company}
-                          onChange={(e) => setContact((c) => ({ ...c, company: e.target.value }))}
-                        />
-                      </div>
-                      <div className="de-store-field">
-                        <label htmlFor="store-phone">Phone *</label>
-                        <input
-                          id="store-phone"
-                          className="de-store-input"
-                          type="tel"
-                          required
-                          placeholder="(480) 555-0199"
-                          value={contact.phone}
-                          onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))}
-                        />
-                      </div>
-                      <div className="de-store-field">
-                        <label htmlFor="store-state">Primary State *</label>
-                        <select
-                          id="store-state"
-                          className="de-store-select"
-                          value={contact.serviceState}
-                          onChange={(e) => setContact((c) => ({ ...c, serviceState: e.target.value }))}
-                        >
-                          {STORE_STATE_OPTIONS.map((opt) => (
-                            <option key={opt.code} value={opt.code}>
-                              {opt.name} ({opt.code})
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="de-store-field">
-                        <label htmlFor="store-notes">Optional Notes (Timeline, current setup)</label>
-                        <input
-                          id="store-notes"
-                          className="de-store-input"
-                          type="text"
-                          placeholder="e.g., Target start next month, 2 new hires joining"
-                          value={contact.notes}
-                          onChange={(e) => setContact((c) => ({ ...c, notes: e.target.value }))}
-                        />
-                      </div>
-                    </div>
-
+                    <SmartQuoteContactFields
+                      contact={contact}
+                      onChange={setContact}
+                      personalEmailChoice={personalEmailChoice}
+                      onPersonalEmailChoiceChange={setPersonalEmailChoice}
+                      domainCheck={domainCheck}
+                      onDomainCheckChange={setDomainCheck}
+                      stateOptions={STORE_STATE_OPTIONS}
+                      onAnyEdit={() => setSubmitError(null)}
+                    />
                     {turnstileActive && (
                       <div className="de-store-turnstile" data-testid="store-turnstile">
                         <TurnstileWidget
