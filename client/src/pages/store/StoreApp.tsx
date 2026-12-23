@@ -552,7 +552,7 @@ export default function StoreApp() {
       {/* Risk & cost of inaction comes before annualized tier numbers */}
       <div className="de-ivory-card" data-testid="rail-risk-first" style={{ padding: "10px 14px", fontSize: 11.5, lineHeight: 1.4, color: "#524c44" }}>
         <strong style={{ color: "#141418" }}>Risk &amp; cost of inaction first.</strong>{" "}
-        Start with a diagnostic — Email Authentication Check $249 est., Quick Security Posture $299 est., or Cybersecurity Risk Assessment $2,500 est. — before comparing annual plan estimates.
+        Start with a diagnostic — Security Snapshot $249 est., Quick Security Posture $299 est., or Cybersecurity Risk Assessment $2,500 est. — before comparing annual plan estimates.
         {estimate.users <= 6 && (
           <div style={{ marginTop: 4 }}>
             {estimate.users <= 3
