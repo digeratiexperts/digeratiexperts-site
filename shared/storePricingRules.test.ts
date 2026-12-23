@@ -14,7 +14,9 @@ const catalog = storeProducts.map((p) => ({ ...p }));
 describe("Hub pricing parity", () => {
   it("enforces Hub monthly minimums per site", () => {
     expect(enforceSkuMonthlyMinimum({ sku: "DE-SVC-MGD-OFFICE-MO", lineMonthly: 165 * 5 }).monthly).toBe(2400);
-    expect(enforceSkuMonthlyMinimum({ sku: "DE-SVC-MGD-BUSINESS-MO", lineMonthly: 245 * 10, sites: 2 }).monthly).toBe(10800);
+    expect(enforceSkuMonthlyMinimum({ sku: "DE-SVC-MGD-BUSINESS-MO", lineMonthly: 245 * 10, sites: 2 }).monthly).toBe(5400);
+    expect(enforceSkuMonthlyMinimum({ sku: "DE-SVC-ESSENTIALS-MON-MO", lineMonthly: 500, sites: 2 }).monthly).toBe(1000);
+    expect(enforceSkuMonthlyMinimum({ sku: "DE-SVC-CUSTOM-BUILDOUT-MO", lineMonthly: 750, sites: 2 }).monthly).toBe(1500);
     expect(enforceSkuMonthlyMinimum({ sku: "DE-SVC-MGD-ENTERPRISE-MO", lineMonthly: 345 * 30 }).monthly).toBe(10350);
     expect(enforceSkuMonthlyMinimum({ sku: "DE-SVC-MGD-IT-MO", lineMonthly: 125 * 2 }).monthly).toBe(1600);
   });
@@ -37,6 +39,10 @@ describe("Hub pricing parity", () => {
     expect(recommendServicePath(15).primary).toBe("office");
     expect(resolveOnboardingForSkus([{ sku: "DE-SVC-ESSENTIALS-MON-MO" }]).minimum).toBe(1000);
     expect(resolveOnboardingForSkus([{ sku: "DE-SVC-CM-ENDPOINT-CORE-MO" }]).minimum).toBe(500);
+    expect(resolveOnboardingForSkus([{ sku: "DE-SVC-CM-ENDPOINT-CORE-MO" }, { sku: "DE-SVC-CM-EMAIL-SEC-MO" }]).engagementClass).toBe("select_services");
+    expect(resolveOnboardingForSkus([{ sku: "DE-SVC-CM-ENDPOINT-CORE-MO" }, { sku: "DE-SVC-CM-EMAIL-SEC-MO" }]).minimum).toBe(1250);
+    expect(resolveOnboardingForSkus([{ sku: "DE-SVC-CM-ENDPOINT-CORE-MO" }, { sku: "DE-SVC-CM-EMAIL-SEC-MO" }], { monthlyRecurring: 2000 }).minimum).toBe(2000);
+    expect(resolveOnboardingForSkus([{ sku: "DE-SVC-MGD-BUSINESS-MO" }], { monthlyRecurring: 10000 }).minimum).toBe(15000);
     expect(resolveOnboardingForSkus([{ sku: "DE-SVC-MGD-BUSINESS-MO" }]).minimum).toBe(8500);
     expect(resolveOnboardingForSkus([{ sku: "DE-DIG-ASMT-DMARC-OT" }]).minimum).toBe(0);
   });

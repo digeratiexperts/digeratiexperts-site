@@ -61,10 +61,10 @@ export const FULL_MSP_ONBOARDING_MINIMUMS: Record<ManagedTierKey, number> = {
 
 /** Store SKUs that carry a Hub monthly minimum. */
 export const MONTHLY_MINIMUM_BY_SKU: Record<string, { path: ManagedTierKey | SmallClientPathKey; minimum: number; perSite: boolean }> = {
-  "DE-SVC-MGD-IT-MO": { path: "it", minimum: HUB_TIER_MONTHLY_MINIMUMS.it, perSite: true },
-  "DE-SVC-MGD-OFFICE-MO": { path: "office", minimum: HUB_TIER_MONTHLY_MINIMUMS.office, perSite: true },
-  "DE-SVC-MGD-BUSINESS-MO": { path: "business", minimum: HUB_TIER_MONTHLY_MINIMUMS.business, perSite: true },
-  "DE-SVC-MGD-ENTERPRISE-MO": { path: "enterprise", minimum: HUB_TIER_MONTHLY_MINIMUMS.enterprise, perSite: true },
+  "DE-SVC-MGD-IT-MO": { path: "it", minimum: HUB_TIER_MONTHLY_MINIMUMS.it, perSite: false },
+  "DE-SVC-MGD-OFFICE-MO": { path: "office", minimum: HUB_TIER_MONTHLY_MINIMUMS.office, perSite: false },
+  "DE-SVC-MGD-BUSINESS-MO": { path: "business", minimum: HUB_TIER_MONTHLY_MINIMUMS.business, perSite: false },
+  "DE-SVC-MGD-ENTERPRISE-MO": { path: "enterprise", minimum: HUB_TIER_MONTHLY_MINIMUMS.enterprise, perSite: false },
   "DE-SVC-ESSENTIALS-MON-MO": { path: "essentials", minimum: ESSENTIALS_PER_SITE_MONTHLY, perSite: true },
   "DE-SVC-CUSTOM-BUILDOUT-MO": { path: "custom_buildout", minimum: CUSTOM_BUILDOUT_PER_SITE_MONTHLY_MIN, perSite: true },
 };
@@ -90,8 +90,8 @@ function roundMoney(value: number): number {
 
 /**
  * Apply the Hub monthly minimum for one managed/small-client line.
- * Tier lines: max(users × rate, minimum × sites). Small-client lines are priced
- * per site, so their floor is minimum × sites as well.
+ * ProActive tiers carry an account-level MRR floor (perSite: false).
+ * Small-client paths are priced per site (perSite: true), so their floor scales by sites.
  * Hardware/kit lines are returned unchanged.
  */
 export function enforceSkuMonthlyMinimum(input: {
@@ -100,11 +100,14 @@ export function enforceSkuMonthlyMinimum(input: {
   lineMonthly: number;
   sites?: number;
 }): { monthly: number; minimum: number | null; minimumApplied: boolean } {
-  const perSiteMinimum = monthlyMinimumForSku(input.sku, input.category);
   const line = roundMoney(Math.max(0, input.lineMonthly || 0));
-  if (perSiteMinimum === null) return { monthly: line, minimum: null, minimumApplied: false };
+  if (!input.sku || isHardwareOrKitLine(input.sku, input.category)) {
+    return { monthly: line, minimum: null, minimumApplied: false };
+  }
+  const entry = MONTHLY_MINIMUM_BY_SKU[input.sku];
+  if (!entry) return { monthly: line, minimum: null, minimumApplied: false };
   const sites = Math.max(1, Math.floor(input.sites ?? 1) || 1);
-  const minimum = roundMoney(perSiteMinimum * sites);
+  const minimum = entry.perSite ? roundMoney(entry.minimum * sites) : entry.minimum;
   const monthly = Math.max(line, minimum);
   return { monthly, minimum, minimumApplied: monthly > line };
 }
@@ -123,7 +126,10 @@ export type OnboardingResolution = {
  * - Standalone single services (co-managed add-ons): from $500 est.
  * - Full ProActive tiers: the tier's full-MSP onboarding minimum.
  */
-export function resolveOnboardingForSkus(lines: { sku?: string; category?: string }[]): OnboardingResolution {
+export function resolveOnboardingForSkus(
+  lines: { sku?: string; category?: string }[],
+  options: { monthlyRecurring?: number } = {},
+): OnboardingResolution {
   const relevant = lines.filter((l) => l && typeof l.sku === "string");
   if (relevant.length === 0) return { engagementClass: "none", minimum: 0, note: "No items." };
   if (relevant.every((l) => isHardwareOrKitLine(l.sku, l.category))) {
@@ -133,15 +139,22 @@ export function resolveOnboardingForSkus(lines: { sku?: string; category?: strin
       note: "Hardware and kit orders carry no MSP onboarding minimum.",
     };
   }
+  const monthlyRecurring = roundMoney(Math.max(0, options.monthlyRecurring ?? 0));
   const skus = relevant.map((l) => l.sku as string);
   const tierOrder: ManagedTierKey[] = ["enterprise", "business", "office", "it"];
   for (const tier of tierOrder) {
     const sku = Object.keys(MONTHLY_MINIMUM_BY_SKU).find((k) => MONTHLY_MINIMUM_BY_SKU[k].path === tier);
     if (sku && skus.includes(sku)) {
+      const flatMinimum = FULL_MSP_ONBOARDING_MINIMUMS[tier];
+      const firstYearFloor = monthlyRecurring > 0 ? roundMoney(monthlyRecurring * 12 * 0.125) : 0;
+      const minimum = Math.max(flatMinimum, firstYearFloor);
       return {
         engagementClass: "full_msp",
-        minimum: FULL_MSP_ONBOARDING_MINIMUMS[tier],
-        note: "Full managed onboarding minimum for this ProActive tier (est.), confirmed after assessment.",
+        minimum,
+        note:
+          monthlyRecurring > 0
+            ? "Full managed onboarding estimate (greater of tier minimum or 12.5% of first-year recurring value), confirmed after assessment."
+            : "Full managed onboarding flat tier minimum (est., before 12.5% first-year recurring floor), confirmed after assessment.",
       };
     }
   }
@@ -152,11 +165,29 @@ export function resolveOnboardingForSkus(lines: { sku?: string; category?: strin
       note: "Small-client onboarding from $1,000 est.; no full-MSP onboarding minimum.",
     };
   }
-  if (skus.some((s) => s.startsWith("DE-SVC-CM-") && s.endsWith("-MO"))) {
+  const distinctCoManagedSkus = new Set(skus.filter((s) => s.startsWith("DE-SVC-CM-") && s.endsWith("-MO")));
+  if (distinctCoManagedSkus.size >= 2) {
+    const flatMinimum = ONBOARDING_CLASS_MINIMUMS.select_services;
+    const minimum = monthlyRecurring > 0 ? Math.max(flatMinimum, monthlyRecurring) : flatMinimum;
+    return {
+      engagementClass: "select_services",
+      minimum,
+      note:
+        monthlyRecurring > 0
+          ? "Select-services onboarding estimate (greater of $1,250 minimum or 1 month recurring); no full-MSP onboarding minimum."
+          : "Select-services onboarding flat minimum from $1,250 est. (before 1-month recurring floor); no full-MSP onboarding minimum.",
+    };
+  }
+  if (distinctCoManagedSkus.size === 1) {
+    const flatMinimum = ONBOARDING_CLASS_MINIMUMS.single_service;
+    const minimum = monthlyRecurring > 0 ? Math.max(flatMinimum, monthlyRecurring) : flatMinimum;
     return {
       engagementClass: "single_service",
-      minimum: ONBOARDING_CLASS_MINIMUMS.single_service,
-      note: "Single-service onboarding from $500 est.; no full-MSP onboarding minimum.",
+      minimum,
+      note:
+        monthlyRecurring > 0
+          ? "Single-service onboarding estimate (greater of $500 minimum or 1 month recurring); no full-MSP onboarding minimum."
+          : "Single-service onboarding flat minimum from $500 est. (before 1-month recurring floor); no full-MSP onboarding minimum.",
     };
   }
   return { engagementClass: "none", minimum: 0, note: "No MSP onboarding applies to these items." };
@@ -225,5 +256,5 @@ export function estimatePathMonthly(path: ServicePathKey, users: number, sites =
   const safeUsers = Math.max(0, Math.floor(users) || 0);
   if (path === "essentials" || path === "custom_buildout") return SMALL_CLIENT_MONTHLY[path] * safeSites;
   const tier: ManagedTierKey = path === "proactive_it" ? "it" : path;
-  return Math.max(safeUsers * HUB_TIER_USER_RATES[tier], HUB_TIER_MONTHLY_MINIMUMS[tier] * safeSites);
+  return Math.max(safeUsers * HUB_TIER_USER_RATES[tier], HUB_TIER_MONTHLY_MINIMUMS[tier]);
 }

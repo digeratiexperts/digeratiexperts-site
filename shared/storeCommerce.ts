@@ -218,6 +218,7 @@ export function computeSolutionSnapshot(
   const productById = new Map(catalog.map((product) => [product.id, product]));
   const onboarding = resolveOnboardingForSkus(
     canonical.map((line) => ({ sku: line.sku, category: productById.get(line.productId)?.category })),
+    { monthlyRecurring: totals.recurringMonthlyEquivalent },
   );
   const hardwareSkus = canonical
     .filter((line) => isHardwareOrKitLine(line.sku, productById.get(line.productId)?.category))

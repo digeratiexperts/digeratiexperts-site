@@ -118,6 +118,7 @@ export function quoteTotals(lines: CanonicalQuoteLine[], options: { sites?: numb
   }
   totals.onboarding = resolveOnboardingForSkus(
     lines.map((line) => ({ sku: line.sku, category: categoryOf(line) })),
+    { monthlyRecurring: money(totals.monthly + totals.annual / 12) },
   );
   return totals;
 }
