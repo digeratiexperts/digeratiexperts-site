@@ -3,7 +3,7 @@ import { KeyRound } from "lucide-react";
 import { AuthField, AuthSecondary, AuthSubmit } from "@/components/portal/auth/AuthKit";
 import { hubLoginHref, type HubIdpProvider } from "@/lib/hubIdp";
 
-function MicrosoftLogo() {
+export function MicrosoftLogo() {
   return (
     <svg viewBox="0 0 21 21" width="18" height="18" aria-hidden="true" focusable="false">
       <rect x="1" y="1" width="9" height="9" fill="#F25022" />
@@ -14,7 +14,7 @@ function MicrosoftLogo() {
   );
 }
 
-function GoogleLogo() {
+export function GoogleLogo() {
   return (
     <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true" focusable="false">
       <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z" />

@@ -22,3 +22,32 @@ describe("Hub sign-in buttons", () => {
     expect(buttons).toMatch(/if \(providers\.length === 0\) return null;/);
   });
 });
+
+describe("Zoho, Google and Microsoft buttons on portal login", () => {
+  const login = read("./PortalLogin.tsx");
+  const routes = read("../../../../server/portalSocialAuthRoutes.ts");
+
+  it("offers Continue with Zoho, Google and Microsoft", () => {
+    expect(login).toMatch(/Continue with Zoho/);
+    expect(login).toMatch(/Continue with Google/);
+    expect(login).toMatch(/Continue with Microsoft/);
+  });
+
+  it("shows Google and Microsoft only after the server confirms each provider", () => {
+    expect(login).toMatch(/fetch\("\/api\/portal\/auth\/providers"/);
+    expect(login).toMatch(/const showGoogle = socialProviders\.google/);
+    expect(login).toMatch(/const showMicrosoft = socialProviders\.microsoft/);
+    expect(login).toMatch(/showZoho = zohoConfigured === true/);
+  });
+
+  it("starts each provider on the site's own server route", () => {
+    expect(login).toMatch(/\/api\/portal\/auth\/google\/start/);
+    expect(login).toMatch(/\/api\/portal\/auth\/microsoft\/start/);
+    expect(login).toMatch(/\/api\/portal\/auth\/zoho\/start/);
+    expect(routes).toMatch(/"\/api\/portal\/auth\/" \+ provider \+ "\/start"/);
+  });
+
+  it("always says Digerati Experts, never bare Digerati", () => {
+    expect(login).not.toMatch(/Digerati(?! Experts)/);
+  });
+});
