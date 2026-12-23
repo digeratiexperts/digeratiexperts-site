@@ -41,9 +41,7 @@ import {
 } from "./storeAppModel";
 import { getScenarioById, type SolutionScenario } from "@/data/solutionScenarios";
 import StoreReasonRail, { DESCRIBE_OWN } from "./StoreReasonRail";
-import StoreInterviewer from "./StoreInterviewer";
-import { applyInterviewToStoreState } from "./storeInterviewer";
-import type { GuideAnswers } from "@/lib/storeGuide";
+import StoreConcierge, { applyConciergeToStoreState, type ConciergeAnswers } from "./StoreConcierge";
 import "./storeApp.css";
 import TurnstileWidget, { turnstileActive } from "@/components/TurnstileWidget";
 import Prop65Warning from "@/components/store/Prop65Warning";
@@ -52,6 +50,7 @@ import StoreTierShowcase from "./StoreTierShowcase";
 import "./storeConcepts.css";
 import "./storeInterviewer.css";
 import "./storeReasons.css";
+import "./storeConcierge.css";
 
 const REQUEST_ENDPOINT = "/api/public/solutions/request";
 const DE_PHONE_DISPLAY = "(480) 896-0033";
@@ -88,9 +87,9 @@ export default function StoreApp() {
   const [interviewOpen, setInterviewOpen] = useState(true);
   const [servicesTab, setServicesTab] = useState<"situations" | "plans">("situations");
   const [reasonUndo, setReasonUndo] = useState<{ label: string; reasons: string[]; customReason: string } | null>(null);
-  const onInterviewAnswers = useCallback((answers: GuideAnswers) => {
-    if (Object.keys(answers).length === 0) return;
-    setState((prev) => applyInterviewToStoreState(prev, answers));
+  const onConciergeAnswers = useCallback((answers: ConciergeAnswers) => {
+    if (Object.values(answers).every((v) => v === null)) return;
+    setState((prev) => applyConciergeToStoreState(prev, answers));
   }, []);
   const [contact, setContact] = useState<StoreQuoteContact>({
     fullName: "",
@@ -879,27 +878,18 @@ export default function StoreApp() {
 
           <div className={"de-store-stage-inner" + (state.mode !== "guided" || state.step === 5 ? " is-packed" : "")}>
             {/* MODE 1: GUIDED BUILD */}
-            {interviewActive && (
-              <StoreInterviewer
-                reasonRail={
-                  <StoreReasonRail
-                    selected={state.reasons}
-                    customReason={state.customReason}
-                    onToggle={toggleReason}
-                    onToggleCustom={toggleCustomReason}
-                    onCustomReason={setCustomReason}
-                  />
-                }
-                reasonChosen={
-                  state.reasons.length > 0 ||
-                  Boolean(state.customReason && state.customReason.trim())
-                }
-                onAnswersChange={onInterviewAnswers}
-                onReview={() => setStep(5)}
-                onBrowseServices={() => setMode("services")}
-                onBrowseKits={() => setMode("kits")}
+            <div className="de-cc-host" hidden={!interviewActive} style={interviewActive ? { display: "flex", flexDirection: "column", flex: 1, minHeight: 0 } : undefined}>
+              <StoreConcierge
+                state={state}
+                active={interviewActive}
+                onAnswersChange={onConciergeAnswers}
+                onFinish={() => setStep(5)}
+                onBrowsePlans={() => {
+                  setServicesTab("plans");
+                  setMode("services");
+                }}
               />
-            )}
+            </div>
 
             {!interviewActive && state.mode === "guided" && state.step === 1 && (
               <>
@@ -1258,7 +1248,7 @@ export default function StoreApp() {
               </>
             )}
 
-            {state.mode === "guided" && state.step === 5 && (
+            {state.mode === "guided" && state.step === 5 && !interviewActive && (
               <>
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
                   <div>
@@ -1347,6 +1337,17 @@ export default function StoreApp() {
                     mdrStatus={mdrStatusLabel(estimate.mdrIncluded, estimate.mdrAddonSelected)}
                     testId="step05-stat-card"
                   />
+                  <div className="de-cc-review-tiers" data-testid="step05-tier-switcher">
+                    <p className="de-cc-review-tiers-label">Compare plans · tap a tier to switch</p>
+                    <StoreTierShowcase
+                      plans={plans}
+                      activePlanId={state.planId}
+                      recommendedPlanId={recommendedId}
+                      users={estimate.users}
+                      sites={estimate.sites}
+                      onSelect={selectPlan}
+                    />
+                  </div>
                   <BuildDrawer testId="step05-build-drawer">
                     <div className="de-review-detail" data-testid="step05-build-detail">
                       <div className="de-review-detail-col">
@@ -1518,7 +1519,7 @@ export default function StoreApp() {
               <>
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
                   <div>
-                    <p className="de-store-eyebrow">{servicesTab === "situations" ? "Situations · Choose a starting point" : "Managed Services &amp; Security Add-ons"}</p>
+                    <p className="de-store-eyebrow">{servicesTab === "situations" ? "Situations · Choose a starting point" : "Managed Services & Security Add-ons"}</p>
                     <h1 className="de-store-heading">{servicesTab === "situations" ? "What are you trying to solve right now?" : "Digerati Experts ProActive Services."}</h1>
                     <p className="de-store-sub">
                       {servicesTab === "situations"
