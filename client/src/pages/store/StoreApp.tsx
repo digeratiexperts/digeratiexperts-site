@@ -37,6 +37,7 @@ import {
   type StoreQuoteContact,
 } from "@/lib/storeAppModel";
 import "./storeApp.css";
+import StoreInterview from "./StoreInterview";
 import TurnstileWidget, { turnstileActive } from "@/components/TurnstileWidget";
 
 const REQUEST_ENDPOINT = "/api/public/solutions/request";
@@ -70,6 +71,9 @@ function StepBadge({ index, active }: { index: GuidedStep; active: boolean }) {
 export default function StoreApp() {
   const [state, setState] = useState<StoreAppState>(() => readStoreAppState());
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  // The conversational interview is the Store's first view (Joe, 2026-12-23). The five-step
+  // builder below stays one tap away from it ("Fine-tune every detail").
+  const [interviewOpen, setInterviewOpen] = useState(true);
   const [contact, setContact] = useState<StoreQuoteContact>({
     fullName: "",
     email: "",
@@ -191,12 +195,36 @@ export default function StoreApp() {
     setState((prev) => syncPlanWithGcch(prev, !prev.gcchEnabled));
   }, []);
 
+  const setGcch = useCallback((on: boolean) => {
+    setState((prev) => (prev.gcchEnabled === on ? prev : syncPlanWithGcch(prev, on)));
+  }, []);
+
+  const clearGoals = useCallback(() => {
+    setState((prev) => {
+      const nextPlanId = prev.planManuallyPicked
+        ? prev.planId
+        : recommendedPlanFor({
+            users: prev.users,
+            sites: prev.sites,
+            industry: prev.industry,
+            goals: [],
+            gcchEnabled: prev.gcchEnabled,
+          });
+      return { ...prev, goals: [], planId: nextPlanId };
+    });
+  }, []);
+
   const selectPlan = useCallback((planId: StorePlanId) => {
     setState((prev) => ({
       ...prev,
       planId,
       planManuallyPicked: true,
     }));
+  }, []);
+
+  /** From the interview: keeping the recommended plan does not count as a hand-picked plan. */
+  const selectPlanFromInterview = useCallback((planId: StorePlanId, manual: boolean) => {
+    setState((prev) => ({ ...prev, planId, planManuallyPicked: manual }));
   }, []);
 
   const setKitQty = useCallback((kitId: StoreKitId, delta: number) => {
@@ -581,15 +609,74 @@ export default function StoreApp() {
     void submitQuote();
   };
 
+  const turnstileNode = turnstileActive ? (
+    <div className="de-store-turnstile" data-testid="store-turnstile">
+      <TurnstileWidget
+        key={turnstileKey}
+        theme="dark"
+        onVerify={(token) => {
+          turnstileTokenRef.current = token;
+          setTurnstileToken(token);
+          setTurnstileFailed(false);
+        }}
+        onError={() => setTurnstileFailed(true)}
+      />
+      {turnstileFailed && (
+        <p role="alert" style={{ fontSize: 12, color: "#f6b365", margin: "6px 0 0" }}>
+          The security check could not load. Please reload the page, or call (480) 896-0033.
+        </p>
+      )}
+    </div>
+  ) : null;
+
+  const storeHead = (
+    <Helmet>
+      <title>Store | Digerati Experts — Managed IT, Security & Ready-to-Work Kits</title>
+      <meta
+        name="description"
+        content="Build your Digerati Experts managed IT, cybersecurity, and ready-to-work hardware kit estimate in minutes. Chandler, Arizona."
+      />
+    </Helmet>
+  );
+
+  if (state.mode === "guided" && interviewOpen) {
+    return (
+      <>
+        {storeHead}
+        <StoreInterview
+          state={state}
+          estimate={estimate}
+          plans={plans}
+          recommendedId={recommendedId}
+          contact={contact}
+          setContact={setContact}
+          onToggleGoal={toggleGoal}
+          onClearGoals={clearGoals}
+          onSelectIndustry={selectIndustry}
+          onSetUsers={(n) => setUsers(n, true)}
+          onSetSites={(n) => setSites(n, true)}
+          onSetGcch={setGcch}
+          onSelectPlan={selectPlanFromInterview}
+          onSetMdr={(on) => updateState((prev) => ({ ...prev, mdrAddon: on }))}
+          submitting={submitting}
+          submitError={submitError}
+          submittedRef={submittedRef}
+          onSubmit={() => void submitQuote()}
+          onRestart={() => setSubmittedRef(null)}
+          turnstile={turnstileNode}
+          onBrowse={(mode) => setMode(mode)}
+          onOpenBuilder={(step) => {
+            setInterviewOpen(false);
+            setStep(step);
+          }}
+        />
+      </>
+    );
+  }
+
   return (
     <div className="de-store-app" data-testid="de-store-app">
-      <Helmet>
-        <title>Store | Digerati Experts — Managed IT, Security & Ready-to-Work Kits</title>
-        <meta
-          name="description"
-          content="Build your Digerati Experts managed IT, cybersecurity, and ready-to-work hardware kit estimate in minutes. Chandler, Arizona."
-        />
-      </Helmet>
+      {storeHead}
 
       {/* Slim 56px Obsidian Top App Bar */}
       <header className="de-store-topbar">
@@ -611,7 +698,11 @@ export default function StoreApp() {
                 key={item.id}
                 type="button"
                 className={"de-store-mode-btn" + (state.mode === item.id ? " is-active" : "")}
-                onClick={() => setMode(item.id)}
+                onClick={() => {
+                  // Guided Build opens the interview; the five-step builder is reached from it.
+                  if (item.id === "guided") setInterviewOpen(true);
+                  setMode(item.id);
+                }}
               >
                 {item.label}
               </button>
@@ -1235,25 +1326,7 @@ export default function StoreApp() {
                       </div>
                     </div>
 
-                    {turnstileActive && (
-                      <div className="de-store-turnstile" data-testid="store-turnstile">
-                        <TurnstileWidget
-                          key={turnstileKey}
-                          theme="dark"
-                          onVerify={(token) => {
-                            turnstileTokenRef.current = token;
-                            setTurnstileToken(token);
-                            setTurnstileFailed(false);
-                          }}
-                          onError={() => setTurnstileFailed(true)}
-                        />
-                        {turnstileFailed && (
-                          <p role="alert" style={{ fontSize: 12, color: "#f6b365", margin: "6px 0 0" }}>
-                            The security check could not load. Please reload the page, or call (480) 896-0033.
-                          </p>
-                        )}
-                      </div>
-                    )}
+                    {turnstileNode}
 
                     {isBlockedStoreState(contact.serviceState) && (
                       <div style={{ fontSize: 12, color: "#f6b365", background: "rgba(246,179,101,0.12)", border: "1px solid rgba(246,179,101,0.35)", borderRadius: 10, padding: "8px 12px" }}>
