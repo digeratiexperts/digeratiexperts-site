@@ -665,7 +665,11 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  flex: 1 1 auto;
   min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
 }
 
 .de-store-v3 .de-ivory-card {
@@ -780,6 +784,10 @@
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr);
   gap: 8px;
+  flex-shrink: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--de-ivory-border);
+  background: var(--de-ivory);
 }
 
 .de-store-v3 .de-btn-back {

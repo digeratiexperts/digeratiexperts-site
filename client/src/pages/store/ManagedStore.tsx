@@ -91,7 +91,7 @@ const ManagedStore = () => {
       </div>
 
       <div className="mb-3">
-        {product.basePrice === 0 ? (
+        {product.priceLabel || product.basePrice === 0 ? (
           <span className="text-lg font-bold text-violet-400">{product.priceLabel ?? "Custom Quote"}</span>
         ) : (
           <>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useSEO } from "@/hooks/useSEO";
 import { ProductJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 import { useCart } from "@/contexts/CartContext";
+import { BillingUnitBadge } from "@/components/store/BillingUnitBadge";
 import { useToast } from "@/hooks/use-toast";
 import {
   storeProducts,
@@ -366,6 +367,9 @@ const ProductDetail = () => {
                     )}
                   </div>
                 )}
+                <div className="mt-2">
+                  <BillingUnitBadge product={product} tone="dark" />
+                </div>
                 {product.priceNote && (
                   <p className="mt-2 text-sm text-white/55" data-testid="product-price-note">
                     {product.priceNote}

@@ -6,9 +6,10 @@ import { PortalLayout } from "./PortalLayout";
 import { portalGet } from "@/lib/portalApi";
 import { HubInvoicesPanel, type HubInvoicesResponse } from "@/components/portal/HubInvoicesPanel";
 import { useHubIdpStatus } from "@/lib/hubIdp";
+import { InvoiceLineTaxonomy, type InvoiceWithLines } from "@/components/portal/InvoiceLineTaxonomy";
 import { Callout, DataTable, EmptyState, GenericStatus, Panel, StatTile, type DataColumn } from "@/components/portal/ui";
 
-interface Invoice {
+interface Invoice extends InvoiceWithLines {
   id: string;
   invoiceNumber: string;
   amount: string;
@@ -57,6 +58,7 @@ export default function PortalInvoices() {
         <div className="min-w-0">
           <p className="pt-num font-medium">{invoice.invoiceNumber}</p>
           {invoice.description && <p className="mt-0.5 truncate text-xs text-muted-foreground">{invoice.description}</p>}
+          <InvoiceLineTaxonomy invoice={invoice} idPrefix={invoice.id} />
         </div>
       ),
     },

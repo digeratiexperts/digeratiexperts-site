@@ -32,6 +32,7 @@ function catalog() {
     minimumQuantity: product.minimumQuantity,
     isCheckoutEnabled: product.isCheckoutEnabled,
     isContractOnly: product.isContractOnly,
+    category: product.category,
   }));
 }
 
