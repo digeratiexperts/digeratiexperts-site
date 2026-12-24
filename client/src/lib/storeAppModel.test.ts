@@ -4,9 +4,11 @@ import {
   STORE_INDUSTRIES,
   STORE_KITS,
   STORE_SERVICE_ADDONS,
+  buildEstimateBreakdown,
   buildSolutionRequestPayload,
   calculateStoreEstimate,
   defaultStoreAppState,
+  minimumCoversUsers,
   readStoreAppState,
   recommendedPlanFor,
   syncPlanWithGcch,
@@ -171,5 +173,54 @@ describe("storeAppModel", () => {
       if (previous === undefined) delete g.window;
       else g.window = previous;
     }
+  });
+
+  describe("estimate breakdown", () => {
+    it("says how many users the monthly minimum covers", () => {
+      const state = { ...defaultStoreAppState(), users: 10, planId: "business" as const };
+      const est = calculateStoreEstimate(state);
+      expect(minimumCoversUsers(est.plan)).toBe(22);
+      const b = buildEstimateBreakdown(state, est);
+      expect(b.lines.map((l) => l.id)).toEqual(["seats", "minimum"]);
+      expect(b.lines[1].detail).toContain("up to 22 users");
+      expect(b.lines[1].detail).toContain("until 23 users");
+      expect(b.monthlyTotal).toBe(5400);
+      expect(b.pricedLaterCount).toBe(0);
+    });
+
+    it("drops the minimum line once seats pass it", () => {
+      const state = { ...defaultStoreAppState(), users: 23, planId: "business" as const };
+      const b = buildEstimateBreakdown(state);
+      expect(b.lines.map((l) => l.id)).toEqual(["seats"]);
+      expect(b.lines[0].detail).toBe("Per-user rate applies");
+      expect(b.monthlyTotal).toBe(5635);
+    });
+
+    it("lists a chosen MDR add-on and kit as priced after review, outside the total", () => {
+      const base = defaultStoreAppState();
+      const state = { ...base, mdrAddon: true, kits: { ...base.kits, "new-hire-kit": 2 } };
+      const b = buildEstimateBreakdown(state);
+      const mdr = b.lines.find((l) => l.id === "mdr");
+      const kit = b.lines.find((l) => l.id === "new-hire-kit");
+      expect(mdr?.amountLabel).toBe("After review");
+      expect(kit?.label).toContain("× 2");
+      expect(kit?.detail).toBe("One-time");
+      expect(b.pricedLaterCount).toBe(2);
+      expect(b.monthlyTotal).toBe(5400);
+    });
+
+    it("shows MDR as Included on Enterprise and does not count it as priced later", () => {
+      const state = { ...defaultStoreAppState(), users: 40, planId: "enterprise" as const, mdrAddon: true };
+      const b = buildEstimateBreakdown(state);
+      expect(b.lines.find((l) => l.id === "mdr")?.amountLabel).toBe("Included");
+      expect(b.pricedLaterCount).toBe(0);
+    });
+
+    it("prices a GCC High plan after review with no monthly total", () => {
+      const state = syncPlanWithGcch(defaultStoreAppState(), true);
+      const b = buildEstimateBreakdown(state);
+      expect(b.lines[0].id).toBe("plan");
+      expect(b.monthlyTotal).toBeNull();
+    });
   });
 });

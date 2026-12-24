@@ -531,6 +531,111 @@ export function calculateStoreEstimate(state: StoreAppState): StoreEstimate {
   };
 }
 
+/**
+ * How many users the plan's monthly minimum already pays for. Below this count the
+ * user stepper does not change the price, so the rail says so instead of looking broken.
+ */
+export function minimumCoversUsers(plan: StorePlanOption): number | null {
+  if (plan.userRate === null || plan.siteMinimum === null || plan.userRate <= 0) return null;
+  return Math.floor(plan.siteMinimum / plan.userRate);
+}
+
+export interface StoreEstimateLine {
+  id: string;
+  label: string;
+  /** Short plain-language note under the label. */
+  detail?: string;
+  /** Monthly dollars when known; null when DE prices it after review or it is included. */
+  amount: number | null;
+  /** What the right-hand column shows. */
+  amountLabel: string;
+}
+
+export interface StoreEstimateBreakdown {
+  lines: StoreEstimateLine[];
+  /** Monthly total in dollars, or null when the plan itself is priced after review (GCC High). */
+  monthlyTotal: number | null;
+  /** Items in the build that DE prices after review (not in monthlyTotal). */
+  pricedLaterCount: number;
+}
+
+/** Every line of the live estimate, with each add-on's cost or "Included", then the total. */
+export function buildEstimateBreakdown(
+  state: StoreAppState,
+  estimate: StoreEstimate = calculateStoreEstimate(state),
+): StoreEstimateBreakdown {
+  const lines: StoreEstimateLine[] = [];
+  const { plan } = estimate;
+  let pricedLaterCount = 0;
+
+  if (estimate.seatTotal !== null && estimate.siteMinTotal !== null && plan.userRate !== null) {
+    lines.push({
+      id: "seats",
+      label: estimate.users + " users × " + formatPrice(plan.userRate) + "/user",
+      detail: estimate.minimumApplies ? undefined : "Per-user rate applies",
+      amount: estimate.seatTotal,
+      amountLabel: formatPrice(estimate.seatTotal),
+    });
+    if (estimate.minimumApplies) {
+      const covers = minimumCoversUsers(plan);
+      lines.push({
+        id: "minimum",
+        label: plan.label + " monthly minimum",
+        detail:
+          covers !== null
+            ? "The minimum covers up to " + covers + " users, so the price stays the same until " + (covers + 1) + " users."
+            : undefined,
+        amount: estimate.siteMinTotal,
+        amountLabel: formatPrice(estimate.siteMinTotal),
+      });
+    }
+  } else {
+    lines.push({
+      id: "plan",
+      label: plan.label,
+      detail: "GCC High plans are priced after DE reviews your requirements.",
+      amount: null,
+      amountLabel: "After review",
+    });
+  }
+
+  const mdr = STORE_SERVICE_ADDONS.find((a) => a.id === "mdr-24x7");
+  if (mdr && estimate.mdrIncluded) {
+    lines.push({ id: "mdr", label: mdr.name, detail: "Included in " + plan.label, amount: null, amountLabel: "Included" });
+  } else if (mdr && estimate.mdrAddonSelected) {
+    pricedLaterCount += 1;
+    lines.push({ id: "mdr", label: mdr.name, detail: "Monthly", amount: null, amountLabel: "After review" });
+  }
+
+  for (const addon of STORE_SERVICE_ADDONS) {
+    if (addon.id === "mdr-24x7") continue;
+    if (!state.extraAddons.includes(addon.id as Exclude<StoreAddonId, "mdr-24x7">)) continue;
+    pricedLaterCount += 1;
+    lines.push({
+      id: addon.id,
+      label: addon.name,
+      detail: addon.cadence === "one-time" ? "One-time" : "Monthly",
+      amount: null,
+      amountLabel: "After review",
+    });
+  }
+
+  for (const kit of STORE_KITS) {
+    const qty = clampKitQty(state.kits[kit.id] ?? 0);
+    if (qty <= 0) continue;
+    pricedLaterCount += 1;
+    lines.push({
+      id: kit.id,
+      label: kit.name + (qty > 1 ? " × " + qty : ""),
+      detail: "One-time",
+      amount: null,
+      amountLabel: "After review",
+    });
+  }
+
+  return { lines, monthlyTotal: estimate.monthlyEstimate, pricedLaterCount };
+}
+
 export function splitContactName(fullName: string): { firstName: string; lastName: string } {
   const clean = fullName.trim().replace(/\s+/g, " ");
   if (!clean) return { firstName: "", lastName: "" };

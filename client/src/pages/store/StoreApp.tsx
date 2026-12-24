@@ -13,6 +13,7 @@ import {
   STORE_STATE_BLOCKLIST_NOTICE,
   STORE_STATE_OPTIONS,
   STORE_STEP_META,
+  buildEstimateBreakdown,
   buildSolutionRequestPayload,
   calculateStoreEstimate,
   clampKitQty,
@@ -102,6 +103,7 @@ export default function StoreApp() {
   }, [state]);
 
   const estimate = useMemo(() => calculateStoreEstimate(state), [state]);
+  const breakdown = useMemo(() => buildEstimateBreakdown(state, estimate), [state, estimate]);
   const industry = useMemo(() => getStoreIndustry(state.industry), [state.industry]);
   const plans = useMemo(() => visibleStorePlans(state.gcchEnabled), [state.gcchEnabled]);
   const recommendedId = useMemo(
@@ -478,26 +480,31 @@ export default function StoreApp() {
             {industry.label}
           </span>
         </div>
-        {estimate.seatTotal !== null && estimate.siteMinTotal !== null && estimate.plan.userRate !== null && (
-          <div style={{ borderTop: "1px solid #efe9e0", paddingTop: 7, display: "flex", flexDirection: "column", gap: 3, fontSize: 11 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", color: "#655f56" }}>
-              <span>{estimate.users} users × {formatPrice(estimate.plan.userRate)}/user</span>
-              <span style={{ fontWeight: 600, color: "#141418", fontVariantNumeric: "tabular-nums" }}>
-                {formatPrice(estimate.seatTotal)}
+        <div
+          data-testid="rail-estimate-lines"
+          style={{ borderTop: "1px solid #efe9e0", paddingTop: 7, display: "flex", flexDirection: "column", gap: 5, fontSize: 11 }}
+        >
+          {breakdown.lines.map((line) => (
+            <div key={line.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, color: "#655f56" }}>
+              <span style={{ minWidth: 0 }}>
+                <span style={{ display: "block" }}>{line.label}</span>
+                {line.detail && (
+                  <span style={{ display: "block", fontSize: 10.5, color: "#655f56", lineHeight: 1.35 }}>{line.detail}</span>
+                )}
+              </span>
+              <span
+                style={{
+                  fontWeight: line.amount !== null ? 600 : 700,
+                  color: line.amountLabel === "Included" ? "#0f6e43" : "#141418",
+                  fontVariantNumeric: "tabular-nums",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {line.amountLabel}
               </span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", color: "#655f56" }}>
-              <span>
-                {estimate.minimumApplies
-                  ? formatPrice(estimate.siteMinTotal) + " monthly minimum applies"
-                  : "Per-user rate applies"}
-              </span>
-              <span style={{ fontWeight: 700, color: "#141418", fontVariantNumeric: "tabular-nums" }}>
-                {formatPrice(estimate.monthlyEstimate ?? 0)}
-              </span>
-            </div>
-          </div>
-        )}
+          ))}
+        </div>
       </div>
 
       {/* Quick Optional Add-ons */}
@@ -591,7 +598,7 @@ export default function StoreApp() {
       {/* Monthly & Annual Estimate Box */}
       <div className="de-ivory-card" style={{ padding: "12px 14px" }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: "#524c44" }}>Monthly estimate</span>
+          <span style={{ fontSize: 12, fontWeight: 600, color: "#524c44" }}>Estimated monthly total</span>
           {estimate.monthlyEstimate !== null ? (
             <span style={{ fontSize: 24, fontWeight: 800, letterSpacing: "-0.03em", color: "#141418", fontVariantNumeric: "tabular-nums" }}>
               {formatPrice(estimate.monthlyEstimate)}
@@ -601,6 +608,12 @@ export default function StoreApp() {
             <span style={{ fontSize: 15, fontWeight: 800, color: "#141418" }}>Estimate after review</span>
           )}
         </div>
+        {breakdown.pricedLaterCount > 0 && (
+          <div data-testid="rail-priced-later" style={{ fontSize: 11.5, color: "#524c44", marginTop: 2 }}>
+            {estimate.monthlyEstimate !== null ? "+ " : ""}
+            {breakdown.pricedLaterCount} {breakdown.pricedLaterCount === 1 ? "item" : "items"} DE prices after review
+          </div>
+        )}
         {estimate.annualEstimate !== null && (
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: "#736c62", marginTop: 2 }}>
             <span>Annual estimate</span>
