@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { SmsConsentCheckbox, smsConsentPageUrl } from "@/components/SmsConsentCheckbox";
+import { buildSmsConsentFields } from "@shared/smsConsent";
 import { useToast } from "@/hooks/use-toast";
 import { PhoneIcon } from "../icons";
 import { EMAIL_ADDRESS, INTEREST_OPTIONS, PHONE_DISPLAY, PHONE_HREF, THIRD_LANE_NAME } from "../content";
@@ -14,6 +16,7 @@ type SubmitState = "idle" | "sending" | "sent";
 function AssessmentForm(): JSX.Element {
   const { toast } = useToast();
   const [state, setState] = useState<SubmitState>("idle");
+  const [smsConsent, setSmsConsent] = useState(false);
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -32,6 +35,7 @@ function AssessmentForm(): JSX.Element {
           interest: String(data.get("interest") ?? "").trim(),
           message: String(data.get("message") ?? "").trim(),
           source: "lead_form",
+          ...buildSmsConsentFields(smsConsent, smsConsentPageUrl()),
         }),
       });
       const result = await response.json();
@@ -56,6 +60,7 @@ function AssessmentForm(): JSX.Element {
         <div><label htmlFor="hv2-name">Full name *</label><input id="hv2-name" name="fullName" required minLength={2} autoComplete="name" /></div>
         <div><label htmlFor="hv2-email">Work email *</label><input id="hv2-email" name="email" type="email" required autoComplete="email" /></div>
         <div><label htmlFor="hv2-phone">Phone</label><input id="hv2-phone" name="phone" type="tel" autoComplete="tel" /></div>
+        <div className="full"><SmsConsentCheckbox checked={smsConsent} onChange={setSmsConsent} /></div>
         <div><label htmlFor="hv2-company">Company</label><input id="hv2-company" name="company" autoComplete="organization" /></div>
         <div className="full">
           <label htmlFor="hv2-interest">Interested in</label>

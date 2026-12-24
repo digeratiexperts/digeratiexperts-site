@@ -9,6 +9,8 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
+import { SmsConsentCheckbox, smsConsentPageUrl } from "@/components/SmsConsentCheckbox";
+import { buildSmsConsentFields } from "@shared/smsConsent";
 import { SituationContinuityStrip } from "@/components/SituationContinuityStrip";
 import { situationSubmitPayload, suggestedContactService, useAnonymousSituation } from "@/lib/anonymousSituation";
 import { motion, useReducedMotion } from "framer-motion";
@@ -131,6 +133,8 @@ export const DigeratiContactSection = ({
     form.setValue("service", suggestedService);
   }, [form, suggestedService]);
 
+  const [smsConsent, setSmsConsent] = useState(false);
+
   const handleSubmit = async (data: ContactFormData) => {
     setIsSubmitting(true);
 
@@ -140,6 +144,7 @@ export const DigeratiContactSection = ({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...data,
+          ...buildSmsConsentFields(smsConsent, smsConsentPageUrl()),
           ...situationSubmitPayload(),
         }),
       });
@@ -381,6 +386,7 @@ export const DigeratiContactSection = ({
                         </FormItem>
                       )}
                     />
+                  <SmsConsentCheckbox checked={smsConsent} onChange={setSmsConsent} />
                   </div>
 
                   <FormField

@@ -51,6 +51,7 @@ const trustLegalLinks = [
   { name: "Vulnerability Disclosure", href: "/trust/vulnerability-disclosure" },
   { name: "Privacy", href: "/legal/privacy-policy" },
   { name: "Terms", href: "/legal/terms-of-use" },
+  { name: "SMS Terms", href: "/legal/sms-terms" },
   { name: "MSA", href: "/legal/msa" },
   { name: "SLA", href: "/legal/sla" },
 ];

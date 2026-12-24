@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { SmsConsentCheckbox, smsConsentPageUrl } from "@/components/SmsConsentCheckbox";
+import { buildSmsConsentFields } from "@shared/smsConsent";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,6 +76,7 @@ const paperFieldClass =
 
 export function LocationServicePage(props: LocationPageProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [smsConsent, setSmsConsent] = useState(false);
   const { toast } = useToast();
   const currentSlug = cityPageSlug(props.city);
   const situation = useAnonymousSituation();
@@ -152,6 +155,7 @@ export function LocationServicePage(props: LocationPageProps) {
           phone: data.phone || "",
           company: data.company || "",
           source: `location_${props.city.toLowerCase().replace(/\s+/g, "_")}`,
+          ...buildSmsConsentFields(smsConsent, smsConsentPageUrl()),
           message: `${props.city} assessment request — ${props.serviceFocus || props.title}`,
           ...situationSubmitPayload(),
         }),
@@ -345,6 +349,7 @@ export function LocationServicePage(props: LocationPageProps) {
                           </FormItem>
                         )}
                       />
+                      <div className="sm:col-span-2"><SmsConsentCheckbox checked={smsConsent} onChange={setSmsConsent} /></div>
                       <FormField
                         control={form.control}
                         name="company"

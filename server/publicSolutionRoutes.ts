@@ -39,6 +39,7 @@ import {
 const SESSION_COOKIE = "de_solution_request";
 import { EMAIL_RE, isValidName } from "../shared/publicContact";
 import { rejectMissingOrBlockedStoreState, readStateField } from "./storeStateBlocklistGuard";
+import { appendSmsConsent } from "@shared/smsConsent";
 
 const SESSION_COOKIE_OPTIONS = {
   httpOnly: true,
@@ -250,7 +251,7 @@ export function registerPublicSolutionRoutes(app: Express): void {
       contactName,
       contactEmail,
       contactPhone,
-      notes: req.body?.notes,
+      notes: appendSmsConsent(typeof req.body?.notes === "string" ? req.body.notes : "", req.body),
     });
     const draft = saved.record;
 

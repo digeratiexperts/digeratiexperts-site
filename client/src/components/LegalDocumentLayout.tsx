@@ -16,6 +16,7 @@ type LegalDocumentLayoutProps = {
 const LEGAL_DOCS = [
   { label: "Privacy Policy", href: "/legal/privacy-policy" },
   { label: "Terms of Service", href: "/legal/terms-of-use" },
+  { label: "SMS Terms", href: "/legal/sms-terms" },
   { label: "Acceptable Use Policy", href: "/legal/aup" },
   { label: "Data Processing Addendum", href: "/legal/dpa" },
   { label: "Master Service Agreement", href: "/legal/msa" },

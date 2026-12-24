@@ -259,6 +259,7 @@ import {
 import { appendSituationToDescription, parseAnonymousSituation } from "@shared/anonymousSituation";
 import { canAccessQuote, toClientQuote } from "./storeQuoteAccess";
 import { configureHubIdp, getHubIdp } from "./hubIdp/hubIdpRoutes";
+import { appendSmsConsent } from "@shared/smsConsent";
 
 /** Assigned account manager + sales department for a prospect/client (default when unassigned). */
 function accountTeamForClient(clientId: string | null | undefined) {
@@ -5066,7 +5067,7 @@ export async function registerRoutes(app: Express) {
       // point at the Zoho lead rather than tracking the call themselves.
       const followUp = planLeadFollowUp({ plan: String(recommendedPlan), context });
       const name = `${firstName} ${lastName}`;
-      const description = quoteLeadDescription({ recommendedPlan, seats, connectivity, devices, context });
+      const description = appendSmsConsent(quoteLeadDescription({ recommendedPlan, seats, connectivity, devices, context }), req.body);
       const taxonomy = websiteLeadTaxonomy("quote_wizard");
       const crm = await createQuoteLeadWithCall(zohoCRMService, {
         lead: {
@@ -5406,10 +5407,10 @@ export async function registerRoutes(app: Express) {
       logger.info("[ASSESSMENT] Form submitted", { fullName, email, company, source, timestamp: new Date().toISOString() });
       logSecurityEvent("ASSESSMENT_SUBMITTED", req, { email, source: source || "hero_form" });
 
-      const assessmentNote = appendSituationToDescription(
+      const assessmentNote = appendSmsConsent(appendSituationToDescription(
         withVisitorDetails(`Assessment request from ${source || "hero_form"}`),
         situation,
-      );
+      ), req.body);
 
       eventBus.emit(EventTypes.LEAD_CREATED, {
         id: leadId,
@@ -5435,10 +5436,10 @@ export async function registerRoutes(app: Express) {
           Company: company || 'Not Specified',
           Lead_Source: taxonomy.leadSource,
           Lead_Status: taxonomy.leadStatus,
-          Description: appendSituationToDescription(
+          Description: appendSmsConsent(appendSituationToDescription(
             withVisitorDetails(`Free assessment request submitted from ${source || "homepage hero"}`),
             situation,
-          ),
+          ), req.body),
         });
         zohoLeadId = (zohoLead as any)?.details?.id || zohoLead?.id;
         console.log("[ZOHO] Assessment lead created:", zohoLeadId);
@@ -5494,10 +5495,10 @@ export async function registerRoutes(app: Express) {
       logger.info("[CONTACT] Form submitted", { name, email, company, service, timestamp: new Date().toISOString() });
       logSecurityEvent("CONTACT_FORM_SUBMITTED", req, { email, company, service });
 
-      const contactDescription = appendSituationToDescription(
+      const contactDescription = appendSmsConsent(appendSituationToDescription(
         [service ? `Service: ${service}` : "", message || ""].filter(Boolean).join("\n") || "Contact form",
         situation,
-      );
+      ), req.body);
 
       // Emit contact event for cross-service handling (email notifications)
       eventBus.emit(EventTypes.CONTACT_FORM_SUBMITTED, {

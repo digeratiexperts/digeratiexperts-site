@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { SmsConsentCheckbox, smsConsentPageUrl } from "@/components/SmsConsentCheckbox";
+import { buildSmsConsentFields, describeSmsConsent } from "@shared/smsConsent";
 import { useLocation } from "wouter";
 import { PageTemplate } from "@/components/PageTemplate";
 import { Chapter, Container, HeroActions } from "@/components/site/chapters";
@@ -24,6 +26,7 @@ export default function SubmitTicket() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [smsConsent, setSmsConsent] = useState(false);
   const [priority, setPriority] = useState("medium");
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
@@ -72,7 +75,8 @@ export default function SubmitTicket() {
             `Submitted by: ${name.trim()}`,
             `Phone: ${phone.trim()}`,
             `Source: /support/submit-ticket`,
-          ].join("\n"),
+            describeSmsConsent(buildSmsConsentFields(smsConsent, smsConsentPageUrl())),
+          ].filter(Boolean).join("\n"),
           priority: priorityLabel,
         }),
       });
@@ -164,6 +168,9 @@ export default function SubmitTicket() {
                         data-testid="input-phone"
                         className={`mt-1.5 ${fieldClass}`}
                       />
+                    </div>
+                    <div className="md:col-span-2">
+                      <SmsConsentCheckbox checked={smsConsent} onChange={setSmsConsent} />
                     </div>
                     <div>
                       <Label htmlFor="priority" className={labelClass}>Priority *</Label>

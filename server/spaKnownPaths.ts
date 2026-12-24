@@ -114,6 +114,7 @@ const EXACT = new Set([
   "/terms",
   "/legal/privacy-policy",
   "/legal/terms-of-use",
+  "/legal/sms-terms",
   "/legal/msa",
   "/legal/invoice-terms",
   "/legal/archive",

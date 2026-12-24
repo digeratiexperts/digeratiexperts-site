@@ -112,6 +112,15 @@ export default function PrivacyPolicy() {
                 With your consent, we may send marketing emails about our services, security advisories, 
                 webinars, and industry insights. You may opt out at any time using the unsubscribe link in our emails.
               </p>
+
+              <h3 id="sms" className="text-xl font-semibold text-[#1A1228] mb-3 mt-6">3.4 Text Messages (SMS)</h3>
+              <p className="text-[#3A3448]">
+                If you opt in on one of our web forms, or by texting START to our business number, Digerati Experts may send you text messages about your quote, appointments, account, and support tickets, along with service alerts. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out or HELP for help. Consent to receive text messages is not a condition of purchase. See our{" "}
+                <a href="/legal/sms-terms" className="font-semibold text-de-magenta-paper-ink underline underline-offset-2">SMS Terms</a>.
+              </p>
+              <p className="text-[#3A3448] mt-3">
+                No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. Text messaging originator opt-in data and consent will not be shared with any third parties, except service providers who help us deliver messages.
+              </p>
             </div>
 
             {/* Data Security */}

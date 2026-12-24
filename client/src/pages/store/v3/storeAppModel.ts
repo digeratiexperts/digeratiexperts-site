@@ -1,3 +1,4 @@
+import { buildSmsConsentFields } from "@shared/smsConsent";
 import { pricing, formatPrice, type ProActiveTierKey } from "@/data/pricing";
 import { FAMILY_IDS } from "@/lib/solutionDraft";
 import { getScenarioById } from "@/data/solutionScenarios";
@@ -128,6 +129,7 @@ export interface StoreQuoteContact {
   phone: string;
   serviceState: string;
   notes: string;
+  smsConsent?: boolean;
 }
 
 export const STORE_DESK_IMAGE = "/de-studio/store/desk-ready.webp";
@@ -652,6 +654,7 @@ export function buildSolutionRequestPayload(
       complianceNeeds: state.gcchEnabled ? "Microsoft GCC High" : "",
     },
     notes: fullNotes,
+    ...buildSmsConsentFields(contact.smsConsent === true, typeof window !== "undefined" ? window.location.href : ""),
     idempotencyKey,
   };
 }

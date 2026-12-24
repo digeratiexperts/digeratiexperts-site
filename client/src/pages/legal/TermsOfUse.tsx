@@ -493,6 +493,14 @@ export default function TermsOfUse() {
               </p>
             </div>
 
+            <div className="mb-12">
+              <h2 className="text-2xl font-bold text-[#1A1228] mb-4">Text Messaging</h2>
+              <p className="text-[#3A3448]">
+                If you opt in, Digerati Experts may send you text messages through the Digerati Experts Alerts program. The terms for that program, including how to opt out, are on our{" "}
+                <a href="/legal/sms-terms" className="font-semibold text-de-magenta-paper-ink underline underline-offset-2">SMS Terms</a> page.
+              </p>
+            </div>
+
             {/* Contact Information */}
             <div className="mb-12 border border-[var(--de-paper-hairline)] bg-white border-l-4 border-l-[#D3126A] p-6 rounded">
               <h2 className="text-2xl font-bold text-[#1A1228] mb-4">15. Contact Information</h2>

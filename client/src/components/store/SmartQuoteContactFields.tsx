@@ -1,3 +1,4 @@
+import { SmsConsentCheckbox } from "@/components/SmsConsentCheckbox";
 import { useEffect, useRef, useState } from "react";
 import {
   evaluateSmartQuoteForm,
@@ -14,6 +15,7 @@ export interface SmartContactValues {
   phone: string;
   serviceState: string;
   notes: string;
+  smsConsent?: boolean;
 }
 
 interface SmartQuoteContactFieldsProps {
@@ -252,6 +254,16 @@ export function SmartQuoteContactFields({
               {evaluation.fields.phone.error}
             </div>
           )}
+        </div>
+
+        <div className="de-store-field">
+          <SmsConsentCheckbox
+            checked={contact.smsConsent === true}
+            onChange={(checked) => {
+              onAnyEdit?.();
+              onChange((c) => ({ ...c, smsConsent: checked }));
+            }}
+          />
         </div>
 
         <div className="de-store-field">

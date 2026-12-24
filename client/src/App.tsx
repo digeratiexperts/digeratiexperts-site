@@ -90,6 +90,7 @@ const MSA = lazy(() => import("@/pages/legal/MSA"));
 const InvoiceTerms = lazy(() => import("@/pages/legal/InvoiceTerms"));
 const LegalArchive = lazy(() => import("@/pages/legal/LegalArchive"));
 const SLA = lazy(() => import("@/pages/legal/SLA"));
+const SmsTerms = lazy(() => import("@/pages/legal/SmsTerms"));
 const AUP = lazy(() => import("@/pages/legal/AUP"));
 const DPA = lazy(() => import("@/pages/legal/DPA"));
 const SampleSOW = lazy(() => import("@/pages/legal/SampleSOW"));
@@ -785,6 +786,11 @@ function Router() {
       <Route path="/legal/terms-of-use" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <TermsOfUse />
+        </Suspense>
+      )} />
+      <Route path="/legal/sms-terms" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <SmsTerms />
         </Suspense>
       )} />
       <Route path="/legal/msa" component={() => (

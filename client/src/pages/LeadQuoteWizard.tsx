@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { SmsConsentCheckbox, smsConsentPageUrl } from '@/components/SmsConsentCheckbox';
+import { buildSmsConsentFields } from '@shared/smsConsent';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -224,6 +226,7 @@ export default function LeadQuoteWizard() {
   const [, setLocation] = useLocation();
   const [answers, setAnswers] = useState<Answers>(readStoredAnswers);
   const [stepIndex, setStepIndex] = useState(0);
+  const [smsConsent, setSmsConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [exitHref, setExitHref] = useState('/');
   const advancing = useRef(false);
@@ -345,6 +348,7 @@ export default function LeadQuoteWizard() {
         email: data.email,
         phone: data.phone,
         consent: data.consent,
+        ...buildSmsConsentFields(smsConsent, smsConsentPageUrl()),
         serviceState: data.serviceState,
         source: 'header-instant-quote',
         pageUrl: window.location.href,
@@ -749,6 +753,7 @@ export default function LeadQuoteWizard() {
                   </FormItem>
                 )}
               />
+              <SmsConsentCheckbox checked={smsConsent} onChange={setSmsConsent} />
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <FormField
                   control={form.control}
