@@ -150,7 +150,13 @@ export default function SolutionsIndex() {
                 <ul>
                   {group.services.map(([name, purpose, href]) =>
                     <li key={href}>
-                      <a href={href} data-testid={href.endsWith("efficiency-before-ai") ? "link-efficiency-before-ai" : undefined}>
+                      <a
+                        href={href}
+                        {...(href === "/store" || href.startsWith("/store/") || href.startsWith("/portal")
+                          ? { target: "_blank", rel: "noopener noreferrer" }
+                          : {})}
+                        data-testid={href.endsWith("efficiency-before-ai") ? "link-efficiency-before-ai" : undefined}
+                      >
                         <strong>{name}</strong>
                         <span>{purpose}</span>
                         <ArrowRight size={21} aria-hidden="true" />
