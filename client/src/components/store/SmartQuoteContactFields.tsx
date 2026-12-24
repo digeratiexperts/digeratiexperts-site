@@ -24,7 +24,7 @@ interface SmartQuoteContactFieldsProps {
   domainCheck: DomainVerificationResult | null;
   onDomainCheckChange: (res: DomainVerificationResult | null) => void;
   onEvaluationChange?: (ev: SmartFormEvaluation) => void;
-  stateOptions: Array<{ code: string; name: string }>;
+  stateOptions: ReadonlyArray<{ code: string; name: string }>;
   onAnyEdit?: () => void;
 }
 

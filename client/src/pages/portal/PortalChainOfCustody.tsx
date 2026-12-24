@@ -72,7 +72,7 @@ export default function PortalChainOfCustody() {
   };
 
   return (
-    <PortalLayout>
+    <PortalLayout title="Chain of Custody">
       <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
           <div>
