@@ -463,7 +463,7 @@ export default function StoreApp() {
             </div>
             <div style={{ fontSize: 11, color: "#655f56" }}>
               {estimate.plan.userRate !== null && estimate.plan.siteMinimum !== null
-                ? formatPrice(estimate.plan.userRate) + "/user · " + formatPrice(estimate.plan.siteMinimum) + "/site min"
+                ? formatPrice(estimate.plan.userRate) + "/user · " + formatPrice(estimate.plan.siteMinimum) + "/mo min"
                 : "Microsoft GCC High · Estimate after review"}
             </div>
           </div>
@@ -489,7 +489,7 @@ export default function StoreApp() {
             <div style={{ display: "flex", justifyContent: "space-between", color: "#655f56" }}>
               <span>
                 {estimate.minimumApplies
-                  ? formatPrice(estimate.siteMinTotal) + " site minimum applies"
+                  ? formatPrice(estimate.siteMinTotal) + " monthly minimum applies"
                   : "Per-user rate applies"}
               </span>
               <span style={{ fontWeight: 700, color: "#141418", fontVariantNumeric: "tabular-nums" }}>
@@ -927,7 +927,7 @@ export default function StoreApp() {
                               <div style={{ fontSize: 18, fontWeight: 700, color: "#ffffff" }}>{plan.label}</div>
                               <div style={{ fontSize: 12.5, fontWeight: 600, color: "#e8b84b", marginTop: 2 }}>
                                 {plan.userRate !== null && plan.siteMinimum !== null
-                                  ? formatPrice(plan.userRate) + "/user est. · " + formatPrice(plan.siteMinimum) + "/site min"
+                                  ? formatPrice(plan.userRate) + "/user est. · " + formatPrice(plan.siteMinimum) + "/mo min"
                                   : "Estimate after review"}
                               </div>
                             </div>
@@ -1300,7 +1300,7 @@ export default function StoreApp() {
                             <div style={{ fontSize: 17, fontWeight: 700 }}>{plan.label}</div>
                             <div style={{ fontSize: 12, fontWeight: 600, color: "#e8b84b" }}>
                               {plan.userRate !== null && plan.siteMinimum !== null
-                                ? formatPrice(plan.userRate) + "/user est. · " + formatPrice(plan.siteMinimum) + "/site min"
+                                ? formatPrice(plan.userRate) + "/user est. · " + formatPrice(plan.siteMinimum) + "/mo min"
                                 : "Estimate after review"}
                             </div>
                             <p style={{ fontSize: 11.5, lineHeight: 1.4, color: "rgba(255,255,255,0.68)", margin: 0 }}>

@@ -508,7 +508,8 @@ export function calculateStoreEstimate(state: StoreAppState): StoreEstimate {
   }
 
   const seatTotal = users * plan.userRate;
-  const siteMinTotal = sites * plan.siteMinimum;
+  // ProActive tier minimums are account-level monthly floors, not per site.
+  const siteMinTotal = plan.siteMinimum;
   const monthlyEstimate = Math.max(seatTotal, siteMinTotal);
   const annualEstimate = monthlyEstimate * 12;
 

@@ -35,13 +35,22 @@ describe("storeAppModel", () => {
     expect(est.annualEstimate).toBe(88200);
   });
 
-  it("scales site minimum across multiple sites", () => {
+  it("keeps the ProActive monthly minimum account-level across multiple sites", () => {
     const state = { ...defaultStoreAppState(), users: 20, sites: 2, planId: "office" as const };
     const est = calculateStoreEstimate(state);
     expect(est.seatTotal).toBe(3300);
-    expect(est.siteMinTotal).toBe(4800);
-    expect(est.minimumApplies).toBe(true);
-    expect(est.monthlyEstimate).toBe(4800);
+    expect(est.siteMinTotal).toBe(2400);
+    expect(est.minimumApplies).toBe(false);
+    expect(est.monthlyEstimate).toBe(3300);
+  });
+
+  it("quotes 2 sites and 30 users on ProActive Business at the per-user total", () => {
+    const state = { ...defaultStoreAppState(), users: 30, sites: 2, planId: "business" as const };
+    const est = calculateStoreEstimate(state);
+    expect(est.seatTotal).toBe(7350);
+    expect(est.siteMinTotal).toBe(5400);
+    expect(est.minimumApplies).toBe(false);
+    expect(est.monthlyEstimate).toBe(7350);
   });
 
   it("keeps GCCH tiers strictly hidden unless gcchEnabled is true", () => {
