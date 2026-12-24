@@ -52,6 +52,7 @@ const trustLegalLinks = [
   { name: "Privacy", href: "/legal/privacy-policy" },
   { name: "Terms", href: "/legal/terms-of-use" },
   { name: "SMS Terms", href: "/legal/sms-terms" },
+  { name: "Chain of Custody", href: "/legal/chain-of-custody" },
   { name: "MSA", href: "/legal/msa" },
   { name: "SLA", href: "/legal/sla" },
 ];

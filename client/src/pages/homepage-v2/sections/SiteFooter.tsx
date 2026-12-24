@@ -38,6 +38,7 @@ const LEGAL_LINKS = [
   ["Status", "/trust"],
   ["Vulnerability Disclosure", "/trust/vulnerability-disclosure"],
   ["Privacy", "/legal/privacy-policy"],
+  ["Chain of Custody", "/legal/chain-of-custody"],
   ["Terms", "/legal/terms-of-use"],
   ["MSA", "/legal/msa"],
   ["SLA", "/legal/sla"],

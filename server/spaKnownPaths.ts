@@ -122,6 +122,8 @@ const EXACT = new Set([
   "/legal/aup",
   "/legal/dpa",
   "/legal/sample-sow",
+  "/legal/chain-of-custody",
+  "/legal/chain-of-custody-addendum",
   "/trust",
   "/trust/trust-center",
   "/trust/vulnerability-disclosure",

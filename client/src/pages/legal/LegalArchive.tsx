@@ -49,6 +49,17 @@ export default function LegalArchive() {
             </tr>
             <tr>
               <td className="border border-[var(--de-paper-hairline)] p-2 align-top">
+                <Link href="/legal/chain-of-custody-addendum" className={linkClass}>
+                  Chain of Custody, Legal Hold &amp; Evidence Release Addendum
+                </Link>
+              </td>
+              <td className="border border-[var(--de-paper-hairline)] p-2 align-top">v2026.12</td>
+              <td className="border border-[var(--de-paper-hairline)] p-2 align-top">
+                Addendum to the Master Services Agreement {AGREEMENT_VERSION}.
+              </td>
+            </tr>
+            <tr>
+              <td className="border border-[var(--de-paper-hairline)] p-2 align-top">
                 <Link href={AGREEMENT_PATHS.invoiceTerms} className={linkClass}>
                   Invoice Terms &amp; Conditions
                 </Link>

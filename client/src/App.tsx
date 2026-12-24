@@ -94,6 +94,8 @@ const SmsTerms = lazy(() => import("@/pages/legal/SmsTerms"));
 const AUP = lazy(() => import("@/pages/legal/AUP"));
 const DPA = lazy(() => import("@/pages/legal/DPA"));
 const SampleSOW = lazy(() => import("@/pages/legal/SampleSOW"));
+const ChainOfCustodyPolicy = lazy(() => import("@/pages/legal/ChainOfCustodyPolicy"));
+const ChainOfCustodyAddendum = lazy(() => import("@/pages/legal/ChainOfCustodyAddendum"));
 const TrustCenter = lazy(() => import("@/pages/trust/TrustCenter"));
 const VulnerabilityDisclosure = lazy(() => import("@/pages/trust/VulnerabilityDisclosure"));
 const Accessibility = lazy(() => import("@/pages/trust/Accessibility"));
@@ -827,6 +829,16 @@ function Router() {
       <Route path="/legal/sample-sow" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <SampleSOW />
+        </Suspense>
+      )} />
+      <Route path="/legal/chain-of-custody" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <ChainOfCustodyPolicy />
+        </Suspense>
+      )} />
+      <Route path="/legal/chain-of-custody-addendum" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <ChainOfCustodyAddendum />
         </Suspense>
       )} />
       

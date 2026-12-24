@@ -1,0 +1,49 @@
+<p><strong>Last updated: December 23, 2026</strong></p>
+<p>Digerati Experts ("DE") handles client devices, storage media, incident evidence, backups, assessment data and recovery credentials every day. This policy explains how we keep track of those items, how we protect them, and how we hand them back or pass them on. It is a summary of our practices. If you are a DE client, your signed agreement controls if it differs from this policy.</p>
+<h2>Our core rule</h2>
+<p>Every item DE takes custody of is logged from the moment we receive it until it is returned, released, sanitized or destroyed. Each log entry records who handled the item, when, where, why, and its condition. Entries are added, never edited or deleted, and corrections are made by adding a new entry.</p>
+<h2>How we protect integrity</h2>
+<ul>
+<li><strong>Digital items</strong> (forensic images, log exports, backup exports, assessment bundles) are fingerprinted with a SHA-256 hash when collected and checked again whenever they are stored, moved or handed over. A matching hash shows the item has not changed.</li>
+<li><strong>Physical items</strong> are labeled with their serial number or asset tag, sealed in tamper-evident packaging where appropriate, and shipped by tracked carriers.</li>
+<li><strong>Custody log.</strong> Each handoff is linked to the one before it by a SHA-256 hash in an append-only custody log, which is checked before any item is released. Corrections and any breaks in custody are recorded as new entries, never by changing earlier ones.</li>
+<li><strong>Times</strong> are recorded with their time zone.</li>
+<li><strong>Passwords and keys</strong> are never written in custody records. They stay in our secure vault.</li>
+</ul>
+<p>If something goes wrong, such as a broken seal, a missing entry or a hash that does not match, we record it, tell the client, and do not describe the item's custody as unbroken.</p>
+<h2>Where chain of custody applies</h2>
+<ol>
+<li><strong>Cyber incidents and digital evidence.</strong> When a security incident is suspected, we preserve first and restore service on other equipment. We isolate affected devices, collect available data, make verified copies where our tools allow, keep original logs, and hold originals as evidence. Evidence is released or passed to the client's outside counsel, cyber insurer, forensic firm, or law enforcement only with the client's written authorization or under valid legal process.</li>
+<li><strong>Hardware and kits.</strong> We log equipment from ordering and shipping through delivery, setup, bench repair, loaner devices and warranty (RMA) returns. Before a device goes out for warranty repair, we normally remove and keep its storage drive, unless the client instructs us otherwise in writing.</li>
+<li><strong>Employee offboarding and legal holds.</strong> When a client tells us in writing that information must be preserved, for example for a departing employee, a dispute or an investigation, we secure the devices and accounts involved and pause automatic deletion until the client or its counsel releases the hold in writing.</li>
+<li><strong>Wiping and disposal.</strong> Before wiping, recycling or disposing of any media, we check for legal holds, open incidents and client instructions. If anything applies, we do not wipe. When we do sanitize, we follow NIST SP 800-88 and provide a certificate of sanitization or destruction on request.</li>
+<li><strong>Backups and disaster recovery.</strong> Backup exports, snapshots and physical seed drives are encrypted before transport, tracked in transit, and logged on arrival and restore testing.</li>
+<li><strong>Security scans and assessments.</strong> We scan only within the scope the client authorizes in writing. Assessment evidence is hashed, access is limited, sensitive details are redacted from reports, and data is deleted at the end of the agreed retention period unless a hold applies.</li>
+<li><strong>Keys, recovery credentials and client offboarding.</strong> Recovery keys, emergency ("break-glass") credentials and recovery media are kept in our secure vault with logged access, and are never sent in plain email or chat. When a client leaves DE, we hand these over only to the client's authorized representative through a secure channel, confirm receipt, and then retire or rotate DE's copies.</li>
+</ol>
+<h2>Who can authorize holds, releases and transfers</h2>
+<p>We act on written instructions from the client's authorized representative or the client's legal counsel for legal holds, evidence releases, transfers to third parties, and destruction. We confirm the identity and authority of the person giving instructions before acting.</p>
+<h2>Storage fees and items not collected</h2>
+<ul>
+<li><strong>Storage fees.</strong> Storage of devices and media held as incident evidence or under a legal hold is free for the first 30 days per device. After that, storage fees may apply under the client's agreement.</li>
+<li><strong>Items not collected.</strong> If a client has not collected an item, or given written instructions for it, within 30 days after we notify the client in writing that it is available for return, we send a written Notice of Abandonment to the client's authorized representative. If the item is not collected, and no other written instructions are given, within 30 days after that notice, the item is deemed abandoned.</li>
+<li><strong>What happens to an abandoned item.</strong> After abandonment, we either sanitize the item and recycle or dispose of it, or keep or resell it only with the client's written release given after default or through a sale as the law allows. Any salvage, resale or sale value we actually receive is credited against unpaid fees, and any surplus is returned to the client. We do not both keep an item and keep all of the unpaid fees for it.</li>
+<li><strong>Client data.</strong> Client data never becomes DE's property. Before we keep, recycle or dispose of abandoned hardware, we sanitize it under NIST SP 800-88 Rev. 2 and send the client a certificate of sanitization or destruction. We do not keep, review or use client data from abandoned media.</li>
+<li><strong>Exceptions.</strong> We do not treat an item as abandoned or wipe it while a legal hold, open incident, pending dispute, subpoena or other legal process, or a regulatory retention requirement the client has told us about applies. We keep holding it, and storage fees continue.</li>
+<li>Unpaid storage fees remain owed after abandonment, less any credits for salvage, resale or sale value.</li>
+<li><strong>Leased or financed equipment.</strong> Clients confirm that items they leave with us are not leased or subject to a lien or security interest, or tell us in writing who the lessor or lienholder is. If a lessor or lienholder is verified, we may release the item to them, at the client's expense, instead of treating it as abandoned.</li>
+</ul>
+<h2>Legal holds, subpoenas and court orders</h2>
+<ul>
+<li>We keep items under a legal hold until the client or its counsel releases the hold in writing.</li>
+<li>If we receive a subpoena, warrant or court order for client items, we notify the client promptly unless the law prohibits notice, and we preserve the items while the client and its counsel decide how to respond.</li>
+</ul>
+<h2>What DE does and does not do</h2>
+<ul>
+<li>DE is a managed IT provider. We preserve and safeguard items as the client's IT custodian, acting on the client's instructions.</li>
+<li><strong>DE does not provide legal advice</strong>, decide what must be preserved for a lawsuit, or decide whether information is privileged. Clients should consult their own attorney about those questions.</li>
+<li><strong>DE does not guarantee that any item will be admitted in court.</strong> Courts decide admissibility. Our records are kept so that the people who handled an item can explain what they did.</li>
+<li>When a matter needs formal forensic investigation or litigation support, we recommend that the client, often with its cyber insurer, engage qualified outside counsel and a forensic firm, and we work with them and hand evidence over securely.</li>
+</ul>
+<h2>Questions</h2>
+<p>Contact Digerati Experts at <a href="mailto:legal@digeratiexperts.com">legal@digeratiexperts.com</a> · Chandler, Arizona.</p>
