@@ -67,6 +67,7 @@ const legalJumps: Record<string, [label: string, fragment: string][]> = {
 function LegalNavigation({ path }: { path: string }) {
   const [section, setSection] = useState(path);
   const jumps = legalJumps[path];
+  const downloads = legalDownloads[path];
   return (
     <>
       <nav className="de-legal-index" aria-label="Switch legal document">
@@ -85,6 +86,16 @@ function LegalNavigation({ path }: { path: string }) {
             <Printer size={17} aria-hidden />Print this document
           </button>
         ) : <Link href={section}><BookOpen size={17} aria-hidden />Open document</Link>}
+        {downloads && (
+          <div className="de-legal-downloads" data-testid="legal-downloads">
+            <a href={downloads.pdf} download aria-label={"Download the " + downloads.label + " (PDF)"}>
+              <Download size={17} aria-hidden />Download PDF
+            </a>
+            <a href={downloads.docx} download aria-label={"Download the " + downloads.label + " (Word)"}>
+              <Download size={17} aria-hidden />Download Word
+            </a>
+          </div>
+        )}
       </nav>
       {jumps && (
         <nav className="de-legal-jumps" aria-label="Document shortcuts">
@@ -94,6 +105,20 @@ function LegalNavigation({ path }: { path: string }) {
     </>
   );
 }
+
+/** Download copies offered beside "Print this document" on the chain of custody pages. */
+const legalDownloads: Record<string, { label: string; pdf: string; docx: string }> = {
+  "/legal/chain-of-custody": {
+    label: "Chain of Custody Policy",
+    pdf: "/assets/legal/policies/digerati-experts-chain-of-custody-policy-v2026-12.pdf",
+    docx: "/assets/legal/policies/digerati-experts-chain-of-custody-policy-v2026-12.docx",
+  },
+  "/legal/chain-of-custody-addendum": {
+    label: "Chain of Custody Addendum",
+    pdf: "/assets/legal/agreements/digerati-experts-chain-of-custody-addendum-v2026-12.pdf",
+    docx: "/assets/legal/agreements/digerati-experts-chain-of-custody-addendum-v2026-12.docx",
+  },
+};
 
 const renewalItems = [
   "The carrier’s current questionnaire",

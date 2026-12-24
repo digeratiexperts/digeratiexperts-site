@@ -457,3 +457,5 @@
 @media(min-width:65rem){
   .de-review-records,.de-commitments {grid-template-columns:4fr 7fr}
 }
+
+.de-legal-downloads {display:flex;flex-wrap:wrap;gap:.25rem 1.25rem}

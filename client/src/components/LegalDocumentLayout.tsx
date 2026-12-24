@@ -70,6 +70,8 @@ export function LegalDocumentLayout({
     root.querySelectorAll<HTMLHeadingElement>("h2").forEach((h) => {
       const label = (h.textContent ?? "").trim();
       if (!label) return;
+      // Signature blocks are hidden on the public reading copy, so they get no entry.
+      if (h.closest(".sigblock")) return;
       if (!h.id) h.id = slugify(label, taken);
       else taken.add(h.id);
       h.classList.add("scroll-mt-28");
