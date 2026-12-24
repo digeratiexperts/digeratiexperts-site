@@ -372,7 +372,7 @@ export default function StoreApp() {
       {/* Rail Header */}
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
         <div>
-          <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9b7b2b" }}>
+          <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#806424" }}>
             Live Estimate
           </div>
           <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em", color: "#141418", lineHeight: 1.15 }}>
@@ -1501,7 +1501,7 @@ export default function StoreApp() {
             cursor: "pointer",
           }}
         >
-          <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "#8f6d1e" }}>
+          <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "#806424" }}>
             Your Build · {estimate.users}u · {estimate.sites}s ▲
           </div>
           <div style={{ fontSize: 17, fontWeight: 800, color: "#141418", fontVariantNumeric: "tabular-nums" }}>

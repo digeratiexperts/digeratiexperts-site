@@ -747,7 +747,8 @@
   height: 20px;
   border-radius: 999px;
   border: 0;
-  background: #d5cdc2;
+  /* #938a7e: 3.4:1 against the white card, so the off switch is visible (WCAG 1.4.11) */
+  background: #938a7e;
   cursor: pointer;
   transition: background 150ms ease;
   flex-shrink: 0;
@@ -775,7 +776,8 @@
 }
 
 .de-toggle-dark {
-  background: rgba(255, 255, 255, 0.22);
+  /* 0.4 white: about 3.7:1 against the dark toggle panel (WCAG 1.4.11) */
+  background: rgba(255, 255, 255, 0.4);
 }
 
 .de-toggle-dark.is-on {
