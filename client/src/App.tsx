@@ -134,6 +134,7 @@ const PortalAgent = lazy(() => import("@/pages/portal/PortalAgent"));
 const PortalSettings = lazy(() => import("@/pages/portal/PortalSettings"));
 const PortalAgreementGate = lazy(() => import("@/pages/portal/PortalAgreementGate"));
 const PortalShipCenter = lazy(() => import("@/pages/portal/PortalShipCenter"));
+const PortalChainOfCustody = lazy(() => import("@/pages/portal/PortalChainOfCustody"));
 const PortalProcurementStore = lazy(() => import("@/pages/portal/PortalProcurementStore"));
 const PortalAdvancedForms = lazy(() => import("@/pages/portal/PortalAdvancedForms").then(m => ({ default: m.PortalAdvancedForms })));
 const PortalSatisfactionSurvey = lazy(() => import("@/pages/portal/PortalSatisfactionSurvey").then(m => ({ default: m.PortalSatisfactionSurvey })));
@@ -1169,6 +1170,11 @@ function Router() {
       <Route path="/portal/contracts" component={() => (
         <Suspense fallback={<PageLoadingSkeleton />}>
           <PortalContracts />
+        </Suspense>
+      )} />
+      <Route path="/portal/custody" component={() => (
+        <Suspense fallback={<PageLoadingSkeleton />}>
+          <PortalChainOfCustody />
         </Suspense>
       )} />
       <Route path="/portal/order-form" component={() => (

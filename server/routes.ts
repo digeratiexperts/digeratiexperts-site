@@ -236,6 +236,7 @@ import { registerRetiredLegacyGenericRoutes } from "./legacyGenericRetired";
 import { loginRateLimiter, loginKnockRateLimiter, formSubmissionRateLimiter, apiGeneralRateLimiter, paymentRateLimiter } from "./middleware/rateLimiter";
 import { actingCompanyId, auditMutation, requirePermission, sendBreakGlassAlert } from "./portalAccess";
 import { registerPortalAccessRoutes } from "./portalAccessRoutes";
+import { registerPortalChainOfCustodyRoutes } from "./portalChainOfCustodyRoutes";
 import {
   accountClassOf,
   can,
@@ -3821,6 +3822,12 @@ export async function registerRoutes(app: Express) {
       logger.error("Order form submit failed", error);
       return res.status(500).json({ message: "Failed to submit order form" });
     }
+  });
+
+  registerPortalChainOfCustodyRoutes(app, authMiddleware, {
+    hubBaseUrl: () => process.env.INTELLIGENCE_HUB_URL || process.env.HUB_API_URL || null,
+    hubApiToken: () => process.env.INTELLIGENCE_HUB_API_KEY || process.env.HUB_API_KEY || null,
+    resolveCompanyId: (req: any) => actingCompanyId(req),
   });
 
   // Portal Dashboard Stats: tickets from the Hub, billing figures (scoped to user)

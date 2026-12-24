@@ -247,6 +247,15 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
     rule: { featureReady: true },
   },
   {
+    href: "/portal/custody",
+    label: "Chain of Custody",
+    icon: FileSignature,
+    key: "contracts",
+    hint: "Signed handoffs, wipe certs & evidence logs",
+    section: "account",
+    rule: { featureReady: true },
+  },
+  {
     href: "/portal/contracts",
     label: "Contracts",
     icon: FileSignature,
@@ -492,7 +501,7 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
     hint: "Billing, invoices and agreements",
     rule: { roles: ["billing" as ClientRole], featureReady: true },
     target: { group: "manage", label: "Billing and contracts", order: 3 },
-    children: ["/portal/billing", "/portal/invoices", "/portal/contracts"],
+    children: ["/portal/billing", "/portal/invoices", "/portal/contracts", "/portal/custody"],
   },
   {
     href: "/portal/order-equipment",
