@@ -599,7 +599,8 @@ export function buildEstimateBreakdown(
     });
   }
 
-  const mdr = STORE_SERVICE_ADDONS.find((a) => a.id === "mdr-24x7");
+  // The MDR add-on is the one service add-on included in Enterprise.
+  const mdr = STORE_SERVICE_ADDONS.find((a) => a.includedInEnterprise);
   if (mdr && estimate.mdrIncluded) {
     lines.push({ id: "mdr", label: mdr.name, detail: "Included in " + plan.label, amount: null, amountLabel: "Included" });
   } else if (mdr && estimate.mdrAddonSelected) {
@@ -608,8 +609,8 @@ export function buildEstimateBreakdown(
   }
 
   for (const addon of STORE_SERVICE_ADDONS) {
-    if (addon.id === "mdr-24x7") continue;
-    if (!state.extraAddons.includes(addon.id as Exclude<StoreAddonId, "mdr-24x7">)) continue;
+    if (addon.includedInEnterprise) continue;
+    if (!state.extraAddons.includes(addon.id as StoreAppState["extraAddons"][number])) continue;
     pricedLaterCount += 1;
     lines.push({
       id: addon.id,
