@@ -98,7 +98,7 @@ export default function PortalMobileRequest() {
         type={TYPE}
         title="Mobile & Carrier Service"
         subtitle={values.activity ? mobileActivityLabel(values.activity) : "Phones, lines, SIMs, carriers, travel and ownership changes"}
-        description="Choose the mobile activity you need. DE keeps the request vendor-neutral, routes it through your company approval rules, and carries the selected activity into the service desk and Intelligence Hub."
+        description="Choose the mobile activity you need. DE keeps the request vendor-neutral, routes it through your company approval rules, and sends the selected activity to the DE service desk."
         icon={<Smartphone className="h-28 w-28" strokeWidth={1.4} />}
         chips={form.chips}
         onChipClick={form.focusField}

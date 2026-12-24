@@ -403,7 +403,7 @@ function LiveVPNContent({ data, loading, manageClientId }: { data: VpnData | nul
     <>
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="Connect to office figures">
         {data?.service.status === "staff_managed" ? (
-          <StatTile label="Service" value="Managed by DE" tone="info" hint="device list kept by DE staff" loading={loading} />
+          <StatTile label="Service" value="Managed by DE" tone="info" hint="device list kept by Digerati Experts" loading={loading} />
         ) : (
           <StatTile
             label="Service"

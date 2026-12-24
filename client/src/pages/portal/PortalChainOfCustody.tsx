@@ -82,7 +82,7 @@ export default function PortalChainOfCustody() {
             </div>
             <h1 className="mt-1 text-2xl font-bold tracking-tight">Chain of Custody</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Tamper-evident custody receipts, serial handoffs, NIST 800-88 wipe certificates, and legal-hold logs synced from Digerati Experts Intelligence Hub.
+              Tamper-evident custody receipts, serial handoffs, NIST 800-88 wipe certificates, and legal-hold logs kept by Digerati Experts.
             </p>
             <a
               href="/legal/chain-of-custody"

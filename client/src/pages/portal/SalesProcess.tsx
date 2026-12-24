@@ -704,15 +704,15 @@ export default function SalesProcess() {
   if (!isAdmin) {
     return (
       <PortalLayout title="Sales Process" width="narrow">
-        <Panel id="sales-moved" title="Moved to TechSales">
+        <Panel id="sales-moved" title="This page is for the Digerati Experts team">
           <p className="text-sm text-muted-foreground">
-            The Decision-Ready sales process lives in the Intelligence Hub for internal users.
-            Client Portal accounts do not include sales tooling.
+            This sales process page is used by the Digerati Experts team and is not part of your Client Portal.
+            To talk about services or a quote, contact your Digerati Experts account team.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button asChild variant="brand">
-              <a href="https://techsales.digerati-experts.com/" target="_blank" rel="noreferrer">
-                Open TechSales
+              <a href="/contact">
+                Contact Digerati Experts
               </a>
             </Button>
             <Button variant="outline" className="border-border bg-card hover:bg-accent" asChild>

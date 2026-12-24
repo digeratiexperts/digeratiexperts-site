@@ -207,7 +207,7 @@ const PROVIDER_NAME: Record<ShippingData["provider"], string> = {
   shipstation: "ShipStation",
   easypost: "EasyPost",
   shippo: "Shippo",
-  manual: "DE staff",
+  manual: "Digerati Experts",
 };
 
 const STATUS_TOKEN: Record<ShipmentStatus, { label: string; tone: TokenTone }> = {

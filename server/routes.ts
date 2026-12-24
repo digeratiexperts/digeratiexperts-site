@@ -4004,7 +4004,7 @@ export async function registerRoutes(app: Express) {
             slug,
             title,
             category: "service_tier",
-            description: "Referenced from TechSales document catalog — open Contracts when available.",
+            description: "From the Digerati Experts service catalog. Open Contracts to see your company documents.",
           };
         });
       }

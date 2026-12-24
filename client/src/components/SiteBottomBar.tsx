@@ -255,7 +255,7 @@ function AskDELauncherButton({ compact = false }: { compact?: boolean }) {
   ];
 
   const quickDestinations = [
-    { label: "Cyber Risk Assessment", href: "/cyber-risk-assessment", testId: "ask-de-dest-assessment" },
+    { label: "Cyber Risk Assessment", href: "/go/cyber-risk-assessment", testId: "ask-de-dest-assessment" },
     { label: "Guided Store", href: "/store", testId: "ask-de-dest-store" },
     { label: "Pricing", href: "/pricing", testId: "ask-de-dest-pricing" },
     { label: "DE Journal", href: "/resources/blog", testId: "ask-de-dest-journal" },

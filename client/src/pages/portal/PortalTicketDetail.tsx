@@ -324,7 +324,7 @@ export default function PortalTicketDetail() {
           <Callout tone="info">
             <span className="inline-flex items-start gap-2">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Only you and DE support engineers can see this ticket. Internal notes are marked.</span>
+              <span>Only you and DE support engineers can see this ticket.</span>
             </span>
           </Callout>
         </aside>

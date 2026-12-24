@@ -136,7 +136,7 @@ export default function PortalOrders() {
           <p className="pt-num font-medium">{order.orderNumber}</p>
           <p className="mt-0.5 truncate text-xs text-muted-foreground md:hidden">
             {order.title || order.billingName || "—"}
-            {order.hubStatus ? ` · Hub: ${order.hubStatus}` : ""}
+            {order.hubStatus ? ` · ${order.hubStatus}` : ""}
           </p>
         </div>
       ),
@@ -154,7 +154,7 @@ export default function PortalOrders() {
       cell: (order) => (
         <div className="max-w-[220px] min-w-0">
           <p className="truncate font-medium">{order.title || order.billingName || "—"}</p>
-          {order.hubStatus && <p className="truncate text-xs text-muted-foreground">Hub: {order.hubStatus}</p>}
+          {order.hubStatus && <p className="truncate text-xs text-muted-foreground">Order update: {order.hubStatus}</p>}
         </div>
       ),
     },
