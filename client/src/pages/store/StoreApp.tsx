@@ -23,6 +23,7 @@ import {
   isBlockedStoreState,
   readStoreAppState,
   recommendedPlanFor,
+  smallComplianceTeamNote,
   syncPlanWithGcch,
   validateQuoteContact,
   visibleStorePlans,
@@ -103,6 +104,7 @@ export default function StoreApp() {
 
   const estimate = useMemo(() => calculateStoreEstimate(state), [state]);
   const industry = useMemo(() => getStoreIndustry(state.industry), [state.industry]);
+  const complianceNote = useMemo(() => smallComplianceTeamNote(state), [state]);
   const plans = useMemo(() => visibleStorePlans(state.gcchEnabled), [state.gcchEnabled]);
   const recommendedId = useMemo(
     () =>
@@ -478,6 +480,11 @@ export default function StoreApp() {
             {industry.label}
           </span>
         </div>
+        {complianceNote && (
+          <div data-testid="rail-compliance-note" style={{ fontSize: 11, lineHeight: 1.35, color: "#524c44" }}>
+            {complianceNote}
+          </div>
+        )}
         {estimate.seatTotal !== null && estimate.siteMinTotal !== null && estimate.plan.userRate !== null && (
           <div style={{ borderTop: "1px solid #efe9e0", paddingTop: 7, display: "flex", flexDirection: "column", gap: 3, fontSize: 11 }}>
             <div style={{ display: "flex", justifyContent: "space-between", color: "#655f56" }}>

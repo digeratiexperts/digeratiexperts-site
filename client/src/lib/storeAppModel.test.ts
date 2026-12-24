@@ -9,6 +9,7 @@ import {
   defaultStoreAppState,
   readStoreAppState,
   recommendedPlanFor,
+  smallComplianceTeamNote,
   syncPlanWithGcch,
   validateQuoteContact,
   visibleStorePlans,
@@ -87,6 +88,9 @@ describe("storeAppModel", () => {
     ).toBe("office");
     expect(
       recommendedPlanFor({ users: 10, sites: 1, industry: "law-firms", goals: ["downtime"], gcchEnabled: false }),
+    ).toBe("office");
+    expect(
+      recommendedPlanFor({ users: 15, sites: 1, industry: "law-firms", goals: ["downtime"], gcchEnabled: false }),
     ).toBe("business");
     expect(
       recommendedPlanFor({ users: 45, sites: 1, industry: "real-estate", goals: ["downtime"], gcchEnabled: false }),
@@ -171,5 +175,20 @@ describe("storeAppModel", () => {
       if (previous === undefined) delete g.window;
       else g.window = previous;
     }
+  });
+
+  it("starts regulated or compliance teams under 15 people on Office and says where compliance reporting starts", () => {
+    expect(
+      recommendedPlanFor({ users: 10, sites: 1, industry: "cpa-firms", goals: ["compliance"], gcchEnabled: false }),
+    ).toBe("office");
+    expect(
+      recommendedPlanFor({ users: 14, sites: 1, industry: "medical-practices", goals: [], gcchEnabled: true }),
+    ).toBe("office_gcch");
+    const small = { ...defaultStoreAppState(), users: 10, industry: "cpa-firms" as const, planId: "office" as const };
+    expect(smallComplianceTeamNote(small)).toBe("Compliance reporting starts at ProActive Business.");
+    expect(smallComplianceTeamNote({ ...small, planId: "business" as const })).toBeNull();
+    expect(
+      smallComplianceTeamNote({ ...small, industry: "real-estate" as const, goals: ["downtime"] }),
+    ).toBeNull();
   });
 });
