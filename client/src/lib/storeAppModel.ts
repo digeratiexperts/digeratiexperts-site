@@ -158,6 +158,23 @@ export const STORE_GOALS: readonly StoreGoalOption[] = [
   },
 ];
 
+/**
+ * Step 01 headline for the first goal the visitor picked (in STORE_GOALS order).
+ * "IT that arrives ready for day one." stays the headline for onboarding and when no goal is picked.
+ */
+export const STORE_STEP1_DEFAULT_HEADLINE = "IT that arrives ready for day one.";
+const STORE_GOAL_HEADLINES: Record<StoreGoalId, string> = {
+  downtime: "IT that keeps your team working.",
+  compliance: "Security and compliance, handled.",
+  onboarding: STORE_STEP1_DEFAULT_HEADLINE,
+  replace_provider: "A clean switch to IT that answers.",
+};
+
+export function storeStep1Headline(goals: readonly StoreGoalId[]): string {
+  const first = STORE_GOALS.find((g) => goals.includes(g.id));
+  return first ? STORE_GOAL_HEADLINES[first.id] : STORE_STEP1_DEFAULT_HEADLINE;
+}
+
 export const STORE_INDUSTRIES: readonly StoreIndustryOption[] = [
   {
     id: "law-firms",
@@ -274,7 +291,7 @@ const GCCH_PLANS: readonly StorePlanOption[] = [
     userRate: null,
     siteMinimum: null,
     mdrIncluded: false,
-    summary: "Managed workplace aligned for Microsoft GCC High environments.",
+    summary: "Managed workplace aligned for GCC High environments.",
     highlights: [
       "GCC High identity, endpoint, and email governance",
       "DE CoreStack Network & managed endpoint detection",
