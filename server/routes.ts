@@ -218,6 +218,7 @@ import {
   LEARNING_HUB_DOC_SLUGS,
   LEARNING_LESSONS,
 } from "./portalLearningCatalog";
+import { buildBackupContinuityTrack } from "@shared/portalBackupTrack";
 import {
   fetchHubCompanyDocuments,
   fetchHubCompanyOrders,
@@ -4019,6 +4020,7 @@ export async function registerRoutes(app: Express) {
         },
         catalogVersion: "hub-core36-ecosystem-v1",
         lessonCountTotal: LEARNING_LESSONS.length,
+        backupTrack: buildBackupContinuityTrack(),
       });
     } catch (error: any) {
       console.error("[ERROR] portal learning:", error);

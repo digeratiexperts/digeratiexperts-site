@@ -10,6 +10,7 @@ import { readPortalUser } from "@/lib/portalRoles";
 import { cn } from "@/lib/utils";
 import { Callout, EmptyState, Panel, StatTile, Token } from "@/components/portal/ui";
 import { presentLearningResourceTitle } from "@shared/learningResourceTitle";
+import { BackupContinuityTrack, type BackupTrack } from "./BackupContinuityTrack";
 
 type Lesson = {
   id: string;
@@ -54,6 +55,7 @@ type LearningResponse = {
     audience: string;
     lessonCount: number;
   }>;
+  backupTrack?: BackupTrack;
 };
 
 const PROGRESS_KEY = "portalLearningProgress_v1";
@@ -82,6 +84,7 @@ export default function PortalLearning() {
   const [progress, setProgress] = useState<Record<string, boolean>>({});
   const [activeId, setActiveId] = useState<string | null>(null);
   const [pillarFilter, setPillarFilter] = useState<string | "all">("all");
+  const [trackTab, setTrackTab] = useState<"path" | "backup">("path");
 
   useEffect(() => {
     setProgress(loadProgress());
@@ -126,10 +129,40 @@ export default function PortalLearning() {
       width="wide"
     >
       <div className="space-y-4">
+        {data?.backupTrack && (
+          <div role="tablist" aria-label="Learning tracks" className="inline-flex rounded-lg border border-border bg-card p-1">
+            {(
+              [
+                { key: "path", label: "Your learning path", count: lessons.length },
+                { key: "backup", label: data.backupTrack.title, count: data.backupTrack.counts.lessons },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={trackTab === tab.key}
+                onClick={() => setTrackTab(tab.key)}
+                className={cn(
+                  "inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  trackTab === tab.key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                )}
+              >
+                {tab.label}
+                <span className={cn("pt-num rounded-full px-1.5 text-[10px]", trackTab === tab.key ? "bg-white/20" : "bg-muted")}>{tab.count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {data?.backupTrack && trackTab === "backup" ? (
+          <BackupContinuityTrack track={data.backupTrack} progress={progress} onToggleDone={toggleDone} />
+        ) : (
+        <>
         <Panel
           id="learning-path"
           title={isLoading ? "Loading your path…" : data?.path.title || "Your learning path"}
-          description={data?.path.mission || "Lessons adapt to your portal role — staff, manager, department IT, or company IT."}
+          description={data?.path.mission || "Lessons adapt to your portal role: team member, manager, department IT contact, or company IT contact."}
           actions={data?.catalogVersion ? <Token label={`DE catalog · ${data.catalogVersion}`} /> : undefined}
         >
           <div className="space-y-4">
@@ -222,7 +255,7 @@ export default function PortalLearning() {
             </Panel>
 
             {data?.allPaths && data.allPaths.length > 0 && (
-              <Panel id="all-paths" title="All role paths" description="DE admin view — what each client role sees" flush>
+              <Panel id="all-paths" title="All role paths" description="Digerati Experts view of what each client role sees" flush>
                 <ul className="divide-y divide-border">
                   {data.allPaths.map((p) => (
                     <li key={p.id} className="px-4 py-3 text-sm">
@@ -317,8 +350,8 @@ export default function PortalLearning() {
               title="DE document library"
               description={
                 data?.hub.source === "techsales"
-                  ? "Pulled from your company document bridge"
-                  : "Catalog references from the Hub curriculum map"
+                  ? "Documents shared with your company"
+                  : "Reference documents from the Digerati Experts service catalog"
               }
               flush
             >
@@ -356,6 +389,8 @@ export default function PortalLearning() {
             </Callout>
           </div>
         </div>
+        </>
+        )}
       </div>
     </PortalLayout>
   );
@@ -370,7 +405,7 @@ function roleTip(audience?: string): string {
     case "company_it_contact":
       return "Own the program narrative: what is included, who approves access, and where evidence lives for insurance and customer questionnaires.";
     case "de_admin":
-      return "You see every role path. Use this to coach clients into the right lessons — curriculum is aligned to Hub Core 36 + ecosystem includes.";
+      return "You see every role path. Use this to guide clients to the lessons that fit their role.";
     default:
       return "Pause before you click. Use tickets instead of hallway fixes. MFA and sanctioned file locations keep your work recoverable.";
   }
