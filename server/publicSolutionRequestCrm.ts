@@ -12,6 +12,7 @@ import {
 import { zohoClient } from "./zoho/zohoClient";
 import { zohoCRMService } from "./zoho/zohoCRM";
 import { websiteLeadTaxonomy } from "./zoho/leadTaxonomy";
+import { zohoCrmWritesEnabled } from "./zohoCrmWrites";
 import type { PublicSolutionRequest } from "./publicSolutionRequestStore";
 
 function splitName(fullName: string): { first: string; last: string } {
@@ -121,6 +122,10 @@ export function buildPublicSolutionRequestDescription(record: PublicSolutionRequ
 export async function syncPublicSolutionRequestToCrm(
   record: PublicSolutionRequest,
 ): Promise<"pending" | "recorded"> {
+  if (!zohoCrmWritesEnabled()) {
+    console.info("[solution-request] CRM sync skipped — ZOHO_CRM_WRITES=false");
+    return "pending";
+  }
   if (!zohoClient.isConfigured()) {
     console.info("[solution-request] CRM sync skipped — Zoho is not configured");
     return "pending";

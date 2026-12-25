@@ -1,6 +1,7 @@
 import { Suspense, lazy } from "react";
 import { useLocation } from "wouter";
 import { isPaymentPagePath } from "@shared/paymentPage";
+import { publicZohoWidgetsRetired } from "@/lib/publicZohoWidgets";
 
 // The Desk widget is ~140 KB of source and was statically bundled into the
 // entry chunk of every marketing route. It has no above-the-fold UI of its own
@@ -27,6 +28,10 @@ export function MarketingChrome() {
   const [location] = useLocation();
 
   if (location.startsWith("/portal") || isPaymentPagePath(location)) {
+    return null;
+  }
+
+  if (publicZohoWidgetsRetired()) {
     return null;
   }
 
