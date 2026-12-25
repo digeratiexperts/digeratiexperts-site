@@ -23,6 +23,7 @@ import { ProductMedia } from "@/components/store/ProductMedia";
 import { BillingUnitBadge } from "@/components/store/BillingUnitBadge";
 import { useCart } from "@/contexts/CartContext";
 import { getSolutionChips } from "@/lib/storeSolutionIntelligence";
+import { HubAvailabilityStatus } from "@/components/store/HubAvailabilityStatus";
 
 /**
  * Soft accent colors — pills only, not whole-card rainbow.
@@ -169,6 +170,11 @@ export function StoreProductCard({
         >
           {getOutcomeLead(product)}
         </p>
+        <HubAvailabilityStatus
+          siteSku={product.sku}
+          className="mb-3 text-xs font-medium text-[#2A2438]"
+          testId={`availability-${product.id}`}
+        />
 
         {includedHint && (
           <div className="mb-3 text-xs font-semibold text-de-accent">

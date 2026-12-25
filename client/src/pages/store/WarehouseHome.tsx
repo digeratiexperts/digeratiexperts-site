@@ -14,6 +14,7 @@ import { listVendorsForProducts } from "@/data/storeMerchandising";
 import { warehousePath } from "@/lib/warehousePaths";
 import { StorePageAtmosphere } from "@/components/store/StorePageAtmosphere";
 import { WarehouseStockPanel } from "@/pages/store/WarehouseStockPanel";
+import { WarehouseHubAvailability } from "@/pages/store/WarehouseHubAvailability";
 
 const CARDS = [
   {
@@ -122,6 +123,8 @@ export default function WarehouseHome() {
         </p>
 
         <WarehouseStockPanel />
+
+        <WarehouseHubAvailability />
 
         <section aria-label="Warehouse workspaces" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {CARDS.map((card) => {
