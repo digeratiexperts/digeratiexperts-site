@@ -433,19 +433,31 @@ export function recommendedPlanFor(input: {
   goals: readonly StoreGoalId[];
   gcchEnabled: boolean;
 }): StorePlanId {
-  const ind = getStoreIndustry(input.industry);
   let base: StandardStorePlanId = "office";
   if (input.users >= 40 || input.sites >= 3) {
     base = "enterprise";
-  } else if (
-    ind.regulated ||
-    input.goals.includes("compliance") ||
-    input.users >= 15
-  ) {
+  } else if (input.users >= 15) {
     base = "business";
   }
+  // Regulated teams (and teams that pick the compliance goal) under 15 people
+  // start on ProActive Office instead of Business, so a 10-person firm does not open on a
+  // $5,400 minimum. smallComplianceTeamNote() tells them where compliance reporting starts.
+  // Industry and goals stay in the input for that note and for callers that pass them.
   if (!input.gcchEnabled) return base;
   return (base + "_gcch") as GcchStorePlanId;
+}
+
+/**
+ * One line for a regulated or compliance-minded team under 15 people that the Store started
+ * on ProActive Office: where compliance reporting starts. Null for everyone else.
+ */
+export function smallComplianceTeamNote(state: StoreAppState): string | null {
+  const plan = getStorePlan(state.planId);
+  if (plan.baseTier !== "office") return null;
+  const ind = getStoreIndustry(state.industry);
+  if (!ind.regulated && !state.goals.includes("compliance")) return null;
+  const business = getStorePlan(plan.isGcch ? "business_gcch" : "business");
+  return "Compliance reporting starts at " + business.label + ".";
 }
 
 export function clampUsers(value: number): number {
