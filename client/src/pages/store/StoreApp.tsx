@@ -24,6 +24,7 @@ import {
   isBlockedStoreState,
   readStoreAppState,
   recommendedPlanFor,
+  storeStep1Headline,
   syncPlanWithGcch,
   validateQuoteContact,
   visibleStorePlans,
@@ -46,30 +47,6 @@ import { evaluateSmartQuoteForm, type DomainVerificationResult, type PersonalEma
 const REQUEST_ENDPOINT = "/api/public/solutions/request";
 const DE_PHONE_DISPLAY = "(480) 896-0033";
 const DE_PHONE_HREF = "tel:+14808960033";
-
-function StepBadge({ index, active }: { index: GuidedStep; active: boolean }) {
-  return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontSize: "10px",
-        fontWeight: 700,
-        letterSpacing: "0.08em",
-        padding: "2px 7px",
-        borderRadius: "999px",
-        background: active ? "rgba(232,184,75,0.16)" : "rgba(255,255,255,0.06)",
-        color: active ? "#e8b84b" : "rgba(255,255,255,0.62)",
-        border: active ? "1px solid rgba(232,184,75,0.4)" : "1px solid rgba(255,255,255,0.1)",
-        whiteSpace: "nowrap",
-        flexShrink: 0,
-      }}
-    >
-      0{index} / 05
-    </span>
-  );
-}
 
 export default function StoreApp() {
   const [state, setState] = useState<StoreAppState>(() => readStoreAppState());
@@ -381,21 +358,6 @@ export default function StoreApp() {
             Your Build
           </div>
         </div>
-        <span
-          style={{
-            fontSize: 10,
-            fontWeight: 800,
-            letterSpacing: "0.1em",
-            textTransform: "uppercase",
-            color: "#8f6d1e",
-            background: "#f6ebd0",
-            border: "1px solid #e7d19b",
-            padding: "4px 9px",
-            borderRadius: 999,
-          }}
-        >
-          Estimate
-        </span>
       </div>
 
       {/* Team Size Steppers */}
@@ -466,7 +428,7 @@ export default function StoreApp() {
             <div style={{ fontSize: 11, color: "#655f56" }}>
               {estimate.plan.userRate !== null && estimate.plan.siteMinimum !== null
                 ? formatPrice(estimate.plan.userRate) + "/user · " + formatPrice(estimate.plan.siteMinimum) + "/mo min"
-                : "Microsoft GCC High · Estimate after review"}
+                : "GCC High · Estimate after review"}
             </div>
           </div>
         </div>
@@ -516,7 +478,11 @@ export default function StoreApp() {
           <div>
             <div style={{ fontSize: 12.5, fontWeight: 700, color: "#141418" }}>DE New Hire Kit</div>
             <div style={{ fontSize: 10.5, color: "#736c62" }}>
-              {state.kits["new-hire-kit"] > 0 ? state.kits["new-hire-kit"] + " in build · Estimate after review" : "Estimate after review"}
+              {state.kits["new-hire-kit"] > 0
+                ? state.kits["new-hire-kit"] + " in build · Estimate after review"
+                : state.goals.includes("onboarding")
+                  ? "Suggested for your onboarding goal · Estimate after review"
+                  : "Estimate after review"}
             </div>
           </div>
           <button
@@ -537,7 +503,11 @@ export default function StoreApp() {
           <div>
             <div style={{ fontSize: 12.5, fontWeight: 700, color: "#141418" }}>24/7 MDR Add-on</div>
             <div style={{ fontSize: 10.5, color: "#736c62" }}>
-              {estimate.mdrIncluded ? "Included in " + estimate.plan.label : "Optional · Included in Enterprise"}
+              {estimate.mdrIncluded
+                ? "Included in " + estimate.plan.label
+                : state.mdrAddon
+                  ? "Monthly · Estimate after review · Included in Enterprise"
+                  : "Optional · Included in Enterprise"}
             </div>
           </div>
           {estimate.mdrIncluded ? (
@@ -564,7 +534,19 @@ export default function StoreApp() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
           <span style={{ color: "#736c62" }}>Industry</span>
-          <span style={{ fontWeight: 700, color: "#141418" }}>{industry.label}</span>
+          <span style={{ display: "inline-flex", alignItems: "baseline", gap: 6 }}>
+            <span style={{ fontWeight: 700, color: "#141418" }}>{industry.label}</span>
+            {!(state.mode === "guided" && state.step === 2) && (
+              <button
+                type="button"
+                className="de-store-inline-link"
+                onClick={() => setStep(2)}
+                aria-label={"Change industry (now " + industry.label + ")"}
+              >
+                Change
+              </button>
+            )}
+          </span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
           <span style={{ color: "#736c62" }}>Team</span>
@@ -748,12 +730,11 @@ export default function StoreApp() {
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
                   <div>
                     <p className="de-store-eyebrow">Step 01 · Team &amp; Goals</p>
-                    <h1 className="de-store-heading">IT that arrives ready for day one.</h1>
+                    <h1 className="de-store-heading">{storeStep1Headline(state.goals)}</h1>
                     <p className="de-store-sub">
                       Tell us what needs to change first. We will shape your coverage, security baseline, and live estimate around how your team actually works.
                     </p>
                   </div>
-                  <StepBadge index={1} active />
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -798,7 +779,7 @@ export default function StoreApp() {
                   >
                     <div>
                       <div style={{ fontSize: 12.5, fontWeight: 600, color: "#ffffff" }}>
-                        Government / Microsoft GCC High compliance required?
+                        Government / GCC High compliance required?
                       </div>
                       <div style={{ fontSize: 11, color: "rgba(255,255,255,0.62)" }}>
                         Off by default. Toggle on only if your organization requires GCC High tiers.
@@ -808,10 +789,22 @@ export default function StoreApp() {
                       type="button"
                       role="switch"
                       aria-checked={state.gcchEnabled}
-                      aria-label="Toggle Microsoft GCC High tiers"
+                      aria-label="Toggle GCC High tiers"
                       className={"de-toggle de-toggle-dark" + (state.gcchEnabled ? " is-on" : "")}
                       onClick={toggleGcch}
                     />
+                  </div>
+
+                  <div style={{ fontSize: 12.5, color: "rgba(255,255,255,0.78)" }} data-testid="store-step1-industry">
+                    Industry: <strong style={{ color: "#ffffff" }}>{industry.label}</strong>{" "}
+                    <button
+                      type="button"
+                      className="de-store-inline-link is-dark"
+                      onClick={() => setStep(2)}
+                      aria-label={"Change industry (now " + industry.label + ")"}
+                    >
+                      Change
+                    </button>
                   </div>
 
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 11.5, color: "rgba(255,255,255,0.58)" }}>
@@ -832,7 +825,6 @@ export default function StoreApp() {
                       Every sector carries different uptime, privacy, and compliance expectations. Pick yours and watch your build adapt.
                     </p>
                   </div>
-                  <StepBadge index={2} active />
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -901,14 +893,13 @@ export default function StoreApp() {
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
                   <div>
                     <p className="de-store-eyebrow">
-                      Step 03 · Coverage &amp; Protection{state.gcchEnabled ? " · Microsoft GCC High" : ""}
+                      Step 03 · Coverage &amp; Protection{state.gcchEnabled ? " · GCC High" : ""}
                     </p>
                     <h1 className="de-store-heading">Choose the operating depth your team needs.</h1>
                     <p className="de-store-sub">
                       Clear Digerati Experts standards with transparent estimate-only pricing. Adjust users or sites anytime in the right rail.
                     </p>
                   </div>
-                  <StepBadge index={3} active />
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -1031,7 +1022,6 @@ export default function StoreApp() {
                       Add optional Digerati Experts hardware and office readiness kits. Every kit is pre-enrolled, hardened, and quoted cleanly after review.
                     </p>
                   </div>
-                  <StepBadge index={4} active />
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -1114,7 +1104,6 @@ export default function StoreApp() {
                         : "No card required and nothing is billed today. Digerati Experts reviews your environment and confirms final pricing first."}
                     </p>
                   </div>
-                  <StepBadge index={5} active />
                 </div>
 
                 {submittedRef ? (

@@ -739,6 +739,32 @@
   background: rgba(255, 255, 255, 0.14);
 }
 
+/* Small text button used for "Change" next to the chosen industry */
+.de-store-inline-link {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--de-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.de-store-inline-link.is-dark {
+  font-size: 12.5px;
+  color: #ffffff;
+}
+
+.de-store-inline-link:focus-visible {
+  outline: 2px solid #ec4899;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
 /* Toggle switch */
 .de-toggle {
   appearance: none;

@@ -13,6 +13,7 @@ import {
   recommendedPlanFor,
   syncPlanWithGcch,
   validateQuoteContact,
+  storeStep1Headline,
   visibleStorePlans,
 } from "./storeAppModel";
 
@@ -222,5 +223,11 @@ describe("storeAppModel", () => {
       expect(b.lines[0].id).toBe("plan");
       expect(b.monthlyTotal).toBeNull();
     });
+
+  it("picks the step 01 headline from the first chosen goal and keeps the day-one line as the default", () => {
+    expect(storeStep1Headline([])).toBe("IT that arrives ready for day one.");
+    expect(storeStep1Headline(["onboarding"])).toBe("IT that arrives ready for day one.");
+    expect(storeStep1Headline(["compliance", "downtime"])).toBe("IT that keeps your team working.");
+    expect(storeStep1Headline(["replace_provider"])).toBe("A clean switch to IT that answers.");
   });
 });
