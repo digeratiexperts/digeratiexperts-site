@@ -1,5 +1,9 @@
 # DE AI Engineering Governance Law
 
+## Security decisions across the portal
+
+Apply [DE’s eight-domain security decision standard](CISSP-SECURITY-DECISIONS.md) to every portal route, server handler, AI request, integration and release. Joe, Dot and other contributors use it for design, change review and support. Existing tenant, authorization, safety, budget and approval controls remain binding.
+
 Status: **MANDATORY** for all AI agents and human-assisted agent workflows in `digeratiexperts/digeratiexperts-site`.
 
 This policy exists to stop lost work, PR overwrite, branch fights, visual regressions, duplicate implementations, and unverified deployments in a multi-agent repository.
