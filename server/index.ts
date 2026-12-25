@@ -123,7 +123,9 @@ import { listUniqueUsers } from "./portalAuthStore";
 import { preparePaymentPageHtml } from "./paymentPageHtml";
 import { isPaymentPagePath } from "@shared/paymentPage";
 import { registerVersionPreviewRobots } from "./versionPreviewRobots";
+import { markPortalResponses, redirectPortalMarketing } from "./portalHostSeo";
 app.use(setSecurityHeaders);
+app.use(markPortalResponses);
 
 // The Zoho map reads stored token state from Postgres. A database that dropped
 // out from under the process left that read hanging for nine hours on
@@ -479,6 +481,7 @@ app.use((req, res, next) => {
 });
 
 registerWarehouseGates(app);
+app.use(redirectPortalMarketing);
 registerSecureZohoStoreCheckout(app, authMiddleware as any, requireRole as any);
 registerStoreStripeCheckout(
   app,
