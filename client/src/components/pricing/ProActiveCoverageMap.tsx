@@ -11,7 +11,7 @@ export type ComplianceLevel = "standard" | "regulated" | "governance";
 
 const COMPLIANCE_LEVELS: { id: ComplianceLevel; label: string; minTier: CoverageTier; desc: string }[] = [
   { id: "standard", label: "Standard", minTier: "it", desc: "No specific regulatory framework" },
-  { id: "regulated", label: "Regulated", minTier: "business", desc: "HIPAA, PCI-DSS, GLBA, or similar" },
+  { id: "regulated", label: "Regulated", minTier: "office", desc: "HIPAA, PCI-DSS, GLBA, or similar (teams under 15 start on Office; compliance reporting starts at Business)" },
   { id: "governance", label: "Enterprise Governance", minTier: "enterprise", desc: "SOC 2, multi-framework, audit-grade" },
 ];
 
