@@ -29,7 +29,7 @@ export function IndustriesSection(): JSX.Element {
         <div className="ind">
           {INDUSTRIES.map((industry) => (
             <a href={industry.href} key={industry.title}>
-              <img src={industry.image} alt="" />
+              <img loading="lazy" decoding="async" src={industry.image} alt="" />
               <h3>{industry.title}</h3>
               <p>{industry.text}</p>
               <span>{industry.cta}</span>

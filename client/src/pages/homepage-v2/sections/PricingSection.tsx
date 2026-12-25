@@ -60,12 +60,12 @@ export function PricingSection(): JSX.Element {
         <div className="grid g4">
           {TIERS.map((tier) => (
             <div className={`card tier${tier.flagship ? " deep" : ""}`} key={tier.name}>
-              <img className="obj" src={objectIcon(tier.icon)} alt="" />
+              <img loading="lazy" decoding="async" className="obj" src={objectIcon(tier.icon)} alt="" />
               <div className="top">
                 <span className="name">{tier.name}</span>
                 {tier.flagship && <span className="chip">Flagship cyber</span>}
               </div>
-              <div className="price">{tier.price}<small> /user/mo</small></div>
+              <div className="price">{tier.price}<small> /user/mo, estimate</small></div>
               <div className="min">{tier.minimum}</div>
               <p className="muted">{tier.summary}</p>
               <ul className="check">

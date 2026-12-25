@@ -86,7 +86,7 @@ export function SiteFooter(): JSX.Element {
       <div className="wrap">
         <div className="fgrid">
           <div>
-            <a href="/" className="logo"><img src={DE_LOGO_REVERSE} alt="Digerati Experts" /></a>
+            <a href="/" className="logo"><img loading="lazy" decoding="async" src={DE_LOGO_REVERSE} alt="Digerati Experts" /></a>
             <p style={{ marginTop: 18 }}>Cybersecurity and managed IT<br />Chandler, Arizona</p>
             <p style={{ marginTop: 12 }}><PhoneLink fallback={null}>{PHONE_DISPLAY}</PhoneLink>{hasPublicPhone() && <br />}<a href={`mailto:${EMAIL_ADDRESS}`}>{EMAIL_ADDRESS}</a></p>
             <h4 style={{ marginTop: 28 }}>Stay updated</h4>
