@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { DEFAULT_OPENAI_CHAT_MODEL, openAiChatLimits } from "./services/openai-models";
 import { createHash } from "crypto";
 import { assertOpenAIEnabled, guardedOpenAIFetch, openaiConfig } from "./services/openai-config";
 import { DESK_TOPIC_SCOPE_RULE } from "@shared/deskTopicScope";
@@ -55,7 +56,7 @@ export async function classifyTicket(title: string, description: string): Promis
   
   try {
     const response = await client.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: DEFAULT_OPENAI_CHAT_MODEL,
       messages: [
         {
           role: "system",
@@ -73,7 +74,7 @@ Respond only with valid JSON.`
         }
       ],
       response_format: { type: "json_object" },
-      max_tokens: 200,
+      ...openAiChatLimits(DEFAULT_OPENAI_CHAT_MODEL, 200),
     });
     
     const content = response.choices[0]?.message?.content;
@@ -104,7 +105,7 @@ export async function generateChatResponse(
   
   try {
     const response = await client.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: DEFAULT_OPENAI_CHAT_MODEL,
       messages: [
         {
           role: "system",
@@ -120,7 +121,7 @@ ${DESK_TOPIC_SCOPE_RULE}`
         })),
         { role: "user" as const, content: userMessage }
       ],
-      max_tokens: 500,
+      ...openAiChatLimits(DEFAULT_OPENAI_CHAT_MODEL, 500),
     });
     
     return response.choices[0]?.message?.content || "I apologize, but I couldn't generate a response. Please try again.";
@@ -141,7 +142,7 @@ export async function summarizeTicket(
   
   try {
     const response = await client.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: DEFAULT_OPENAI_CHAT_MODEL,
       messages: [
         {
           role: "system",
@@ -149,7 +150,7 @@ export async function summarizeTicket(
         },
         { role: "user", content: ticketHistory }
       ],
-      max_tokens: 150,
+      ...openAiChatLimits(DEFAULT_OPENAI_CHAT_MODEL, 150),
     });
     
     return response.choices[0]?.message?.content || "Unable to generate summary.";
