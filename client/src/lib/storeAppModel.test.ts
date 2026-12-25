@@ -227,6 +227,7 @@ describe("storeAppModel", () => {
       expect(b.lines[0].id).toBe("plan");
       expect(b.monthlyTotal).toBeNull();
     });
+  });
 
   it("picks the step 01 headline from the first chosen goal and keeps the day-one line as the default", () => {
     expect(storeStep1Headline([])).toBe("IT that arrives ready for day one.");
