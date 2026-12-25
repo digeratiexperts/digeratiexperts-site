@@ -127,7 +127,7 @@ export function storePdfCases(): StorePdfCase[] {
       kind: "order",
       html: buildOrderPdfHtml(order),
       pages: { exact: 1 },
-      mustInclude: [DE_STORE_DOC_ID.order, "ORD-9K2F-2208", "Order confirmed", "$3,484.00", "100 Main St"],
+      mustInclude: [DE_STORE_DOC_ID.order, "ORD-9K2F-2208", "Order confirmed", "$3,484.00", "100 Main St", "Ordered"],
     },
     {
       name: "order-awaiting-payment",

@@ -125,4 +125,4 @@ Evidence: `artifacts/visual-qa/resource-pdfs-redesign-2026-10/`.
 
 ## Site-wide use
 
-The Store client documents (preliminary quote, order confirmation, portal receipt and solution packet) use the same system. Their transaction family is a brief band, then the spec body, then the brief close. It lives in `server/pdf/dePdfBrand.ts`; see `server/pdf/README.md`. Tokens and the static font list come from `shared/deDocumentTokens.ts`, which both sides import.
+The Store client documents (preliminary quote, order confirmation, portal receipt and solution packet) use the same system. Their transaction family is a brief band, then the spec body, then the brief close. It lives in `server/pdf/dePdfBrand.ts`; see `server/pdf/README.md`. Tokens and the static font list come from `shared/deDocumentTokens.ts`, which both sides import. Report visuals (gauge, domain grid, finding cards, next-step path) come from `shared/deReportVisuals.ts`. See `REPORT-REDESIGN.md`.
