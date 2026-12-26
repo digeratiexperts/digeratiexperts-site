@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 import DiagnosticFirstPanel from "@/components/store/DiagnosticFirstPanel";
+import StoreIncludedCard from "@/components/store/StoreIncludedCard";
 import { MAIN_CONTENT_FALLBACK_ID } from "@/components/SkipToContent";
 import { formatPrice } from "@/data/pricing";
 import {
@@ -40,6 +41,7 @@ import {
   type StorePlanId,
   type StoreQuoteContact,
 } from "@/lib/storeAppModel";
+import { perUserMonthly } from "@/lib/storePlanIncludes";
 import "./storeApp.css";
 import TurnstileWidget, { turnstileActive } from "@/components/TurnstileWidget";
 import { SmartQuoteContactFields } from "@/components/store/SmartQuoteContactFields";
@@ -476,6 +478,12 @@ export default function StoreApp() {
         </div>
       </div>
 
+      <StoreIncludedCard
+        planId={estimate.plan.id}
+        planLabel={estimate.plan.label}
+        onComparePlans={state.mode === "guided" && state.step === 3 ? undefined : () => setStep(3)}
+      />
+
       {/* Quick Optional Add-ons */}
       <div className="de-ivory-card" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#736c62" }}>
@@ -589,14 +597,19 @@ export default function StoreApp() {
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
           <span style={{ fontSize: 12, fontWeight: 600, color: "#524c44" }}>Estimated monthly total</span>
           {estimate.monthlyEstimate !== null ? (
-            <span style={{ fontSize: 24, fontWeight: 800, letterSpacing: "-0.03em", color: "#141418", fontVariantNumeric: "tabular-nums" }}>
+            <span className="de-price-big">
               {formatPrice(estimate.monthlyEstimate)}
-              <span style={{ fontSize: 12, fontWeight: 600, color: "#8f6d1e", marginLeft: 3 }}>/mo est.</span>
+              <span className="de-price-unit">/mo est.</span>
             </span>
           ) : (
             <span style={{ fontSize: 15, fontWeight: 800, color: "#141418" }}>Estimate after review</span>
           )}
         </div>
+        {perUserMonthly(estimate) !== null && (
+          <div data-testid="rail-per-user" className="de-price-per-user">
+            About {formatPrice(perUserMonthly(estimate) as number)} per user / mo est.
+          </div>
+        )}
         {breakdown.pricedLaterCount > 0 && (
           <div data-testid="rail-priced-later" style={{ fontSize: 11.5, color: "#524c44", marginTop: 2 }}>
             {estimate.monthlyEstimate !== null ? "+ " : ""}
