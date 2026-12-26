@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 import DiagnosticFirstPanel from "@/components/store/DiagnosticFirstPanel";
+import { StoreAfterRequest, StoreCompareTable, StoreFaqList } from "@/components/store/StoreAnswers";
 import { MAIN_CONTENT_FALLBACK_ID } from "@/components/SkipToContent";
 import { formatPrice } from "@/data/pricing";
 import {
@@ -1016,6 +1017,7 @@ export default function StoreApp() {
                     )}
                   </div>
                 </div>
+                <StoreCompareTable />
               </>
             )}
 
@@ -1257,6 +1259,8 @@ export default function StoreApp() {
                   </form>
                   </div>
                 )}
+                <StoreAfterRequest />
+                <StoreFaqList />
               </>
             )}
 
