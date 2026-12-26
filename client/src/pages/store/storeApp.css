@@ -1092,3 +1092,47 @@
     flex: 0 0 auto;
   }
 }
+
+/* Trust row under the main button (Dec 2026 store clarity pass) */
+.de-trust-row {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  flex-shrink: 0;
+  background: var(--de-ivory);
+}
+.de-trust-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  color: var(--de-ink-muted);
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 2px;
+}
+a.de-trust-item:hover .de-trust-title {
+  text-decoration: underline;
+}
+a.de-trust-item:focus-visible {
+  outline: 2px solid #ec4899;
+  outline-offset: 2px;
+}
+.de-trust-icon {
+  width: 18px;
+  height: 18px;
+  color: #806424;
+}
+.de-trust-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--de-ink);
+}
+.de-trust-detail {
+  font-size: 10px;
+  line-height: 1.3;
+}
