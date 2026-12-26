@@ -936,11 +936,17 @@ export default function StoreApp() {
 
                             <div>
                               <div style={{ fontSize: 18, fontWeight: 700, color: "#ffffff" }}>{plan.label}</div>
-                              <div style={{ fontSize: 12.5, fontWeight: 600, color: "#e8b84b", marginTop: 2 }}>
-                                {plan.userRate !== null && plan.siteMinimum !== null
-                                  ? formatPrice(plan.userRate) + "/user est. · " + formatPrice(plan.siteMinimum) + "/mo min"
-                                  : "Estimate after review"}
-                              </div>
+                              {plan.userRate !== null && plan.siteMinimum !== null ? (
+                                <div className="de-plan-price" data-testid={"plan-price-" + plan.id}>
+                                  <span className="de-plan-price-big">{formatPrice(plan.userRate)}</span>
+                                  <span className="de-plan-price-unit">per user / mo est.</span>
+                                  <span className="de-plan-price-min">{formatPrice(plan.siteMinimum)}/mo minimum</span>
+                                </div>
+                              ) : (
+                                <div className="de-plan-price" data-testid={"plan-price-" + plan.id}>
+                                  <span className="de-plan-price-after">Estimate after review</span>
+                                </div>
+                              )}
                             </div>
 
                             <p style={{ fontSize: 12, lineHeight: 1.4, color: "rgba(255,255,255,0.68)", margin: 0 }}>
