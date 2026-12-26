@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 import DiagnosticFirstPanel from "@/components/store/DiagnosticFirstPanel";
+import StoreTrustRow from "@/components/store/StoreTrustRow";
 import { MAIN_CONTENT_FALLBACK_ID } from "@/components/SkipToContent";
 import { formatPrice } from "@/data/pricing";
 import {
@@ -1482,6 +1483,7 @@ export default function StoreApp() {
               {primaryCtaLabel}
             </button>
           </div>
+          <StoreTrustRow plan={estimate.plan} />
         </aside>
       </div>
 
@@ -1559,6 +1561,7 @@ export default function StoreApp() {
               </button>
             </div>
             {renderRailContent()}
+            <StoreTrustRow plan={estimate.plan} />
           </div>
         </div>
       )}
